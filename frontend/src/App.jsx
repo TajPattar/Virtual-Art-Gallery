@@ -5,27 +5,24 @@ import {
   Routes,
   Link,
 } from "react-router-dom";
-import ImagePage from './ImagePage';
+import ImageDetailPage from './ImagePage';
 import ImageEditPage from './ImageEditPage';
 import Home from './Home';
+import 'bootstrap/dist/css/bootstrap.min.css';
 
 function App() {
   return (
     <Router>
       <div>
         <Link to="/">Home</Link>
-        <Link to="/images">Images</Link>
-        <Link to="/images/edit">Edit</Link>
-
-        {/* above are placeholders for now */}
-        {/* <Link to="/images/:imageId">Images</Link> 
-        <Link to="/images/:imageId/edit">Edit</Link> */}
+        <Link to="/images/1">Image 1</Link> 
+        <Link to="/images/1/edit">Edit Image 1</Link>
       </div>
 
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/images" element={<ImagePage />} />
-        <Route path="/images/edit" element={<ImageEditPage />} />
+        <Route path="/images/:imageId" element={<ImageDetailPage />} />
+        <Route path="/images/:imageId/edit" element={<ImageEditPage />} />
       </Routes>
     </Router>
   )
@@ -33,7 +30,4 @@ function App() {
 
 export default App
 
-{
-  /* The following line can be included in your src/index.js or App.js file */
-}
-import 'bootstrap/dist/css/bootstrap.min.css';
+
