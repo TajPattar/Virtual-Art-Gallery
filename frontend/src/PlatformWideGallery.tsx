@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { FC, JSX, useState } from "react";
 
-const PlatformWideGallery = () => {
+const PlatformWideGallery: FC = (): JSX.Element => {
   const [images, setImages] = useState([]);
 
   return (
