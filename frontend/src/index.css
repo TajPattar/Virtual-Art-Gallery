@@ -69,16 +69,6 @@ button:focus-visible {
 
 /* Navbar */
 
-.activeTab {
-  background-color: #9c1f2c;
-  color: white;
-}
-
-.activeTab:hover {
-  color: white;
-  background: #bf3d4a;
-}
-
 nav {
   display: flex;
   padding: 0;
@@ -102,67 +92,31 @@ nav section {
   color: white;
 }
 
-nav a,
-nav a:active {
+nav a{
   font-weight: 700;
   padding: 0.1rem 1rem;
   border-radius: 4px;
-  color: white !important;
+  color: white;
   background: #a86623;
   display: flex;
   align-items: center;
 }
 
-nav a:first-of-type {
+/* nav a:first-of-type {
   margin-left: -1.5rem;
-}
+} */
 
 nav a:hover {
   color: white;
   background: #d19445;
 }
 
-.navContent {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+/* !important overrides any other styling  */
+.activeTab {
+  background-color: #9c1f2c !important;
+  color: white;
 }
 
-.navLinks {
-  display: flex;
-}
-
-.navLinks a {
-  margin-left: 5px;
-}
-
-.navLinks a .badge {
-  margin-left: 5px;
-  position: relative;
-}
-
-.navContent .userDetails {
-  display: flex;
-  align-items: center;
-}
-
-.badge {
-  display: inline-block;
-  padding: 0.25em 0.4em;
-  font-size: 75%;
-  font-weight: 700;
-  line-height: 1;
-  text-align: center;
-  white-space: nowrap;
-  vertical-align: baseline;
-  border-radius: 0.25rem;
-  color: #212529;
-  background-color: #f8f9fa;
-}
-
-.navLinks :first-child {
-  margin-left: 0;
-}
 
 /* --- Thumbnail Selection --- */
 /* https://www.w3schools.com/howto/tryit.asp?filename=tryhow_css_image_overlay_icon */
@@ -193,7 +147,7 @@ nav a:hover {
 /* https://stackoverflow.com/questions/36851055/adding-an-outlined-heart-icon-to-symbolize-a-favorite-over-an-image-that-gets */
 .selectedThumbnail::before {
   position: absolute;
-  content: "apple";
+  content: "Selected";
   top: 0;
   bottom: 0;
   left: 0;

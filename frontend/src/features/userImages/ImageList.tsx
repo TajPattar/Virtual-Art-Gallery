@@ -31,16 +31,25 @@ export const ImageList = () => {
                 selectedImages.push(img)
                 setSelectedImages([...selectedImages])
             }
-            // console.log(selectedImages.length)
         }
     }
 
     function handleDelete() {
         console.log("deleting images!")
+        console.log(selectedImages)
+        // should send request to backend to delete + refetch images here 
+        cancelSelecting()
     }
 
     function handleUpload() {
         navigate("/upload")
+    }
+
+    function handleNewGallery() {
+        console.log("creating new gallery!")
+        console.log(selectedImages)
+        navigate("editGallery/1")
+        // send new gallery request to backend, should return with a gallery id to navigate to
     }
 
     // find user here to check user exists
@@ -54,16 +63,16 @@ export const ImageList = () => {
     const images = useAppSelector(selectAllImages)
 
     // col grid layout already handled by bootstrap
-    const renderedImages = images.map(image => (
-        <div className="col-md-4" key={image.id}>
-            <ImageThumbnail image={image} selecting={selecting} handleSelect={() => handleSelect(image)}/>
-        </div>
-    ))
+    let count = 0
+    const renderedImages = images.map(image => {
+        return (
+            <div className="col-md-3" key={image.id}>
+                <ImageThumbnail image={image} selecting={selecting} handleSelect={() => handleSelect(image)}/>
+            </div>
+        )
+    })
 
     // ref for selecting: https://codesandbox.io/p/sandbox/react-multiple-select-images-y9vzx1?file=%2Fsrc%2FApp.js%3A25%2C48-25%2C75
-    // Todo:
-    // - preset gallery with ML then send to edit gallery page upon clicking create gallery
-    // - delete popup on clicking delete
     return (
         <div>
             <ProfileTabs userId={userId}/>
@@ -71,17 +80,17 @@ export const ImageList = () => {
                 {renderedImages}
             </div>
             {isProfileOwner &&
-            <div>
+            <div className="fixed-bottom bg-body-tertiary">
                 {!selecting && 
-                <div>
+                <div className="d-flex justify-content-between">
                     <button onClick={() => setSelecting(true)}>Select Images</button>
                     <button onClick={handleUpload}>Upload Images</button>
                 </div>}
                 {selecting && 
-                <div>
+                <div className="d-flex justify-content-between">
                     <button onClick={cancelSelecting}>Cancel</button>
-                    <button onClick={() => setSelecting(false)}>Create New Gallery</button>
-                    <ConfirmDelete disabled={selectedImages.length <= 0} numDeleting={selectedImages.length} handleDelete={handleDelete} />
+                    <button onClick={handleNewGallery} disabled={selectedImages.length === 0}>Create New Gallery</button>
+                    <ConfirmDelete numDeleting={selectedImages.length} handleDelete={handleDelete} />
                 </div>}
             </div>
             }

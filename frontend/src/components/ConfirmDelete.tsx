@@ -9,7 +9,7 @@ interface ConfirmDeleteFormElements extends HTMLFormElement {
     readonly elements: ConfirmDeleteFormFields
 }
 
-export const ConfirmDelete = ({disabled, numDeleting, handleDelete}:{disabled:boolean, numDeleting:number, handleDelete:()=>void}) => {
+export const ConfirmDelete = ({numDeleting, handleDelete}:{numDeleting:number, handleDelete:()=>void}) => {
     const [deleting, setDeleting] = useState(false)
     const [err, setErr] = useState("")
 
@@ -32,8 +32,8 @@ export const ConfirmDelete = ({disabled, numDeleting, handleDelete}:{disabled:bo
     }
 
     return (
-        <div>
-            <button onClick={() => {setDeleting(true)}} disabled={disabled}>Delete ({numDeleting})</button>
+        <>
+            <button onClick={() => {setDeleting(true)}} disabled={numDeleting===0}>Delete ({numDeleting})</button>
             <Modal show={deleting} onHide={handleClose}>
             <Modal.Header closeButton>
                 <Modal.Title>Confirm Delete</Modal.Title>
@@ -64,6 +64,6 @@ export const ConfirmDelete = ({disabled, numDeleting, handleDelete}:{disabled:bo
             </Modal.Footer>
             </form>
             </Modal>
-        </div>
+        </>
     )
 }

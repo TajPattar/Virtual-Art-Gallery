@@ -2,7 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
 import type { RootState } from '@/app/store'
 
-import db from '@/api/mockdb.json'
+import db from '@/api/mockdb2.json'
 
 export interface Comment {
     userId: number

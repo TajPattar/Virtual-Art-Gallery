@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { useState, useEffect } from "react"
 import {type Image} from "./imagesslice"
 
+// consider changing from Image to just {title, url, id}
 export const ImageThumbnail = ({image, selecting, handleSelect}:{image:Image, selecting:boolean, handleSelect:(img:Image)=>void}) => {
     const [selected, setSelected] = useState(false)
     const navigate = useNavigate()
@@ -27,7 +28,6 @@ export const ImageThumbnail = ({image, selecting, handleSelect}:{image:Image, se
     return (
         <div>
             <div className="thumbnail" onClick={handleImageClick}>
-                {/* <a href={`/images/${image.id}`}> */}
                 <div className='container'>
                     <img src={`${image.imageUrl}`} alt={image.title} className="img-thumbnail" />
                     <div className={selected? 'selectedThumbnail':''}></div>
@@ -35,8 +35,6 @@ export const ImageThumbnail = ({image, selecting, handleSelect}:{image:Image, se
                 <div className="caption">
                     <p>{image.title}</p>
                 </div>
-                {/* </a> */}
-                {/* {selected && <p>Selected!</p>} */}
             </div>
         </div>
     )

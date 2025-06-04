@@ -1,4 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
+import Nav from 'react-bootstrap/Nav'
+import Navbar from 'react-bootstrap/Navbar'
+import Container from 'react-bootstrap/Container'
 
 export const ProfileTabs = ({userId}:{userId:string}) => {
   const page = useLocation().pathname
@@ -11,22 +14,25 @@ export const ProfileTabs = ({userId}:{userId:string}) => {
     return ""
   }
 
-  const navContent = (
-    <div className="navContent">
-      <div className="navLinks">
-        <Link to={userPage + "/images"} className={isActive(userPage + "/images")}>Images</Link>
-        <Link to={userPage + "/galleries"} className={isActive(userPage + "/galleries")}>Galleries</Link>
-        <Link to={userPage + "/favorites"} className={isActive(userPage + "/favorites")}>Favorites</Link>
-        <Link to={userPage + "/profile"} className={isActive(userPage + "/profile")}>Profile</Link>
-      </div>
-    </div>
-  )
-
+  // ref: https://react-bootstrap.netlify.app/docs/components/navbar/
   return (
-    <nav>
-      <section>
-        {navContent}
-      </section>
-    </nav>
+    <>
+      <Navbar className="bg-body-tertiary">
+      <Container>
+        {/* <Navbar.Brand href={userPage + "/images"}>Images</Navbar.Brand> */}
+          <Nav>
+            {/* <div className="d-flex"> */}
+              {/* <div className="flex-fill"> */}
+                <Nav.Link href={userPage + "/images"} className={isActive(userPage + "/images")}>Images</Nav.Link>
+              {/* </div> */}
+            {/* </div> */}
+            
+            <Nav.Link href={userPage + "/galleries"} className={isActive(userPage + "/galleries")}>Galleries</Nav.Link>
+            <Nav.Link href={userPage + "/favorites"} className={isActive(userPage + "/favorites")}>Favourites</Nav.Link>
+            <Nav.Link href={userPage + "/profile"} className={isActive(userPage + "/profile")}>Profile</Nav.Link>
+          </Nav>
+      </Container>
+    </Navbar>
+    </>
   )
 }
