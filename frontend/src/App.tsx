@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom'
 import './App.css'
 import { ImageList } from './features/userImages/ImageList'
+import 'bootstrap/dist/css/bootstrap.min.css';
 
 function App() {
 
@@ -19,8 +20,3 @@ function App() {
 }
 
 export default App
-
-{
-  /* The following line can be included in your src/index.js or App.js file */
-}
-import 'bootstrap/dist/css/bootstrap.min.css';
