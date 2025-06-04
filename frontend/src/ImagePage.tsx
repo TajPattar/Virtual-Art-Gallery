@@ -1,6 +1,7 @@
 import { useParams, useNavigate } from "react-router-dom"
 import { getImageDetailById } from "./api/api"
 import { useEffect, useState } from "react"
+import { ImageDetail } from "./ImageEditPage.js";
 
 /*
 TODO: use global state - redux/context
@@ -14,15 +15,24 @@ logged in -> show comment textbox
 const isLoggedIn = true;
 
 function ImageDetailPage() {
-  const [imageDetail, setImageDetail] = useState(null)
+  const [imageDetail, setImageDetail] = useState<ImageDetail | null>(null)
+
   const [comment, setComment] = useState("")
   const { imageId } = useParams()
   const navigate = useNavigate()
 
+  // TODO: duplicate code from ImageEditPage, refactor to custom hook
   useEffect(() => {
     const fetchData = async () => {
+      if (!imageId) return
+
       const data = await getImageDetailById(parseInt(imageId))
-      setImageDetail(data)
+      if (data) {
+        setImageDetail(data)
+      } else {
+        setImageDetail(null)
+        console.error(`server returned no image by given id ${imageId}`)
+      }
     }
 
     fetchData().catch(console.error)
@@ -82,7 +92,6 @@ function ImageDetailPage() {
             </div>
           ))}
           <textarea
-            type="text"
             placeholder="Add comment..."
             value={comment}
             onChange={e => setComment(e.target.value)}
