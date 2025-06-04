@@ -81,7 +81,7 @@ export const ImageList = () => {
                 <div>
                     <button onClick={cancelSelecting}>Cancel</button>
                     <button onClick={() => setSelecting(false)}>Create New Gallery</button>
-                    <ConfirmDelete disabled={selectedImages.length <= 0} deletingItems={selectedImages.length + " images"} handleDelete={handleDelete} />
+                    <ConfirmDelete disabled={selectedImages.length <= 0} numDeleting={selectedImages.length} handleDelete={handleDelete} />
                 </div>}
             </div>
             }

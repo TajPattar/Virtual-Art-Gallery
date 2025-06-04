@@ -9,7 +9,7 @@ interface ConfirmDeleteFormElements extends HTMLFormElement {
     readonly elements: ConfirmDeleteFormFields
 }
 
-export const ConfirmDelete = ({disabled, deletingItems, handleDelete}:{disabled:boolean, deletingItems:string, handleDelete:()=>void}) => {
+export const ConfirmDelete = ({disabled, numDeleting, handleDelete}:{disabled:boolean, numDeleting:number, handleDelete:()=>void}) => {
     const [deleting, setDeleting] = useState(false)
     const [err, setErr] = useState("")
 
@@ -33,7 +33,7 @@ export const ConfirmDelete = ({disabled, deletingItems, handleDelete}:{disabled:
 
     return (
         <div>
-            <button onClick={() => {setDeleting(true)}} disabled={disabled}>Delete</button>
+            <button onClick={() => {setDeleting(true)}} disabled={disabled}>Delete ({numDeleting})</button>
             <Modal show={deleting} onHide={handleClose}>
             <Modal.Header closeButton>
                 <Modal.Title>Confirm Delete</Modal.Title>
@@ -41,7 +41,7 @@ export const ConfirmDelete = ({disabled, deletingItems, handleDelete}:{disabled:
 
             <form onSubmit={handleConfirmDelete}>
             <Modal.Body>
-                Please type 'delete' in the text area below to confirm you want to delete {deletingItems}.
+                Please type 'delete' in the text area below to confirm you want to delete {numDeleting} item(s).
                 <br></br>
                 <div className="d-flex justify-content-center">
                     <input
