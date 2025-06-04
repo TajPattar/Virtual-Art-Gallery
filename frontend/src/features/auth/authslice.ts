@@ -1,0 +1,34 @@
+import { createSlice, PayloadAction } from '@reduxjs/toolkit'
+
+import type { RootState } from '@/app/store'
+
+export interface Auth {
+    user: string | null
+}
+
+// note that fields must be serializable
+const initialState: Auth = {user:null}
+
+// create the slice and pass in the initial state
+// REMINDER: because createSlice uses Immer
+// we can safely 'mutate' things here
+// because Immer makes it so it's acutally immutable
+// don't do this outside!
+const authSlice = createSlice({
+    name: 'auth',
+    initialState,
+    reducers: {
+        userLoggedIn(state, action: PayloadAction<Auth>) {
+            state.user = action.payload.user
+        },
+        userLoggedOut(state) {
+            state.user = null
+        }
+    },
+})
+
+// export the auto-generated action creator with the same name
+export const { userLoggedIn, userLoggedOut } = authSlice.actions
+
+// export the reducer function for posts we just made
+export default authSlice.reducer
