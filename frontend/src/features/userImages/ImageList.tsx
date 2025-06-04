@@ -2,26 +2,45 @@ import { ImageThumbnail } from "./ImageThumbnail"
 import { useAppSelector, useAppDispatch } from '@/app/hooks'
 import { type Image, selectAllImages } from "./imagesslice"
 import { ProfileTabs } from "@/components/ProfileTabs"
-import { useParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import { useState } from "react"
+import { selectCurrentUsername } from "../auth/authslice"
+import { ConfirmDelete } from "@/components/ConfirmDelete"
 
 export const ImageList = () => {
     const [selecting, setSelecting] = useState(false)
     const [selectedImages, setSelectedImages] = useState<Image[]>([]);
     const { userId } = useParams()
+    const navigate = useNavigate()
+    const currentUser = useAppSelector(selectCurrentUsername)
+    const isProfileOwner = currentUser === userId
 
-    function handleSelect(img:Image) {
+    function cancelSelecting() {
+        setSelecting(false)
+        setSelectedImages([])
+    }
+
+    const handleSelect = async(img:Image) => {
         if (selecting) {
-            const isSelected = selectedImages.includes(img)
+            const isSelected = selectedImages.find(i => i.id === img.id)
             if (isSelected) {
-                const newSelected = selectedImages.splice(selectedImages.findIndex(i => i.id === img.id), 1)
-                setSelectedImages(newSelected)
+                let newSelected = selectedImages
+                newSelected.splice(selectedImages.findIndex(i => i.id === img.id), 1)
+                setSelectedImages([...newSelected])
             } else {
                 selectedImages.push(img)
                 setSelectedImages([...selectedImages])
             }
-            // console.log(selectedImages)
+            // console.log(selectedImages.length)
         }
+    }
+
+    function handleDelete() {
+        console.log("deleting images!")
+    }
+
+    function handleUpload() {
+        navigate("/upload")
     }
 
     // find user here to check user exists
@@ -51,13 +70,21 @@ export const ImageList = () => {
             <div className="row">
                 {renderedImages}
             </div>
-            {!selecting && <button onClick={() => setSelecting(true)}>Select Images</button>}
-            {selecting && 
+            {isProfileOwner &&
             <div>
-                <button onClick={() => setSelecting(false)}>Cancel</button>
-                <button onClick={() => setSelecting(false)}>Create New Gallery</button>
-                <button onClick={() => setSelecting(false)}>Delete</button>
-            </div>}
+                {!selecting && 
+                <div>
+                    <button onClick={() => setSelecting(true)}>Select Images</button>
+                    <button onClick={handleUpload}>Upload Images</button>
+                </div>}
+                {selecting && 
+                <div>
+                    <button onClick={cancelSelecting}>Cancel</button>
+                    <button onClick={() => setSelecting(false)}>Create New Gallery</button>
+                    <ConfirmDelete disabled={selectedImages.length <= 0} deletingItems={selectedImages.length + " images"} handleDelete={handleDelete} />
+                </div>}
+            </div>
+            }
         </div>
     )
 }

@@ -1,5 +1,4 @@
 import { Link, useLocation } from 'react-router-dom'
-import { useAppSelector } from '@/app/hooks'
 
 export const ProfileTabs = ({userId}:{userId:string}) => {
   const page = useLocation().pathname

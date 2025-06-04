@@ -1,6 +1,4 @@
-import { useNavigate, useParams } from 'react-router-dom'
-
-import { useAppSelector, useAppDispatch } from '@/app/hooks'
+import { useNavigate } from 'react-router-dom'
 import { useState, useEffect } from "react"
 import {type Image} from "./imagesslice"
 
@@ -39,7 +37,6 @@ export const ImageThumbnail = ({image, selecting, handleSelect}:{image:Image, se
                 </div>
                 {/* </a> */}
                 {/* {selected && <p>Selected!</p>} */}
-                {/* <div className={selecting? 'selectingThumbnail':''}></div> */}
             </div>
         </div>
     )

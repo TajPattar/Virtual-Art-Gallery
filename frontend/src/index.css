@@ -205,3 +205,7 @@ nav a:hover {
   background-color: blue;
   z-index: 1000;
 }
+
+.errMsg {
+  color: red
+}
