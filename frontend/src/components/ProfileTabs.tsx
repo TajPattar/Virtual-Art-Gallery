@@ -23,7 +23,7 @@ export const ProfileTabs = ({userId}:{userId:string}) => {
   )
 
   return (
-    <nav>
+    <nav className="fixed-top">
       <section>
         {navContent}
       </section>
