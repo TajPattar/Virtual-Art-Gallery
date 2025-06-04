@@ -8,6 +8,7 @@ function ImageEditPage() {
   const [description, setDescription] = useState("")
   const [tags, setTags] = useState([])
   const { imageId } = useParams()
+  const navigate = useNavigate()
 
   useEffect(() => {
     const fetchData = async () => {
@@ -26,9 +27,20 @@ function ImageEditPage() {
     }
   }, [imageDetail])
 
-  const handleSubmitEditChanges = event => {
+  const handleSubmitEditChanges = async event => {
     event.preventDefault()
+
+    const objectToSend = {
+      id: imageDetail.id,
+      title: title,
+      description: description,
+      tags: tags
+    }
     // call server endpoint to update post
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    console.log("sent object:" + JSON.stringify(objectToSend));
+    
+    navigate(`/images/${imageDetail.id}`)
   }
 
   /*
