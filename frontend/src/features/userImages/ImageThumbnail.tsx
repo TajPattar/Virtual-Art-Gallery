@@ -36,7 +36,8 @@ export const ImageThumbnail = ({thumbnail, selecting, handleSelect}:{thumbnail:T
             <Card>
                 <div className='thumbnailDiv'>
                     <Card.Img src={`${thumbnail.imageUrl}`} alt={thumbnail.title} 
-                    style={{width:'10rem',height:'10rem',objectFit:'scale-down'}}/>
+                    style={{maxWidth:'10rem',maxHeight:'10rem',minHeight:'75%',minWidth:'75%'
+                    ,objectFit:'scale-down'}}/>
                     <div className={selected? 'selectedThumbnail':'hidden'}></div>
                     <div className='thumbnailTitle bg-body-secondary'>
                         <p className="text-center">{thumbnail.title}</p>

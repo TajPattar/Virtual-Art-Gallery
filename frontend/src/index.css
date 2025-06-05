@@ -200,3 +200,17 @@ html {
   z-index: 2000;
   /* padding: 0 0.5rem; */
 }
+
+/* So that opening a modal won't change page size */
+/* https://stackoverflow.com/questions/18549790/bootstrap-modal-has-a-flaw  */
+body.modal-open, 
+.modal-open .navbar-fixed-top, 
+.modal-open .navbar-fixed-bottom 
+{
+    margin-right: 0px;
+    padding-right: 0px;
+}
+.modal
+{
+    overflow-y: auto;
+}

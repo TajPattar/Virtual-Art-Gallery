@@ -5,6 +5,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { useState } from "react"
 import { selectCurrentUsername } from "../auth/authslice"
 import { ConfirmDelete } from "@/components/ConfirmDelete"
+import { BasicConfirm } from "@/components/BasicConfirm"
 import { ThumbnailList } from "./ThumbnailList"
 
 export const ImageList = ({isGalleryList, thumbnails}:{isGalleryList:boolean, thumbnails:Thumbnail[]}) => {
@@ -86,7 +87,14 @@ export const ImageList = ({isGalleryList, thumbnails}:{isGalleryList:boolean, th
                     <button onClick={cancelSelecting}>Cancel</button>
                     {!isGalleryList && 
                     <>
-                        <button onClick={handleNewGallery} disabled={selectedImages.length === 0}>Create New Gallery</button>
+                    <BasicConfirm 
+                        body={"Make a new gallery" + 
+                            (selectedImages.length > 0? (" with " + selectedImages.length + " images") 
+                            : "") + "?"}
+                        title={"Create New Gallery"}
+                        disabled={selectedImages.length === 0}
+                        handleConfirm={handleNewGallery}
+                    />
                     </>}
                     <ConfirmDelete numDeleting={selectedImages.length} handleDelete={handleDelete} />
                 </div>}
