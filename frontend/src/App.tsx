@@ -8,6 +8,8 @@ import './App.css'
 import { UserProfile } from './features/users/UserProfile'
 import { ImageUpload } from './features/userImages/ImageUpload'
 import 'bootstrap/dist/css/bootstrap.min.css';
+import Login from './features/auth/Login';
+import Register from './features/auth/Register';
 
 function HomePage() {
   return <h1>Temporary Home Page</h1>
@@ -23,6 +25,8 @@ function App() {
         </div>
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
             <Route path="/users/:userId/images" element={<AllImagesPage />} />
             <Route path="/users/:userId/galleries" element={<AllGalleriesPage />} />
             <Route path="/users/:userId/favorites" element={<AllFavouritesPage />} />
