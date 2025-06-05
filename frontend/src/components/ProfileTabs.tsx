@@ -1,11 +1,13 @@
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import Nav from 'react-bootstrap/Nav'
 import Navbar from 'react-bootstrap/Navbar'
 import Container from 'react-bootstrap/Container'
+import db from '@/api/mockdb2.json'
 
-export const ProfileTabs = ({userId}:{userId:string}) => {
+export const ProfileTabs = ({userId}:{userId:number}) => {
   const page = useLocation().pathname
   const userPage = `/users/${userId}`
+  const user = db.users.find(u => u.id === userId)
 
   function isActive(pageName:string){
     if (pageName === page) {
@@ -17,6 +19,11 @@ export const ProfileTabs = ({userId}:{userId:string}) => {
   // ref: https://react-bootstrap.netlify.app/docs/components/navbar/
   return (
     <>
+      <div className='jumbotron d-flex align-items-center'>
+        <img src={user?.image} className='profilePic'/>
+        &nbsp;
+        <h1 className=''>{user?.username}</h1>
+      </div>
       <Navbar className="bg-body-tertiary">
       <Container>
         {/* <Navbar.Brand href={userPage + "/images"}>Images</Navbar.Brand> */}

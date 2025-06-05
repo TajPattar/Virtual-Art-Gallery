@@ -62,7 +62,7 @@ export const ImageList = ({isGalleryList, thumbnails}:{isGalleryList:boolean, th
     // ref for selecting: https://codesandbox.io/p/sandbox/react-multiple-select-images-y9vzx1?file=%2Fsrc%2FApp.js%3A25%2C48-25%2C75
     return (
         <div className="container-fluid">
-            <ProfileTabs userId={userId}/>
+            <ProfileTabs userId={parseInt(userId)}/>
             <ThumbnailList thumbnails={thumbnails} selecting={selecting} handleSelect={handleSelect}/>
             {isProfileOwner &&
             <div className="fixed-bottom bg-body-tertiary">

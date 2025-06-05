@@ -184,3 +184,11 @@ nav a:hover {
 html {
   overflow-y: scroll;
 }
+
+.profilePic {
+  object-fit: cover;
+  border-radius: 50%;
+  height: 5rem;
+  width: 5rem;
+  padding: 0.5rem;
+}

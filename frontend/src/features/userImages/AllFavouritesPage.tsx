@@ -24,7 +24,7 @@ export const AllFavouritesPage = () => {
 
     return (
         <div className="container-fluid">
-            <ProfileTabs userId={userId}/>
+            <ProfileTabs userId={parseInt(userId)}/>
             <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={()=>{}}/>
         </div>
     )
