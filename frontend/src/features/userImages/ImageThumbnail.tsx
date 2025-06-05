@@ -33,17 +33,14 @@ export const ImageThumbnail = ({thumbnail, selecting, handleSelect}:{thumbnail:T
     // ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_css_image_overlay_icon
     return (
         <div onClick={handleImageClick}>
-            <Card>
-                <div className='thumbnailDiv'>
-                    <Card.Img src={`${thumbnail.imageUrl}`} alt={thumbnail.title} 
-                    style={{maxWidth:'10rem',maxHeight:'10rem',minHeight:'75%',minWidth:'75%'
-                    ,objectFit:'scale-down'}}/>
-                    <div className={selected? 'selectedThumbnail':'hidden'}></div>
-                    <div className='thumbnailTitle bg-body-secondary'>
-                        <p className="text-center">{thumbnail.title}</p>
-                    </div>
+            <div className="card thumbnailDiv border-0 p-0">
+                <img src={`${thumbnail.imageUrl}`} className="card-img" alt={thumbnail.title} 
+                style={{height:'18rem',objectFit:'cover'}}/>
+                <div className={selected? 'selectedThumbnail':'hidden'}></div>
+                <div className='thumbnailTitle bg-body-secondary'>
+                    <p className="text-center">{thumbnail.title}</p>
                 </div>
-            </Card>
+            </div>
         </div>
     )
 }

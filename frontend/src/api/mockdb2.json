@@ -3,7 +3,7 @@
       {
         "id": 1,
         "posterId": 1,
-        "imageUrl": "/mockImage.png",
+        "imageUrl": "/mockImage3.png",
         "title": "title",
         "description": "description",
         "tags": [
@@ -24,7 +24,7 @@
       {
         "id": 2,
         "posterId": 2,
-        "imageUrl": "/mockImage2.png",
+        "imageUrl": "/mockImage4.png",
         "title": "title2",
         "description": "description2",
         "tags": [

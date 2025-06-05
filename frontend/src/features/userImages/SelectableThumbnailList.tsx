@@ -62,11 +62,13 @@ export const SelectableThumbnailList = ({isGalleryList, thumbnails}:{isGalleryLi
 
     // ref for selecting: https://codesandbox.io/p/sandbox/react-multiple-select-images-y9vzx1?file=%2Fsrc%2FApp.js%3A25%2C48-25%2C75
     return (
-        <div className="container-fluid">
+        <>
+        <div className="container-fluid" style={{minHeight:'100vh'}}>
             <ProfileTabs userId={userId}/>
             <ThumbnailList thumbnails={thumbnails} selecting={selecting} handleSelect={handleSelect}/>
-            {isProfileOwner &&
-            <div className="fixed-bottom bg-body-tertiary">
+        </div>
+                    {isProfileOwner &&
+            <div className="sticky-bottom bg-body-tertiary">
                 {!selecting && 
                 <div className="d-flex justify-content-between">
                     {!isGalleryList && 
@@ -105,6 +107,6 @@ export const SelectableThumbnailList = ({isGalleryList, thumbnails}:{isGalleryLi
                 </div>}
             </div>
             }
-        </div>
+            </>
     )
 }

@@ -127,7 +127,7 @@ nav a:hover {
 
 .thumbnailTitle {
   opacity: 0;
-  z-index: 100;
+  z-index: 1;
   position: absolute;
   width: 100%;
   bottom: 0;
@@ -136,6 +136,7 @@ nav a:hover {
 
 .thumbnailDiv {
   max-height: 200;
+  padding: 0;
 }
 
 .thumbnailDiv:hover .thumbnailTitle {
@@ -155,14 +156,14 @@ nav a:hover {
   width: 100%;
   opacity: 0.5;
   background-color: rgb(31, 88, 211);
-  z-index: 1000;
+  z-index: 2;
   color:blue;
 }
 
 /* like not working */
 .thumbnailLike::before {
   opacity: 100;
-  z-index: 100;
+  z-index: 2;
   position: absolute;
   bottom: 0;
   right: 0;
@@ -196,7 +197,7 @@ html {
   position: sticky;
   top: 0;
   /* left: 0; */
-  /* z-index: 2000; */
+  z-index: 3;
 }
 
 /* So that opening a modal won't change page size */

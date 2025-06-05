@@ -5,14 +5,14 @@ export const ThumbnailList = ({thumbnails, selecting, handleSelect}:
 
     const renderedImages = thumbnails.map(thumbnail => {
         return (
-            <div className="col-md-3" key={thumbnail.id}>
+            <div className="col-md-3 gx-3" key={thumbnail.id}>
                 <ImageThumbnail thumbnail={thumbnail} selecting={selecting} handleSelect={() => handleSelect(thumbnail)}/>
             </div>
         )
     })
 
     return (
-        <div className="row">
+        <div className="row gy-3">
             {renderedImages}
         </div>
     )
