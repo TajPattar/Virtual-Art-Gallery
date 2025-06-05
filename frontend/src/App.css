@@ -43,13 +43,7 @@
   color: #888;
 }
 
-.profileTabs {
-  position: fixed;
-  top: 0;
-  left: 0;
-}
-
-.profile-pic {
+.profile-pic-large {
     width: 150px;
     height: 150px;
     object-fit: cover;
@@ -59,4 +53,8 @@
     top: 0;
     right: 12px;
     position: absolute;
+}
+
+.body-text {
+  text-align:left;
 }

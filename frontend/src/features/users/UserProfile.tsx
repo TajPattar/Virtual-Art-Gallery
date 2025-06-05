@@ -68,12 +68,12 @@ export const UserProfile = () => {
     };
 
     return (
-        <div>
+        <div className="container-fluid">
             <ProfileTabs userId={userId} />
             <div className="" style={{ padding:'2rem' }} >
                 <div className="row">
                     <div className="col-3">
-                        <img src={previewImage || profileImage} className="rounded-circle profile-pic"/>
+                        <img src={previewImage || profileImage} className="rounded-circle profile-pic-large"/>
                         <div>
                             {isProfileOwner && (
                                 <div className="mt-2">
@@ -93,9 +93,9 @@ export const UserProfile = () => {
                     </div>
 
                     <div className="col">
-                        <h2>{user.username}</h2>
+                        <h2 style={{textAlign:'left'}}>{user.username}</h2>
                         {!editProfile ? (
-                            <p>{Bio}</p>
+                            <p className='body-text'>{Bio}</p>
                         ) : (
                             <div>
                                 <textarea value={previewBio} onChange={handleBioChange} className="form-control" rows={8} />

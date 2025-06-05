@@ -20,7 +20,7 @@ export const ProfileTabs = ({userId}:{userId:string}) => {
   return (
     <>
       <div className='jumbotron d-flex align-items-center'>
-        <img src={user?.image} className='profilePic'/>
+        <img src={user?.image} className='rounded-circle profile-pic-small'/>
         &nbsp;
         <h1 className=''>{user?.username}</h1>
       </div>
