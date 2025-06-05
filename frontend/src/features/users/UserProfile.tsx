@@ -70,7 +70,7 @@ export const UserProfile = () => {
     return (
         <div>
             <ProfileTabs userId={userId} />
-            <div className="fixed-top" style={{ top: '80px' }} >
+            <div className="" style={{ padding:'2rem' }} >
                 <div className="row">
                     <div className="col-3">
                         <img src={previewImage || profileImage} className="rounded-circle profile-pic"/>
@@ -83,6 +83,7 @@ export const UserProfile = () => {
                                         <div>
                                             <input type="file" onChange={handleImageChange} accept="image/*" className="form-control" />
                                             <button className="btn btn-success mt-2" onClick={handleSaveChanges}> Save Changes </button>
+                                            &nbsp;
                                             <button className="btn btn-secondary mt-2 ml-2" onClick={() => handleCancelChanges()}> Cancel </button>
                                         </div>
                                     )}

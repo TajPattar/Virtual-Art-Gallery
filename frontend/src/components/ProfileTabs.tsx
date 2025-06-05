@@ -4,10 +4,10 @@ import Navbar from 'react-bootstrap/Navbar'
 import Container from 'react-bootstrap/Container'
 import db from '@/api/mockdb2.json'
 
-export const ProfileTabs = ({userId}:{userId:number}) => {
+export const ProfileTabs = ({userId}:{userId:string}) => {
   const page = useLocation().pathname
   const userPage = `/users/${userId}`
-  const user = db.users.find(u => u.id === userId)
+  const user = db.users.find(u => u.id === parseInt(userId))
 
   function isActive(pageName:string){
     if (pageName === page) {

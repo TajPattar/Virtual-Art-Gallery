@@ -63,7 +63,7 @@ export const SelectableThumbnailList = ({isGalleryList, thumbnails}:{isGalleryLi
     // ref for selecting: https://codesandbox.io/p/sandbox/react-multiple-select-images-y9vzx1?file=%2Fsrc%2FApp.js%3A25%2C48-25%2C75
     return (
         <div className="container-fluid">
-            <ProfileTabs userId={parseInt(userId)}/>
+            <ProfileTabs userId={userId}/>
             <ThumbnailList thumbnails={thumbnails} selecting={selecting} handleSelect={handleSelect}/>
             {isProfileOwner &&
             <div className="fixed-bottom bg-body-tertiary">
