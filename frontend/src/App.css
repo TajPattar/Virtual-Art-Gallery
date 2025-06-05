@@ -40,3 +40,22 @@
 .read-the-docs {
   color: #888;
 }
+
+.zoomable {
+  /* touch-action: none;
+  overflow: visible; */
+  position: absolute;
+}
+
+.outer-border {
+  border: 1 px solid black;
+  margin: 20px;
+  display: flex;
+  position: relative;
+}
+
+.zoom-buttons {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
