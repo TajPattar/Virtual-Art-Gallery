@@ -1,13 +1,14 @@
-import { useAppSelector } from '@/app/hooks'
+import { useAppSelector, useAppDispatch } from '@/app/hooks'
 import { ProfileTabs } from "@/components/ProfileTabs"
 import { useParams } from 'react-router-dom'
 import { selectCurrentUsername } from "../auth/authslice"
-import { selectUserById } from './usersslice'
+import { selectUserById, updateUserProfile } from './usersslice'
 import { useState } from "react"
 
 export const UserProfile = () => {
     const [editProfile, setEditProfile] = useState(false);
     const { userId } = useParams()
+    const dispatch = useAppDispatch()
     const currentUser = useAppSelector(selectCurrentUsername)
     const isProfileOwner = currentUser === userId
 
@@ -47,8 +48,15 @@ export const UserProfile = () => {
     const handleSaveChanges = () => {
         setEditProfile(false);
         if (previewImage) setProfileImage(previewImage);
-        setBio(previewBio);
+        
+        dispatch(updateUserProfile({
+            userId: Number(userId),
+            bio: previewBio,
+            image: previewImage || profileImage,
+        }));
+
         setPreviewImage(null);
+        setBio(previewBio);
         
         // TODO: save changes on backend
     };
@@ -65,7 +73,7 @@ export const UserProfile = () => {
             <div className="fixed-top" style={{ top: '80px' }} >
                 <div className="row">
                     <div className="col-3">
-                        <img src={previewImage || profileImage} className="rounded-circle" style={{ width: '150px', height: '150px' }} />
+                        <img src={previewImage || profileImage} className="rounded-circle profile-pic"/>
                         <div>
                             {isProfileOwner && (
                                 <div className="mt-2">

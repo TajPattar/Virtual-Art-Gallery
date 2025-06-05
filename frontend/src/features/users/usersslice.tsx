@@ -23,15 +23,24 @@ const initialState: User[] = db.users
 // because Immer makes it so it's acutally immutable
 // don't do this outside!
 const usersSlice = createSlice({
-  name: 'user',
+  name: 'users',
   initialState,
   reducers: {
     // TODO:
+
+    updateUserProfile: (state, action: PayloadAction<{ userId: number; bio?: string; image?: string }>) => {
+      const { userId, bio, image } = action.payload
+      const user = state.find(user => user.id === userId)
+      if (user) {
+        if (bio) user.bio = bio
+        if (image) user.image = image
+      }
+    },
   },
 });
 
 // export the auto-generated action creator with the same name
-export const { } = usersSlice.actions
+export const { updateUserProfile } = usersSlice.actions
 
 // export the reducer function for posts we just made
 export default usersSlice.reducer

@@ -1,6 +1,20 @@
 import React, { useState } from 'react';
+import { selectCurrentUsername } from "../auth/authslice"
+import { useNavigate } from 'react-router-dom';
+import { useAppDispatch, useAppSelector } from '@/app/hooks'
 
 export const ImageUpload = () => {
+
+    // TODO: check if user is logged in and redirect otherwise? or prevent uploading if not logged in
+    const currentUser = useAppSelector(selectCurrentUsername)
+    // const navigate = useNavigate();
+    // if (!currentUser) {
+    //     navigate('/login');
+    // }
+
+    const dispatch = useAppDispatch()
+
+    // image data that will be uploaded to the database
     type ImageInfo = {
         imagePreview: string;
         title: string;
@@ -16,7 +30,7 @@ export const ImageUpload = () => {
     const [title, setTitle] = useState("")
     const [description, setDescription] = useState("")
     const [tags, setTags] = useState<string[]>([])
-    const [newTags, setNewTags] = useState('');
+    const [additionalTags, setAdditionalTags] = useState('');
 
     // Handle image previews when user uploads the files
     const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -45,9 +59,21 @@ export const ImageUpload = () => {
         });
     };
 
-    // TODO: Handle saving images to backend
     const handleImageSaving = () => {
-        // TODO:
+        imageInfos.forEach((info, index) => {
+            const newImage = {
+                // TODO: assign new id to new image
+                // id: Date.now(),
+                posterId: currentUser,
+                imageUrl: info.imagePreview,
+                description: info.description,
+                title: info.title,
+                tags: info.tags,
+                comments: [],
+            }
+            // TODO: add function to save new images
+            // dispatch(saveImage(newImage))
+        })
     };
 
     // Handle clicking an image to view it in the modal to make changes
@@ -57,7 +83,7 @@ export const ImageUpload = () => {
         setTitle(currentImage.title);
         setDescription(currentImage.description)
         setTags(currentImage.tags);
-        setNewTags("");
+        setAdditionalTags("");
         setEditing(true);
     };
 
@@ -69,14 +95,15 @@ export const ImageUpload = () => {
     // Handle saving local changes of title, description, and tags
     const handleSaveChanges = () => {
         if (selectedImageIndex !== null) {
-            const newTagArray = newTags.split(',')
+            const additionalTagsArray = additionalTags.split(',')
                 .map(tag => tag.trim());
+
             setImageInfos(prevImageInfos =>
                 prevImageInfos.map((imageInfo, index) =>
                     index === selectedImageIndex
                         ? {
                             ...imageInfo, title, description,
-                            tags: Array.from(new Set([...imageInfo.tags, ...newTagArray]))
+                            tags: Array.from(new Set([...imageInfo.tags, ...additionalTagsArray]))
                         }
                         : imageInfo
                 )
@@ -95,17 +122,27 @@ export const ImageUpload = () => {
 
                 {imageInfos.length > 0 && (
                     <div className="">
-                        <h4>Preview</h4>
                         <div className="row">
                             {imageInfos.map((info, index) => (
                                 <div key={index} className="col-xs-12 col-sm-6 col-md-4 col-lg-3 mb-4 position-relative">
-                                    <img src={info.imagePreview} alt={`Preview ${index}`} className="img-fluid"
-                                        style={{ width: '100%', height: 'auto' }} onClick={() => handleImageClick(index)}
-                                    />
-                                    <button className="btn btn-sm btn-danger position-absolute"
-                                        style={{ top: 0, right: 12, borderRadius: '50%' }} onClick={() => handleImageDeletion(index)} >
-                                        ×
-                                    </button>
+
+                                    <div className="border">
+                                        <h5>{info.title}</h5>
+                                    </div>
+                                    <div className="border">
+                                        <img src={info.imagePreview} alt={`Preview ${index}`} className="img-fluid"
+                                            onClick={() => handleImageClick(index)}
+                                        />
+                                        <button className="btn btn-sm btn-danger delete-button"
+                                            onClick={() => handleImageDeletion(index)} >
+                                            ×
+                                        </button>
+                                    </div>
+                                    {info.description && (
+                                        <div className="border">
+                                            <p className="card-text text-truncate">{info.description}</p>
+                                        </div>
+                                    )}
                                 </div>
                             ))}
                         </div>
@@ -121,6 +158,9 @@ export const ImageUpload = () => {
 
             {/* Modal for image info editing */}
             {editing && selectedImageIndex !== null && (
+                
+                <>
+                <div className="modal-backdrop fade show"></div>
                 <div className="modal" style={{ display: 'block' }} onClick={() => setEditing(false)}>
                     <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-content">
@@ -150,12 +190,12 @@ export const ImageUpload = () => {
                                         <label htmlFor="tags" className="col-sm-2 col-form-label">Tags: </label>
                                         <div className="col-sm-10">
                                             <input id="tags" type="text" className="form-control" placeholder="Enter tags (comma separated)"
-                                                value={newTags} onChange={e => setNewTags(e.target.value)} />
+                                                value={additionalTags} onChange={e => setAdditionalTags(e.target.value)} />
                                             {tags.length > 0 && (
                                                 <ul className="column">
-                                                    {tags.map((badge, index) => (
+                                                    {tags.map((tag, index) => (
                                                         <li className="d-inline-block me-1">
-                                                            <span className="badge bg-dark"> {badge}
+                                                            <span className="badge bg-dark"> {tag}
                                                                 <button className="btn-close btn-close-white ms-2" onClick={() => handleRemoveTag(index)} />
                                                             </span>
                                                         </li>
@@ -171,12 +211,12 @@ export const ImageUpload = () => {
                                     className="btn btn-secondary" onClick={() => setEditing(false)}> Close
                                 </button>
                                 <button
-                                    className="btn btn-primary" onClick={handleSaveChanges} > Save Changes
+                                    className="btn btn-primary" onClick={handleSaveChanges}> Save Changes
                                 </button>
                             </div>
                         </div>
                     </div>
-                </div>
+                </div></>
             )}
         </div>
     );
