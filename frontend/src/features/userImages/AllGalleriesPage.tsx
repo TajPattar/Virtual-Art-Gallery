@@ -1,5 +1,5 @@
 import { type Thumbnail } from "./ImageThumbnail"
-import { ImageList } from "./ImageList"
+import { SelectableThumbnailList } from "./SelectableThumbnailList"
 import db from '@/api/mockdb2.json'
 
 export const AllGalleriesPage = () => {
@@ -12,7 +12,7 @@ export const AllGalleriesPage = () => {
 
     return (
         <div>
-            <ImageList isGalleryList={true} thumbnails={thumbnails} />
+            <SelectableThumbnailList isGalleryList={true} thumbnails={thumbnails} />
         </div>
     )
 }

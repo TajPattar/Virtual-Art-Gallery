@@ -1,7 +1,7 @@
 import { type Thumbnail } from "./ImageThumbnail"
 import { useAppSelector } from '@/app/hooks'
 import { selectAllImages } from "./imagesslice"
-import { ImageList } from "./ImageList"
+import { SelectableThumbnailList } from "./SelectableThumbnailList"
 
 export const AllImagesPage = () => {
     // replace with select images of currently viewing user
@@ -13,7 +13,7 @@ export const AllImagesPage = () => {
 
     return (
         <div>
-            <ImageList isGalleryList={false} thumbnails={thumbnails} />
+            <SelectableThumbnailList isGalleryList={false} thumbnails={thumbnails} />
         </div>
     )
 }
