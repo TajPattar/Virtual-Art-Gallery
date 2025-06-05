@@ -1,11 +1,13 @@
 import { FC, JSX, useState } from "react";
+import { images } from "./api/mockdb.json";
+import GalleryMap from "./components/GalleryMap";
 
 const PersonalGallery: FC = (): JSX.Element => {
-  const [images, setImages] = useState([]);
+  // const [images, setImages] = useState([]);
 
   return (
     <>
-      <div></div>
+      <GalleryMap images={images} />
     </>
   );
 };

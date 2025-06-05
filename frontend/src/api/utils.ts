@@ -18,3 +18,7 @@ export interface User {
   username: string;
   image: string;
 };
+
+export interface Images {
+  images: Image[];
+}
