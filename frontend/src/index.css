@@ -121,27 +121,26 @@ nav a:hover {
 /* --- Thumbnail Selection --- */
 /* https://www.w3schools.com/howto/tryit.asp?filename=tryhow_css_image_overlay_icon */
 
-.container {
-  position: relative;
-  width: 100%;
-  max-width: 400px;
+.hidden {
+  display:none;
 }
 
-.selectingThumbnail {
+.thumbnailTitle {
+  opacity: 0;
+  z-index: 100;
   position: absolute;
-  top: 0;
+  width: 100%;
   bottom: 0;
   left: 0;
-  right: 0;
-  height: 100%;
-  width: 100%;
-  opacity: 0;
-  transition: .3s ease;
-  background-color: blue;
 }
 
-.container:hover .selectingThumbnail {
-  opacity: 0.5;
+.thumbnailDiv {
+  max-height: 200;
+}
+
+.thumbnailDiv:hover .thumbnailTitle {
+  opacity:1;
+  transition: .3s ease;
 }
 
 /* https://stackoverflow.com/questions/36851055/adding-an-outlined-heart-icon-to-symbolize-a-favorite-over-an-image-that-gets */
@@ -155,9 +154,25 @@ nav a:hover {
   height: 100%;
   width: 100%;
   opacity: 0.5;
-  transition: .3s ease;
-  background-color: blue;
+  background-color: rgb(31, 88, 211);
   z-index: 1000;
+  color:blue;
+}
+
+/* like not working */
+.thumbnailLike::before {
+  opacity: 100;
+  z-index: 100;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  padding: 0.5em 0.5em;
+  content:"<3";
+  color: red;
+}
+
+.thumbnailLike:hover {
+  color: pink;
 }
 
 .errMsg {

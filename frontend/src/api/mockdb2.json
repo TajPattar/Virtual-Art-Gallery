@@ -24,7 +24,7 @@
       {
         "id": 2,
         "posterId": 2,
-        "imageUrl": "/mockImage.png",
+        "imageUrl": "/mockImage2.png",
         "title": "title2",
         "description": "description2",
         "tags": [
@@ -40,7 +40,7 @@
       {
         "id": 3,
         "posterId": 2,
-        "imageUrl": "/mockImage.png",
+        "imageUrl": "/mockImage2.png",
         "title": "title3",
         "description": "description2",
         "tags": [
@@ -56,7 +56,7 @@
       {
         "id": 4,
         "posterId": 2,
-        "imageUrl": "/mockImage.png",
+        "imageUrl": "/mockImage2.png",
         "title": "title4",
         "description": "description2",
         "tags": [

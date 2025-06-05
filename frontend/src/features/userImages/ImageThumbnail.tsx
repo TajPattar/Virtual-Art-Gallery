@@ -1,5 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useState, useEffect } from "react"
+import Button from 'react-bootstrap/Button';
+import Card from 'react-bootstrap/Card';
 
 export interface Thumbnail {
     title: string
@@ -30,16 +32,17 @@ export const ImageThumbnail = ({thumbnail, selecting, handleSelect}:{thumbnail:T
     // ref: https://www.w3schools.com/bootstrap/tryit.asp?filename=trybs_img_thumbnail2&stacked=h 
     // ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_css_image_overlay_icon
     return (
-        <div>
-            <div className="thumbnail" onClick={handleImageClick}>
-                <div className='container'>
-                    <img src={`${thumbnail.imageUrl}`} alt={thumbnail.title} className="img-thumbnail" />
-                    <div className={selected? 'selectedThumbnail':''}></div>
+        <div onClick={handleImageClick}>
+            <Card>
+                <div className='thumbnailDiv'>
+                    <Card.Img src={`${thumbnail.imageUrl}`} alt={thumbnail.title} 
+                    style={{width:'10rem',height:'10rem',objectFit:'scale-down'}}/>
+                    <div className={selected? 'selectedThumbnail':'hidden'}></div>
+                    <div className='thumbnailTitle bg-body-secondary'>
+                        <p className="text-center">{thumbnail.title}</p>
+                    </div>
                 </div>
-                <div className="caption">
-                    <p>{thumbnail.title}</p>
-                </div>
-            </div>
+            </Card>
         </div>
     )
 }

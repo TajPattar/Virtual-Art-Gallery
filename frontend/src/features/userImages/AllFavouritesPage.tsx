@@ -2,9 +2,7 @@ import { type Thumbnail } from "./ImageThumbnail"
 import { useAppSelector } from '@/app/hooks'
 import { selectAllImages } from "./imagesslice"
 import { ProfileTabs } from "@/components/ProfileTabs"
-import { useParams, useNavigate } from 'react-router-dom'
-import { useState } from "react"
-import { selectCurrentUsername } from "../auth/authslice"
+import { useParams } from 'react-router-dom'
 import { ThumbnailList } from "./ThumbnailList"
 
 export const AllFavouritesPage = () => {
