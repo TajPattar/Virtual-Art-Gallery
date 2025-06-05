@@ -1,0 +1,104 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+
+interface GalleryData {
+    title: string;
+    description: string;
+    likes: number;
+    comments: Array<{
+        user: string;
+        text: string;
+    }>;
+}
+
+// This is pretty much same as IndivudalGalleryPageUserLoggedIn but only 1 button
+
+const IndivdualGalleryPageUserLoggedOut: React.FC = () => {
+    const navigate = useNavigate();
+    const [gallery, setGallery] = React.useState<GalleryData>({
+        title: "Gallery Title",
+        description: "Description will go here",
+        likes: 1000000000000000,
+        comments: [
+            { user: "Example user 1", text: "comment will go here" },
+            { user: "2nd Example user", text: "for now just did 2 users for example" }
+        ]
+    });
+
+    return (
+        <div className="d-flex flex-column vh-100 w-100 p-4" style={{ boxSizing: 'border-box' }}>
+            <div className="row" style={{ flex: '1 1 auto', marginBottom: '1rem' }}>
+                {/* Upper Left - Thumbnail */}
+                <div className="col-md-8 d-flex justify-content-center align-items-start">
+                    <div className="border border-dark p-5 w-100 h-100 text-center" style={{ display: 'flex', flexDirection: 'column' }}>
+                        <img
+                            src="UBCLOGO.jpg"
+                            alt="Gallery Thumbnail"
+                            className="img-fluid"
+                            style={{
+                                maxHeight: '80vh',
+                                width: 'auto',
+                                objectFit: 'cover',
+                                borderRadius: '8px',
+                                flex: '1 1 auto'
+                            }}
+                        />
+                    </div>
+                </div>
+
+                {/* Right - User Info */}
+                <div className="col-md-4 d-flex flex-column justify-content-start pt-4">
+                    <div className="d-flex align-items-center mb-3">
+                        <img
+                            src="UBCLOGO.jpg"
+                            className="rounded-circle"
+                            style={{ width: "150px" }} //we can use other style avtars too https://mdbootstrap.com/docs/standard/extended/avatar/
+                            alt="Avatar"
+                        />
+                        <h5 className="m-0 ms-3">Username</h5>
+                    </div>
+                    <h2 className="mb-3">{gallery.title}</h2>
+                    <p className="text-secondary mb-4">
+                        {gallery.description}
+                    </p>
+
+                    {/* Likes and Comments Section */}
+                    <div className="border-top pt-3 mb-4">
+                        <div className="d-flex align-items-center mb-3">
+                            <span className="me-2">❤️</span>
+                            <span className="fw-bold">{gallery.likes} Likes</span>
+                        </div>
+
+                        <div className="mb-3">
+                            <h5>Comments</h5>
+                            {gallery.comments.map((comment, index) => (
+                                <div key={index} className="border rounded p-2 mb-2">
+                                    <div className="d-flex align-items-center mb-1">
+                                        <img
+                                            src="UBCLOGO.jpg"
+                                            className="rounded-circle me-2"
+                                            style={{ width: "30px" }}
+                                            alt="Commenter"
+                                        />
+                                        <span className="fw-bold">{comment.user}</span>
+                                    </div>
+                                    <p className="mb-0">{comment.text}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div className="row mt-4">
+                <div className="col d-flex justify-content-around">
+                    <button className="btn btn-primary btn-lg" onClick={() => navigate('/enter-gallery')}>Enter Gallery</button>
+
+
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default IndivdualGalleryPageUserLoggedOut;

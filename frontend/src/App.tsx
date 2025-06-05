@@ -1,22 +1,19 @@
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom'
-import './App.css'
-import { ImageList } from './features/userImages/ImageList'
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import 'bootstrap/dist/css/bootstrap.min.css';
+import IndivdualGalleryPageUserLoggedIn from "./pages/IndivdualGalleryPageUserLoggedIn";
+import IndivdualGalleryPageUserLoggedOut from "./pages/IndivdualGalleryPageUserLoggedOut";
+import EditGalleryDetailsPage from "./pages/EditGalleryDetailsPage";
 
 function App() {
-
   return (
-    <>
-    <Router>
-      <Routes>
-        <Route path="/" element={<ImageList />} />
-        <Route path="/users/:userId/images" element={<ImageList />} />
-        <Route path="/users/:userId/galleries" element={<ImageList />} />
-        <Route path="/users/:userId/favorites" element={<ImageList />} />
-      </Routes>
-    </Router>
-    </>
-  )
+      <BrowserRouter>
+        <Routes>
+          <Route path="/IndivdualGalleryPageUserLoggedOut" element={<IndivdualGalleryPageUserLoggedOut />} />
+          <Route path="/IndivdualGalleryPageUserLoggedIn" element={<IndivdualGalleryPageUserLoggedIn />} />
+          <Route path="/EditGalleryDetailsPage" element={<EditGalleryDetailsPage />} />
+        </Routes>
+      </BrowserRouter>
+  );
 }
 
-export default App
+export default App;
