@@ -125,24 +125,18 @@ export const ImageUpload = () => {
                         <div className="row">
                             {imageInfos.map((info, index) => (
                                 <div key={index} className="col-xs-12 col-sm-6 col-md-4 col-lg-3 mb-4 position-relative">
-
-                                    <div className="border">
-                                        <h5>{info.title}</h5>
-                                    </div>
-                                    <div className="border">
-                                        <img src={info.imagePreview} alt={`Preview ${index}`} className="img-fluid"
-                                            onClick={() => handleImageClick(index)}
-                                        />
+                                        <div className="card thumbnailDiv p-0">
+                                                <h5 className="card-title">{info.title}</h5>
+                                            <img src={info.imagePreview}className="card-img" alt={`Preview ${index}`}
+                                            style={{height:'18rem',objectFit:'cover'}} onClick={() => handleImageClick(index)}/>
+                                            {info.description && (
+                                                <p className="card-text text-truncate">{info.description}</p>
+                                            )}
+                                        </div>
                                         <button className="btn btn-sm btn-danger delete-button"
                                             onClick={() => handleImageDeletion(index)} >
                                             ×
                                         </button>
-                                    </div>
-                                    {info.description && (
-                                        <div className="border">
-                                            <p className="card-text text-truncate">{info.description}</p>
-                                        </div>
-                                    )}
                                 </div>
                             ))}
                         </div>
