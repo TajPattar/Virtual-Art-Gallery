@@ -205,10 +205,13 @@ html {
 /* https://stackoverflow.com/questions/18549790/bootstrap-modal-has-a-flaw  */
 body.modal-open, 
 .modal-open .navbar-fixed-top, 
-.modal-open .navbar-fixed-bottom 
+.modal-open .fixed-bottom 
 {
     margin-right: 0px;
-    padding-right: 0px;
+    padding-right: 0px !important;
+}
+.modal-open {
+  padding-right: 0px !important;
 }
 .modal
 {

@@ -78,7 +78,12 @@ export const ImageList = ({isGalleryList, thumbnails}:{isGalleryList:boolean, th
                     {isGalleryList && 
                     <>
                         <button onClick={() => setSelecting(true)}>Select Galleries</button>
-                        <button onClick={handleNewGallery}>New Gallery</button>
+                                            <BasicConfirm 
+                        body={"Make a new empty gallery?"}
+                        title={"Create New Gallery"}
+                        disabled={false}
+                        handleConfirm={handleNewGallery}
+                    />
                     </>
                     }
                 </div>}
