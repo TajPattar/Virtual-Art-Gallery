@@ -1,51 +1,11 @@
-import { useParams, useNavigate } from "react-router-dom"
-import { getImageDetailById } from "./api/api"
-import { useEffect, useState } from "react"
-import { ImageDetail } from "./ImageEditPage.js";
+import { useParams, useNavigate, Link } from "react-router-dom"
+import { useState } from "react"
+import { selectCurrentUsername } from "./features/auth/authslice";
+import { useAppDispatch, useAppSelector } from "./app/hooks";
+import { addCommentToImage, selectImageById, toggleLike } from "./features/userImages/imagesslice";
 
 /*
-TODO: use global state - redux/context
-3 cases:
-logged in and OP (original poster) -> show edit and delete buttons
-logged in and not OP -> show like button (fav button -> bookmarking?)
-not logged in -> do not show like, edit, delete buttons, comment textbox
-
-logged in -> show comment textbox
-*/
-const isLoggedIn = true;
-
-function ImageDetailPage() {
-  const [imageDetail, setImageDetail] = useState<ImageDetail | null>(null)
-
-  const [comment, setComment] = useState("")
-  const { imageId } = useParams()
-  const navigate = useNavigate()
-
-  // TODO: duplicate code from ImageEditPage, refactor to custom hook
-  useEffect(() => {
-    const fetchData = async () => {
-      if (!imageId) return
-
-      const data = await getImageDetailById(parseInt(imageId))
-      if (data) {
-        setImageDetail(data)
-      } else {
-        setImageDetail(null)
-        console.error(`server returned no image by given id ${imageId}`)
-      }
-    }
-
-    fetchData().catch(console.error)
-  }, [])
-
-  if (!imageDetail) return (
-    <div>
-      "loading..."
-    </div>
-  )
-
-  /*
-  Individual image page
+Individual image page
   Same image details component as in the gallery?
   Button for going back to all images
   Button for deleting image
@@ -53,60 +13,100 @@ function ImageDetailPage() {
   Button for editing image -> redirects to edit image page
   Option for liking/commenting image
   Display likes and comments of image
-  */
+*/
 
-  const handleLikeClicked = () => {
-    // need to check if user has liked it, if liked then decrease
-    // if not liked increase by 1
+function ImagePage() {
+  const [comment, setComment] = useState("")
+  const { imageId } = useParams()
+  const currentUser = useAppSelector(selectCurrentUsername)
+  const image = useAppSelector(state => imageId ? selectImageById(state, parseInt(imageId)) : undefined)
+  const dispatch = useAppDispatch()
+
+  if (!image) return <p>Loading...</p>
+  if (!imageId) return <p>Image id does not exist.</p>
+
+  const isAuthenticated = currentUser !== null
+  const isImageOwner = currentUser === image.posterId.toString() // posterId is number, currentUser is string? -> username?
+
+  const handleLike = () => {
+    if (!isAuthenticated) return
+
+    dispatch(toggleLike({ imageId: parseInt(imageId), userId: parseInt(currentUser) }))
   }
 
-  const handleCommentClicked = async () => {
+  const handleComment = () => {
+    if (!isAuthenticated || comment === "") return
+
     // call server endpoint to submit a comment
-    const res = await new Promise(resolve => setTimeout(resolve, 1000));
-    // on success response, update the comment locally via setImageDetails
+    // on success response, update the comment locally
     setComment("")
+    const payload = {
+      imageId: parseInt(imageId),
+      comment: { userId: parseInt(currentUser), comment: comment }
+    }
+    // get error? or only for server request?
+    dispatch(addCommentToImage(payload))
+  }
+
+  const handleDelete = () => {
+    console.log("opening delete popup");
   }
 
   return (
     <div>
       <div>
-        <img src={imageDetail.imageUrl} />
+        <button>Go Back to All Images</button>
+        <img src={image.imageUrl} />
+        <div>
+          {/* TODO: delete button show popup for confirmation */}
+          {isAuthenticated && isImageOwner &&
+            <>
+              <button onClick={() => handleDelete()}>Delete Image</button>
+              <Link to={`/images/${imageId}/edit`}>
+                <button>Edit image</button>
+              </Link>
+            </>
+          }
+        </div>
+        {/* TODO: replace with user photo and username */}
         Username
         <div>
-          Likes: 0
-          <button onClick={handleLikeClicked}>Like</button>
+          Likes: {image.userLikes.length}
+          {isAuthenticated && !isImageOwner &&
+            <button onClick={handleLike}>Like</button>
+          }
         </div>
-        <h3>{imageDetail.title}</h3>
-        <p>{imageDetail.description}</p>
+        <h3>{image.title}</h3>
+        <p>{image.description}</p>
         Tags:
-        {imageDetail.tags.map(tag => (
+        {image.tags.map(tag => (
           <div key={tag}>{tag}</div>
         ))}
         <div>
           Comments:
-          {imageDetail.comments.map(commentObj => (
-            <div key={commentObj.userId}>
-              {/* to be replaced by a search in the db for username */}
+          {isAuthenticated ?
+            <>
+              <textarea
+                placeholder="Add comment..."
+                value={comment}
+                onChange={e => setComment(e.target.value)}
+              />
+              <button onClick={handleComment}>Comment</button>
+            </>
+            :
+            <p>Please login to comment.</p>
+          }
+          {image.comments.map((commentObj, index) => (
+            <div key={index}>
+              {/* TODO: replace with user photo and username */}
               <p>{commentObj.userId}</p>
               <p>{commentObj.comment}</p>
             </div>
           ))}
-          <textarea
-            placeholder="Add comment..."
-            value={comment}
-            onChange={e => setComment(e.target.value)}
-          />
-          <button onClick={handleCommentClicked}>Comment</button>
         </div>
-      </div>
-      <div>
-        <button>Go back to all images</button>
-        {/* TODO: delete button show popup for confirmation */}
-        <button>Delete image</button>
-        <button onClick={() => navigate(`/images/${imageId}/edit`)}>Edit image</button>
       </div>
     </div>
   )
 }
 
-export default ImageDetailPage
+export default ImagePage

@@ -19,7 +19,8 @@
           "userId": 2,
           "comment": "comment2"
         }
-      ]
+      ],
+      "userLikes": []
     },
     {
       "id": 2,
@@ -35,7 +36,8 @@
           "userId": 1,
           "comment": "comment1"
         }
-      ]
+      ],
+      "userLikes": []
     }
   ],
   "users": [

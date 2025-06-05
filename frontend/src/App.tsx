@@ -7,7 +7,7 @@ import {
 } from "react-router-dom";
 import Home from './Home';
 import ImageEditPage from './ImageEditPage';
-import ImageDetailPage from './ImagePage';
+import ImagePage from './ImagePage';
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 function App() {
@@ -21,7 +21,7 @@ function App() {
 
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/images/:imageId" element={<ImageDetailPage />} />
+        <Route path="/images/:imageId" element={<ImagePage />} />
         <Route path="/images/:imageId/edit" element={<ImageEditPage />} />
       </Routes>
     </Router>
