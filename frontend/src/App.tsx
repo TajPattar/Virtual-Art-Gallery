@@ -9,6 +9,7 @@ import Home from './Home';
 import ImageEditPage from './ImageEditPage';
 import ImagePage from './ImagePage';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import './tailwind.css'
 
 function App() {
   return (

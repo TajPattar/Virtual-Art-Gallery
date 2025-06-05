@@ -1,8 +1,9 @@
-import { useParams, useNavigate, Link } from "react-router-dom"
-import { useState } from "react"
+import { useParams, Link } from "react-router-dom"
 import { selectCurrentUsername } from "./features/auth/authslice";
 import { useAppDispatch, useAppSelector } from "./app/hooks";
-import { addCommentToImage, selectImageById, toggleLike } from "./features/userImages/imagesslice";
+import { selectImageById, toggleLike } from "./features/userImages/imagesslice";
+import { Container, Row, Button, Card } from "react-bootstrap";
+import CommentsList from "./components/CommentsList";
 
 /*
 Individual image page
@@ -16,7 +17,6 @@ Individual image page
 */
 
 function ImagePage() {
-  const [comment, setComment] = useState("")
   const { imageId } = useParams()
   const currentUser = useAppSelector(selectCurrentUsername)
   const image = useAppSelector(state => imageId ? selectImageById(state, parseInt(imageId)) : undefined)
@@ -34,79 +34,68 @@ function ImagePage() {
     dispatch(toggleLike({ imageId: parseInt(imageId), userId: parseInt(currentUser) }))
   }
 
-  const handleComment = () => {
-    if (!isAuthenticated || comment === "") return
-
-    // call server endpoint to submit a comment
-    // on success response, update the comment locally
-    setComment("")
-    const payload = {
-      imageId: parseInt(imageId),
-      comment: { userId: parseInt(currentUser), comment: comment }
-    }
-    // get error? or only for server request?
-    dispatch(addCommentToImage(payload))
-  }
-
   const handleDelete = () => {
     console.log("opening delete popup");
   }
 
   return (
-    <div>
-      <div>
-        <button>Go Back to All Images</button>
-        <img src={image.imageUrl} />
-        <div>
+    <Container>
+      <Button variant="primary" className="my-2">Back to All Images</Button>
+      <Row>
+        <div className="d-flex justify-content-center">
+          <img src={image.imageUrl} className="tw:w-full tw:md:w-150" />
+        </div>
+        <div className="d-flex justify-content-end my-2">
           {/* TODO: delete button show popup for confirmation */}
           {isAuthenticated && isImageOwner &&
             <>
-              <button onClick={() => handleDelete()}>Delete Image</button>
               <Link to={`/images/${imageId}/edit`}>
-                <button>Edit image</button>
+                <Button variant="primary">Edit image</Button>
               </Link>
+              <Button variant="danger" onClick={() => handleDelete()}>Delete Image</Button>
             </>
           }
         </div>
-        {/* TODO: replace with user photo and username */}
-        Username
-        <div>
-          Likes: {image.userLikes.length}
-          {isAuthenticated && !isImageOwner &&
-            <button onClick={handleLike}>Like</button>
-          }
-        </div>
-        <h3>{image.title}</h3>
-        <p>{image.description}</p>
-        Tags:
-        {image.tags.map(tag => (
-          <div key={tag}>{tag}</div>
-        ))}
-        <div>
-          Comments:
-          {isAuthenticated ?
-            <>
-              <textarea
-                placeholder="Add comment..."
-                value={comment}
-                onChange={e => setComment(e.target.value)}
-              />
-              <button onClick={handleComment}>Comment</button>
-            </>
-            :
-            <p>Please login to comment.</p>
-          }
-          {image.comments.map((commentObj, index) => (
-            <div key={index}>
-              {/* TODO: replace with user photo and username */}
-              <p>{commentObj.userId}</p>
-              <p>{commentObj.comment}</p>
+
+        <Card className="mb-3">
+          <Card.Body>
+            <Card.Title>
+              <h2>{image.title}</h2>
+            </Card.Title>
+            <Card.Text>
+              <span className="fs-5">{image.description}</span>
+            </Card.Text>
+
+            {/* TODO: replace with user photo and username */}
+            <div>
+              Username
             </div>
-          ))}
-        </div>
-      </div>
-    </div>
+            <div>
+              <div>
+                Likes: {image.userLikes.length}
+              </div>
+              <div>
+                {isAuthenticated && !isImageOwner &&
+                  <Button variant={image.userLikes.includes(parseInt(currentUser)) ? "danger" : "outline-danger"} onClick={handleLike}>Like</Button>
+                }
+              </div>
+            </div>
+            <div>
+              <p className="">Tags:</p>
+              {image.tags.map(tag => (
+                <div key={tag} className="badge bg-dark">{tag}</div>
+              ))}
+            </div>
+          </Card.Body>
+        </Card>
+
+        {CommentsList(isAuthenticated, image, currentUser)}
+
+      </Row>
+    </Container>
   )
 }
 
 export default ImagePage
+
+
