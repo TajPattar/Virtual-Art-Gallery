@@ -42,3 +42,20 @@
 .read-the-docs {
   color: #888;
 }
+
+.profileTabs {
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+
+.profile-pic {
+    width: 150px;
+    height: 150px;
+}
+
+.delete-button {
+    top: 0;
+    right: 12px;
+    position: absolute;
+}
