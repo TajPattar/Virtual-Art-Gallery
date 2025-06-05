@@ -92,7 +92,7 @@ const IndivdualGalleryPageUserLoggedOut: React.FC = () => {
 
             <div className="row mt-4">
                 <div className="col d-flex justify-content-around">
-                    <button className="btn btn-primary btn-lg" onClick={() => navigate('/enter-gallery')}>Enter Gallery</button>
+                    <button className="btn btn-primary btn-lg w-100" onClick={() => navigate('/enter-gallery')}>Enter Gallery</button>
 
 
                 </div>

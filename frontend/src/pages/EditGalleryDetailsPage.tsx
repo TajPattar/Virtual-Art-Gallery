@@ -73,7 +73,7 @@ const EditGalleryDetailsPage: React.FC = () => {
 
                     <div className="mt-3">
 
-                        <button className="btn btn-danger ms-2 btn-lg" onClick={handleCancel}>Cancel Changes</button>
+                        <button className="btn btn-danger ms-2 btn-lg w-auto" onClick={handleCancel}>Cancel Changes</button>
                     </div>
                 </div>
 

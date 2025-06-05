@@ -96,14 +96,14 @@ const IndivdualGalleryPageUserLoggedIn: React.FC = () => {
 
             <div className="row mt-4">
                 <div className="col d-flex justify-content-around">
-                    <button className="btn btn-primary btn-lg" onClick={() => navigate('/enter-gallery')}>Enter Gallery</button>
+                    <button className="btn btn-primary btn-lg w-25" onClick={() => navigate('/enter-gallery')}>Enter Gallery</button>
                     <button
-                        className="btn btn-primary btn-lg"
+                        className="btn btn-primary btn-lg w-25"
                         onClick={() => navigate('/edit-gallery')}>
                         Edit Gallery
                     </button>
                     <button
-                        className="btn btn-primary btn-lg"
+                        className="btn btn-primary btn-lg w-25"
                         onClick={() => navigate('/EditGalleryDetailsPage')}>
                         Edit Gallery Details
                     </button>
