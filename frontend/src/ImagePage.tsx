@@ -89,7 +89,7 @@ function ImagePage() {
           </Card.Body>
         </Card>
 
-        {CommentsList(isAuthenticated, image, currentUser)}
+        <CommentsList isAuthenticated={isAuthenticated} image={image} currentUser={currentUser} />
 
       </Row>
     </Container>

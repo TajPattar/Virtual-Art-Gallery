@@ -11,13 +11,26 @@ import ImagePage from './ImagePage';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './tailwind.css'
 
+import { useAppDispatch } from './app/hooks';
+import { userLoggedIn } from './features/auth/authslice';
+
 function App() {
+  const dispatch = useAppDispatch()
+
   return (
     <Router>
       <div>
-        <Link to="/">Home</Link>
-        <Link to="/images/1">Image 1</Link> 
-        <Link to="/images/1/edit">Edit Image 1</Link>
+        {/* Testing purposes */}
+        <Link to="/" className='m-2'>Home</Link>
+        <Link to="/images/1" className='m-2'>Image 1</Link>
+        <Link to="/images/2" className='m-2'>Image 2</Link>
+        <Link to="/images/3" className='m-2'>Non-existent Image</Link>
+        <Link to="/images/1/edit" className='m-2'>Edit Image 1</Link>
+        <Link to="/images/2/edit" className='m-2'>Edit Image 2</Link>
+        <Link to="/images/3/edit" className='m-2'>Edit Non-existent Image</Link>
+        <button onClick={() => dispatch(userLoggedIn({ user: "1" }))} className='m-2'>Switch to user 1</button>
+        <button onClick={() => dispatch(userLoggedIn({ user: "2" }))} className='m-2'>Switch to user 2</button>
+        <button onClick={() => dispatch(userLoggedIn({ user: null }))} className='m-2'>Switch to user null</button>
       </div>
 
       <Routes>

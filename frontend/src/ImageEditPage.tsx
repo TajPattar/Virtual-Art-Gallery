@@ -20,18 +20,19 @@ function ImageEditPage() {
   // we should not pass image by props, user can go to this page via routing
   const image = useAppSelector(state => imageId ? selectImageById(state, parseInt(imageId)) : undefined)
 
-  if (!image) return <p>Loading...</p>
+  useEffect(() => {
+    if (image) {
+      setTitle(image.title)
+      setDescription(image.description)
+      setTags(image.tags)
+    }
+  }, [])
 
+  if (!image) return <p>Loading...</p>
   const isImageOwner = currentUser === image.posterId.toString()
 
   if (!imageId) return <p>Image id does not exist.</p>
   if (!isImageOwner) return <p>You don't have permission to edit this image.</p>
-
-  useEffect(() => {
-    setTitle(image.title)
-    setDescription(image.description)
-    setTags(image.tags)
-  }, [])
 
   const handleSubmitEditChanges = (event: any) => {
     event.preventDefault()
