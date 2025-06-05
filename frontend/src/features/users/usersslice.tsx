@@ -11,9 +11,6 @@ export interface User {
   bio: string;
 };
 
-
-// this is TS' way of making sure fields of productUpdate are consistent
-
 // note that fields must be serializable
 const initialState: User[] = db.users
 

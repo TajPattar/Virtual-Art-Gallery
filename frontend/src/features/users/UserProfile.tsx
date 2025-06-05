@@ -72,7 +72,7 @@ export const UserProfile = () => {
             <ProfileTabs userId={userId} />
             <div className="" style={{ padding:'2rem' }} >
                 <div className="row">
-                    <div className="col-3">
+                    <div className="col-sm-3 pb-3">
                         <img src={previewImage || profileImage} className="rounded-circle profile-pic-large"/>
                         <div>
                             {isProfileOwner && (
@@ -91,8 +91,7 @@ export const UserProfile = () => {
                             )}
                         </div>
                     </div>
-
-                    <div className="col">
+                    <div className="col-md-3 flex-grow-1">
                         <h2 style={{textAlign:'left'}}>{user.username}</h2>
                         {!editProfile ? (
                             <p className='body-text'>{Bio}</p>
