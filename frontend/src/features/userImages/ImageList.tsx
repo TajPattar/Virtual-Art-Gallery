@@ -1,15 +1,15 @@
-import { ImageThumbnail } from "./ImageThumbnail"
-import { useAppSelector, useAppDispatch } from '@/app/hooks'
-import { type Image, selectAllImages } from "./imagesslice"
+import { type Thumbnail } from "./ImageThumbnail"
+import { useAppSelector } from '@/app/hooks'
 import { ProfileTabs } from "@/components/ProfileTabs"
 import { useParams, useNavigate } from 'react-router-dom'
 import { useState } from "react"
 import { selectCurrentUsername } from "../auth/authslice"
 import { ConfirmDelete } from "@/components/ConfirmDelete"
+import { ThumbnailList } from "./ThumbnailList"
 
-export const ImageList = () => {
+export const ImageList = ({isGalleryList, thumbnails}:{isGalleryList:boolean, thumbnails:Thumbnail[]}) => {
     const [selecting, setSelecting] = useState(false)
-    const [selectedImages, setSelectedImages] = useState<Image[]>([]);
+    const [selectedImages, setSelectedImages] = useState<Thumbnail[]>([]);
     const { userId } = useParams()
     const navigate = useNavigate()
     const currentUser = useAppSelector(selectCurrentUsername)
@@ -20,7 +20,7 @@ export const ImageList = () => {
         setSelectedImages([])
     }
 
-    const handleSelect = async(img:Image) => {
+    const handleSelect = async(img:Thumbnail) => {
         if (selecting) {
             const isSelected = selectedImages.find(i => i.id === img.id)
             if (isSelected) {
@@ -59,37 +59,35 @@ export const ImageList = () => {
         )
     }
 
-    // replace with select images of currently viewing user
-    const images = useAppSelector(selectAllImages)
-
-    // col grid layout already handled by bootstrap
-    let count = 0
-    const renderedImages = images.map(image => {
-        return (
-            <div className="col-md-3" key={image.id}>
-                <ImageThumbnail image={image} selecting={selecting} handleSelect={() => handleSelect(image)}/>
-            </div>
-        )
-    })
-
     // ref for selecting: https://codesandbox.io/p/sandbox/react-multiple-select-images-y9vzx1?file=%2Fsrc%2FApp.js%3A25%2C48-25%2C75
     return (
         <div>
             <ProfileTabs userId={userId}/>
-            <div className="row">
-                {renderedImages}
-            </div>
+            <ThumbnailList thumbnails={thumbnails} selecting={selecting} handleSelect={handleSelect}/>
             {isProfileOwner &&
             <div className="fixed-bottom bg-body-tertiary">
                 {!selecting && 
                 <div className="d-flex justify-content-between">
-                    <button onClick={() => setSelecting(true)}>Select Images</button>
-                    <button onClick={handleUpload}>Upload Images</button>
+                    {!isGalleryList && 
+                    <>
+                        <button onClick={() => setSelecting(true)}>Select Images</button>
+                        <button onClick={handleUpload}>Upload Images</button>
+                    </>
+                    }
+                    {isGalleryList && 
+                    <>
+                        <button onClick={() => setSelecting(true)}>Select Galleries</button>
+                        <button onClick={handleNewGallery}>New Gallery</button>
+                    </>
+                    }
                 </div>}
                 {selecting && 
                 <div className="d-flex justify-content-between">
                     <button onClick={cancelSelecting}>Cancel</button>
-                    <button onClick={handleNewGallery} disabled={selectedImages.length === 0}>Create New Gallery</button>
+                    {!isGalleryList && 
+                    <>
+                        <button onClick={handleNewGallery} disabled={selectedImages.length === 0}>Create New Gallery</button>
+                    </>}
                     <ConfirmDelete numDeleting={selectedImages.length} handleDelete={handleDelete} />
                 </div>}
             </div>

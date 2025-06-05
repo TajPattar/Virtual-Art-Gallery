@@ -1,9 +1,13 @@
 import { useNavigate } from 'react-router-dom'
 import { useState, useEffect } from "react"
-import {type Image} from "./imagesslice"
 
-// consider changing from Image to just {title, url, id}
-export const ImageThumbnail = ({image, selecting, handleSelect}:{image:Image, selecting:boolean, handleSelect:(img:Image)=>void}) => {
+export interface Thumbnail {
+    title: string
+    imageUrl: string
+    id: number
+}
+
+export const ImageThumbnail = ({thumbnail, selecting, handleSelect}:{thumbnail:Thumbnail, selecting:boolean, handleSelect:(img:Thumbnail)=>void}) => {
     const [selected, setSelected] = useState(false)
     const navigate = useNavigate()
 
@@ -16,10 +20,10 @@ export const ImageThumbnail = ({image, selecting, handleSelect}:{image:Image, se
 
     function handleImageClick() {
         if (selecting) {
-            handleSelect(image)
+            handleSelect(thumbnail)
             setSelected(!selected)
         } else {
-            navigate(`/images/${image.id}`)
+            navigate(`/images/${thumbnail.id}`)
         }
     }
 
@@ -29,11 +33,11 @@ export const ImageThumbnail = ({image, selecting, handleSelect}:{image:Image, se
         <div>
             <div className="thumbnail" onClick={handleImageClick}>
                 <div className='container'>
-                    <img src={`${image.imageUrl}`} alt={image.title} className="img-thumbnail" />
+                    <img src={`${thumbnail.imageUrl}`} alt={thumbnail.title} className="img-thumbnail" />
                     <div className={selected? 'selectedThumbnail':''}></div>
                 </div>
                 <div className="caption">
-                    <p>{image.title}</p>
+                    <p>{thumbnail.title}</p>
                 </div>
             </div>
         </div>
