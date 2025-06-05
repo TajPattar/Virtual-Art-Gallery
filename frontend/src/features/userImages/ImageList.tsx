@@ -48,7 +48,7 @@ export const ImageList = ({isGalleryList, thumbnails}:{isGalleryList:boolean, th
     function handleNewGallery() {
         console.log("creating new gallery!")
         console.log(selectedImages)
-        navigate("editGallery/1")
+        navigate("/editGallery/1")
         // send new gallery request to backend, should return with a gallery id to navigate to
     }
 
@@ -61,7 +61,7 @@ export const ImageList = ({isGalleryList, thumbnails}:{isGalleryList:boolean, th
 
     // ref for selecting: https://codesandbox.io/p/sandbox/react-multiple-select-images-y9vzx1?file=%2Fsrc%2FApp.js%3A25%2C48-25%2C75
     return (
-        <div>
+        <div className="container-fluid">
             <ProfileTabs userId={userId}/>
             <ThumbnailList thumbnails={thumbnails} selecting={selecting} handleSelect={handleSelect}/>
             {isProfileOwner &&

@@ -25,7 +25,7 @@ export const AllFavouritesPage = () => {
     })
 
     return (
-        <div>
+        <div className="container-fluid">
             <ProfileTabs userId={userId}/>
             <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={()=>{}}/>
         </div>

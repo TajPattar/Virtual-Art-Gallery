@@ -163,3 +163,9 @@ nav a:hover {
 .errMsg {
   color: red
 }
+
+/* from https://stackoverflow.com/questions/1417934/how-to-prevent-scrollbar-from-repositioning-web-page */
+/* This prevents the scrollbar from shifting the positions of things by always having it on */
+html {
+  overflow-y: scroll;
+}
