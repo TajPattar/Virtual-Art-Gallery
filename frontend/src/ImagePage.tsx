@@ -1,9 +1,11 @@
-import { useParams, Link } from "react-router-dom"
+import { useParams } from "react-router-dom"
 import { selectCurrentUsername } from "./features/auth/authslice";
 import { useAppDispatch, useAppSelector } from "./app/hooks";
 import { selectImageById, toggleLike } from "./features/userImages/imagesslice";
-import { Container, Row, Button, Card } from "react-bootstrap";
+import { Container, Row, Button, Stack } from "react-bootstrap";
 import CommentsList from "./components/CommentsList";
+import { RootState } from "./app/store";
+import ImageDetail from "./components/ImageDetail";
 
 /*
 Individual image page
@@ -19,7 +21,7 @@ Individual image page
 function ImagePage() {
   const { imageId } = useParams()
   const currentUser = useAppSelector(selectCurrentUsername)
-  const image = useAppSelector(state => imageId ? selectImageById(state, parseInt(imageId)) : undefined)
+  const image = useAppSelector((state: RootState) => imageId ? selectImageById(state, parseInt(imageId)) : undefined)
   const dispatch = useAppDispatch()
 
   if (!image) return <p>Loading...</p>
@@ -45,49 +47,33 @@ function ImagePage() {
         <div className="d-flex justify-content-center">
           <img src={image.imageUrl} className="tw:w-full tw:md:w-150" />
         </div>
-        <div className="d-flex justify-content-end my-2">
+        <div className="d-flex justify-content-between my-2">
+          <div>
+            <Stack direction="horizontal">
+              <div>
+                {isAuthenticated && !isImageOwner &&
+                  <Button
+                    variant={image.userLikes.includes(parseInt(currentUser)) ? "danger" : "outline-danger"} onClick={handleLike}
+                    className="m-1"
+                  >
+                    Like
+                  </Button>
+                }
+              </div>
+              <div>
+                Likes: {image.userLikes.length}
+              </div>
+            </Stack>
+          </div>
           {/* TODO: delete button show popup for confirmation */}
           {isAuthenticated && isImageOwner &&
             <>
-              <Link to={`/images/${imageId}/edit`}>
-                <Button variant="primary">Edit image</Button>
-              </Link>
               <Button variant="danger" onClick={() => handleDelete()}>Delete Image</Button>
             </>
           }
         </div>
 
-        <Card className="mb-3">
-          <Card.Body>
-            <Card.Title>
-              <h2>{image.title}</h2>
-            </Card.Title>
-            <Card.Text>
-              <span className="fs-5">{image.description}</span>
-            </Card.Text>
-
-            {/* TODO: replace with user photo and username */}
-            <div>
-              Username
-            </div>
-            <div>
-              <div>
-                Likes: {image.userLikes.length}
-              </div>
-              <div>
-                {isAuthenticated && !isImageOwner &&
-                  <Button variant={image.userLikes.includes(parseInt(currentUser)) ? "danger" : "outline-danger"} onClick={handleLike}>Like</Button>
-                }
-              </div>
-            </div>
-            <div>
-              <p className="">Tags:</p>
-              {image.tags.map(tag => (
-                <div key={tag} className="badge bg-dark">{tag}</div>
-              ))}
-            </div>
-          </Card.Body>
-        </Card>
+        <ImageDetail image={image} isAuthenticated={isAuthenticated} isImageOwner={isImageOwner} imageId={imageId} />
 
         <CommentsList isAuthenticated={isAuthenticated} image={image} currentUser={currentUser} />
 
@@ -97,5 +83,7 @@ function ImagePage() {
 }
 
 export default ImagePage
+
+
 
 
