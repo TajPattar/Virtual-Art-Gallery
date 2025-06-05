@@ -2,7 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
 import type { RootState } from '@/app/store'
 
-import db from '@/api/mockdb2.json'
+import db from '@/api/mockdb.json'
 
 export interface Comment {
     userId: number
@@ -19,9 +19,6 @@ export interface Image {
     comments: Comment[]
 }
 
-// this is TS' way of making sure fields of productUpdate are consistent
-// type ProductUpdate = Pick<Product, 'id' | 'quantity'>
-
 // note that fields must be serializable
 const initialState: Image[] = db.images
 
@@ -34,19 +31,15 @@ const imagesSlice = createSlice({
     name: 'images',
     initialState,
     reducers: {
-        // productSold(state, action: PayloadAction<ProductUpdate>) {
-        //     const { id, quantity } = action.payload
-        //     const productFound = state.find(product => product.id === id)
-        //     // should return error if too much?
-        //     if (productFound && (productFound.quantity - quantity >= 0)) {
-        //         productFound.quantity -= quantity
-        //     }
-        // },
+        deleteImage(state, action: PayloadAction<number>) {
+            const id = action.payload
+            state.splice(state.findIndex(i => i.id === id), 1)
+        },
     },
 })
 
 // export the auto-generated action creator with the same name
-// export const { productSold } = productsSlice.actions
+export const { deleteImage } = imagesSlice.actions
 
 // export the reducer function for posts we just made
 export default imagesSlice.reducer

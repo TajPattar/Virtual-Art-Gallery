@@ -4,14 +4,16 @@ import { selectAllImages } from "./imagesslice"
 import { ProfileTabs } from "@/components/ProfileTabs"
 import { useParams } from 'react-router-dom'
 import { ThumbnailList } from "./ThumbnailList"
+import { selectUserById } from "../users/usersslice"
 
 export const AllFavouritesPage = () => {
     const { userId } = useParams()
 
     // find user here to check user exists
-    if (!userId) {
+    const foundUser = useAppSelector(state => selectUserById(state, Number(userId)))
+    if (!foundUser || !userId) {
         return (
-            <p>User not found</p>
+            <p>User {userId} not found</p>
         )
     }
 
@@ -24,7 +26,7 @@ export const AllFavouritesPage = () => {
 
     return (
         <div className="container-fluid">
-            <ProfileTabs userId={parseInt(userId)}/>
+            <ProfileTabs user={foundUser}/>
             <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={()=>{}}/>
         </div>
     )

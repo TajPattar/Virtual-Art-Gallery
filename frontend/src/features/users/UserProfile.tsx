@@ -11,18 +11,11 @@ export const UserProfile = () => {
     const dispatch = useAppDispatch()
     const currentUser = useAppSelector(selectCurrentUsername)
     const isProfileOwner = currentUser === userId
-
-    // find user here to check user exists
-    if (!userId) {
-        return (
-            <p>User not found</p>
-        )
-    }
-
+    
     // check if user info exists
     const user = useAppSelector((state) => selectUserById(state, Number(userId)))
     if (!user) {
-        return <p>User info not found</p>
+        return <p>User {userId} not found</p>
     }
 
     const [previewBio, setPreviewBio] = useState(user.bio);
@@ -69,7 +62,7 @@ export const UserProfile = () => {
 
     return (
         <div className="container-fluid">
-            <ProfileTabs userId={userId} />
+            <ProfileTabs user={user} />
             <div className="" style={{ padding:'2rem' }} >
                 <div className="row">
                     <div className="col-sm-3 pb-3">

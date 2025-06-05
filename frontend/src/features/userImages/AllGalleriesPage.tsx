@@ -1,6 +1,6 @@
 import { type Thumbnail } from "./ImageThumbnail"
 import { SelectableThumbnailList } from "./SelectableThumbnailList"
-import db from '@/api/mockdb2.json'
+import db from '@/api/mockdb.json'
 
 export const AllGalleriesPage = () => {
     // replace with select galleries of currently viewing user

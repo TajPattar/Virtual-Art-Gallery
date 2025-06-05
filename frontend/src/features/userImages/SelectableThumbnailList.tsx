@@ -1,5 +1,5 @@
 import { type Thumbnail } from "./ImageThumbnail"
-import { useAppSelector } from '@/app/hooks'
+import { useAppDispatch, useAppSelector } from '@/app/hooks'
 import { ProfileTabs } from "@/components/ProfileTabs"
 import { useParams, useNavigate } from 'react-router-dom'
 import { useState } from "react"
@@ -7,14 +7,17 @@ import { selectCurrentUsername } from "../auth/authslice"
 import { ConfirmDelete } from "@/components/ConfirmDelete"
 import { BasicConfirm } from "@/components/BasicConfirm"
 import { ThumbnailList } from "./ThumbnailList"
+import { selectUserById } from "../users/usersslice"
+import { deleteImage } from "./imagesslice"
 
 export const SelectableThumbnailList = ({isGalleryList, thumbnails}:{isGalleryList:boolean, thumbnails:Thumbnail[]}) => {
     const [selecting, setSelecting] = useState(false)
     const [selectedImages, setSelectedImages] = useState<Thumbnail[]>([]);
     const { userId } = useParams()
-    const navigate = useNavigate()
     const currentUser = useAppSelector(selectCurrentUsername)
     const isProfileOwner = currentUser === userId
+    const navigate = useNavigate()
+    const dispatch = useAppDispatch()
 
     function cancelSelecting() {
         setSelecting(false)
@@ -40,6 +43,11 @@ export const SelectableThumbnailList = ({isGalleryList, thumbnails}:{isGalleryLi
         console.log(selectedImages)
         // should send request to backend to delete + refetch images here 
         cancelSelecting()
+        if (!isGalleryList) {
+            selectedImages.map(img => {
+                dispatch(deleteImage(img.id))
+            })
+        }
     }
 
     function handleUpload() {
@@ -54,9 +62,10 @@ export const SelectableThumbnailList = ({isGalleryList, thumbnails}:{isGalleryLi
     }
 
     // find user here to check user exists
-    if (!userId) {
+    const foundUser = useAppSelector(state => selectUserById(state, Number(userId)))
+    if (!foundUser || !userId) {
         return (
-            <p>User not found</p>
+            <p>User {userId} not found</p>
         )
     }
 
@@ -64,7 +73,7 @@ export const SelectableThumbnailList = ({isGalleryList, thumbnails}:{isGalleryLi
     return (
         <>
         <div className="container-fluid" style={{minHeight:'100vh'}}>
-            <ProfileTabs userId={userId}/>
+            <ProfileTabs user={foundUser}/>
             <ThumbnailList thumbnails={thumbnails} selecting={selecting} handleSelect={handleSelect}/>
         </div>
                     {isProfileOwner &&
