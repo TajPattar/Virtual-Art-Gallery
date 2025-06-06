@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom'
-import { AllFavouritesPage } from './features/userFavourites/AllFavouritesPage';
+import { AllFavouriteImagesPage } from './features/userFavourites/AllFavouriteImagesPage';
+import { AllFavouriteGalleriesPage } from './features/userFavourites/AllFavouriteGalleriesPage';
 import { AllImagesPage } from './features/userImages/AllImagesPage';
 import { AllGalleriesPage } from './features/userGalleries/AllGalleriesPage';
 import { NavBar } from './components/NavBar';
@@ -50,7 +51,8 @@ function App() {
             <Route path="/EditGalleryDetailsPage" element={<EditGalleryDetailsPage />} />
             <Route path="/users/:userId/images" element={<AllImagesPage />} />
             <Route path="/users/:userId/galleries" element={<AllGalleriesPage />} />
-            <Route path="/users/:userId/favorites" element={<AllFavouritesPage />} />
+            <Route path="/users/:userId/favorite-images" element={<AllFavouriteImagesPage />} />
+            <Route path="/users/:userId/favorite-galleries" element={<AllFavouriteGalleriesPage />} />
             <Route path="/users/:userId/profile" element={<UserProfile />} />
             <Route path="/upload" element={<ImageUpload />} />
             <Route path="/images/:imageId" element={<ImagePage />} />

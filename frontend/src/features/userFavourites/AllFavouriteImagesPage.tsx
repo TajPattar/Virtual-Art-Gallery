@@ -6,7 +6,7 @@ import { useParams } from 'react-router-dom'
 import { ThumbnailList } from "../../components/ThumbnailList"
 import { selectUserById } from "../users/usersslice"
 
-export const AllFavouritesPage = () => {
+export const AllFavouriteImagesPage = () => {
     const { userId } = useParams()
 
     // find user here to check user exists
