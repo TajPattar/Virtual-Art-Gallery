@@ -2,22 +2,8 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
 import type { RootState } from '@/app/store'
 
+import {type Image} from '@/api/utils'
 import db from '@/api/mockdb.json'
-
-export interface Comment {
-    userId: number
-    comment: string
-}
-
-export interface Image {
-    id: number
-    posterId: number
-    imageUrl: string
-    description: string
-    title: string
-    tags: string[]
-    comments: Comment[]
-}
 
 // note that fields must be serializable
 const initialState: Image[] = db.images

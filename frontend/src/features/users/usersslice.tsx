@@ -2,14 +2,8 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
 import type { RootState } from '@/app/store'
 
+import {type User} from '@/api/utils'
 import db from '@/api/mockdb.json'
-
-export interface User {
-  id: number;
-  username: string;
-  image: string;
-  bio: string;
-};
 
 // note that fields must be serializable
 const initialState: User[] = db.users

@@ -9,6 +9,7 @@ import { BasicConfirm } from "@/components/BasicConfirm"
 import { ThumbnailList } from "./ThumbnailList"
 import { selectUserById } from "../users/usersslice"
 import { deleteImage } from "./imagesslice"
+import { deleteGallery } from "../userGalleries/galleriesSlice"
 
 export const SelectableThumbnailList = ({isGalleryList, thumbnails}:{isGalleryList:boolean, thumbnails:Thumbnail[]}) => {
     const [selecting, setSelecting] = useState(false)
@@ -38,16 +39,21 @@ export const SelectableThumbnailList = ({isGalleryList, thumbnails}:{isGalleryLi
         }
     }
 
-    function handleDelete() {
-        console.log("deleting images!")
-        console.log(selectedImages)
+    function handleDelete() {    
         // should send request to backend to delete + refetch images here 
         cancelSelecting()
         if (!isGalleryList) {
+            console.log("deleting images!")
             selectedImages.map(img => {
                 dispatch(deleteImage(img.id))
             })
+        } else {
+            console.log("deleting galleries!")
+            selectedImages.map(img => {
+                dispatch(deleteGallery(img.id))
+            })
         }
+        console.log(selectedImages)
     }
 
     function handleUpload() {
