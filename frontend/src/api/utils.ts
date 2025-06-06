@@ -6,6 +6,7 @@ export interface Image {
   description: string;
   tags: string[];
   comments: Comment[]
+  userLikes: number[]
 };
 
 export interface Comment {
@@ -13,12 +14,18 @@ export interface Comment {
   comment: string;
 };
 
+// TODO: Need to double check types here
 export interface User {
   id: number;
   username: string;
   image: string;
+  bio: string;
 };
 
-export interface Images {
-  images: Image[];
+export interface Gallery {
+    id: number;
+    name: string
+    image: string
+    posterId: number
+    comments: Comment[]
 }

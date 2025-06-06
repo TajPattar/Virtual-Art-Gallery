@@ -1,0 +1,225 @@
+import React, { useState } from 'react';
+import { selectCurrentUsername } from "../features/auth/authslice"
+import { useNavigate } from 'react-router-dom';
+import { useAppDispatch, useAppSelector } from '@/app/hooks'
+
+export const ImageUpload = () => {
+
+    // TODO: check if user is logged in and redirect otherwise? or prevent uploading if not logged in
+    const currentUser = useAppSelector(selectCurrentUsername)
+    // const navigate = useNavigate();
+    // if (!currentUser) {
+    //     navigate('/login');
+    // }
+
+    const dispatch = useAppDispatch()
+
+    // image data that will be uploaded to the database
+    type ImageInfo = {
+        imagePreview: string;
+        title: string;
+        description: string;
+        tags: string[];
+    };
+
+    const [editing, setEditing] = useState(false);
+    const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
+    const [imageInfos, setImageInfos] = useState<ImageInfo[]>([]);
+
+    // optional TODO: make editing images on batch upload page and image edit page pull from the same component?
+    const [title, setTitle] = useState("")
+    const [description, setDescription] = useState("")
+    const [tags, setTags] = useState<string[]>([])
+    const [additionalTags, setAdditionalTags] = useState('');
+
+    // Handle image previews when user uploads the files
+    const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const files = event.target.files;
+        if (files) {
+            const fileArray = Array.from(files);
+
+            const newImageInfos = fileArray.map((file) => {
+                const imagePreview = URL.createObjectURL(file);
+                return {
+                    imagePreview,
+                    title: `Untitled`,
+                    description: '',
+                    tags: []
+                };
+            });
+            setImageInfos((prevImageInfos) => [...prevImageInfos, ...newImageInfos]);
+        }
+    };
+
+    const handleAddTag = (additionalTags: string) => {
+        const newTag = additionalTags.trim()
+        if (newTag && !tags.includes(newTag)) {
+            setTags([newTag, ...tags]);
+        }
+        setAdditionalTags("");
+    }
+
+    // Handle deleting images
+    const handleImageDeletion = (indexToDelete: number) => {
+        setImageInfos((prevImageInfos) => {
+            URL.revokeObjectURL(prevImageInfos[indexToDelete].imagePreview);
+            return prevImageInfos.filter((_, index) => index !== indexToDelete);
+        });
+    };
+
+    const handleImageSaving = () => {
+        imageInfos.forEach((info, index) => {
+            const newImage = {
+                // TODO: assign new id to new image
+                // id: Date.now(),
+                posterId: currentUser,
+                imageUrl: info.imagePreview,
+                description: info.description,
+                title: info.title,
+                tags: info.tags,
+                comments: [],
+            }
+            // TODO: add function to save new images
+            // dispatch(saveImage(newImage))
+        })
+    };
+
+    // Handle clicking an image to view it in the modal to make changes
+    const handleImageClick = (index: number) => {
+        setSelectedImageIndex(index);
+        const currentImage = imageInfos[index]
+        setTitle(currentImage.title);
+        setDescription(currentImage.description)
+        setTags(currentImage.tags);
+        setAdditionalTags("");
+        setEditing(true);
+    };
+
+    // handle deleting tags
+    const handleRemoveTag = (index: number) => {
+        setTags(prevTags => prevTags.filter((_, i) => i !== index));
+    };
+
+    // Handle saving local changes of title, description, and tags
+    const handleSaveChanges = () => {
+        if (selectedImageIndex !== null) {
+            const additionalTagsArray = additionalTags.split(',')
+                .map(tag => tag.trim());
+
+            setImageInfos(prevImageInfos =>
+                prevImageInfos.map((imageInfo, index) =>
+                    index === selectedImageIndex
+                        ? {
+                            ...imageInfo, title, description, tags
+                        }
+                        : imageInfo
+                )
+            );
+        }
+        setEditing(false);
+    };
+
+    return (
+        <div className="container flex-column min-vh-100">
+            <h2>Upload Images</h2>
+            <div className="row">
+                <div className="form-group mb-3">
+                    <input type="file" accept="image/*" className="form-control" multiple onChange={handleImageUpload} />
+                </div>
+
+                {imageInfos.length > 0 && (
+                    <div className="">
+                        <div className="row">
+                            {imageInfos.map((info, index) => (
+                                <div key={index} className="col-xs-12 col-sm-6 col-md-4 col-lg-3 mb-4 position-relative">
+                                    <div className="card thumbnailDiv p-0">
+                                        <h5 className="card-title">{info.title}</h5>
+                                        <img src={info.imagePreview} className="card-img" alt={`Preview ${index}`}
+                                            style={{ height: '18rem', objectFit: 'cover' }} onClick={() => handleImageClick(index)} />
+                                        {info.description && (
+                                            <p className="card-text text-truncate">{info.description}</p>
+                                        )}
+                                    </div>
+                                    <button className="btn btn-sm btn-danger delete-button"
+                                        onClick={() => handleImageDeletion(index)} >
+                                        ×
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
+
+                <div className="mt-4">
+                    <button className="btn btn-primary" onClick={handleImageSaving} disabled={imageInfos.length === 0}>
+                        Save Uploaded Images
+                    </button>
+                </div>
+            </div>
+
+            {/* Modal for image info editing */}
+            {editing && selectedImageIndex !== null && (
+
+                <>
+                    <div className="modal-backdrop fade show"></div>
+                    <div className="modal" style={{ display: 'block' }} onClick={() => setEditing(false)}>
+                        <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
+                            <div className="modal-content">
+                                <div className="modal-header">
+                                    <h5 className="modal-title">Edit Image Info </h5>
+                                </div>
+                                <div className="modal-body">
+                                    <div className="mb-1">
+                                        <img src={imageInfos[selectedImageIndex].imagePreview} alt={`Preview`} className="img-fluid" />
+                                    </div>
+
+                                    <form onSubmit={handleSaveChanges}>
+                                        <div className="form-group row">
+
+                                            <label htmlFor="title" className="col-sm-2 col-form-label">Title: </label>
+                                            <div className="col-sm-10">
+                                                <input id="title" type="text" className="form-control" placeholder="Title"
+                                                    value={title} onChange={e => setTitle(e.target.value)} />
+                                            </div>
+
+                                            <label htmlFor="description" className="col-sm-2 col-form-label">Description: </label>
+                                            <div className="col-sm-10">
+                                                <textarea id="description" className="form-control" placeholder="Description"
+                                                    value={description} onChange={e => setDescription(e.target.value)} />
+                                            </div>
+                                                <label htmlFor="tags" className="col-sm-2 col-form-label">Tags:</label>
+                                                <div className="col-sm-8 d-flex">
+                                                    <input id="tags" type="text" className="form-control" placeholder="Enter tag"
+                                                        value={additionalTags} onChange={e => setAdditionalTags(e.target.value)} />
+                                                    <button type="button" className="btn btn-sm btn-danger" onClick={() => handleAddTag(additionalTags)} > Add </button>
+                                                </div>
+
+                                            {tags.length > 0 && (
+                                                <ul className="column">
+                                                    {tags.map((tag, index) => (
+                                                        <li className="d-inline-block me-1">
+                                                            <span className="badge bg-dark"> {tag}
+                                                                <button type="button" className="btn-close btn-close-white ms-2" onClick={() => handleRemoveTag(index)} />
+                                                            </span>
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            )}
+                                        </div>
+                                    </form>
+                                </div>
+                                <div className="modal-footer">
+                                    <button
+                                        className="btn btn-secondary" onClick={() => setEditing(false)}> Close
+                                    </button>
+                                    <button
+                                        className="btn btn-primary" onClick={handleSaveChanges}> Save Changes
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div></>
+            )}
+        </div>
+    );
+};

@@ -1,0 +1,60 @@
+import { createSlice, PayloadAction } from '@reduxjs/toolkit'
+
+import type { RootState } from '@/app/store'
+
+import { type Gallery } from '@/api/utils'
+import db from '@/api/mockdb.json'
+
+// note that fields must be serializable
+const initialState: Gallery[] = db.galleries
+
+// create the slice and pass in the initial state
+// REMINDER: because createSlice uses Immer
+// we can safely 'mutate' things here
+// because Immer makes it so it's acutally immutable
+// don't do this outside!
+const galleriesSlice = createSlice({
+    name: 'galleries',
+    initialState,
+    reducers: {
+        deleteGallery(state, action: PayloadAction<number>) {
+            const id = action.payload
+            state.splice(state.findIndex(g => g.id === id), 1)
+        },
+    },
+})
+
+// export the auto-generated action creator with the same name
+export const { deleteGallery } = galleriesSlice.actions
+
+// export the reducer function for posts we just made
+export default galleriesSlice.reducer
+
+// helps make it easier to adapt to changes in type structure
+// instead of manually changing duplicated code
+export const selectAllGalleries = (state: RootState) => state.galleries
+
+// export const selectProductByName = (state: RootState, productName: string) => {
+//     const results = [];
+//     for (let i = 0; i < state.products.length; i++) {
+//         if (state.products[i].name.toLowerCase().includes(productName.toLowerCase())) {
+//             results.push(state.products[i])
+//         }
+//     }
+//     return results
+// }
+
+// export const selectProductsByCategories = (state: RootState, categories: string[]) => {
+//     const results = [];
+//     for (let i = 0; i < state.products.length; i++) {
+//         for (let j = 0; j < categories.length; j++) {
+//             if (state.products[i].category.toLowerCase() === categories[j].toLowerCase()) {
+//                 results.push(state.products[i])
+//             }
+//         }
+//     }
+//     return results
+// }
+
+// export const selectProductById = (state: RootState, productId: string) =>
+//     state.products.find(product => product.id === productId) 
