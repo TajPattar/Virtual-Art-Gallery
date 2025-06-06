@@ -22,6 +22,9 @@ import EditGalleryDetailsPage from "./pages/EditGalleryDetailsPage";
 import Login from './features/auth/Login';
 import Register from './features/auth/Register';
 
+import Test from './3jstest'
+import Test2 from './smallTest';
+
 function App() {
   const dispatch = useAppDispatch()
 
@@ -42,7 +45,7 @@ function App() {
           <NavBar />
         </div>
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={<Test2 />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/IndivdualGalleryPageUserLoggedOut" element={<IndivdualGalleryPageUserLoggedOut />} />
