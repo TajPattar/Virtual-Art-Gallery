@@ -1,11 +1,12 @@
-import { useParams } from "react-router-dom"
+import { useNavigate, useParams } from "react-router-dom"
 import { selectCurrentUsername } from "./features/auth/authslice";
 import { useAppDispatch, useAppSelector } from "./app/hooks";
-import { selectImageById, toggleLike } from "./features/userImages/imagesslice";
+import { deleteImage, selectImageById, toggleLike } from "./features/userImages/imagesslice";
 import { Container, Row, Button, Stack } from "react-bootstrap";
 import CommentsList from "./components/CommentsList";
 import { RootState } from "./app/store";
 import ImageDetail from "./components/ImageDetail";
+import { ConfirmDelete } from "./components/ConfirmDelete";
 
 /*
 Individual image page
@@ -23,6 +24,7 @@ function ImagePage() {
   const currentUser = useAppSelector(selectCurrentUsername)
   const image = useAppSelector((state: RootState) => imageId ? selectImageById(state, parseInt(imageId)) : undefined)
   const dispatch = useAppDispatch()
+  const navigate = useNavigate()
 
   if (!image) return <p>Loading...</p>
   if (!imageId) return <p>Image id does not exist.</p>
@@ -37,7 +39,10 @@ function ImagePage() {
   }
 
   const handleDelete = () => {
-    console.log("opening delete popup");
+    if (!isAuthenticated || !isImageOwner) return
+
+    dispatch(deleteImage(parseInt(imageId)))
+    navigate("/") 
   }
 
   return (
@@ -68,7 +73,8 @@ function ImagePage() {
           {/* TODO: delete button show popup for confirmation */}
           {isAuthenticated && isImageOwner &&
             <>
-              <Button variant="danger" onClick={() => handleDelete()}>Delete Image</Button>
+              {/* <Button variant="danger" onClick={() => handleDelete()}>Delete Image</Button> */}
+              <ConfirmDelete numDeleting={1} handleDelete={handleDelete} />
             </>
           }
         </div>

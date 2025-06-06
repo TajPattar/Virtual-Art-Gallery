@@ -80,12 +80,19 @@ const imagesSlice = createSlice({
                 imageFound.description = description
                 imageFound.tags = tags
             }
-        }
+        },
+        deleteImage: (state, action: PayloadAction<number>) => {
+            const id = action.payload
+            const index = state.findIndex(i => i.id === id)
+            if (index !== -1) {
+                state.splice(index, 1)
+            }
+        },
     },
 })
 
 // export the auto-generated action creator with the same name
-export const { addCommentToImage, toggleLike, updateImageDetails } = imagesSlice.actions
+export const { addCommentToImage, toggleLike, updateImageDetails, deleteImage } = imagesSlice.actions
 
 // export the reducer function for posts we just made
 export default imagesSlice.reducer
