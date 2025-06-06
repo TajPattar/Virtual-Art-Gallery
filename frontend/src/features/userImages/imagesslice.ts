@@ -2,7 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
 import type { RootState } from '@/app/store'
 
-import {type Image, Comment} from '@/api/utils'
+import { type Image, Comment } from '@/api/utils'
 import db from '@/api/mockdb.json'
 
 // note that fields must be serializable
@@ -17,6 +17,20 @@ const imagesSlice = createSlice({
     name: 'images',
     initialState,
     reducers: {
+        saveImage: (state, action: PayloadAction<{ posterId: number, imageUrl: string, description: string, title: string, tags: string[] }>) => {
+            const { posterId, imageUrl, description, title, tags } = action.payload
+            const newImage: Image = {
+                id: state[state.length - 1].id + 1,
+                posterId: posterId,
+                imageUrl: imageUrl,
+                title: title,
+                description: description,
+                tags: tags,
+                comments: [],
+                userLikes: [],
+            }
+            state.push(newImage);
+        },
         addCommentToImage: (state, action: PayloadAction<{ imageId: number, comment: Comment }>) => {
             // these are only for m1 functionality, will be changed to server calls 
             const { imageId, comment } = action.payload
@@ -66,7 +80,7 @@ const imagesSlice = createSlice({
 })
 
 // export the auto-generated action creator with the same name
-export const { addCommentToImage, toggleLike, updateImageDetails, deleteImage } = imagesSlice.actions
+export const { saveImage, addCommentToImage, toggleLike, updateImageDetails, deleteImage } = imagesSlice.actions
 
 // export the reducer function for posts we just made
 export default imagesSlice.reducer

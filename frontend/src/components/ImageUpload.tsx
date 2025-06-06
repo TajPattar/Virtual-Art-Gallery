@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { selectCurrentUsername } from "../features/auth/authslice"
+import { saveImage } from "../features/userImages/imagesslice"
 import { useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '@/app/hooks'
 
@@ -69,18 +70,19 @@ export const ImageUpload = () => {
 
     const handleImageSaving = () => {
         imageInfos.forEach((info, index) => {
-            const newImage = {
-                // TODO: assign new id to new image
-                // id: Date.now(),
-                posterId: currentUser,
-                imageUrl: info.imagePreview,
-                description: info.description,
-                title: info.title,
-                tags: info.tags,
-                comments: [],
+            if (currentUser) {
+                const newImage = {
+                    // TODO: assign new id to new image
+                    // id: Date.now(),
+                    posterId: parseInt(currentUser),
+                    imageUrl: info.imagePreview,
+                    description: info.description,
+                    title: info.title,
+                    tags: info.tags
+                }
+                // TODO: add function to save new images
+                dispatch(saveImage(newImage))
             }
-            // TODO: add function to save new images
-            // dispatch(saveImage(newImage))
         })
     };
 
