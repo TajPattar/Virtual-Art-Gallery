@@ -62,9 +62,11 @@ function App() {
         <Route path="*" element={<h3>Oops... Page not found.</h3>} />
 
         {/* Can edit the following paths if desired */}
-        <Route path="/users/:userId/personal-gallery" element={<PersonalGallery />} />
-        <Route path="/users/:userId/platform-wide-gallery" element={<PlatformWideGallery />} />
-        <Route path="/users/:userId/edit-personal-gallery" element={<EditPersonalGallery />} />
+        <Route path="/galleries/:galleryId/personal-gallery" element={<PersonalGallery />} />
+
+        {/* The below are not linked because I'm not sure how it works */}
+        <Route path="/galleries/:galleryId/platform-wide-gallery" element={<PlatformWideGallery />} />
+        <Route path="/galleries/:galleryId/edit-personal-gallery" element={<EditPersonalGallery />} />
       </Routes>
     </Router >
   )
