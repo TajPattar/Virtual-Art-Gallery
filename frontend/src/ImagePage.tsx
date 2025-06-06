@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from "react-router-dom"
+import { Link, useNavigate, useParams } from "react-router-dom"
 import { selectCurrentUsername } from "./features/auth/authslice";
 import { useAppDispatch, useAppSelector } from "./app/hooks";
 import { deleteImage, selectImageById, toggleLike } from "./features/userImages/imagesslice";
@@ -26,8 +26,7 @@ function ImagePage() {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
 
-  if (!image) return <p>Loading...</p>
-  if (!imageId) return <p>Image id does not exist.</p>
+  if (!image || !imageId) return <p>Image does not exist.</p>
 
   const isAuthenticated = currentUser !== null
   const isImageOwner = currentUser === image.posterId.toString() // posterId is number, currentUser is string? -> username?
@@ -42,12 +41,14 @@ function ImagePage() {
     if (!isAuthenticated || !isImageOwner) return
 
     dispatch(deleteImage(parseInt(imageId)))
-    navigate("/") 
+    navigate("/")
   }
 
   return (
     <Container>
-      <Button variant="primary" className="my-2">Back to All Images</Button>
+      <Link to={`/users/${image.posterId}/images`}>
+        <Button variant="primary" className="my-2">Back to All Images</Button>
+      </Link>
       <Row>
         <div className="d-flex justify-content-center">
           <img src={image.imageUrl} className="tw:w-full tw:md:w-90" />

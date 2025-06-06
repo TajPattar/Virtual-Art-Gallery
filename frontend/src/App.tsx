@@ -22,6 +22,7 @@ import EditGalleryDetailsPage from "./pages/EditGalleryDetailsPage";
 
 import Login from './features/auth/Login';
 import Register from './features/auth/Register';
+import GalleryDetailsPage from './pages/GalleryDetailsPage';
 
 function App() {
   const dispatch = useAppDispatch()
@@ -34,7 +35,10 @@ function App() {
         <Link to="/" className='m-2'>Home</Link>
         <Link to="/images/1" className='m-2'>Image 1</Link>
         <Link to="/images/2" className='m-2'>Image 2</Link>
-        <Link to="/images/3" className='m-2'>Non-existent Image</Link>
+        <Link to="/images/999" className='m-2'>Image NULL</Link>
+        <Link to="/users/1/images" className='m-2'>User 1</Link>
+        <Link to="/users/2/images" className='m-2'>User 2</Link>
+        <Link to="/users/999/images" className='m-2'>User NULL</Link>
         <button onClick={() => dispatch(userLoggedIn({ user: "1" }))} className='m-2'>Switch to user 1</button>
         <button onClick={() => dispatch(userLoggedIn({ user: "2" }))} className='m-2'>Switch to user 2</button>
         <button onClick={() => dispatch(userLoggedIn({ user: null }))} className='m-2'>Switch to user null</button>
@@ -56,6 +60,8 @@ function App() {
             <Route path="/users/:userId/profile" element={<UserProfile />} />
             <Route path="/upload" element={<ImageUpload />} />
             <Route path="/images/:imageId" element={<ImagePage />} />
+            <Route path="/galleries/:galleryId" element={<GalleryDetailsPage />} />
+            <Route path="*" element={<h3>Oops... Page not found.</h3>} /> 
           </Routes>
     </Router>
     </>
