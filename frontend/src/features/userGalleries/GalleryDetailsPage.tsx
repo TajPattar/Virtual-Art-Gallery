@@ -47,7 +47,7 @@ function GalleryDetailsPage() {
 
     return (
         // Asked different AI's to show different proportions and adjusted accordingly, If thumbnail seems to big or dispraportionate can change
-        <div className="d-flex flex-column vh-100 w-100 p-4" style={{ boxSizing: 'border-box' }}>
+        <div className="d-flex flex-column p-4" style={{ boxSizing: 'border-box' }}>
             <div className="row" style={{ flex: '1 1 auto', marginBottom: '1rem' }}>
                 {/* Upper Left - Thumbnail */}
                 <div className="col-md-8 d-flex justify-content-center align-items-start">
