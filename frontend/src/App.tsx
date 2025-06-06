@@ -1,12 +1,15 @@
-import './App.css'
-import {
-  BrowserRouter as Router,
-  Route,
-  Routes,
-  Link,
-} from "react-router-dom";
+import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom'
+import { AllFavouriteImagesPage } from './features/userFavourites/AllFavouriteImagesPage';
+import { AllFavouriteGalleriesPage } from './features/userFavourites/AllFavouriteGalleriesPage';
+import { AllImagesPage } from './features/userImages/AllImagesPage';
+import { AllGalleriesPage } from './features/userGalleries/AllGalleriesPage';
+import { NavBar } from './components/NavBar';
 import Home from './Home';
 import ImagePage from './ImagePage';
+
+import './App.css'
+import { UserProfile } from './features/users/UserProfile'
+import { ImageUpload } from './components/ImageUpload'
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './tailwind.css'
 
@@ -36,16 +39,24 @@ function App() {
         <button onClick={() => dispatch(userLoggedIn({ user: "2" }))} className='m-2'>Switch to user 2</button>
         <button onClick={() => dispatch(userLoggedIn({ user: null }))} className='m-2'>Switch to user null</button>
       </div>
-
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/images/:imageId" element={<ImagePage />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/IndivdualGalleryPageUserLoggedOut" element={<IndivdualGalleryPageUserLoggedOut />} />
-        <Route path="/IndivdualGalleryPageUserLoggedIn" element={<IndivdualGalleryPageUserLoggedIn />} />
-        <Route path="/EditGalleryDetailsPage" element={<EditGalleryDetailsPage />} />
-      </Routes>
+        <div className='sideNavBar'>
+          <NavBar />
+        </div>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/IndivdualGalleryPageUserLoggedOut" element={<IndivdualGalleryPageUserLoggedOut />} />
+            <Route path="/IndivdualGalleryPageUserLoggedIn" element={<IndivdualGalleryPageUserLoggedIn />} />
+            <Route path="/EditGalleryDetailsPage" element={<EditGalleryDetailsPage />} />
+            <Route path="/users/:userId/images" element={<AllImagesPage />} />
+            <Route path="/users/:userId/galleries" element={<AllGalleriesPage />} />
+            <Route path="/users/:userId/favorite-images" element={<AllFavouriteImagesPage />} />
+            <Route path="/users/:userId/favorite-galleries" element={<AllFavouriteGalleriesPage />} />
+            <Route path="/users/:userId/profile" element={<UserProfile />} />
+            <Route path="/upload" element={<ImageUpload />} />
+            <Route path="/images/:imageId" element={<ImagePage />} />
+          </Routes>
     </Router>
     </>
   )

@@ -6,7 +6,8 @@ export interface Auth {
     user: string | null
 }
 
-// note that fields must be serializable
+// is user id a string or number??
+// should other user info be loaded too?
 const initialState: Auth = {user:"1"}
 
 // create the slice and pass in the initial state

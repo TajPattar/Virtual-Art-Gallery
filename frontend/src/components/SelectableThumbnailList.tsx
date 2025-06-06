@@ -1,0 +1,127 @@
+import { type Thumbnail } from "./ImageThumbnail"
+import { useAppDispatch, useAppSelector } from '@/app/hooks'
+import { ProfileTabs } from "@/components/ProfileTabs"
+import { useParams, useNavigate } from 'react-router-dom'
+import { useState } from "react"
+import { selectCurrentUsername } from "../features/auth/authslice"
+import { ConfirmDelete } from "@/components/ConfirmDelete"
+import { BasicConfirm } from "@/components/BasicConfirm"
+import { ThumbnailList } from "./ThumbnailList"
+import { selectUserById } from "../features/users/usersslice"
+import { deleteImage } from "../features/userImages/imagesslice"
+import { deleteGallery } from "../features/userGalleries/galleriesSlice"
+
+export const SelectableThumbnailList = ({isGalleryList, thumbnails}:{isGalleryList:boolean, thumbnails:Thumbnail[]}) => {
+    const [selecting, setSelecting] = useState(false)
+    const [selectedImages, setSelectedImages] = useState<Thumbnail[]>([]);
+    const { userId } = useParams()
+    const currentUser = useAppSelector(selectCurrentUsername)
+    const isProfileOwner = currentUser === userId
+    const navigate = useNavigate()
+    const dispatch = useAppDispatch()
+
+    function cancelSelecting() {
+        setSelecting(false)
+        setSelectedImages([])
+    }
+
+    const handleSelect = async(img:Thumbnail) => {
+        if (selecting) {
+            const isSelected = selectedImages.find(i => i.id === img.id)
+            if (isSelected) {
+                let newSelected = selectedImages
+                newSelected.splice(selectedImages.findIndex(i => i.id === img.id), 1)
+                setSelectedImages([...newSelected])
+            } else {
+                selectedImages.push(img)
+                setSelectedImages([...selectedImages])
+            }
+        }
+    }
+
+    function handleDelete() {    
+        // should send request to backend to delete + refetch images here 
+        cancelSelecting()
+        if (!isGalleryList) {
+            console.log("deleting images!")
+            selectedImages.map(img => {
+                dispatch(deleteImage(img.id))
+            })
+        } else {
+            console.log("deleting galleries!")
+            selectedImages.map(img => {
+                dispatch(deleteGallery(img.id))
+            })
+        }
+        console.log(selectedImages)
+    }
+
+    function handleUpload() {
+        navigate("/upload")
+    }
+
+    function handleNewGallery() {
+        console.log("creating new gallery!")
+        console.log(selectedImages)
+        navigate("/editGallery/1")
+        // send new gallery request to backend, should return with a gallery id to navigate to
+    }
+
+    // find user here to check user exists
+    const foundUser = useAppSelector(state => selectUserById(state, Number(userId)))
+    if (!foundUser || !userId) {
+        return (
+            <p>User {userId} not found</p>
+        )
+    }
+
+    // ref for selecting: https://codesandbox.io/p/sandbox/react-multiple-select-images-y9vzx1?file=%2Fsrc%2FApp.js%3A25%2C48-25%2C75
+    return (
+        <>
+        <div className="container-fluid" style={{minHeight:'100vh'}}>
+            <ProfileTabs user={foundUser}/>
+            <ThumbnailList thumbnails={thumbnails} selecting={selecting} handleSelect={handleSelect}/>
+        </div>
+                    {isProfileOwner &&
+            <div className="sticky-bottom bg-body-tertiary">
+                {!selecting && 
+                <div className="d-flex justify-content-between">
+                    {!isGalleryList && 
+                    <>
+                        <button onClick={() => setSelecting(true)}>Select Images</button>
+                        <button onClick={handleUpload}>Upload Images</button>
+                    </>
+                    }
+                    {isGalleryList && 
+                    <>
+                        <button onClick={() => setSelecting(true)}>Select Galleries</button>
+                                            <BasicConfirm 
+                        body={"Make a new empty gallery?"}
+                        title={"Create New Gallery"}
+                        disabled={false}
+                        handleConfirm={handleNewGallery}
+                    />
+                    </>
+                    }
+                </div>}
+                {selecting && 
+                <div className="d-flex justify-content-between">
+                    <button onClick={cancelSelecting}>Cancel</button>
+                    {!isGalleryList && 
+                    <>
+                    <BasicConfirm 
+                        body={"Make a new gallery" + 
+                            (selectedImages.length > 0? (" with " + selectedImages.length + " images") 
+                            : "") + "?"}
+                        title={"Create New Gallery"}
+                        disabled={selectedImages.length === 0}
+                        handleConfirm={handleNewGallery}
+                    />
+                    </>}
+                    <ConfirmDelete numDeleting={selectedImages.length} handleDelete={handleDelete} />
+                </div>}
+            </div>
+            }
+            </>
+    )
+}

@@ -66,3 +66,153 @@ button:focus-visible {
     background-color: #f9f9f9;
   }
 }
+
+/* Navbar */
+
+nav {
+  display: flex;
+  padding: 0;
+  background: var(--redux-color);
+}
+
+nav section {
+  width: 100%;
+}
+
+nav section h1 {
+  margin: 0.5rem 0;
+}
+
+section h2 {
+  margin: 0.5rem 0;
+}
+
+nav section h1,
+nav section {
+  color: white;
+}
+
+nav a{
+  font-weight: 700;
+  padding: 0.1rem 1rem;
+  border-radius: 4px;
+  color: white;
+  background: #a86623;
+  display: flex;
+  align-items: center;
+}
+
+/* nav a:first-of-type {
+  margin-left: -1.5rem;
+} */
+
+nav a:hover {
+  color: white;
+  background: #d19445;
+}
+
+/* !important overrides any other styling  */
+.activeTab {
+  background-color: #9c1f2c !important;
+  color: white;
+}
+
+
+/* --- Thumbnail Selection --- */
+/* https://www.w3schools.com/howto/tryit.asp?filename=tryhow_css_image_overlay_icon */
+
+.hidden {
+  display:none;
+}
+
+.thumbnailTitle {
+  opacity: 0;
+  z-index: 1;
+  position: absolute;
+  width: 100%;
+  bottom: 0;
+  left: 0;
+}
+
+.thumbnailDiv {
+  max-height: 200;
+  padding: 0;
+}
+
+.thumbnailDiv:hover .thumbnailTitle {
+  opacity:1;
+  transition: .3s ease;
+}
+
+/* https://stackoverflow.com/questions/36851055/adding-an-outlined-heart-icon-to-symbolize-a-favorite-over-an-image-that-gets */
+.selectedThumbnail::before {
+  position: absolute;
+  content: "Selected";
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0.5;
+  background-color: rgb(31, 88, 211);
+  z-index: 2;
+  color:blue;
+}
+
+/* like not working */
+.thumbnailLike::before {
+  opacity: 100;
+  z-index: 2;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  padding: 0.5em 0.5em;
+  content:"<3";
+  color: red;
+}
+
+.thumbnailLike:hover {
+  color: pink;
+}
+
+.errMsg {
+  color: red
+}
+
+/* from https://stackoverflow.com/questions/1417934/how-to-prevent-scrollbar-from-repositioning-web-page */
+/* This prevents the scrollbar from shifting the positions of things by always having it on */
+html {
+  overflow-y: scroll;
+}
+
+.profile-pic-small {
+  object-fit: cover;
+  height: 5rem;
+  width: 5rem;
+  padding: 0.5rem;
+}
+
+.sideNavBar{
+  position: sticky;
+  top: 0;
+  /* left: 0; */
+  z-index: 3;
+}
+
+/* So that opening a modal won't change page size */
+/* https://stackoverflow.com/questions/18549790/bootstrap-modal-has-a-flaw  */
+body.modal-open, 
+.modal-open .navbar-fixed-top, 
+.modal-open .fixed-bottom 
+{
+    margin-right: 0px;
+    padding-right: 0px !important;
+}
+.modal-open {
+  padding-right: 0px !important;
+}
+.modal
+{
+    overflow-y: auto;
+}

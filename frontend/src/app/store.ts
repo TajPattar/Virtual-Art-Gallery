@@ -1,12 +1,16 @@
 import { configureStore } from '@reduxjs/toolkit'
 import  authReducer from '@/features/auth/authslice'
 import imageReducer from '@/features/userImages/imagesslice'
+import userReducer from '@/features/users/usersslice'
+import galleriesReducer from '@/features/userGalleries/galleriesSlice'
 
 export const store = configureStore({
   // Pass in the root reducer setup as the `reducer` argument
   reducer: {
     auth: authReducer,
-    images: imageReducer
+    images: imageReducer,
+    users: userReducer,
+    galleries: galleriesReducer,
   }
 })
 

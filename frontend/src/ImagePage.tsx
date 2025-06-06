@@ -74,7 +74,7 @@ function ImagePage() {
           {isAuthenticated && isImageOwner &&
             <>
               {/* <Button variant="danger" onClick={() => handleDelete()}>Delete Image</Button> */}
-              <ConfirmDelete numDeleting={1} handleDelete={handleDelete} />
+              <ConfirmDelete numDeleting={-1} handleDelete={handleDelete} />
             </>
           }
         </div>
