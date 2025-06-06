@@ -1,12 +1,12 @@
 import { Link, useNavigate, useParams } from "react-router-dom"
-import { selectCurrentUsername } from "./features/auth/authslice";
-import { useAppDispatch, useAppSelector } from "./app/hooks";
-import { deleteImage, selectImageById, toggleLike } from "./features/userImages/imagesslice";
+import { selectCurrentUsername } from "../auth/authslice";
+import { useAppDispatch, useAppSelector } from "../../app/hooks";
+import { deleteImage, selectImageById, toggleLike } from "./imagesslice";
 import { Container, Row, Button, Stack } from "react-bootstrap";
-import CommentsList from "./components/CommentsList";
-import { RootState } from "./app/store";
-import ImageDetail from "./components/ImageDetail";
-import { ConfirmDelete } from "./components/ConfirmDelete";
+import CommentsList from "../../components/CommentsList";
+import { RootState } from "../../app/store";
+import ImageDetail from "../../components/ImageDetail";
+import { ConfirmDelete } from "../../components/ConfirmDelete";
 
 /*
 Individual image page
@@ -19,7 +19,7 @@ Individual image page
   Display likes and comments of image
 */
 
-function ImagePage() {
+function ImageDetailsPage() {
   const { imageId } = useParams()
   const currentUser = useAppSelector(selectCurrentUsername)
   const image = useAppSelector((state: RootState) => imageId ? selectImageById(state, parseInt(imageId)) : undefined)
@@ -89,7 +89,7 @@ function ImagePage() {
   )
 }
 
-export default ImagePage
+export default ImageDetailsPage
 
 
 

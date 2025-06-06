@@ -5,7 +5,7 @@ import { AllImagesPage } from './features/userImages/AllImagesPage';
 import { AllGalleriesPage } from './features/userGalleries/AllGalleriesPage';
 import { NavBar } from './components/NavBar';
 import Home from './Home';
-import ImagePage from './ImagePage';
+import ImageDetailsPage from './features/userImages/ImageDetailsPage';
 
 import './App.css'
 import { UserProfile } from './features/users/UserProfile'
@@ -22,7 +22,7 @@ import EditGalleryDetailsPage from "./pages/EditGalleryDetailsPage";
 
 import Login from './features/auth/Login';
 import Register from './features/auth/Register';
-import GalleryDetailsPage from './pages/GalleryDetailsPage';
+import GalleryDetailsPage from './features/userGalleries/GalleryDetailsPage';
 
 function App() {
   const dispatch = useAppDispatch()
@@ -59,7 +59,7 @@ function App() {
             <Route path="/users/:userId/favorite-galleries" element={<AllFavouriteGalleriesPage />} />
             <Route path="/users/:userId/profile" element={<UserProfile />} />
             <Route path="/upload" element={<ImageUpload />} />
-            <Route path="/images/:imageId" element={<ImagePage />} />
+            <Route path="/images/:imageId" element={<ImageDetailsPage />} />
             <Route path="/galleries/:galleryId" element={<GalleryDetailsPage />} />
             <Route path="*" element={<h3>Oops... Page not found.</h3>} /> 
           </Routes>
