@@ -38,7 +38,7 @@
         }
       ],
       "userLikes": []
-},
+     },
       {
         "id": 3,
         "posterId": 2,
@@ -172,7 +172,7 @@
             "comment": "comment1"}
         ]
       },
-            {
+      {
         "image": "/mockImage.png",
         "name": "name2",
         "id": 2,
