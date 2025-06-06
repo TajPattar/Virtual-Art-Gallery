@@ -2,7 +2,7 @@ import { Image as imageObj } from "@/api/utils";
 import { useAppDispatch } from "@/app/hooks";
 import { updateImageDetails } from "@/features/userImages/imagesslice";
 import { useEffect, useState } from "react";
-import { Button, Card, Stack, Form, Image } from "react-bootstrap";
+import { Button, Card, Stack, Form, Image, Badge, CloseButton, InputGroup } from "react-bootstrap";
 
 function ImageDetail({ image, isAuthenticated, isImageOwner, imageId }:
   { image: imageObj, isAuthenticated: boolean, isImageOwner: boolean, imageId: string }
@@ -11,6 +11,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId }:
   const [title, setTitle] = useState("")
   const [description, setDescription] = useState("")
   const [tags, setTags] = useState<string[]>([])
+  const [tagField, setTagField] = useState("")
   const dispatch = useAppDispatch()
 
   useEffect(() => {
@@ -35,6 +36,25 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId }:
     dispatch(updateImageDetails(payload))
 
     setIsEditing(false)
+  }
+
+  const handleTagFieldKeyDown = (event: any) => {
+    if (event.key === "Enter") {
+      event.preventDefault()
+      handleAddTag()
+    }
+  }
+
+  const handleAddTag = () => {
+    const newTag = tagField.trim()
+    if (newTag && !tags.includes(newTag)) {
+      setTags([newTag, ...tags])
+    }
+    setTagField("")
+  }
+
+  const handleRemoveTag = (tagToRemove: string) => {
+    setTags(tags.filter(tag => tag !== tagToRemove))
   }
 
   return (
@@ -67,8 +87,10 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId }:
 
             <div>
               <p className="">Tags:</p>
-              {image.tags.map((tag: string) => (
-                <div key={tag} className="badge bg-dark">{tag}</div>
+              {image.tags.map((tag, index) => (
+                <Badge key={index} bg="dark m-1">
+                  {tag}
+                </Badge>
               ))}
             </div>
           </div>
@@ -86,10 +108,18 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId }:
                 </Form.Group>
                 <Form.Group className="mb-3">
                   <Form.Label>Tags</Form.Label>
-                  {/* TODO */}
-                  <div>
-                    {tags.map(tag => (
-                      <div key={tag} onClick={() => console.log(tag)}>{tag}</div>
+                  <InputGroup className="mb-3">
+                    <Form.Control value={tagField} type="text" placeholder="Tags" onChange={e => setTagField(e.target.value)} onKeyDown={handleTagFieldKeyDown} />
+                    <Button variant="outline-secondary" onClick={handleAddTag}>
+                      Add
+                    </Button>
+                  </InputGroup>
+                  <div className="my-2">
+                    {tags.map((tag, index) => (
+                      <Badge key={index} bg="dark m-1">
+                        {tag}
+                        <CloseButton variant="white" onClick={() => handleRemoveTag(tag)} />
+                      </Badge>
                     ))}
                   </div>
                 </Form.Group>
