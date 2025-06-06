@@ -1,7 +1,8 @@
-import { useAppSelector } from '@/app/hooks';
+import { useAppDispatch, useAppSelector } from '@/app/hooks';
+import CommentsList from '@/components/CommentsList';
 import UserLabel from '@/components/UserLabel';
 import { selectCurrentUsername } from '@/features/auth/authslice';
-import { selectGalleryById } from '@/features/userGalleries/galleriesSlice';
+import { addCommentToGallery, selectGalleryById } from '@/features/userGalleries/galleriesSlice';
 import React from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -27,6 +28,7 @@ function GalleryDetailsPage() {
     const { galleryId } = useParams()
     const currentUser = useAppSelector(selectCurrentUsername)
     const gallery = useAppSelector(state => selectGalleryById(state, Number(galleryId)))
+    const dispatch = useAppDispatch()
 
     if (!gallery || !galleryId) return <p>Gallery does not exist.</p>
 
@@ -82,25 +84,13 @@ function GalleryDetailsPage() {
                             <span className="fw-bold">{gallery.userLikes.length} Likes</span>
                         </div>
 
-                        <div className="mb-3">
-                            <h5>Comments</h5>
-                            {gallery.comments.map((comment, index) => (
-                                <div key={index} className="border rounded p-2 mb-2">
-                                    <div className="d-flex align-items-center mb-1">
-                                        <img
-                                            // TODO: replace this with search via db
-                                            src="/UBCLOGO.jpg"
-                                            className="rounded-circle me-2"
-                                            style={{ width: "30px" }}
-                                            alt="Commenter"
-                                        />
-                                        {/* TODO: replace by username + image via search in db? */}
-                                        <span className="fw-bold">{comment.userId}</span>
-                                    </div>
-                                    <p className="mb-0">{comment.comment}</p>
-                                </div>
-                            ))}
-                        </div>
+                        <CommentsList
+                            isAuthenticated={isAuthenticated}
+                            currentUser={currentUser}
+                            comments={gallery.comments}
+                            entityId={gallery.id}
+                            onAddComment={(id, comment) => dispatch(addCommentToGallery({ galleryId: id, comment: comment }))}
+                        />
                     </div>
                 </div>
             </div>
@@ -108,16 +98,16 @@ function GalleryDetailsPage() {
             <div className="row mt-4 sticky-bottom bg-body-tertiary">
 
                 <div className="col d-flex justify-content-between">
-                    <button className="btn btn-primary btn-lg w-25" onClick={() => navigate('/enter-gallery')}>Enter Gallery</button>
+                    <button className="btn btn-primary w-25" onClick={() => navigate('/enter-gallery')}>Enter Gallery</button>
                     {isAuthenticated && isGalleryOwner &&
                         <>
                             <button
-                                className="btn btn-primary btn-lg w-25"
+                                className="btn btn-primary w-25"
                                 onClick={() => navigate('/edit-gallery')}>
                                 Edit Gallery
                             </button>
                             <button
-                                className="btn btn-primary btn-lg w-25"
+                                className="btn btn-primaryw-25"
                                 onClick={() => navigate('/EditGalleryDetailsPage')}>
                                 Edit Gallery Details
                             </button>

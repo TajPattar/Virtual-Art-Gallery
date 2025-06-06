@@ -1,7 +1,7 @@
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { selectCurrentUsername } from "../auth/authslice";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
-import { deleteImage, selectImageById, toggleLike } from "./imagesslice";
+import { addCommentToImage, deleteImage, selectImageById, toggleLike } from "./imagesslice";
 import { Container, Row, Button, Stack } from "react-bootstrap";
 import CommentsList from "../../components/CommentsList";
 import { RootState } from "../../app/store";
@@ -82,7 +82,13 @@ function ImageDetailsPage() {
 
         <ImageDetail image={image} isAuthenticated={isAuthenticated} isImageOwner={isImageOwner} imageId={imageId} />
 
-        <CommentsList isAuthenticated={isAuthenticated} image={image} currentUser={currentUser} />
+        <CommentsList
+          isAuthenticated={isAuthenticated}
+          currentUser={currentUser}
+          comments={image.comments}
+          entityId={image.id}
+          onAddComment={(id, comment) => dispatch(addCommentToImage({ imageId: id, comment: comment }))}
+        />
 
       </Row>
     </Container>

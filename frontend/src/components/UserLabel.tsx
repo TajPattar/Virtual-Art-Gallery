@@ -19,13 +19,13 @@ function UserLabel({ userId }: { userId: number }) {
 
   return (
     <>
-      <Link to={`/users/${userId}/profile`}>
-        {/* TODO: replace with user photo and username */}
-        <Stack direction="horizontal" className="">
+      {/* TODO: replace with user photo and username */}
+      <Stack direction="horizontal" className="">
+        <Link to={`/users/${userId}/profile`}>
           <Image roundedCircle src={user.image} className="tw:w-8" />
           <span className="tw:ml-2">{user.username}</span>
-        </Stack>
-      </Link>
+        </Link>
+      </Stack>
     </>
   )
 }

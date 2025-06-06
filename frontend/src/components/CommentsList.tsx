@@ -1,13 +1,11 @@
 import { Button, Card, CardSubtitle, CardText, FloatingLabel, Form, Image, Stack } from "react-bootstrap";
-import { Image as imageObj } from "@/api/utils";
+import { Comment, Image as imageObj } from "@/api/utils";
 import CommentCard from "./CommentCard";
 import { useState } from "react";
-import { addCommentToImage } from "@/features/userImages/imagesslice";
-import { useAppDispatch } from "@/app/hooks";
 
-function CommentsList({ isAuthenticated, image, currentUser }: { isAuthenticated: boolean, image: imageObj, currentUser: string | null }) {
+function CommentsList({ isAuthenticated, currentUser, comments, onAddComment, entityId }:
+  { isAuthenticated: boolean, currentUser: string | null, comments: Comment[], onAddComment: (entityId: number, comment: Comment) => void, entityId: number }) {
   const [comment, setComment] = useState("")
-  const dispatch = useAppDispatch()
 
   const handleComment = () => {
     if (!isAuthenticated || !currentUser || comment === "") return
@@ -15,12 +13,12 @@ function CommentsList({ isAuthenticated, image, currentUser }: { isAuthenticated
     // call server endpoint to submit a comment
     // on success response, update the comment locally
     setComment("")
-    const payload = {
-      imageId: image.id,
-      comment: { userId: parseInt(currentUser), comment: comment }
+    const commentPayload: Comment = {
+      userId: parseInt(currentUser),
+      comment: comment
     }
-    // get error? or only for server request?
-    dispatch(addCommentToImage(payload))
+    // entityId is of Comment.id or Gallery.id
+    onAddComment(entityId, commentPayload)
   }
 
   return (
@@ -32,7 +30,7 @@ function CommentsList({ isAuthenticated, image, currentUser }: { isAuthenticated
 
         {isAuthenticated ?
           <>
-            <FloatingLabel label="Add comment...">
+            <FloatingLabel label="Add comment..." className="tw:-mx-5">
               <Form.Control
                 as="textarea"
                 placeholder="Leave a comment here"
@@ -44,7 +42,7 @@ function CommentsList({ isAuthenticated, image, currentUser }: { isAuthenticated
           </>
           :
           <p>Please login to comment.</p>}
-        {image.comments.map((commentObj, index) => (
+        {comments.map((commentObj, index) => (
           <CommentCard key={index} commentObj={commentObj} />
         ))}
       </Card.Body>

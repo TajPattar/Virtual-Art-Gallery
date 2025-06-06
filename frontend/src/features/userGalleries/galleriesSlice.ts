@@ -2,7 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
 import type { RootState } from '@/app/store'
 
-import { type Gallery } from '@/api/utils'
+import { type Comment, type Gallery } from '@/api/utils'
 import db from '@/api/mockdb.json'
 
 // note that fields must be serializable
@@ -21,11 +21,18 @@ const galleriesSlice = createSlice({
             const id = action.payload
             state.splice(state.findIndex(g => g.id === id), 1)
         },
+        addCommentToGallery: (state, action: PayloadAction<{ galleryId: number, comment: Comment }>) => {
+            const { galleryId, comment } = action.payload
+            const galleryFound = state.find(gallery => gallery.id === galleryId)
+            if (galleryFound) {
+                galleryFound.comments.unshift(comment)
+            }
+        },
     },
 })
 
 // export the auto-generated action creator with the same name
-export const { deleteGallery } = galleriesSlice.actions
+export const { deleteGallery, addCommentToGallery } = galleriesSlice.actions
 
 // export the reducer function for posts we just made
 export default galleriesSlice.reducer
