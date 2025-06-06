@@ -13,10 +13,18 @@ import './tailwind.css'
 import { useAppDispatch } from './app/hooks';
 import { userLoggedIn } from './features/auth/authslice';
 
+import IndivdualGalleryPageUserLoggedIn from "./pages/IndivdualGalleryPageUserLoggedIn";
+import IndivdualGalleryPageUserLoggedOut from "./pages/IndivdualGalleryPageUserLoggedOut";
+import EditGalleryDetailsPage from "./pages/EditGalleryDetailsPage";
+
+import Login from './features/auth/Login';
+import Register from './features/auth/Register';
+
 function App() {
   const dispatch = useAppDispatch()
 
   return (
+    <>
     <Router>
       <div>
         {/* Testing purposes */}
@@ -32,32 +40,16 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/images/:imageId" element={<ImagePage />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/IndivdualGalleryPageUserLoggedOut" element={<IndivdualGalleryPageUserLoggedOut />} />
+        <Route path="/IndivdualGalleryPageUserLoggedIn" element={<IndivdualGalleryPageUserLoggedIn />} />
+        <Route path="/EditGalleryDetailsPage" element={<EditGalleryDetailsPage />} />
       </Routes>
     </Router>
+    </>
   )
+
 }
 
-export default App
-
-// import { BrowserRouter as Router, Route, Routes } from 'react-router-dom'
-// import './App.css'
-// import { ImageList } from './features/userImages/ImageList'
-// import 'bootstrap/dist/css/bootstrap.min.css';
-
-// function App() {
-
-//   return (
-//     <>
-//     <Router>
-//       <Routes>
-//         <Route path="/" element={<ImageList />} />
-//         <Route path="/users/:userId/images" element={<ImageList />} />
-//         <Route path="/users/:userId/galleries" element={<ImageList />} />
-//         <Route path="/users/:userId/favorites" element={<ImageList />} />
-//       </Routes>
-//     </Router>
-//     </>
-//   )
-// }
-
-// export default App
+export default App;
