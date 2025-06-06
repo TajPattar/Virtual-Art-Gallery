@@ -8,6 +8,11 @@ import './App.css'
 import { UserProfile } from './features/users/UserProfile'
 import { ImageUpload } from './components/ImageUpload'
 import 'bootstrap/dist/css/bootstrap.min.css';
+
+import IndivdualGalleryPageUserLoggedIn from "./pages/IndivdualGalleryPageUserLoggedIn";
+import IndivdualGalleryPageUserLoggedOut from "./pages/IndivdualGalleryPageUserLoggedOut";
+import EditGalleryDetailsPage from "./pages/EditGalleryDetailsPage";
+
 import Login from './features/auth/Login';
 import Register from './features/auth/Register';
 
@@ -16,8 +21,8 @@ function HomePage() {
 }
 
 function App() {
-
   return (
+
     <>
     <Router>
         <div className='sideNavBar'>
@@ -27,6 +32,9 @@ function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/IndivdualGalleryPageUserLoggedOut" element={<IndivdualGalleryPageUserLoggedOut />} />
+            <Route path="/IndivdualGalleryPageUserLoggedIn" element={<IndivdualGalleryPageUserLoggedIn />} />
+            <Route path="/EditGalleryDetailsPage" element={<EditGalleryDetailsPage />} />
             <Route path="/users/:userId/images" element={<AllImagesPage />} />
             <Route path="/users/:userId/galleries" element={<AllGalleriesPage />} />
             <Route path="/users/:userId/favorites" element={<AllFavouritesPage />} />
@@ -36,6 +44,7 @@ function App() {
     </Router>
     </>
   )
+
 }
 
-export default App
+export default App;
