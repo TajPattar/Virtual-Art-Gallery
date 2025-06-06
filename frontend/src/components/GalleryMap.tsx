@@ -1,23 +1,26 @@
 import { Images } from "@/api/utils";
-import { FC, JSX, useRef } from "react";
+import { FC, JSX, useRef, useState } from "react";
 
 const GalleryMap: FC<Images> = (props): JSX.Element => {
   const zoomPanel = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState<number>(100);  // Expressed as a percentage
+  const [height, setHeight] = useState<number>(100);  // Expressed as a percentage
 
-  const zoom = (growWidth: number, growHeight: number) => {
-    let width = parseInt((zoomPanel.current as HTMLDivElement).style.width);
-    let height = parseInt((zoomPanel.current as HTMLDivElement).style.height);
-    width += growWidth;
-    height += growHeight;
-    (zoomPanel.current as HTMLDivElement).style.width = width.toString();
-    (zoomPanel.current as HTMLDivElement).style.height = height.toString();
+  const zoomIn = () => {
+    setWidth(width * 1.1);
+    setHeight(height * 1.1);
   };
+
+  const zoomOut = () => {
+    setWidth(width * 0.9);
+    setHeight(height * 0.9);
+  }
 
   return (
     <>
-      <h1>Personal Gallery Map</h1>
+      <h1 style={{ marginTop: 0 }}>Personal Gallery Map</h1>
       <div className="outer-border">
-        <div className="zoomable" ref={zoomPanel}>
+        <div className="zoomable" style={{ width: `${width}%`, height: `${height}%` }}>
           {props.images.map((image) => {
             // TODO: Instead of randomly generated numbers, there will be an exact position
             const left = Math.random() * 100;
@@ -34,18 +37,20 @@ const GalleryMap: FC<Images> = (props): JSX.Element => {
                     left: `${left}%`,
                     right: `${right}$`,
                     top: `${top}%`,
-                    bottom: `${bottom}%`
+                    bottom: `${bottom}%`,
+                    width: `${width}%`,
+                    height: `${height}%`
                   }
                 }
               >
-                <img src={image.imageUrl} />
+                <img className="gallery-image" src={image.imageUrl} />
               </div>
             );
           })}
-          <div className="zoom-buttons">
-            <button className="btn btn-light" onClick={() => zoom(112, 63)}>+</button>
-            <button className="btn btn-light" onClick={() => zoom(-112, -63)}>-</button>
-          </div>
+        </div>
+        <div className="zoom-buttons">
+          <button className="btn btn-dark" onClick={() => zoomIn()}>+</button>
+          <button className="btn btn-dark" onClick={() => zoomOut()}>-</button>
         </div>
       </div>
     </>
