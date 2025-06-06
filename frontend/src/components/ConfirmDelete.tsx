@@ -35,7 +35,7 @@ export const ConfirmDelete = ({numDeleting, handleDelete}:{numDeleting:number, h
     return (
         <>
             <button onClick={() => {setDeleting(true)}} disabled={numDeleting===0}>
-                Delete {numDeleting > 0 && (numDeleting)}
+                Delete {(numDeleting > 0)? `(${numDeleting})` : ""}
             </button>
             <Modal show={deleting} onHide={handleClose}>
             <Modal.Header closeButton>
