@@ -57,7 +57,7 @@ function App() {
         {/* Can edit the following paths if desired */}
         <Route path="/users/:userId/personal-gallery" element={<PersonalGallery />} />
         <Route path="/users/:userId/platform-wide-gallery" element={<PlatformWideGallery />} />
-        <Route path="/users/:userId/edit-personal-gallery" element={<EditPersonalGallery />} /
+        <Route path="/users/:userId/edit-personal-gallery" element={<EditPersonalGallery />} />
       </Routes>
     </Router>
   )
