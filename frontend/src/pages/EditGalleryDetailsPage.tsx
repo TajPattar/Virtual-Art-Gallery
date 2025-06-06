@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import { useAppSelector } from '@/app/hooks';
+import { useAppSelector, useAppDispatch } from '@/app/hooks';
 import { selectCurrentUsername } from '@/features/auth/authslice';
-import { selectGalleryById } from '@/features/userGalleries/galleriesSlice';
+import { selectGalleryById, updateGallery } from '@/features/userGalleries/galleriesSlice';
+import UserLabel from '@/components/UserLabel';
 
 interface GalleryDetails {
     title: string;
@@ -11,7 +12,7 @@ interface GalleryDetails {
     thumbnail: string;
 }
 
-// TODO: redux
+
 
 const EditGalleryDetailsPage: React.FC = () => {
     const [galleryDetails, setGalleryDetails] = useState<GalleryDetails>({
@@ -19,11 +20,23 @@ const EditGalleryDetailsPage: React.FC = () => {
         description: 'Change description here',
         thumbnail: '/UBCLOGO.jpg' // TODO Whatever the current thubnail is needs to be loaded here
     });
-
+    const dispatch = useAppDispatch()
     const { galleryId } = useParams()
     const currentUser = useAppSelector(selectCurrentUsername)
     const gallery = useAppSelector(state => selectGalleryById(state, Number(galleryId)))
     const navigate = useNavigate();
+    const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
+
+
+    useEffect(() => {
+        if (gallery) {
+            setGalleryDetails({
+                title: gallery.name,
+                description: gallery.description || 'no description',
+                thumbnail: gallery.image || '/UBCLOGO.jpg'
+            });
+        }
+    }, [gallery]);
 
     if (!gallery || !galleryId) return <h3>Gallery does not exist.</h3>
 
@@ -32,7 +45,7 @@ const EditGalleryDetailsPage: React.FC = () => {
 
     if (!isAuthenticated || !isGalleryOwner) return <h3>You do not have permission to edit this gallery.</h3>
 
-    
+
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
@@ -41,6 +54,7 @@ const EditGalleryDetailsPage: React.FC = () => {
                 ...prev, // making sure everything else stays untoucched only thumbnail img will change
                 thumbnail: imageUrl
             }));
+            setSelectedImageFile(file);
         }
     };
 
@@ -53,8 +67,24 @@ const EditGalleryDetailsPage: React.FC = () => {
     // };
 
     const handleSave = () => {
+        let finalThumbnail = galleryDetails.thumbnail;
+
+        if (selectedImageFile) {
+            finalThumbnail = URL.createObjectURL(selectedImageFile);
+        }
+
+        dispatch(updateGallery({
+            id: Number(galleryId),
+            changes: {
+                name: galleryDetails.title,
+                description: galleryDetails.description,
+                image: finalThumbnail
+
+            }
+        }));
         navigate(`/galleries/${galleryId}`);
     };
+
 
     const handleCancel = () => {
         navigate(`/galleries/${galleryId}`);
@@ -104,10 +134,8 @@ const EditGalleryDetailsPage: React.FC = () => {
                 {/* Right: Editable Details */}
                 <div className="col-md-4 d-flex flex-column justify-content-start pt-4">
                     <div className="d-flex align-items-center mb-3">
-                        <img src="/UBCLOGO.jpg" alt="User Avatar" className="rounded-circle" style={{ width: '150px' }} />
-                        <h5 className="ms-3 mb-0">Username</h5>
+                        <UserLabel userId={gallery.posterId} />
                     </div>
-
 
                     <div className="mb-3">
                         <label className="form-label">Title</label>
