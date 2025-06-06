@@ -80,7 +80,7 @@ export const SelectableThumbnailList = ({isGalleryList, thumbnails}:{isGalleryLi
         <>
         <div className="container-fluid" style={{minHeight:'100vh'}}>
             <ProfileTabs user={foundUser}/>
-            <ThumbnailList thumbnails={thumbnails} selecting={selecting} handleSelect={handleSelect}/>
+            <ThumbnailList thumbnails={thumbnails} selecting={selecting} handleSelect={handleSelect} isGallery={isGalleryList} />
         </div>
                     {isProfileOwner &&
             <div className="sticky-bottom bg-body-tertiary">

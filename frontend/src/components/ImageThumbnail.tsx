@@ -7,7 +7,8 @@ export interface Thumbnail {
     id: number
 }
 
-export const ImageThumbnail = ({ thumbnail, selecting, handleSelect }: { thumbnail: Thumbnail, selecting: boolean, handleSelect: (img: Thumbnail) => void }) => {
+export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }:
+    { thumbnail: Thumbnail, selecting: boolean, handleSelect: (img: Thumbnail) => void, isGallery: boolean }) => {
     const [selected, setSelected] = useState(false)
     const navigate = useNavigate()
 
@@ -23,8 +24,11 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect }: { thumbna
             handleSelect(thumbnail)
             setSelected(!selected)
         } else {
+            if (isGallery) {
+                navigate(`/galleries/${thumbnail.id}`)
+            } else {
             navigate(`/images/${thumbnail.id}`)
-            // TODO: should navigate to a gallery instead of an image
+            }
         }
     }
 
