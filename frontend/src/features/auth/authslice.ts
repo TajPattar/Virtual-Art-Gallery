@@ -7,7 +7,7 @@ export interface Auth {
 }
 
 // note that fields must be serializable
-const initialState: Auth = {user:null}
+const initialState: Auth = {user:"1"}
 
 // create the slice and pass in the initial state
 // REMINDER: because createSlice uses Immer
@@ -32,3 +32,5 @@ export const { userLoggedIn, userLoggedOut } = authSlice.actions
 
 // export the reducer function for posts we just made
 export default authSlice.reducer
+
+export const selectCurrentUsername = (state: RootState) => state.auth.user

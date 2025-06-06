@@ -17,6 +17,7 @@ export interface Image {
     title: string
     tags: string[]
     comments: Comment[]
+    userLikes: number[]
 }
 
 // this is TS' way of making sure fields of productUpdate are consistent
@@ -42,11 +43,56 @@ const imagesSlice = createSlice({
         //         productFound.quantity -= quantity
         //     }
         // },
+        addCommentToImage: (state, action: PayloadAction<{ imageId: number, comment: Comment }>) => {
+            // these are only for m1 functionality, will be changed to server calls 
+            const { imageId, comment } = action.payload
+            const imageFound = state.find(image => image.id === imageId)
+            if (imageFound) {
+                imageFound.comments.unshift(comment)
+            }
+        },
+        toggleLike: (state, action: PayloadAction<{ imageId: number, userId: number }>) => {
+            // these are only for m1 functionality, will be changed to server calls 
+            const { imageId, userId } = action.payload
+            const imageFound = state.find(image => image.id === imageId)
+            if (imageFound) {
+                const idFoundIndex = imageFound.userLikes.findIndex(id => id === userId)
+                if (idFoundIndex !== -1) {
+                    imageFound.userLikes.splice(idFoundIndex, 1)
+                } else {
+                    imageFound.userLikes.push(userId)
+                }
+            }
+        },
+        updateImageDetails: (state, action: PayloadAction<
+            {
+                imageId: number,
+                title: string,
+                description: string,
+                tags: string[]
+            }
+        >) => {
+            // these are only for m1 functionality, will be changed to server calls 
+            const { imageId, title, description, tags } = action.payload
+            const imageFound = state.find(image => image.id === imageId)
+            if (imageFound) {
+                imageFound.title = title
+                imageFound.description = description
+                imageFound.tags = tags
+            }
+        },
+        deleteImage: (state, action: PayloadAction<number>) => {
+            const id = action.payload
+            const index = state.findIndex(i => i.id === id)
+            if (index !== -1) {
+                state.splice(index, 1)
+            }
+        },
     },
 })
 
 // export the auto-generated action creator with the same name
-// export const { productSold } = productsSlice.actions
+export const { addCommentToImage, toggleLike, updateImageDetails, deleteImage } = imagesSlice.actions
 
 // export the reducer function for posts we just made
 export default imagesSlice.reducer
@@ -79,3 +125,6 @@ export const selectAllImages = (state: RootState) => state.images
 
 // export const selectProductById = (state: RootState, productId: string) =>
 //     state.products.find(product => product.id === productId) 
+
+export const selectImageById = (state: RootState, imageId: number) =>
+    state.images.find(image => image.id === imageId)
