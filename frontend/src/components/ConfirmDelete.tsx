@@ -9,6 +9,7 @@ interface ConfirmDeleteFormElements extends HTMLFormElement {
     readonly elements: ConfirmDeleteFormFields
 }
 
+// for deleting a single item in single image/gallery page, enter "-1" as numDeleting
 export const ConfirmDelete = ({numDeleting, handleDelete}:{numDeleting:number, handleDelete:()=>void}) => {
     const [deleting, setDeleting] = useState(false)
     const [err, setErr] = useState("")
@@ -33,7 +34,9 @@ export const ConfirmDelete = ({numDeleting, handleDelete}:{numDeleting:number, h
 
     return (
         <>
-            <button onClick={() => {setDeleting(true)}} disabled={numDeleting===0}>Delete ({numDeleting})</button>
+            <button onClick={() => {setDeleting(true)}} disabled={numDeleting===0}>
+                Delete ({numDeleting > 0 && numDeleting})
+            </button>
             <Modal show={deleting} onHide={handleClose}>
             <Modal.Header closeButton>
                 <Modal.Title>Confirm Delete</Modal.Title>
@@ -41,7 +44,8 @@ export const ConfirmDelete = ({numDeleting, handleDelete}:{numDeleting:number, h
 
             <form onSubmit={handleConfirmDelete}>
             <Modal.Body>
-                Please type 'delete' in the text area below to confirm you want to delete {numDeleting} item(s).
+                Please type 'delete' in the text area below to confirm you want to delete 
+                {numDeleting > 0? numDeleting : 1} item(s).
                 <br></br>
                 <div className="d-flex justify-content-center">
                     <input
