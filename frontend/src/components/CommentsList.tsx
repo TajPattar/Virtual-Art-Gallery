@@ -22,7 +22,7 @@ function CommentsList({ isAuthenticated, currentUser, comments, onAddComment, en
   }
 
   return (
-    <Card className="mb-5">
+    <Card className="mb-5 p-1">
       <Card.Body>
         <Card.Title>
           Comments:
@@ -30,7 +30,7 @@ function CommentsList({ isAuthenticated, currentUser, comments, onAddComment, en
 
         {isAuthenticated ?
           <>
-            <FloatingLabel label="Add comment..." className="tw:-mx-5">
+            <FloatingLabel label="Add comment..." className="">
               <Form.Control
                 as="textarea"
                 placeholder="Leave a comment here"

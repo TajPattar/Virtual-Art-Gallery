@@ -16,8 +16,6 @@ import EditPersonalGallery from './EditPersonalGallery';
 import './tailwind.css'
 import { useAppDispatch } from './app/hooks';
 import { userLoggedIn } from './features/auth/authslice';
-import IndivdualGalleryPageUserLoggedIn from "./pages/IndivdualGalleryPageUserLoggedIn";
-import IndivdualGalleryPageUserLoggedOut from "./pages/IndivdualGalleryPageUserLoggedOut";
 import EditGalleryDetailsPage from "./pages/EditGalleryDetailsPage";
 import Login from './features/auth/Login';
 import Register from './features/auth/Register';
@@ -48,8 +46,6 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/IndivdualGalleryPageUserLoggedOut" element={<IndivdualGalleryPageUserLoggedOut />} />
-        <Route path="/IndivdualGalleryPageUserLoggedIn" element={<IndivdualGalleryPageUserLoggedIn />} />
         <Route path="/EditGalleryDetailsPage" element={<EditGalleryDetailsPage />} />
         <Route path="/users/:userId/images" element={<AllImagesPage />} />
         <Route path="/users/:userId/galleries" element={<AllGalleriesPage />} />
@@ -59,14 +55,16 @@ function App() {
         <Route path="/upload" element={<ImageUpload />} />
         <Route path="/images/:imageId" element={<ImageDetailsPage />} />
         <Route path="/galleries/:galleryId" element={<GalleryDetailsPage />} />
+        {/* TODO: Maybe embed the editing into gallery details page? */}
+        <Route path="/galleries/:galleryId/edit" element={<EditGalleryDetailsPage />} />
         <Route path="*" element={<h3>Oops... Page not found.</h3>} />
 
         {/* Can edit the following paths if desired */}
         <Route path="/galleries/:galleryId/personal-gallery" element={<PersonalGallery />} />
+        <Route path="/galleries/:galleryId/edit-personal-gallery" element={<EditPersonalGallery />} />
 
         {/* The below are not linked because I'm not sure how it works */}
         <Route path="/galleries/:galleryId/platform-wide-gallery" element={<PlatformWideGallery />} />
-        <Route path="/galleries/:galleryId/edit-personal-gallery" element={<EditPersonalGallery />} />
       </Routes>
     </Router >
   )

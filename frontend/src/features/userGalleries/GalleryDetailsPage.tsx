@@ -30,7 +30,7 @@ function GalleryDetailsPage() {
     const gallery = useAppSelector(state => selectGalleryById(state, Number(galleryId)))
     const dispatch = useAppDispatch()
 
-    if (!gallery || !galleryId) return <p>Gallery does not exist.</p>
+    if (!gallery || !galleryId) return <h3>Gallery does not exist.</h3>
 
     const isAuthenticated = currentUser !== null
     const isGalleryOwner = currentUser === gallery.posterId.toString() // posterId is number, currentUser is string? -> username?
@@ -103,12 +103,12 @@ function GalleryDetailsPage() {
                         <>
                             <button
                                 className="btn btn-primary w-25"
-                                onClick={() => navigate('/edit-gallery')}>
-                                Edit Gallery
+                                onClick={() => navigate(`/galleries/${galleryId}/edit-personal-gallery`)}>
+                                Edit Gallery Map
                             </button>
                             <button
                                 className="btn btn-primary w-25"
-                                onClick={() => navigate('/EditGalleryDetailsPage')}>
+                                onClick={() => navigate(`/galleries/${galleryId}/edit`)}>
                                 Edit Gallery Details
                             </button>
                         </>

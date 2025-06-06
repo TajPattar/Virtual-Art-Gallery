@@ -4,7 +4,7 @@ import UserLabel from "./UserLabel";
 
 function CommentCard({ commentObj }: { commentObj: Comment }) {
   return (
-    <Card className="mb-2 tw:-mx-5">
+    <Card className="mb-2">
       <CardSubtitle>
         <UserLabel userId={commentObj.userId} />
       </CardSubtitle>
