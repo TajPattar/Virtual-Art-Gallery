@@ -1,10 +1,13 @@
 import { Images } from "@/api/utils";
-import { FC, JSX, useRef, useState } from "react";
+import { FC, JSX, MouseEventHandler, RefObject, useRef, useState } from "react";
 
 const GalleryMap: FC<Images> = (props): JSX.Element => {
-  const zoomPanel = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState<number>(100);  // Expressed as a percentage
   const [height, setHeight] = useState<number>(100);  // Expressed as a percentage
+  const [mousePressed, setMousePressed] = useState<boolean>(false);
+  const [xPos, setXPos] = useState<number>(0);
+  const [yPos, setYPos] = useState<number>(0);
+  const mapPanel = useRef<HTMLDivElement>(undefined);
 
   const zoomIn = () => {
     setWidth(width * 1.1);
@@ -14,13 +17,26 @@ const GalleryMap: FC<Images> = (props): JSX.Element => {
   const zoomOut = () => {
     setWidth(width * 0.9);
     setHeight(height * 0.9);
-  }
+  };
+
+  const handleMouseMove: MouseEventHandler<HTMLDivElement> = (event) => {
+    if (mousePressed) {
+      setXPos(xPos + event.movementX);
+      setYPos(yPos + event.movementY);
+    }
+  };
 
   return (
     <>
-      <h1 style={{ marginTop: 0 }}>Personal Gallery Map</h1>
       <div className="outer-border">
-        <div className="zoomable" style={{ width: `${width}%`, height: `${height}%` }}>
+        <div
+          ref={mapPanel as RefObject<HTMLDivElement>}
+          className="zoomable"
+          onMouseDown={() => setMousePressed(true)}
+          onMouseUp={() => setMousePressed(false)}
+          onMouseMove={handleMouseMove}
+          style={{ width: `${width}%`, height: `${height}%`, transform: `translate(${xPos}px, ${yPos}px)` }}
+        >
           {props.images.map((image) => {
             // TODO: Instead of randomly generated numbers, there will be an exact position
             const left = Math.random() * 100;

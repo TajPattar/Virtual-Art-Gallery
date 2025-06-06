@@ -7,6 +7,7 @@ const PlatformWideGallery: FC = (): JSX.Element => {
 
   return (
     <>
+      <h1>Platform Wide Gallery Map</h1>
       <GalleryMap images={images} />
     </>
   );

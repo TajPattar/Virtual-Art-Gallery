@@ -9,6 +9,7 @@ const PersonalGallery: FC = (): JSX.Element => {
 
   return (
     <>
+      <h1>Personal Gallery Map</h1>
       <GalleryMap images={images.filter(image => image.id === parseInt(userId as string))} />
     </>
   );
