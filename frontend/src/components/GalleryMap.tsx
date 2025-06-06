@@ -1,6 +1,8 @@
 import { Images } from "@/api/utils";
 import { FC, JSX, MouseEventHandler, RefObject, useRef, useState } from "react";
 
+// To make the map draggable, I followed Stack Overflow user codewithfeeling's answer here:
+// https://stackoverflow.com/questions/20926551/recommended-way-of-making-react-component-div-draggable
 const GalleryMap: FC<Images> = (props): JSX.Element => {
   const [width, setWidth] = useState<number>(100);  // Expressed as a percentage
   const [height, setHeight] = useState<number>(100);  // Expressed as a percentage
