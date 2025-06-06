@@ -14,6 +14,7 @@ export interface Comment {
   comment: string;
 };
 
+// TODO: Need to double check types here
 export interface User {
   id: number;
   username: string;
@@ -22,11 +23,11 @@ export interface User {
 };
 
 export interface Gallery {
-    id: number;
-    name: string
-    image: string
-    posterId: number
-    description: string
-    comments: Comment[]
-    userLikes: number[]
+  id: number;
+  name: string
+  image: string
+  posterId: number
+  description: string
+  comments: Comment[]
+  userLikes: number[]
 }
