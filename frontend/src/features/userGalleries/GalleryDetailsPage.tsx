@@ -1,4 +1,5 @@
 import { useAppSelector } from '@/app/hooks';
+import UserLabel from '@/components/UserLabel';
 import { selectCurrentUsername } from '@/features/auth/authslice';
 import { selectGalleryById } from '@/features/userGalleries/galleriesSlice';
 import React from 'react';
@@ -67,13 +68,7 @@ function GalleryDetailsPage() {
                 {/* Right - User Info */}
                 <div className="col-md-4 d-flex flex-column justify-content-start pt-4">
                     <div className="d-flex align-items-center mb-3">
-                        <img
-                            src={gallery.image}
-                            className="rounded-circle"
-                            style={{ width: "150px" }} // can try these other styles from this site as well https://mdbootstrap.com/docs/standard/extended/avatar/
-                            alt="Avatar"
-                        />
-                        <h5 className="m-0 ms-3">{gallery.posterId}</h5>
+                        <UserLabel userId={gallery.posterId} />
                     </div>
                     <h2 className="mb-3">{gallery.name}</h2>
                     <p className="text-secondary mb-4">
