@@ -1,12 +1,12 @@
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom'
-import { AllFavouritesPage } from './features/userImages/AllFavouritesPage';
+import { AllFavouritesPage } from './features/userFavourites/AllFavouritesPage';
 import { AllImagesPage } from './features/userImages/AllImagesPage';
-import { AllGalleriesPage } from './features/userImages/AllGalleriesPage';
+import { AllGalleriesPage } from './features/userGalleries/AllGalleriesPage';
 import { NavBar } from './components/NavBar';
 
 import './App.css'
 import { UserProfile } from './features/users/UserProfile'
-import { ImageUpload } from './features/userImages/ImageUpload'
+import { ImageUpload } from './components/ImageUpload'
 import 'bootstrap/dist/css/bootstrap.min.css';
 import Login from './features/auth/Login';
 import Register from './features/auth/Register';

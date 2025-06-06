@@ -1,7 +1,7 @@
-import { type Thumbnail } from "./ImageThumbnail"
-import { SelectableThumbnailList } from "./SelectableThumbnailList"
+import { type Thumbnail } from "../../components/ImageThumbnail"
+import { SelectableThumbnailList } from "../../components/SelectableThumbnailList"
 import { useAppSelector } from "@/app/hooks"
-import { selectAllGalleries } from "../userGalleries/galleriesSlice"
+import { selectAllGalleries } from "./galleriesSlice"
 
 export const AllGalleriesPage = () => {
     // replace with select galleries of currently viewing user

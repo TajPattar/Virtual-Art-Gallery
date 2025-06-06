@@ -1,9 +1,9 @@
-import { type Thumbnail } from "./ImageThumbnail"
+import { type Thumbnail } from "../../components/ImageThumbnail"
 import { useAppSelector } from '@/app/hooks'
-import { selectAllImages } from "./imagesslice"
+import { selectAllImages } from "../userImages/imagesslice"
 import { ProfileTabs } from "@/components/ProfileTabs"
 import { useParams } from 'react-router-dom'
-import { ThumbnailList } from "./ThumbnailList"
+import { ThumbnailList } from "../../components/ThumbnailList"
 import { selectUserById } from "../users/usersslice"
 
 export const AllFavouritesPage = () => {

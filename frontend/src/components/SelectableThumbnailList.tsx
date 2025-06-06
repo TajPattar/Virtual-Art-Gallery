@@ -3,13 +3,13 @@ import { useAppDispatch, useAppSelector } from '@/app/hooks'
 import { ProfileTabs } from "@/components/ProfileTabs"
 import { useParams, useNavigate } from 'react-router-dom'
 import { useState } from "react"
-import { selectCurrentUsername } from "../auth/authslice"
+import { selectCurrentUsername } from "../features/auth/authslice"
 import { ConfirmDelete } from "@/components/ConfirmDelete"
 import { BasicConfirm } from "@/components/BasicConfirm"
 import { ThumbnailList } from "./ThumbnailList"
-import { selectUserById } from "../users/usersslice"
-import { deleteImage } from "./imagesslice"
-import { deleteGallery } from "../userGalleries/galleriesSlice"
+import { selectUserById } from "../features/users/usersslice"
+import { deleteImage } from "../features/userImages/imagesslice"
+import { deleteGallery } from "../features/userGalleries/galleriesSlice"
 
 export const SelectableThumbnailList = ({isGalleryList, thumbnails}:{isGalleryList:boolean, thumbnails:Thumbnail[]}) => {
     const [selecting, setSelecting] = useState(false)

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { selectCurrentUsername } from "../auth/authslice"
+import { selectCurrentUsername } from "../features/auth/authslice"
 import { useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '@/app/hooks'
 

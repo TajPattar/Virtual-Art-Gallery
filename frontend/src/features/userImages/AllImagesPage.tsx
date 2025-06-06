@@ -1,7 +1,7 @@
-import { type Thumbnail } from "./ImageThumbnail"
+import { type Thumbnail } from "../../components/ImageThumbnail"
 import { useAppSelector } from '@/app/hooks'
 import { selectAllImages } from "./imagesslice"
-import { SelectableThumbnailList } from "./SelectableThumbnailList"
+import { SelectableThumbnailList } from "../../components/SelectableThumbnailList"
 
 export const AllImagesPage = () => {
     // replace with select images of currently viewing user
