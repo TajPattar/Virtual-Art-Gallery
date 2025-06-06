@@ -12,6 +12,7 @@ interface GalleryData {
 }
 
 // This is pretty much same as IndivudalGalleryPageUserLoggedIn but only 1 button
+// Are we fine with the single button here being blue? Or should all enter gallery buttons be green?
 
 const IndivdualGalleryPageUserLoggedOut: React.FC = () => {
     const navigate = useNavigate();
@@ -92,7 +93,8 @@ const IndivdualGalleryPageUserLoggedOut: React.FC = () => {
 
             <div className="row mt-4">
                 <div className="col d-flex justify-content-around">
-                    <button className="btn btn-primary btn-lg w-100" onClick={() => navigate('/enter-gallery')}>Enter Gallery</button>
+                    <button className="btn btn-primary btn-lg w-100"
+                            onClick={() => navigate('/enter-gallery')}>Enter Gallery</button>
 
 
                 </div>

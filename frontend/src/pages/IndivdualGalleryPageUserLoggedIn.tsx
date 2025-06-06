@@ -2,7 +2,9 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
 
-//TODO for now all the buttons are the same colour. Do we want to have different colours for Enter Gallery, Edit Gallery and Edit Gallery details??
+//TODO for now all the buttons are the same colour.
+// Do we want to have different colours for Enter Gallery, Edit Gallery and Edit Gallery details??
+// Possibly Green fpr Enter Gallery and yellow for others?
 
 interface GalleryData {
     title: string;
