@@ -26,5 +26,7 @@ export interface Gallery {
     name: string
     image: string
     posterId: number
+    description: string
     comments: Comment[]
+    userLikes: number[]
 }

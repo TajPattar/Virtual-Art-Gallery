@@ -34,6 +34,9 @@ export default galleriesSlice.reducer
 // instead of manually changing duplicated code
 export const selectAllGalleries = (state: RootState) => state.galleries
 
+export const selectGalleryById = (state: RootState, galleryId: number) =>
+    state.galleries.find(gallery => gallery.id === galleryId)
+
 // export const selectProductByName = (state: RootState, productName: string) => {
 //     const results = [];
 //     for (let i = 0; i < state.products.length; i++) {

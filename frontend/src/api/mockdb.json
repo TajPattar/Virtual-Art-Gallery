@@ -163,21 +163,25 @@
     ],
     "galleries": [
       {
-        "image": "/mockImage.png",
+        "image": "/UBCLOGO.jpg",
         "name": "name",
         "id": 1,
         "posterId": 2,
+        "description": "111 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec n",
         "comments": [
           { "userId": 1,
             "comment": "comment1"}
-        ]
+        ],
+        "userLikes": []
       },
             {
-        "image": "/mockImage.png",
+        "image": "/UBCLOGO.jpg",
         "name": "name2",
         "id": 2,
+        "description": "222 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec n",
         "posterId": 2,
-        "comments": []
+        "comments": [],
+        "userLikes": []
       }
     ]
   }
