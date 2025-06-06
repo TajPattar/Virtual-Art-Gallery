@@ -35,7 +35,7 @@ export const ConfirmDelete = ({numDeleting, handleDelete}:{numDeleting:number, h
     return (
         <>
             <button onClick={() => {setDeleting(true)}} disabled={numDeleting===0}>
-                Delete ({numDeleting > 0 && numDeleting})
+                Delete {numDeleting > 0 && (numDeleting)}
             </button>
             <Modal show={deleting} onHide={handleClose}>
             <Modal.Header closeButton>
@@ -44,8 +44,7 @@ export const ConfirmDelete = ({numDeleting, handleDelete}:{numDeleting:number, h
 
             <form onSubmit={handleConfirmDelete}>
             <Modal.Body>
-                Please type 'delete' in the text area below to confirm you want to delete 
-                {numDeleting > 0? numDeleting : 1} item(s).
+                Please type 'delete' in the text area below to confirm you want to delete {numDeleting > 0? numDeleting : 1} item(s).
                 <br></br>
                 <div className="d-flex justify-content-center">
                     <input

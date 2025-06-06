@@ -1,0 +1,14 @@
+/* @import "tailwindcss" prefix(tw); */
+
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+/* @import "tailwindcss/preflight.css" layer(base); */
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw) important;
+
+/*
+https://www.youtube.com/watch?v=oG6XPy1t1KA
+
+tailwind.config.js removed in tw4, do it here:
+preflight false
+important - tw priority
+*/

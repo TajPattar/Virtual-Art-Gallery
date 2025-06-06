@@ -1,42 +1,44 @@
 {
-    "images": [
-      {
-        "id": 1,
-        "posterId": 1,
-        "imageUrl": "/mockImage3.png",
-        "title": "title",
-        "description": "description",
-        "tags": [
-          "tag1",
-          "tag2"
-        ],
-        "comments": [
-          {
-            "userId": 1,
-            "comment": "comment1"
-          },
-          {
-            "userId": 2,
-            "comment": "comment2"
-          }
-        ]
-      },
-      {
-        "id": 2,
-        "posterId": 2,
-        "imageUrl": "/mockImage4.png",
-        "title": "title2",
-        "description": "description2",
-        "tags": [
-          "tag1"
-        ],
-        "comments": [
-          {
-            "userId": 1,
-            "comment": "comment1"
-          }
-        ]
-      },
+  "images": [
+    {
+      "id": 1,
+      "posterId": 1,
+      "imageUrl": "/mockImage.jpg",
+      "title": "title",
+      "description": "description",
+      "tags": [
+        "tag1",
+        "tag2"
+      ],
+      "comments": [
+        {
+          "userId": 1,
+          "comment": "comment1"
+        },
+        {
+          "userId": 2,
+          "comment": "comment2"
+        }
+      ],
+      "userLikes": []
+    },
+    {
+      "id": 2,
+      "posterId": 2,
+      "imageUrl": "/mockImage.jpg",
+      "title": "title2",
+      "description": "description2",
+      "tags": [
+        "tag1"
+      ],
+      "comments": [
+        {
+          "userId": 1,
+          "comment": "comment1"
+        }
+      ],
+      "userLikes": []
+},
       {
         "id": 3,
         "posterId": 2,
@@ -51,7 +53,8 @@
             "userId": 1,
             "comment": "comment1"
           }
-        ]
+        ],
+      "userLikes": []
       },
       {
         "id": 4,
@@ -67,7 +70,8 @@
             "userId": 1,
             "comment": "comment1"
           }
-        ]
+        ],
+      "userLikes": []
       },
             {
         "id": 5,
@@ -88,7 +92,8 @@
             "userId": 2,
             "comment": "comment2"
           }
-        ]
+        ],
+      "userLikes": []
       },
       {
         "id": 6,
@@ -104,7 +109,8 @@
             "userId": 1,
             "comment": "comment1"
           }
-        ]
+        ],
+      "userLikes": []
       },
       {
         "id": 7,
@@ -120,7 +126,8 @@
             "userId": 1,
             "comment": "comment1"
           }
-        ]
+        ],
+      "userLikes": []
       },
       {
         "id": 8,
@@ -136,7 +143,8 @@
             "userId": 1,
             "comment": "comment1"
           }
-        ]
+        ],
+      "userLikes": []
       }
     ],
     "users": [

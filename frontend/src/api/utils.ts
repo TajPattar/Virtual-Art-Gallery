@@ -6,6 +6,7 @@ export interface Image {
   description: string;
   tags: string[];
   comments: Comment[]
+  userLikes: number[]
 };
 
 export interface Comment {
