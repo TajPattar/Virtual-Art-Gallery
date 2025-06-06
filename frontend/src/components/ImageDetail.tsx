@@ -15,11 +15,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId }:
   const dispatch = useAppDispatch()
 
   useEffect(() => {
-    if (image) {
-      setTitle(image.title)
-      setDescription(image.description)
-      setTags(image.tags)
-    }
+    resetEditFields()
   }, [])
 
   const handleSubmitEditChanges = () => {
@@ -57,6 +53,20 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId }:
     setTags(tags.filter(tag => tag !== tagToRemove))
   }
 
+  const handleCancelEditChanges = () => {
+    setIsEditing(false)
+    resetEditFields()
+  }
+
+  const resetEditFields = () => {
+    if (image) {
+      setTitle(image.title)
+      setDescription(image.description)
+      setTags(image.tags)
+      setTagField("")
+    }
+  }
+
   return (
     <Card className="mb-3">
       <Card.Body>
@@ -71,7 +81,12 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId }:
               {!isEditing ?
                 <Button variant="primary" onClick={() => setIsEditing(true)}>Edit Details</Button>
                 :
-                <Button variant="success" onClick={() => handleSubmitEditChanges()}>Confirm Changes</Button>
+                <div>
+                  <Stack direction="horizontal">
+                    <Button variant="success" onClick={() => handleSubmitEditChanges()} className="mx-3">Confirm Changes</Button>
+                    <Button variant="secondary" onClick={() => handleCancelEditChanges()}>Cancel</Button>
+                  </Stack>
+                </div>
               }
             </>
           }

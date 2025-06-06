@@ -50,7 +50,7 @@ function ImagePage() {
       <Button variant="primary" className="my-2">Back to All Images</Button>
       <Row>
         <div className="d-flex justify-content-center">
-          <img src={image.imageUrl} className="tw:w-full tw:md:w-150" />
+          <img src={image.imageUrl} className="tw:w-full tw:md:w-90" />
         </div>
         <div className="d-flex justify-content-between my-2">
           <div>
