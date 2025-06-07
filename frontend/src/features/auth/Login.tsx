@@ -4,7 +4,7 @@
 import React, { useState } from "react";
 // import { Navigate } from "react-router-dom";
 import { userLoggedIn } from "./authslice";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAppSelector, useAppDispatch } from "@/app/hooks";
 import { selectUserByEmail } from "../users/usersslice";
 
@@ -71,7 +71,7 @@ function Login(): any {
                 </div>
 
                 <div>
-                    <p>Don't have an account? <a href="/register" style={{ color: "blue", textDecoration: "underline" }}>Register here</a></p>
+                    <p>Don't have an account? <Link to="/register" style={{ color: "blue", textDecoration: "underline" }}>Register here</Link></p>
                 </div>
             </form>
         </div>

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/app/hooks";
 import { userLoggedIn } from "./authslice";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { selectUserByEmail, userAdded } from "../users/usersslice";
 
 const debugModeOn = true;
@@ -73,7 +73,7 @@ function Register(): any {
                 </div>
 
                 <div>
-                    <p>Already have an account? <a href="/login" style={{ color: "blue", textDecoration: "underline" }}>Login here</a></p>
+                    <p>Already have an account? <Link to="/login" style={{ color: "blue", textDecoration: "underline" }}>Login here</Link></p>
                 </div>
             </form>
         </div>
