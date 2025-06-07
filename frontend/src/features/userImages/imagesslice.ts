@@ -23,6 +23,7 @@ const imagesSlice = createSlice({
             const newId = state[0]?.id ? state[0].id + 1 : 1
 
             const newImage: Image = {
+                // uncomment this if pushing element rather than unshifting
                 // id: state[state.length - 1].id + 1, // since we are unshifting and not pushing, this results in taking same last element
                 id: newId,
                 posterId: posterId,
