@@ -28,11 +28,23 @@ const galleriesSlice = createSlice({
                 galleryFound.comments.unshift(comment)
             }
         },
+        toggleGalleryLike: (state, action: PayloadAction<{ galleryId: number, userId: number }>) => {
+            const { galleryId, userId } = action.payload
+            const galleryFound = state.find(gallery => gallery.id === galleryId)
+            if (galleryFound) {
+                const idFoundIndex = galleryFound.userLikes.findIndex(id => id === userId)
+                if (idFoundIndex !== -1) {
+                    galleryFound.userLikes.splice(idFoundIndex, 1)
+                } else {
+                    galleryFound.userLikes.push(userId)
+                }
+            }
+        },
     },
 })
 
 // export the auto-generated action creator with the same name
-export const { deleteGallery, addCommentToGallery } = galleriesSlice.actions
+export const { deleteGallery, addCommentToGallery, toggleGalleryLike } = galleriesSlice.actions
 
 // export the reducer function for posts we just made
 export default galleriesSlice.reducer

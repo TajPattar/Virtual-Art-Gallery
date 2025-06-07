@@ -25,7 +25,7 @@ const imagesSlice = createSlice({
                 imageFound.comments.unshift(comment)
             }
         },
-        toggleLike: (state, action: PayloadAction<{ imageId: number, userId: number }>) => {
+        toggleImageLike: (state, action: PayloadAction<{ imageId: number, userId: number }>) => {
             // these are only for m1 functionality, will be changed to server calls 
             const { imageId, userId } = action.payload
             const imageFound = state.find(image => image.id === imageId)
@@ -66,7 +66,7 @@ const imagesSlice = createSlice({
 })
 
 // export the auto-generated action creator with the same name
-export const { addCommentToImage, toggleLike, updateImageDetails, deleteImage } = imagesSlice.actions
+export const { addCommentToImage, toggleImageLike, updateImageDetails, deleteImage } = imagesSlice.actions
 
 // export the reducer function for posts we just made
 export default imagesSlice.reducer

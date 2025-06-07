@@ -1,10 +1,12 @@
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import CommentsList from '@/components/CommentsList';
+import LikeButton from '@/components/LikeButton';
 import UserLabel from '@/components/UserLabel';
 import { selectCurrentUsername } from '@/features/auth/authslice';
-import { addCommentToGallery, selectGalleryById } from '@/features/userGalleries/galleriesSlice';
+import { addCommentToGallery, selectGalleryById, toggleGalleryLike } from '@/features/userGalleries/galleriesSlice';
 import React from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Button } from 'react-bootstrap';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 
 //TODO for now all the buttons are the same colour.
 // Do we want to have different colours for Enter Gallery, Edit Gallery and Edit Gallery details??
@@ -68,29 +70,40 @@ function GalleryDetailsPage() {
                 </div>
 
                 {/* Right - User Info */}
-                <div className="col-md-4 d-flex flex-column justify-content-start pt-4">
-                    <div className="d-flex align-items-center mb-3">
-                        <UserLabel userId={gallery.posterId} />
+                <div className='col-md-4 d-flex flex-column justify-content-start'>
+                    <div>
+                        <Button variant="primary" className="my-2" onClick={() => navigate(`/users/${gallery.posterId}/galleries`)}>Back to All Galleries</Button>
                     </div>
-                    <h2 className="mb-3">{gallery.name}</h2>
-                    <p className="text-secondary mb-4">
-                        {gallery.description}
-                    </p>
-
-                    {/* Likes and Comments Section */}
-                    <div className="border-top pt-3 mb-4">
+                    <div className="d-flex flex-column justify-content-start pt-4">
                         <div className="d-flex align-items-center mb-3">
-                            <span className="me-2">❤️</span>
-                            <span className="fw-bold">{gallery.userLikes.length} Likes</span>
+                            <UserLabel userId={gallery.posterId} />
                         </div>
+                        <h2 className="mb-3">{gallery.name}</h2>
+                        <p className="text-secondary mb-4">
+                            {gallery.description}
+                        </p>
 
-                        <CommentsList
-                            isAuthenticated={isAuthenticated}
-                            currentUser={currentUser}
-                            comments={gallery.comments}
-                            entityId={gallery.id}
-                            onAddComment={(id, comment) => dispatch(addCommentToGallery({ galleryId: id, comment: comment }))}
-                        />
+                        {/* Likes and Comments Section */}
+                        <div className="border-top pt-3 mb-4">
+                            <div className='mb-3'>
+                                <LikeButton
+                                    isAuthenticated={isAuthenticated}
+                                    currentUser={currentUser}
+                                    isOwner={isGalleryOwner}
+                                    entityId={gallery.id}
+                                    numberLikes={gallery.userLikes.length}
+                                    onLike={(id, userId) => dispatch(toggleGalleryLike({ galleryId: id, userId: userId }))}
+                                    hasLiked={() => currentUser ? gallery.userLikes.includes(parseInt(currentUser)) : false}
+                                />
+                            </div>
+                            <CommentsList
+                                isAuthenticated={isAuthenticated}
+                                currentUser={currentUser}
+                                comments={gallery.comments}
+                                entityId={gallery.id}
+                                onAddComment={(id, comment) => dispatch(addCommentToGallery({ galleryId: id, comment: comment }))}
+                            />
+                        </div>
                     </div>
                 </div>
             </div>
