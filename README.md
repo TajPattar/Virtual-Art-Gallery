@@ -13,7 +13,7 @@ The following pages have been created:
 - user profile page: displays all of a user's images, galleries, liked images, liked galleries, profile. Also where a user can delete images/galleries, create new galleries, navigate to image upload, and edit their profile.
 - image details page: displays details (uploader, title, name, description, tags, comments, likes) of an image. Also where the uploader of the image can edit image title and description, or delete the image.
 - gallery details page: displays details (uploader, title, name, description, comments, likes) of a gallery. Users can enter the gallery map page from here. Also where the creator of the gallery can edit galery title and description, or delete the gallery.
-- image upload: where users can upload images from their device
+- image upload: where users can batch upload images from their device. Users can add image title, description, and tags here while uploading.
 - gallery map page: the map interface of a gallery. Currently only supports repositioning of images for editing.
 
 We also started setting up Redux with the above pages so that the following changes made persist in the store until page refresh:
