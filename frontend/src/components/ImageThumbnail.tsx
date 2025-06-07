@@ -7,7 +7,8 @@ export interface Thumbnail {
     id: number
 }
 
-export const ImageThumbnail = ({thumbnail, selecting, handleSelect}:{thumbnail:Thumbnail, selecting:boolean, handleSelect:(img:Thumbnail)=>void}) => {
+export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }:
+    { thumbnail: Thumbnail, selecting: boolean, handleSelect: (img: Thumbnail) => void, isGallery: boolean }) => {
     const [selected, setSelected] = useState(false)
     const navigate = useNavigate()
 
@@ -23,7 +24,11 @@ export const ImageThumbnail = ({thumbnail, selecting, handleSelect}:{thumbnail:T
             handleSelect(thumbnail)
             setSelected(!selected)
         } else {
+            if (isGallery) {
+                navigate(`/galleries/${thumbnail.id}`)
+            } else {
             navigate(`/images/${thumbnail.id}`)
+            }
         }
     }
 
@@ -32,9 +37,9 @@ export const ImageThumbnail = ({thumbnail, selecting, handleSelect}:{thumbnail:T
     return (
         <div onClick={handleImageClick}>
             <div className="card thumbnailDiv p-0">
-                <img src={`${thumbnail.imageUrl}`} className="card-img" alt={thumbnail.title} 
-                style={{height:'18rem',objectFit:'cover'}}/>
-                <div className={selected? 'selectedThumbnail':'hidden'}></div>
+                <img src={`${thumbnail.imageUrl}`} className="card-img" alt={thumbnail.title}
+                    style={{ height: '18rem', objectFit: 'cover' }} />
+                <div className={selected ? 'selectedThumbnail' : 'hidden'}></div>
                 <div className='thumbnailTitle bg-body-secondary'>
                     <p className="text-center">{thumbnail.title}</p>
                 </div>

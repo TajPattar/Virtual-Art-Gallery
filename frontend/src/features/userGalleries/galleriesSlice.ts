@@ -2,7 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
 import type { RootState } from '@/app/store'
 
-import { type Gallery } from '@/api/utils'
+import { type Comment, type Gallery } from '@/api/utils'
 import db from '@/api/mockdb.json'
 
 // note that fields must be serializable
@@ -17,15 +17,40 @@ const galleriesSlice = createSlice({
     name: 'galleries',
     initialState,
     reducers: {
+        updateGallery: (state, action: PayloadAction<{ id: number; changes: Partial<Gallery> }>) => {
+            const gallery = state.find(g => g.id === action.payload.id);
+            if (gallery) {
+                Object.assign(gallery, action.payload.changes);
+            }
+        },
         deleteGallery(state, action: PayloadAction<number>) {
             const id = action.payload
             state.splice(state.findIndex(g => g.id === id), 1)
+        },
+        addCommentToGallery: (state, action: PayloadAction<{ galleryId: number, comment: Comment }>) => {
+            const { galleryId, comment } = action.payload
+            const galleryFound = state.find(gallery => gallery.id === galleryId)
+            if (galleryFound) {
+                galleryFound.comments.unshift(comment)
+            }
+        },
+        toggleGalleryLike: (state, action: PayloadAction<{ galleryId: number, userId: number }>) => {
+            const { galleryId, userId } = action.payload
+            const galleryFound = state.find(gallery => gallery.id === galleryId)
+            if (galleryFound) {
+                const idFoundIndex = galleryFound.userLikes.findIndex(id => id === userId)
+                if (idFoundIndex !== -1) {
+                    galleryFound.userLikes.splice(idFoundIndex, 1)
+                } else {
+                    galleryFound.userLikes.push(userId)
+                }
+            }
         },
     },
 })
 
 // export the auto-generated action creator with the same name
-export const { deleteGallery } = galleriesSlice.actions
+export const { deleteGallery, addCommentToGallery, toggleGalleryLike, updateGallery } = galleriesSlice.actions
 
 // export the reducer function for posts we just made
 export default galleriesSlice.reducer
@@ -33,6 +58,9 @@ export default galleriesSlice.reducer
 // helps make it easier to adapt to changes in type structure
 // instead of manually changing duplicated code
 export const selectAllGalleries = (state: RootState) => state.galleries
+
+export const selectGalleryById = (state: RootState, galleryId: number) =>
+    state.galleries.find(gallery => gallery.id === galleryId)
 
 // export const selectProductByName = (state: RootState, productName: string) => {
 //     const results = [];

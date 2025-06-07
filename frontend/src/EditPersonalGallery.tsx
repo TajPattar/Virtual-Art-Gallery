@@ -2,9 +2,11 @@ import { FC, JSX, useEffect, useRef, useState } from "react";
 import { images } from "./api/mockdb.json";
 import { Image } from "./api/utils";
 import { useParams } from "react-router-dom";
+import { useAppSelector } from "./app/hooks";
+import { selectGalleryById } from "./features/userGalleries/galleriesSlice";
 
 const EditPersonalGallery: FC = (): JSX.Element => {
-  const { userId } = useParams();
+  const { galleryId } = useParams();
   const [imageToEdit, setImageToEdit] = useState<Image>();
   const [title, setTitle] = useState<string>("");
   const [description, setDescription] = useState<string>("");
@@ -36,9 +38,8 @@ const EditPersonalGallery: FC = (): JSX.Element => {
     }
   };
 
-  if (!userId) {
-    return <h1>User not found</h1>;
-  }
+  const galleryObj = useAppSelector(state => selectGalleryById(state, Number(galleryId)))
+  if (!galleryObj || !galleryId) return <p>Gallery does not exist.</p>
 
   return (
     <div className="row">
@@ -83,31 +84,31 @@ const EditPersonalGallery: FC = (): JSX.Element => {
         </div>
       )}
       <div className={imageToEdit ? "col-8" : ""}>
-        {images.filter(img => img.posterId === parseInt(userId as string))
+        {images.filter(img => img.posterId === galleryObj.posterId)
           .map((img) => {
-          // TODO: Instead of randomly generated numbers, there will be an exact position
-          const left = Math.random() * 100;
-          const right = 100 - left;
-          const top = Math.random() * 100;
-          const bottom = 100 - top;
+            // TODO: Instead of randomly generated numbers, there will be an exact position
+            const left = Math.random() * 100;
+            const right = 100 - left;
+            const top = Math.random() * 100;
+            const bottom = 100 - top;
 
-          return (
-            <div
-              style={
-                {
-                  position: "relative",
-                  left: `${left}%`,
-                  right: `${right}$`,
-                  top: `${top}%`,
-                  bottom: `${bottom}%`
+            return (
+              <div
+                style={
+                  {
+                    position: "relative",
+                    left: `${left}%`,
+                    right: `${right}$`,
+                    top: `${top}%`,
+                    bottom: `${bottom}%`
+                  }
                 }
-              }
-              onClick={() => handleImageClick(img)}
-            >
-              <img src={img.imageUrl} />
-            </div>
-          );
-        })}
+                onClick={() => handleImageClick(img)}
+              >
+                <img src={img.imageUrl} />
+              </div>
+            );
+          })}
       </div>
     </div>
   );

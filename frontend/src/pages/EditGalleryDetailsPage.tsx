@@ -1,6 +1,10 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import { useAppSelector, useAppDispatch } from '@/app/hooks';
+import { selectCurrentUsername } from '@/features/auth/authslice';
+import { selectGalleryById, updateGallery } from '@/features/userGalleries/galleriesSlice';
+import UserLabel from '@/components/UserLabel';
 
 interface GalleryDetails {
     title: string;
@@ -8,14 +12,39 @@ interface GalleryDetails {
     thumbnail: string;
 }
 
+
+
 const EditGalleryDetailsPage: React.FC = () => {
     const [galleryDetails, setGalleryDetails] = useState<GalleryDetails>({
         title: 'Change title here',
         description: 'Change description here',
-        thumbnail: 'UBCLOGO.jpg' // TODO Whatever the current thubnail is needs to be loaded here
+        thumbnail: '/UBCLOGO.jpg' // TODO Whatever the current thubnail is needs to be loaded here
     });
-
+    const dispatch = useAppDispatch()
+    const { galleryId } = useParams()
+    const currentUser = useAppSelector(selectCurrentUsername)
+    const gallery = useAppSelector(state => selectGalleryById(state, Number(galleryId)))
     const navigate = useNavigate();
+    const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
+
+
+    useEffect(() => {
+        if (gallery) {
+            setGalleryDetails({
+                title: gallery.name,
+                description: gallery.description || 'no description',
+                thumbnail: gallery.image || '/UBCLOGO.jpg'
+            });
+        }
+    }, [gallery]);
+
+    if (!gallery || !galleryId) return <h3>Gallery does not exist.</h3>
+
+    const isAuthenticated = currentUser !== null
+    const isGalleryOwner = currentUser === gallery.posterId.toString() // posterId is number, currentUser is string? -> username?
+
+    if (!isAuthenticated || !isGalleryOwner) return <h3>You do not have permission to edit this gallery.</h3>
+
 
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -25,15 +54,40 @@ const EditGalleryDetailsPage: React.FC = () => {
                 ...prev, // making sure everything else stays untoucched only thumbnail img will change
                 thumbnail: imageUrl
             }));
+            setSelectedImageFile(file);
         }
     };
 
+    // const handleSave = () => {
+    //     navigate('/IndivdualGalleryPageUserLoggedIn'); //TODO do we want the user to go elsewhere when they confirm the changes? or have a popup asking to confirm?
+    // };
+
+    // const handleCancel = () => {
+    //     navigate('/IndivdualGalleryPageUserLoggedIn'); //TODO do we want to put to have a popup saying confirm cancel changes???
+    // };
+
     const handleSave = () => {
-        navigate('/IndivdualGalleryPageUserLoggedIn'); //TODO do we want the user to go elsewhere when they confirm the changes? or have a popup asking to confirm?
+        let finalThumbnail = galleryDetails.thumbnail;
+
+        if (selectedImageFile) {
+            finalThumbnail = URL.createObjectURL(selectedImageFile);
+        }
+
+        dispatch(updateGallery({
+            id: Number(galleryId),
+            changes: {
+                name: galleryDetails.title,
+                description: galleryDetails.description,
+                image: finalThumbnail
+
+            }
+        }));
+        navigate(`/galleries/${galleryId}`);
     };
 
+
     const handleCancel = () => {
-        navigate('/IndivdualGalleryPageUserLoggedIn'); //TODO do we want to put to have a popup saying confirm cancel changes???
+        navigate(`/galleries/${galleryId}`);
     };
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -80,10 +134,8 @@ const EditGalleryDetailsPage: React.FC = () => {
                 {/* Right: Editable Details */}
                 <div className="col-md-4 d-flex flex-column justify-content-start pt-4">
                     <div className="d-flex align-items-center mb-3">
-                        <img src="UBCLOGO.jpg" alt="User Avatar" className="rounded-circle" style={{ width: '150px' }} />
-                        <h5 className="ms-3 mb-0">Username</h5>
+                        <UserLabel userId={gallery.posterId} />
                     </div>
-
 
                     <div className="mb-3">
                         <label className="form-label">Title</label>

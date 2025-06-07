@@ -3,6 +3,7 @@ import { useAppDispatch } from "@/app/hooks";
 import { updateImageDetails } from "@/features/userImages/imagesslice";
 import { useEffect, useState } from "react";
 import { Button, Card, Stack, Form, Image, Badge, CloseButton, InputGroup } from "react-bootstrap";
+import UserLabel from "./UserLabel";
 
 function ImageDetail({ image, isAuthenticated, isImageOwner, imageId }:
   { image: imageObj, isAuthenticated: boolean, isImageOwner: boolean, imageId: string }
@@ -71,11 +72,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId }:
     <Card className="mb-3">
       <Card.Body>
         <div className="d-flex justify-content-between">
-          <Stack direction="horizontal" className="">
-            <Image roundedCircle src="/mockImage.jpg" className="tw:w-8" />
-            {/* TODO: replace with user photo and username */}
-            <span className="tw:ml-2">{image.posterId}</span>
-          </Stack>
+          <UserLabel userId={image.posterId} />
           {isAuthenticated && isImageOwner &&
             <>
               {!isEditing ?
