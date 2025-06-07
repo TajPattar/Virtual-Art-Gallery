@@ -5,8 +5,12 @@ export interface Image {
   title: string;
   description: string;
   tags: string[];
-  comments: Comment[]
-  userLikes: number[]
+  comments: Comment[];
+  userLikes: number[];
+};
+
+export interface Images {
+  images: Image[];
 };
 
 export interface Comment {
@@ -25,10 +29,10 @@ export interface User {
 
 export interface Gallery {
   id: number;
-  name: string
-  image: string
-  posterId: number
-  description: string
-  comments: Comment[]
-  userLikes: number[]
-}
+  name: string;
+  image: string;
+  posterId: number;
+  description: string;
+  comments: Comment[];
+  userLikes: number[];
+};
