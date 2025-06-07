@@ -17,6 +17,12 @@ const galleriesSlice = createSlice({
     name: 'galleries',
     initialState,
     reducers: {
+        updateGallery: (state, action: PayloadAction<{ id: number; changes: Partial<Gallery> }>) => {
+            const gallery = state.find(g => g.id === action.payload.id);
+            if (gallery) {
+                Object.assign(gallery, action.payload.changes);
+            }
+        },
         deleteGallery(state, action: PayloadAction<number>) {
             const id = action.payload
             state.splice(state.findIndex(g => g.id === id), 1)
@@ -44,7 +50,7 @@ const galleriesSlice = createSlice({
 })
 
 // export the auto-generated action creator with the same name
-export const { deleteGallery, addCommentToGallery, toggleGalleryLike } = galleriesSlice.actions
+export const { deleteGallery, addCommentToGallery, toggleGalleryLike, updateGallery } = galleriesSlice.actions
 
 // export the reducer function for posts we just made
 export default galleriesSlice.reducer
