@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit'
+import { createSlice, nanoid, PayloadAction } from '@reduxjs/toolkit'
 
 import type { RootState } from '@/app/store'
 
@@ -27,11 +27,18 @@ const usersSlice = createSlice({
         if (image) user.image = image
       }
     },
+
+    userAdded: (state, action:PayloadAction<{email: string, username:string, password: string}>) => {
+      const { email, username, password } = action.payload
+      const user:User = {email: email, id: Math.floor(Math.random() * 1000), 
+        username:username, image: "/mockImage.png", bio:""}
+      state.push(user)
+    }
   },
 });
 
 // export the auto-generated action creator with the same name
-export const { updateUserProfile } = usersSlice.actions
+export const { updateUserProfile, userAdded } = usersSlice.actions
 
 // export the reducer function for posts we just made
 export default usersSlice.reducer
@@ -41,3 +48,6 @@ export default usersSlice.reducer
 
 export const selectUserById = (state: RootState, userId: number) =>
     state.users.find(user => user.id === userId) 
+
+export const selectUserByEmail = (state: RootState, email: string) =>
+    state.users.find(user => user.email === email) 
