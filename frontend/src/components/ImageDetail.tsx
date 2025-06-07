@@ -93,7 +93,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId }:
             <Card.Title>
               <h2>{image.title}</h2>
             </Card.Title>
-            <Card.Text>
+            <Card.Text className="tw:whitespace-pre-wrap">
               <span className="fs-5">{image.description}</span>
             </Card.Text>
 

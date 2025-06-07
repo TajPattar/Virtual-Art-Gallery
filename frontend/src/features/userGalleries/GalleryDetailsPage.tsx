@@ -79,7 +79,7 @@ function GalleryDetailsPage() {
                             <UserLabel userId={gallery.posterId} />
                         </div>
                         <h2 className="mb-3">{gallery.name}</h2>
-                        <p className="text-secondary mb-4">
+                        <p className="text-secondary mb-4 tw:whitespace-pre-wrap">
                             {gallery.description}
                         </p>
 

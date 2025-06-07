@@ -9,7 +9,7 @@ function CommentCard({ commentObj }: { commentObj: Comment }) {
         <UserLabel userId={commentObj.userId} />
       </CardSubtitle>
       <CardText>
-        <span>{commentObj.comment}</span>
+        <span className="tw:whitespace-pre-wrap">{commentObj.comment}</span>
       </CardText>
     </Card>
   )
