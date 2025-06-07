@@ -1,7 +1,7 @@
-import { Canvas, useThree, useFrame } from "@react-three/fiber";
+import { Canvas } from "@react-three/fiber";
 import { CameraControls, Center, DragControls, Image, CameraControlsImpl } from "@react-three/drei";
-import { MOUSE, ColorManagement } from "three";
-import { useState, useEffect, useRef, createRef } from "react";
+import { ColorManagement } from "three";
+import { useState, useRef } from "react";
 import { useAppSelector } from "./app/hooks";
 import { selectAllImages } from "./features/userImages/imagesslice";
 import ImageDetail from "./components/ImageDetail"
@@ -40,47 +40,10 @@ function GalleryImage({ position, size, image, handleOnHover, handleOffHover, ha
 
 export default function HomeGallery() {
   const [pos, setPos] = useState([0, 0, 0]);
-  const [zoomIn, setZoomIn] = useState(null)
-  const [zoomOut, setZoomOut] = useState(null)
-  const [zoom, setZoom] = useState(10)
   const [dragging, setDragging] = useState(false);
   const [currImg, setCurrImg] = useState(null)
   ColorManagement.enabled = true; // supposed to convert rGB -> sRGB but not working??
   const images = useAppSelector(selectAllImages)
-
-  // trying to change camera zoom without outside buttons
-  // seems to kind of work? 
-  // ref: https://r3f.docs.pmnd.rs/api/hooks 
-  function ZoomHandler() {
-    const state = useThree()
-    // useEffect(() => {
-    //     // const evt = new Event('wheel', {bubbles: true, cancelable: true});
-    //     // evt.deltaY = -240;
-    //     // state.canvas.dispatchEvent(evt);
-    //     state.controls.dollyIn(zoomIn)
-    // }, [zoomIn])
-    // use frame renders every frame
-  //   useFrame(({ camera }) => {
-  //     state.controls.enabled = false
-  //     camera.zoom = zoom
-  //     state.controls.enabled = true
-  // });
-      useEffect(() => {
-      // state.camera.
-      // state.camera.zoom = zoom
-      state.camera.position.x += 10
-      // state.controls.enabled = true
-    }, [zoomIn])
-
-    // useFrame(({ canvas }) => {
-    //   if (zoomIn) {
-    //     const evt = new Event('wheel', {bubbles: true, cancelable: true});
-    //     evt.deltaY = -240;
-    //     canvas.dispatchEvent(evt);
-    //     setZoomIn(null)
-    //   }
-    // })
-  }
 
   // buggy implementation. need a global view of objects after all
   // (problems arise when things stacked on top of one another)
@@ -129,8 +92,27 @@ export default function HomeGallery() {
           <CameraControls
             ref={cameraControlRef}
             // infinityDolly={true}
-            mouseButtons={dragging? {left: ACTION.NONE} : {left: ACTION.TRUCK}}
-            // mouseButtons={dragging? {LEFT:null} : {LEFT: MOUSE.PAN}}
+            mouseButtons={dragging? 
+              {left: ACTION.NONE,
+                middle: ACTION.ZOOM,
+                right: ACTION.TRUCK,
+                wheel: ACTION.ZOOM,
+              } : 
+              {left: ACTION.TRUCK,
+                middle: ACTION.ZOOM,
+                right: ACTION.TRUCK,
+                wheel: ACTION.ZOOM,
+              }}
+            touches={dragging?
+              {one: ACTION.NONE,
+              two: ACTION.TOUCH_ZOOM_TRUCK,
+              three: ACTION.TOUCH_ZOOM_TRUCK,
+              }:{
+                one: ACTION.TOUCH_TRUCK,
+                two: ACTION.TOUCH_ZOOM_TRUCK,
+                three: ACTION.TOUCH_ZOOM_TRUCK,
+              }
+            }
           />
           {currImg && 
             <>
@@ -159,11 +141,8 @@ export default function HomeGallery() {
         }
       </div>
       <div className="justify-end" style={{position:'absolute', bottom:0, right:0, zIndex:10}}>
-        <button className="zoom-button" onClick={() => 
-          {cameraControlRef.current.zoom(10, true)
-            // console.log(cameraControlRef.current)
-          }}>+</button>
-        <button className="zoom-button" onClick={() => cameraControlRef.current.zoom(-10, true)}>-</button>
+        <button className="zoom-button" onClick={() => {cameraControlRef.current.zoom(1, true)}}>+</button>
+        <button className="zoom-button" onClick={() => cameraControlRef.current.zoom(-1, true)}>-</button>
       </div>
       </div>
     </div>
