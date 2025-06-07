@@ -29,7 +29,7 @@ function App() {
     <Router>
       <div>
         {/* Testing purposes */}
-        <Link to="/" className='m-2'>Home</Link>
+        {/* <Link to="/" className='m-2'>Home</Link>
         <Link to="/images/1" className='m-2'>Image 1</Link>
         <Link to="/images/2" className='m-2'>Image 2</Link>
         <Link to="/images/999" className='m-2'>Image NULL</Link>
@@ -38,7 +38,7 @@ function App() {
         <Link to="/users/999/images" className='m-2'>User NULL</Link>
         <button onClick={() => dispatch(userLoggedIn({ user: "1" }))} className='m-2'>Switch to user 1</button>
         <button onClick={() => dispatch(userLoggedIn({ user: "2" }))} className='m-2'>Switch to user 2</button>
-        <button onClick={() => dispatch(userLoggedIn({ user: null }))} className='m-2'>Switch to user null</button>
+        <button onClick={() => dispatch(userLoggedIn({ user: null }))} className='m-2'>Switch to user null</button> */}
       </div>
       <div className='sideNavBar'>
         <NavBar />
