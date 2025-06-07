@@ -3,13 +3,17 @@
 
 import React, { useState } from "react";
 // import { Navigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
 import { userLoggedIn } from "./authslice";
+import { useNavigate } from "react-router-dom";
+import { useAppSelector, useAppDispatch } from "@/app/hooks";
+import { selectUserByEmail } from "../users/usersslice";
 
-const debugModeOn = true;
+const debugModeOn = false;
+
 
 function Login(): any {
-    const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const dispatch = useAppDispatch();
 
     // const [loggedIn, setLoggedIn] = useState(false);
 
@@ -26,20 +30,21 @@ function Login(): any {
 
         // TODO: Redirect to Logged in page
         // <Navigate to="/" />
-        if (isLoginSuccessful) {
-            if (email != null && email != "") {
-                dispatch(userLoggedIn({user: email }));
+        if (email && password) {
+            if (isLoginSuccessful) {
+                dispatch(userLoggedIn({user: 1 + ""}));
                 if (debugModeOn) {
                     alert("Registration Successful - You are now logged in");
                 }
+                navigate(`/users/1/images`); // TODO: change to homepage.
             }
         }
 
     };
 
     return (
-        <>
-            <p className="title">Login</p>
+        <div style={{textAlign:'center'}}>
+            <h2>Login</h2>
             <form className="Login" onSubmit={handleSubmit}>
 
                 <div style={{ marginBottom: "10px" }}>
@@ -69,7 +74,7 @@ function Login(): any {
                     <p>Don't have an account? <a href="/register" style={{ color: "blue", textDecoration: "underline" }}>Register here</a></p>
                 </div>
             </form>
-        </>
+        </div>
     );
 }
 export default Login

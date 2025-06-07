@@ -1,14 +1,16 @@
 // Citation: https://www.geeksforgeeks.org/react-hook-form-create-basic-reactjs-registration-and-login-form/
 // Citation: https://www.youtube.com/watch?v=brcHK3P6ChQ
 import React, { useState } from "react";
-// import { Navigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { useAppDispatch, useAppSelector } from "@/app/hooks";
 import { userLoggedIn } from "./authslice";
+import { useNavigate } from "react-router-dom";
+import { selectUserByEmail, userAdded } from "../users/usersslice";
 
 const debugModeOn = true;
 
 function Register(): any {
-    const dispatch = useDispatch();
+    const dispatch = useAppDispatch();
+    const navigate = useNavigate();
 
     // const [loggedIn, setLoggedIn] = useState(false);
     
@@ -17,31 +19,30 @@ function Register(): any {
 
         const form = e.currentTarget;
         const formData = new FormData(form)
-        const username = formData.get("username");
+        const username = formData.get("username")?.toString();
         const email = formData.get("email")?.toString();
-        const password = formData.get("password");
+        const password = formData.get("password")?.toString();
 
         // TODO: API call to backend
         const isLoginSuccessful = true;
 
         // TODO: Redirect to Logged in page
         // <Navigate to="/" />
-        if (isLoginSuccessful) {
-            if (email != null && email != "") {
-                dispatch(userLoggedIn({user: email }));
+        if (email && password && username) {
+            if (isLoginSuccessful) {
+                dispatch(userAdded({email, username, password}))
+                dispatch(userLoggedIn({user: 1 + ""}));
                 if (debugModeOn) {
                     alert("Registration Successful - You are now logged in");
                 }
+                navigate(`/users/1/images`); // TODO: change to homepage.
             }
         }
-
-        
-
     };
 
     return (
-        <>
-            <p className="title">Register</p>
+        <div style={{textAlign:'center'}}>
+            <h2>Register</h2>
             <form className="Register" onSubmit={handleSubmit}>
                 <div style={{ marginBottom: "10px" }}>
                     <label htmlFor="username" style={{ marginRight: "10px" }}>Username:</label>
@@ -75,7 +76,7 @@ function Register(): any {
                     <p>Already have an account? <a href="/login" style={{ color: "blue", textDecoration: "underline" }}>Login here</a></p>
                 </div>
             </form>
-        </>
+        </div>
     );
 }
 export default Register

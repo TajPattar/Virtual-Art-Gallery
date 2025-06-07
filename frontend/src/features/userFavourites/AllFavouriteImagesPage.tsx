@@ -6,7 +6,7 @@ import { useParams } from 'react-router-dom'
 import { ThumbnailList } from "../../components/ThumbnailList"
 import { selectUserById } from "../users/usersslice"
 
-export const AllFavouritesPage = () => {
+export const AllFavouriteImagesPage = () => {
     const { userId } = useParams()
 
     // find user here to check user exists
@@ -27,7 +27,7 @@ export const AllFavouritesPage = () => {
     return (
         <div className="container-fluid">
             <ProfileTabs user={foundUser}/>
-            <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={()=>{}}/>
+            <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={()=>{}} isGallery={false}/>
         </div>
     )
 }
