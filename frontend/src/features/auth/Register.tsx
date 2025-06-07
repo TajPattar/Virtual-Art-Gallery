@@ -24,20 +24,19 @@ function Register(): any {
         const password = formData.get("password")?.toString();
 
         // TODO: API call to backend
-        // const isLoginSuccessful = true;
+        const isLoginSuccessful = true;
 
         // TODO: Redirect to Logged in page
         // <Navigate to="/" />
-        if (email && password && username && email.length > 0) {
-            dispatch(userAdded({email, username, password}))
-            // const user = useAppSelector(state => selectUserByEmail(state, email))
-            // if (user) {
+        if (email && password && username) {
+            if (isLoginSuccessful) {
+                dispatch(userAdded({email, username, password}))
                 dispatch(userLoggedIn({user: 1 + ""}));
                 if (debugModeOn) {
                     alert("Registration Successful - You are now logged in");
                 }
                 navigate(`/users/1/images`); // TODO: change to homepage.
-            // }
+            }
         }
     };
 

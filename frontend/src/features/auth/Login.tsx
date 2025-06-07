@@ -30,14 +30,14 @@ function Login(): any {
 
         // TODO: Redirect to Logged in page
         // <Navigate to="/" />
-        if (email && password && email.length > 0) {
-            // const user = useAppSelector(state => selectUserByEmail(state, email))
-            // if (user) {
+        if (email && password) {
+            if (isLoginSuccessful) {
                 dispatch(userLoggedIn({user: 1 + ""}));
                 if (debugModeOn) {
                     alert("Registration Successful - You are now logged in");
                 }
                 navigate(`/users/1/images`); // TODO: change to homepage.
+            }
         }
 
     };
