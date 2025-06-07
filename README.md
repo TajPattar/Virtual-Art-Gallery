@@ -10,13 +10,19 @@ In this milestone, we set up the front end of our web app.
 
 The following pages have been created:
 - user login/register: for users to login/register
-- user profile page: displays all of a user's images, galleries, liked images, liked galleries, profile. Also where a user can manage their images and galleries, and edit their profile.
-- image details page: displays details (uploader, title, name, description, tags, comments, likes) of an image. Also where the uploader of the image can edit image title and description.
-- gallery details page: displays details (uploader, title, name, description, comments, likes) of a gallery. Also where the creator of the gallery can edit galery title and description.
+- user profile page: displays all of a user's images, galleries, liked images, liked galleries, profile. Also where a user can delete images/galleries, create new galleries, navigate to image upload, and edit their profile.
+- image details page: displays details (uploader, title, name, description, tags, comments, likes) of an image. Also where the uploader of the image can edit image title and description, or delete the image.
+- gallery details page: displays details (uploader, title, name, description, comments, likes) of a gallery. Users can enter the gallery map page from here. Also where the creator of the gallery can edit galery title and description, or delete the gallery.
 - image upload: where users can upload images from their device
 - gallery map page: the map interface of a gallery. Currently only supports repositioning of images for editing.
 
-Redux has also been set up to interact with the above pages.
+We also started setting up Redux with the above pages so that the following changes made persist in the store until page refresh:
+- logging in as user 1/logging out
+- edits made to image and gallery details
+- changes to a user's bio and profile picture
+- deleting images and galleries
+- uploading new images
+- comments and likes
 
 ## Installation
 
