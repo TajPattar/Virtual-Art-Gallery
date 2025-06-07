@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit'
+import { createSlice, nanoid, PayloadAction } from '@reduxjs/toolkit'
 
 import type { RootState } from '@/app/store'
 
@@ -19,8 +19,13 @@ const imagesSlice = createSlice({
     reducers: {
         saveImage: (state, action: PayloadAction<{ posterId: number, imageUrl: string, description: string, title: string, tags: string[] }>) => {
             const { posterId, imageUrl, description, title, tags } = action.payload
+
+            const newId = state[0]?.id ? state[0].id + 1 : 1
+
             const newImage: Image = {
-                id: state[state.length - 1].id + 1,
+                // uncomment this if pushing element rather than unshifting
+                // id: state[state.length - 1].id + 1, // since we are unshifting and not pushing, this results in taking same last element
+                id: newId,
                 posterId: posterId,
                 imageUrl: imageUrl,
                 title: title,
@@ -29,6 +34,7 @@ const imagesSlice = createSlice({
                 comments: [],
                 userLikes: [],
             }
+            
             state.unshift(newImage);
         },
         addCommentToImage: (state, action: PayloadAction<{ imageId: number, comment: Comment }>) => {
