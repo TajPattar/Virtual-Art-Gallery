@@ -1,12 +1,13 @@
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { selectCurrentUsername } from "../auth/authslice";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
-import { addCommentToImage, deleteImage, selectImageById, toggleLike } from "./imagesslice";
+import { addCommentToImage, deleteImage, selectImageById, toggleImageLike } from "./imagesslice";
 import { Container, Row, Button, Stack } from "react-bootstrap";
 import CommentsList from "../../components/CommentsList";
 import { RootState } from "../../app/store";
 import ImageDetail from "../../components/ImageDetail";
 import { ConfirmDelete } from "../../components/ConfirmDelete";
+import LikeButton from "@/components/LikeButton";
 
 /*
 Individual image page
@@ -31,12 +32,6 @@ function ImageDetailsPage() {
   const isAuthenticated = currentUser !== null
   const isImageOwner = currentUser === image.posterId.toString() // posterId is number, currentUser is string? -> username?
 
-  const handleLike = () => {
-    if (!isAuthenticated) return
-
-    dispatch(toggleLike({ imageId: parseInt(imageId), userId: parseInt(currentUser) }))
-  }
-
   const handleDelete = () => {
     if (!isAuthenticated || !isImageOwner) return
 
@@ -55,26 +50,18 @@ function ImageDetailsPage() {
         </div>
         <div className="d-flex justify-content-between my-2">
           <div>
-            <Stack direction="horizontal">
-              <div>
-                {isAuthenticated && !isImageOwner &&
-                  <Button
-                    variant={image.userLikes.includes(parseInt(currentUser)) ? "danger" : "outline-danger"} onClick={handleLike}
-                    className="m-1"
-                  >
-                    Like
-                  </Button>
-                }
-              </div>
-              <div>
-                Likes: {image.userLikes.length}
-              </div>
-            </Stack>
+            <LikeButton
+              isAuthenticated={isAuthenticated}
+              currentUser={currentUser}
+              isOwner={isImageOwner}
+              entityId={image.id}
+              numberLikes={image.userLikes.length}
+              onLike={(id, userId) => dispatch(toggleImageLike({ imageId: id, userId: userId }))}
+              hasLiked={() => currentUser ? image.userLikes.includes(parseInt(currentUser)) : false}
+            />
           </div>
-          {/* TODO: delete button show popup for confirmation */}
           {isAuthenticated && isImageOwner &&
             <>
-              {/* <Button variant="danger" onClick={() => handleDelete()}>Delete Image</Button> */}
               <ConfirmDelete numDeleting={-1} handleDelete={handleDelete} />
             </>
           }
