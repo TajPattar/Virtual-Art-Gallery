@@ -1,12 +1,12 @@
 import { ImageThumbnail, type Thumbnail } from "./ImageThumbnail"
 
-export const ThumbnailList = ({thumbnails, selecting, handleSelect}:
-    {thumbnails:Thumbnail[], selecting:boolean, handleSelect:(img:Thumbnail)=>void}) => {
+export const ThumbnailList = ({thumbnails, selecting, handleSelect, isGallery}:
+    {thumbnails:Thumbnail[], selecting:boolean, handleSelect:(img:Thumbnail)=>void, isGallery:boolean}) => {
 
     const renderedImages = thumbnails.map(thumbnail => {
         return (
             <div className="col-md-3 gx-3" key={thumbnail.id}>
-                <ImageThumbnail thumbnail={thumbnail} selecting={selecting} handleSelect={() => handleSelect(thumbnail)}/>
+                <ImageThumbnail thumbnail={thumbnail} selecting={selecting} handleSelect={() => handleSelect(thumbnail)} isGallery={isGallery}/>
             </div>
         )
     })

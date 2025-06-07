@@ -1,12 +1,12 @@
-import { useNavigate, useParams } from "react-router-dom"
-import { selectCurrentUsername } from "./features/auth/authslice";
-import { useAppDispatch, useAppSelector } from "./app/hooks";
-import { deleteImage, selectImageById, toggleLike } from "./features/userImages/imagesslice";
+import { Link, useNavigate, useParams } from "react-router-dom"
+import { selectCurrentUsername } from "../auth/authslice";
+import { useAppDispatch, useAppSelector } from "../../app/hooks";
+import { addCommentToImage, deleteImage, selectImageById, toggleLike } from "./imagesslice";
 import { Container, Row, Button, Stack } from "react-bootstrap";
-import CommentsList from "./components/CommentsList";
-import { RootState } from "./app/store";
-import ImageDetail from "./components/ImageDetail";
-import { ConfirmDelete } from "./components/ConfirmDelete";
+import CommentsList from "../../components/CommentsList";
+import { RootState } from "../../app/store";
+import ImageDetail from "../../components/ImageDetail";
+import { ConfirmDelete } from "../../components/ConfirmDelete";
 
 /*
 Individual image page
@@ -19,15 +19,14 @@ Individual image page
   Display likes and comments of image
 */
 
-function ImagePage() {
+function ImageDetailsPage() {
   const { imageId } = useParams()
   const currentUser = useAppSelector(selectCurrentUsername)
   const image = useAppSelector((state: RootState) => imageId ? selectImageById(state, parseInt(imageId)) : undefined)
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
 
-  if (!image) return <p>Loading...</p>
-  if (!imageId) return <p>Image id does not exist.</p>
+  if (!image || !imageId) return <p>Image does not exist.</p>
 
   const isAuthenticated = currentUser !== null
   const isImageOwner = currentUser === image.posterId.toString() // posterId is number, currentUser is string? -> username?
@@ -42,12 +41,14 @@ function ImagePage() {
     if (!isAuthenticated || !isImageOwner) return
 
     dispatch(deleteImage(parseInt(imageId)))
-    navigate("/") 
+    navigate("/")
   }
 
   return (
     <Container>
-      <Button variant="primary" className="my-2">Back to All Images</Button>
+      <Link to={`/users/${image.posterId}/images`}>
+        <Button variant="primary" className="my-2">Back to All Images</Button>
+      </Link>
       <Row>
         <div className="d-flex justify-content-center">
           <img src={image.imageUrl} className="tw:w-full tw:md:w-90" />
@@ -81,14 +82,20 @@ function ImagePage() {
 
         <ImageDetail image={image} isAuthenticated={isAuthenticated} isImageOwner={isImageOwner} imageId={imageId} />
 
-        <CommentsList isAuthenticated={isAuthenticated} image={image} currentUser={currentUser} />
+        <CommentsList
+          isAuthenticated={isAuthenticated}
+          currentUser={currentUser}
+          comments={image.comments}
+          entityId={image.id}
+          onAddComment={(id, comment) => dispatch(addCommentToImage({ imageId: id, comment: comment }))}
+        />
 
       </Row>
     </Container>
   )
 }
 
-export default ImagePage
+export default ImageDetailsPage
 
 
 

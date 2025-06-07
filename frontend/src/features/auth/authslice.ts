@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
 import type { RootState } from '@/app/store'
+import { User } from '@/api/utils'
 
 export interface Auth {
     user: string | null
@@ -8,7 +9,7 @@ export interface Auth {
 
 // is user id a string or number??
 // should other user info be loaded too?
-const initialState: Auth = {user:"1"}
+const initialState: Auth = { user: "1" }
 
 // create the slice and pass in the initial state
 // REMINDER: because createSlice uses Immer
@@ -35,3 +36,6 @@ export const { userLoggedIn, userLoggedOut } = authSlice.actions
 export default authSlice.reducer
 
 export const selectCurrentUsername = (state: RootState) => state.auth.user
+
+export const selectUserById = (state: RootState, userId: number) =>
+    state.users.find(user => user.id === userId)
