@@ -30,8 +30,8 @@ export const ProfileTabs = ({user}:{user:User}) => {
           <Nav>
             <Link to={userPage + "/images"} className={isActive(userPage + "/images")}>Images</Link>
             <Link to={userPage + "/galleries"} className={isActive(userPage + "/galleries")}>Galleries</Link>
-            <Link to={userPage + "/favorite-images"} className={isActive(userPage + "/favorite-images")}>Favorite Images</Link>
-            <Link to={userPage + "/favorite-galleries"} className={isActive(userPage + "/favorite-galleries")}>Favorite Galleries</Link>
+            <Link to={userPage + "/favorite-images"} className={isActive(userPage + "/favorite-images")}>Liked Images</Link>
+            <Link to={userPage + "/favorite-galleries"} className={isActive(userPage + "/favorite-galleries")}>Liked Galleries</Link>
             <Link to={userPage + "/profile"} className={isActive(userPage + "/profile")}>Profile</Link>
             {/* <Nav.Link href={userPage + "/images"} className={isActive(userPage + "/images")}>Images</Nav.Link> */}
             {/* <Nav.Link href={userPage + "/galleries"} className={isActive(userPage + "/galleries")}>Galleries</Nav.Link>
