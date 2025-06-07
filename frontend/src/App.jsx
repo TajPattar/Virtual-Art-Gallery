@@ -20,6 +20,7 @@ import EditGalleryDetailsPage from "./pages/EditGalleryDetailsPage";
 import Login from './features/auth/Login';
 import Register from './features/auth/Register';
 import GalleryDetailsPage from './features/userGalleries/GalleryDetailsPage';
+import HomeGallery from './HomeGallery';
 
 function App() {
   const dispatch = useAppDispatch()
@@ -43,7 +44,7 @@ function App() {
         <NavBar />
       </div>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<HomeGallery />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/EditGalleryDetailsPage" element={<EditGalleryDetailsPage />} />
