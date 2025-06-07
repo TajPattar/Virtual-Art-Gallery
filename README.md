@@ -7,6 +7,7 @@ Virtual Art Gallery is a platform for users to upload their images and display t
 
 ## Milestone 1 - Front end release
 In this milestone, we set up the front end of our web app. 
+
 The following pages have been created:
 - user login/register: for users to login/register
 - user profile page: displays all of a user's images, galleries, liked images, liked galleries, profile. Also where a user can manage their images and galleries, and edit their profile.
@@ -14,6 +15,7 @@ The following pages have been created:
 - gallery details page: displays details (uploader, title, name, description, comments, likes) of a gallery. Also where the creator of the gallery can edit galery title and description.
 - image upload: where users can upload images from their device
 - gallery map page: the map interface of a gallery. Currently only supports repositioning of images for editing.
+
 Redux has also been set up to interact with the above pages.
 
 ## Installation
