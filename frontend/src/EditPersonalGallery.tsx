@@ -67,8 +67,8 @@ const EditPersonalGallery: FC = (): JSX.Element => {
           </div>
           <div className="row mt-3">
             <button className="btn btn-secondary">Edit tags</button>
-            {imageToEdit.tags.map((tag) => (
-              <div className="card shadow m-1 p-0">
+            {imageToEdit.tags.map((tag, index) => (
+              <div className="card shadow m-1 p-0" key={index}>
                 <p>{tag}</p>
               </div>
             ))}
@@ -85,7 +85,7 @@ const EditPersonalGallery: FC = (): JSX.Element => {
       )}
       <div className={imageToEdit ? "col-8" : ""}>
         {images.filter(img => img.posterId === galleryObj.posterId)
-          .map((img) => {
+          .map((img, index) => {
             // TODO: Instead of randomly generated numbers, there will be an exact position
             const left = Math.random() * 100;
             const right = 100 - left;
@@ -94,6 +94,7 @@ const EditPersonalGallery: FC = (): JSX.Element => {
 
             return (
               <div
+                key={index}
                 style={
                   {
                     position: "relative",
