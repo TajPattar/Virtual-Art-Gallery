@@ -1,11 +1,13 @@
-import { Canvas, useThree } from "@react-three/fiber";
-import { OrbitControls, Center, DragControls, Image } from "@react-three/drei";
-import { MOUSE, ColorManagement } from "three";
-import { useState } from "react";
+import { Canvas } from "@react-three/fiber";
+import { CameraControls, Center, DragControls, Image, CameraControlsImpl } from "@react-three/drei";
+import { ColorManagement } from "three";
+import { useState, useRef } from "react";
 import { useAppSelector } from "./app/hooks";
 import { selectAllImages } from "./features/userImages/imagesslice";
 import ImageDetail from "./components/ImageDetail"
 import { Link } from "react-router-dom";
+
+const { ACTION } = CameraControlsImpl;
 
 function GalleryImage({ position, size, image, handleOnHover, handleOffHover, handleClick }) {
   const [hovered, set] = useState(false);
@@ -34,16 +36,6 @@ function GalleryImage({ position, size, image, handleOnHover, handleOffHover, ha
       </DragControls>
     </>
   );
-}
-
-// trying to change camera zoom without outside buttons
-// not sure how to do the hook
-// ref: https://r3f.docs.pmnd.rs/api/hooks 
-function ZoomHandler() {
-  // const state = useThree()
-  // const get = useThree((state) => state.get)
-  // const zoom = get().zoom
-  // console.log(zoom)
 }
 
 export default function HomeGallery() {
@@ -84,10 +76,55 @@ export default function HomeGallery() {
     )
   })
 
+  const cameraControlRef = useRef()
+
   // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
   return (
     <div className="">
-      <div>
+      <Canvas orthographic camera={{ zoom: 10, position: [0,0,100] }} 
+      style={{height:'450px',background: '#272730'}}
+      onPointerMissed={() => {
+        setCurrImg(null)
+        // setDragging(false)
+        }}> 
+        <Center>
+          {renderedImages}
+          <CameraControls
+            ref={cameraControlRef}
+            // infinityDolly={true}
+            mouseButtons={dragging? 
+              {left: ACTION.NONE,
+                middle: ACTION.ZOOM,
+                right: ACTION.TRUCK,
+                wheel: ACTION.ZOOM,
+              } : 
+              {left: ACTION.TRUCK,
+                middle: ACTION.ZOOM,
+                right: ACTION.TRUCK,
+                wheel: ACTION.ZOOM,
+              }}
+            touches={dragging?
+              {one: ACTION.NONE,
+              two: ACTION.TOUCH_ZOOM_TRUCK,
+              three: ACTION.TOUCH_ZOOM_TRUCK,
+              }:{
+                one: ACTION.TOUCH_TRUCK,
+                two: ACTION.TOUCH_ZOOM_TRUCK,
+                three: ACTION.TOUCH_ZOOM_TRUCK,
+              }
+            }
+          />
+          {currImg && 
+            <>
+            {/* <mesh position={pos}>
+              <planeGeometry args={[13,13]} />
+              <meshStandardMaterial/>
+            </mesh> */}
+            </>
+          }
+        </Center>
+      </Canvas>
+            <div>
       <div className="sidenav" style={{width:(currImg? 300:0)}}>
         {currImg && 
         <div className="sidenavBody">
@@ -103,33 +140,10 @@ export default function HomeGallery() {
         }
       </div>
       <div className="justify-end" style={{position:'absolute', bottom:0, right:0, zIndex:10}}>
-        <button className="zoom-button">+</button>
-        <button className="zoom-button">-</button>
+        <button className="zoom-button" onClick={() => {cameraControlRef.current.zoom(1, true)}}>+</button>
+        <button className="zoom-button" onClick={() => cameraControlRef.current.zoom(-1, true)}>-</button>
       </div>
       </div>
-      <Canvas orthographic camera={{ zoom: 10, position: [0,0,100] }} 
-      style={{height:'450px',background: '#272730'}}
-      onPointerMissed={() => {
-        setCurrImg(null)
-        // setDragging(false)
-        }}> 
-        <Center>
-          {renderedImages}
-          <OrbitControls
-            enableRotate={false}
-            mouseButtons={dragging? {LEFT:null} : {LEFT: MOUSE.PAN}}
-          />
-          {currImg && 
-            <>
-            {/* <mesh position={pos}>
-              <planeGeometry args={[13,13]} />
-              <meshStandardMaterial/>
-            </mesh> */}
-            </>
-          }
-        </Center>
-        <ZoomHandler />
-      </Canvas>
     </div>
   );
 }
