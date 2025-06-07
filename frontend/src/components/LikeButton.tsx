@@ -1,9 +1,4 @@
-import { Button, Stack } from "react-bootstrap"
-
-interface LikePayload {
-  entityId: number,
-
-}
+import { Button } from "react-bootstrap"
 
 function LikeButton({ isAuthenticated, currentUser, isOwner, numberLikes, entityId, onLike, hasLiked }:
   {
