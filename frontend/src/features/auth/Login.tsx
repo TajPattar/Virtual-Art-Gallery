@@ -5,11 +5,14 @@ import React, { useState } from "react";
 // import { Navigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { userLoggedIn } from "./authslice";
+import { useNavigate } from "react-router-dom";
 
-const debugModeOn = true;
+const debugModeOn = false;
+
 
 function Login(): any {
     const dispatch = useDispatch();
+    const navigate = useNavigate();
 
     // const [loggedIn, setLoggedIn] = useState(false);
 
@@ -30,8 +33,9 @@ function Login(): any {
             if (email != null && email != "") {
                 dispatch(userLoggedIn({user: email }));
                 if (debugModeOn) {
-                    alert("Registration Successful - You are now logged in");
+                    alert("Registration Successful - You are now logged in.");
                 }
+                navigate("/users/1/images"); // TODO: change to homepage.
             }
         }
 
