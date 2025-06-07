@@ -12,7 +12,7 @@ export const ImageUpload = () => {
     // if (!currentUser) {
     //     navigate('/login');
     // }
-
+    const navigate = useNavigate()
     const dispatch = useAppDispatch()
 
     // image data that will be uploaded to the database
@@ -84,6 +84,7 @@ export const ImageUpload = () => {
                 dispatch(saveImage(newImage))
             }
         })
+        navigate(`/users/${currentUser}/images`)
     };
 
     // Handle clicking an image to view it in the modal to make changes
@@ -199,7 +200,7 @@ export const ImageUpload = () => {
                                             {tags.length > 0 && (
                                                 <ul className="column">
                                                     {tags.map((tag, index) => (
-                                                        <li className="d-inline-block me-1">
+                                                        <li key={index} className="d-inline-block me-1">
                                                             <span className="badge bg-dark"> {tag}
                                                                 <button type="button" className="btn-close btn-close-white ms-2" onClick={() => handleRemoveTag(index)} />
                                                             </span>

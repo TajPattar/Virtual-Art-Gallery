@@ -29,7 +29,7 @@ const imagesSlice = createSlice({
                 comments: [],
                 userLikes: [],
             }
-            state.push(newImage);
+            state.unshift(newImage);
         },
         addCommentToImage: (state, action: PayloadAction<{ imageId: number, comment: Comment }>) => {
             // these are only for m1 functionality, will be changed to server calls 
