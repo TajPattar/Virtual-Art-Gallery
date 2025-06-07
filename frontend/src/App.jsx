@@ -16,7 +16,7 @@ import EditPersonalGallery from './EditPersonalGallery';
 import './tailwind.css'
 // import { useAppDispatch } from './app/hooks';
 // import { userLoggedIn } from './features/auth/authslice';
-import EditGalleryDetailsPage from "./pages/EditGalleryDetailsPage";
+import EditGalleryDetailsPage from "./features/userGalleries/EditGalleryDetailsPage";
 import Login from './features/auth/Login';
 import Register from './features/auth/Register';
 import GalleryDetailsPage from './features/userGalleries/GalleryDetailsPage';

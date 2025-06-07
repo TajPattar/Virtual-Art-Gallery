@@ -12,8 +12,6 @@ interface GalleryDetails {
     thumbnail: string;
 }
 
-
-
 const EditGalleryDetailsPage: React.FC = () => {
     const [galleryDetails, setGalleryDetails] = useState<GalleryDetails>({
         title: 'Change title here',
@@ -57,14 +55,6 @@ const EditGalleryDetailsPage: React.FC = () => {
             setSelectedImageFile(file);
         }
     };
-
-    // const handleSave = () => {
-    //     navigate('/IndivdualGalleryPageUserLoggedIn'); //TODO do we want the user to go elsewhere when they confirm the changes? or have a popup asking to confirm?
-    // };
-
-    // const handleCancel = () => {
-    //     navigate('/IndivdualGalleryPageUserLoggedIn'); //TODO do we want to put to have a popup saying confirm cancel changes???
-    // };
 
     const handleSave = () => {
         let finalThumbnail = galleryDetails.thumbnail;
@@ -125,10 +115,7 @@ const EditGalleryDetailsPage: React.FC = () => {
                         onChange={handleImageChange}
                     />
 
-                    <div className="mt-3">
 
-                        <button className="btn btn-danger ms-2 btn-lg w-auto" onClick={handleCancel}>Cancel Changes</button>
-                    </div>
                 </div>
 
                 {/* Right: Editable Details */}
@@ -158,13 +145,19 @@ const EditGalleryDetailsPage: React.FC = () => {
                             onChange={handleInputChange}
                         />
                     </div>
-
-                    <button
-                        className="btn btn-success btn-lg"
-                        onClick={handleSave}
-                    >
-                        Save Gallery Details
-                    </button>
+                    <div className='d-flex justify-content-between'>
+                        <div className="">
+                            <button className="btn btn-danger ms-2 btn-lg w-auto" onClick={handleCancel}>Cancel Changes</button>
+                        </div>
+                        <div>
+                            <button
+                                className="btn btn-success btn-lg"
+                                onClick={handleSave}
+                            >
+                                Save Gallery Details
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

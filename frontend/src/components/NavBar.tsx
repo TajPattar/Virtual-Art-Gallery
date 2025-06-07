@@ -5,13 +5,14 @@ import Container from 'react-bootstrap/Container'
 import { useAppSelector, useAppDispatch } from '@/app/hooks'
 import { selectCurrentUsername } from '@/features/auth/authslice'
 import { selectUserById } from '@/features/users/usersslice'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { userLoggedIn } from '@/features/auth/authslice'
 
 export const NavBar = () => {
   const currentUser = useAppSelector(selectCurrentUsername)
   const dispatch = useAppDispatch()
   const user = useAppSelector(state => selectUserById(state, Number(currentUser)))
+  const navigate = useNavigate()
 
   // ref: https://react-bootstrap.netlify.app/docs/components/navbar/
   return (
@@ -29,9 +30,8 @@ export const NavBar = () => {
             <button 
               onClick={() => {
                 dispatch(userLoggedIn({ user: null }));
-                window.location.href = '/login';
+                navigate('/login')
               }} 
-              className=''
             >
               Logout
             </button>
