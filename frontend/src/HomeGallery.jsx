@@ -86,9 +86,9 @@ export default function HomeGallery() {
 
   // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
   return (
-    <div id="flex-row">
+    <div className="">
       <div>
-      <div id="mySidenav" className="sidenav" style={{width:(currImg? 300:0)}}>
+      <div className="sidenav" style={{width:(currImg? 300:0)}}>
         {currImg && 
         <div className="sidenavBody">
           <img src={currImg.imageUrl} style={{width:300, objectFit:'scale-down'}}/>
@@ -102,13 +102,13 @@ export default function HomeGallery() {
         </div>
         }
       </div>
-      <div className="justify-end" style={{position:'absolute', bottom:0, right:0}}>
+      <div className="justify-end" style={{position:'absolute', bottom:0, right:0, zIndex:10}}>
         <button className="zoom-button">+</button>
         <button className="zoom-button">-</button>
       </div>
       </div>
       <Canvas orthographic camera={{ zoom: 10, position: [0,0,100] }} 
-      style={{height:'400px',background: '#272730'}}
+      style={{height:'450px',background: '#272730'}}
       onPointerMissed={() => {
         setCurrImg(null)
         // setDragging(false)
