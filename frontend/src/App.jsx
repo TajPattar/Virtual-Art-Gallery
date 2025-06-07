@@ -14,8 +14,8 @@ import PersonalGallery from './PersonalGallery';
 import PlatformWideGallery from './PlatformWideGallery';
 import EditPersonalGallery from './EditPersonalGallery';
 import './tailwind.css'
-import { useAppDispatch } from './app/hooks';
-import { userLoggedIn } from './features/auth/authslice';
+// import { useAppDispatch } from './app/hooks';
+// import { userLoggedIn } from './features/auth/authslice';
 import EditGalleryDetailsPage from "./pages/EditGalleryDetailsPage";
 import Login from './features/auth/Login';
 import Register from './features/auth/Register';
@@ -23,13 +23,13 @@ import GalleryDetailsPage from './features/userGalleries/GalleryDetailsPage';
 import HomeGallery from './HomeGallery';
 
 function App() {
-  const dispatch = useAppDispatch()
+  // const dispatch = useAppDispatch()
 
   return (
     <Router>
-      <div>
-        {/* Testing purposes */}
-        {/* <Link to="/" className='m-2'>Home</Link>
+      {/* Testing purposes */}
+      {/* <div>
+        <Link to="/" className='m-2'>Home</Link>
         <Link to="/images/1" className='m-2'>Image 1</Link>
         <Link to="/images/2" className='m-2'>Image 2</Link>
         <Link to="/images/999" className='m-2'>Image NULL</Link>
@@ -38,8 +38,8 @@ function App() {
         <Link to="/users/999/images" className='m-2'>User NULL</Link>
         <button onClick={() => dispatch(userLoggedIn({ user: "1" }))} className='m-2'>Switch to user 1</button>
         <button onClick={() => dispatch(userLoggedIn({ user: "2" }))} className='m-2'>Switch to user 2</button>
-        <button onClick={() => dispatch(userLoggedIn({ user: null }))} className='m-2'>Switch to user null</button> */}
-      </div>
+        <button onClick={() => dispatch(userLoggedIn({ user: null }))} className='m-2'>Switch to user null</button>
+      </div> */}
       <div className='sideNavBar'>
         <NavBar />
       </div>
