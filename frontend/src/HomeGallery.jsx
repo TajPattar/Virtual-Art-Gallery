@@ -123,7 +123,6 @@ export default function HomeGallery() {
             </>
           }
         </Center>
-        <ZoomHandler />
       </Canvas>
             <div>
       <div className="sidenav" style={{width:(currImg? 300:0)}}>
