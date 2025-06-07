@@ -23,9 +23,11 @@ export interface User {
 };
 
 export interface Gallery {
-    id: number;
-    name: string
-    image: string
-    posterId: number
-    comments: Comment[]
+  id: number;
+  name: string
+  image: string
+  posterId: number
+  description: string
+  comments: Comment[]
+  userLikes: number[]
 }

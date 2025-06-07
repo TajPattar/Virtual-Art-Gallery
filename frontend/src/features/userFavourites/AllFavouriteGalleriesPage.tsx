@@ -27,7 +27,7 @@ export const AllFavouriteGalleriesPage = () => {
     return (
         <div className="container-fluid">
             <ProfileTabs user={foundUser}/>
-            <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={()=>{}}/>
+            <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={()=>{}} isGallery={true}/>
         </div>
     )
 }
