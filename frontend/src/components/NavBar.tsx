@@ -26,7 +26,15 @@ export const NavBar = () => {
             <>
             <Link to={`/users/${currentUser}/images`}>Profile</Link>
             <Link to={`/upload`}>Upload Images</Link>
-            <button onClick={() => dispatch(userLoggedIn({ user: null }))} className=''>Logout</button>
+            <button 
+              onClick={() => {
+                dispatch(userLoggedIn({ user: null }));
+                window.location.href = '/login';
+              }} 
+              className=''
+            >
+              Logout
+            </button>
             </>
             }
             {!user && 
