@@ -37,13 +37,16 @@ function BoxPoint({pos, visible, style, handleDrag, ref, handleResizeStart, hand
   // capture the mouse move event to get mouse position
   function handleMove(e) {
     const currPos = new THREE.Vector2( e.clientX, e.clientY );
-    const diff = currPos
-    // this scales things very slowly, but is kinda smooth if go slowly?
-    // should have a better way of scaling
-    diff.add(mousePos.addScalar(-1)).normalize
+    console.log("curr1")
+    console.log(currPos)
+    console.log("prev")
+    console.log(mousePos)
+    
+    const diff = new THREE.Vector2(mousePos.x - currPos.x, mousePos.y - currPos.y).normalize()
+    console.log("diff")
     console.log(diff)
-    handleDrag(diff.x > 0? (1.01):0.99, diff.y > 0? (1.01):0.99)
     setMousePos(currPos)
+    handleDrag(diff.x > 0? (1.01):0.99, diff.y > 0? (1.01):0.99)
   }
 
   useCursor(hovered, style, 'auto')
@@ -201,7 +204,7 @@ function GalleryImage({ position, size, image, handleClick }) {
 }
 
 export default function HomeGallery() {
-  const [pos, setPos] = useState([0, 0, 10]);
+  const [mousePos, setMousePos] = useState(null);
   const [currImg, setCurrImg] = useState(null)
   const images = useAppSelector(selectAllImages)
 
@@ -210,10 +213,14 @@ export default function HomeGallery() {
     setCurrImg(image)
   }
 
+  const imageRefs = Array(images.length)
+
   // this just puts them in a line for now
   let start = 10
-  const renderedImages = images.map(img => {
+  const renderedImages = images.map((img, index) => {
     start += 10
+    const ref = useRef()
+    imageRefs[index] = ref
     return (
     <GalleryImage
       position={[start, 0, 0]}
@@ -221,6 +228,7 @@ export default function HomeGallery() {
       image={img}
       handleClick={handleClick}
       key={img.id}
+      ref = {ref}
     />
     )
   })
@@ -235,7 +243,8 @@ export default function HomeGallery() {
     <div className="">
       <Canvas orthographic camera={{ zoom: 10, position: [0,0,100] }} 
       style={{height:'100vh', background: '#272730'}}
-      onPointerMissed={() => {setCurrImg(null)}}> 
+      onPointerMissed={() => {setCurrImg(null)}}
+      > 
         <Center>
           {renderedImages}
           <CameraControls
