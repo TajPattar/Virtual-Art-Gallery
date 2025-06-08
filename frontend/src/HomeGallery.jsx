@@ -11,9 +11,9 @@ import ImageDetail from "./components/ImageDetail"
 const { ACTION } = CameraControlsImpl;
 
 // cursor styles: https://developer.mozilla.org/en-US/docs/Web/CSS/cursor 
-function BoxPoint({pos, visible, style, handleDrag, ref}) {
+function BoxPoint({pos, visible, style, handleDrag, ref, handleResizeStart, handleResizeEnd}) {
   const [hovered, setHovered] = useState(false);
-  const [drag, setDrag] = useState(null)
+  const [drag, setDrag] = useState(false)
   const [mousePos, setMousePos] = useState(new THREE.Vector2( 0, 0 ))
 
   const defaultControls = useThree(
@@ -21,27 +21,29 @@ function BoxPoint({pos, visible, style, handleDrag, ref}) {
   );
 
   function handleDragStart() {
-    console.log("drag starting!!")
-    setDrag(0)
+    // console.log("drag starting!!")
+    setDrag(true)
     defaultControls.enabled = false
-    // handleDrag()
+    handleResizeStart()
   }
 
   function handleDragEnd() {
-    console.log("drag end!!")
-    console.log(drag)
-    setDrag(null)
+    // console.log("drag end!!")
+    setDrag(false)
     defaultControls.enabled = true
+    handleResizeEnd()
   }
 
   // capture the mouse move event to get mouse position
   function handleMove(e) {
     const currPos = new THREE.Vector2( e.clientX, e.clientY );
     const diff = currPos
+    // this scales things very slowly, but is kinda smooth if go slowly?
+    // should have a better way of scaling
     diff.add(mousePos.addScalar(-1)).normalize
+    console.log(diff)
     handleDrag(diff.x > 0? (1.01):0.99, diff.y > 0? (1.01):0.99)
     setMousePos(currPos)
-    // console.log(diff)
   }
 
   useCursor(hovered, style, 'auto')
@@ -53,13 +55,12 @@ function BoxPoint({pos, visible, style, handleDrag, ref}) {
           }
         }}
         onPointerOut={(e) => {setHovered(false)
-          handleDragEnd()
-        }}
+          handleDragEnd()}}
         visible={visible}
         ref={ref}
         onPointerDown={handleDragStart}
         onPointerUp={handleDragEnd}
-        onPointerMove={(drag != null)? (e) => handleMove(e) : {}}
+        onPointerMove={drag? (e) => handleMove(e) : {}}
     >
       <planeGeometry size={[0.25,0.25]} />
       <meshBasicMaterial color={"#23aaff"} />
@@ -72,6 +73,7 @@ function BoxPoint({pos, visible, style, handleDrag, ref}) {
 function GalleryImage({ position, size, image, handleClick }) {
   const [hovered, setHovered] = useState(false);
   const [clicked, setClicked] = useState(false)
+  const [resizing, setResizing] = useState(false)
   const worldPosition = new THREE.Vector3();
   const borderWorldPosition = new THREE.Vector3();
 
@@ -100,20 +102,20 @@ function GalleryImage({ position, size, image, handleClick }) {
     // console.log(boxPos)
   }
 
+  // can't directly disable drag controls
+  // but CAN pass true/false as props to autoMatrixUpdate
+  function handleResizeStart() {
+    setResizing(true)
+  }
+
+  function handleResizeEnd() {
+    setResizing(false)
+  }
+
   function handleResize(scaleX, scaleY) {
-    console.log(dragControlsRef.current)
-
-    // can't seem to directly disable, may be a consequence of using drei
-    // because three js version DOES extend controls, right?
-    // dragControlsRef.current.enabled(false)
-
     // scale the image
     const scale = imageRef.current.scale
     imageRef.current.scale.set(scale.x*scaleX,scale.y*scaleY,scale.z)
-
-    // shift image back a bit so that cursor remains on box
-    // imageRef.current.translateX(scaleX/10)
-    // imageRef.current.translateY(scaleY/10)
     
     // repositionBox(borderRef, [imagePos.x, imagePos.y, 10])
     // make sure to scale the border to the same size!
@@ -140,11 +142,8 @@ function GalleryImage({ position, size, image, handleClick }) {
     repositionBox(bottomRightRef, bottomRight)
     repositionBox(topRightRef, topRight)
     repositionBox(topLeftRef, topLeft)
-
-    //  dragControlsRef.current.enabled(true)
   }
 
-  const dragControlsRef = useRef()
   const imageRef = useRef()
   const borderRef = useRef()
 
@@ -171,7 +170,7 @@ function GalleryImage({ position, size, image, handleClick }) {
   // pivot controls: look interesting for 3d stuff, also has built in rotation
   return (
     <>
-      <DragControls>
+      <DragControls autoTransform={!resizing}>
         <Image url={image.imageUrl}  position={position}
           onClick={handleImageClick}
           onPointerMissed={(e) => e.type === 'click' && (setClicked(false))}
@@ -181,10 +180,14 @@ function GalleryImage({ position, size, image, handleClick }) {
         >
           <planeGeometry args={size} />
         </Image>
-        <BoxPoint ref={topLeftRef} pos={topLeft} visible={clicked} style="nwse-resize" handleDrag={handleResize}/>
-        <BoxPoint ref={bottomRightRef} pos={bottomRight} visible={clicked} style="nwse-resize" handleDrag={handleResize}/>
-        <BoxPoint ref={topRightRef} pos={topRight} visible={clicked} style="nesw-resize" handleDrag={handleResize}/>
-        <BoxPoint ref={bottomLeftRef} pos={bottomLeft} visible={clicked} style="nesw-resize" handleDrag={handleResize}/>
+        <BoxPoint ref={topLeftRef} pos={topLeft} visible={clicked} 
+        style="nwse-resize" handleDrag={handleResize} handleResizeStart={handleResizeStart} handleResizeEnd={handleResizeEnd}/>
+        <BoxPoint ref={bottomRightRef} pos={bottomRight} visible={clicked} 
+        style="nwse-resize" handleDrag={handleResize} handleResizeStart={handleResizeStart} handleResizeEnd={handleResizeEnd}/>
+        <BoxPoint ref={topRightRef} pos={topRight} visible={clicked} 
+        style="nesw-resize" handleDrag={handleResize} handleResizeStart={handleResizeStart} handleResizeEnd={handleResizeEnd}/>
+        <BoxPoint ref={bottomLeftRef} pos={bottomLeft} visible={clicked} 
+        style="nesw-resize" handleDrag={handleResize} handleResizeStart={handleResizeStart} handleResizeEnd={handleResizeEnd}/>
         <Line
           ref={borderRef}
           points={points}
