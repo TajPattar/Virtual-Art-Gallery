@@ -1,7 +1,8 @@
-import { Canvas } from "@react-three/fiber";
-import { CameraControls, Center, DragControls, Image, CameraControlsImpl, useCursor } from "@react-three/drei";
-import { useState, useRef } from "react";
+import { Canvas, useThree } from "@react-three/fiber";
+import { CameraControls, Center, DragControls, Image, CameraControlsImpl, useCursor, Line } from "@react-three/drei";
+import { useState, useRef, useMemo } from "react";
 import { Link } from "react-router-dom";
+import * as THREE from "three"
 
 import { useAppSelector } from "./app/hooks";
 import { selectAllImages } from "./features/userImages/imagesslice";
@@ -9,17 +10,161 @@ import ImageDetail from "./components/ImageDetail"
 
 const { ACTION } = CameraControlsImpl;
 
+// cursor styles: https://developer.mozilla.org/en-US/docs/Web/CSS/cursor 
+function BoxPoint({pos, visible, style, handleDrag, ref}) {
+  const [hovered, setHovered] = useState(false);
+  const [drag, setDrag] = useState(null)
+  const [mousePos, setMousePos] = useState(new THREE.Vector2( 0, 0 ))
+
+  const defaultControls = useThree(
+    (state) => state.controls,
+  );
+
+  function handleDragStart() {
+    console.log("drag starting!!")
+    setDrag(0)
+    defaultControls.enabled = false
+    // handleDrag()
+  }
+
+  function handleDragEnd() {
+    console.log("drag end!!")
+    console.log(drag)
+    setDrag(null)
+    defaultControls.enabled = true
+  }
+
+  // capture the mouse move event to get mouse position
+  function handleMove(e) {
+    const currPos = new THREE.Vector2( e.clientX, e.clientY );
+    const diff = currPos
+    diff.add(mousePos.addScalar(-1)).normalize
+    handleDrag(diff.x > 0? (1.01):0.99, diff.y > 0? (1.01):0.99)
+    setMousePos(currPos)
+    // console.log(diff)
+  }
+
+  useCursor(hovered, style, 'auto')
+  return (
+    <mesh position={pos} 
+        onPointerOver={(e) => {
+          if (visible) {
+              (e.stopPropagation(), setHovered(true))
+          }
+        }}
+        onPointerOut={(e) => {setHovered(false)
+          handleDragEnd()
+        }}
+        visible={visible}
+        ref={ref}
+        onPointerDown={handleDragStart}
+        onPointerUp={handleDragEnd}
+        onPointerMove={(drag != null)? (e) => handleMove(e) : {}}
+    >
+      <planeGeometry size={[0.25,0.25]} />
+      <meshBasicMaterial color={"#23aaff"} />
+    </mesh>
+  )
+}
+
+// ref for drawing a box: https://stackoverflow.com/questions/68061538/difficulty-creating-basic-line-react-three-fiber-and-typescript 
+
 function GalleryImage({ position, size, image, handleClick }) {
   const [hovered, setHovered] = useState(false);
+  const [clicked, setClicked] = useState(false)
+  const worldPosition = new THREE.Vector3();
+  const borderWorldPosition = new THREE.Vector3();
 
+  // ref for position: https://discourse.threejs.org/t/get-object-position-in-a-three-js-scene-dynamically/9178 
+  // note that object.position is always relative
+  // store world position in worldPosition
   function handleImageClick() {
     handleClick(image)
+    setClicked(true)
   }
+
+  // why is moving a box so cumbersome??
+  // note that position.set() is inaccurate, b/c those are LOCAL positions
+  function repositionBox(ref, pos) {
+    // console.log("pos")
+    // console.log(pos)
+    const boxPos = new THREE.Vector3();
+    ref.current.getWorldPosition(boxPos)
+    // console.log("before")
+    // console.log(boxPos)
+    const xDiff = pos[0] - boxPos.x
+    const yDiff = pos[1] - boxPos.y
+    ref.current.translateX(xDiff)
+    ref.current.translateY(yDiff)
+    // console.log("after")
+    // console.log(boxPos)
+  }
+
+  function handleResize(scaleX, scaleY) {
+    console.log(dragControlsRef.current)
+
+    // can't seem to directly disable, may be a consequence of using drei
+    // because three js version DOES extend controls, right?
+    // dragControlsRef.current.enabled(false)
+
+    // scale the image
+    const scale = imageRef.current.scale
+    imageRef.current.scale.set(scale.x*scaleX,scale.y*scaleY,scale.z)
+
+    // shift image back a bit so that cursor remains on box
+    // imageRef.current.translateX(scaleX/10)
+    // imageRef.current.translateY(scaleY/10)
+    
+    // repositionBox(borderRef, [imagePos.x, imagePos.y, 10])
+    // make sure to scale the border to the same size!
+    borderRef.current.scale.set(scale.x,scale.y,1)
+    // but then border moves after scaling, so need to bring it back
+    // only seems to be a displacement on the X?
+    // is some weird function of position and scale, idk man
+    const imagePos = imageRef.current.getWorldPosition(worldPosition)
+    const borderPos = borderRef.current.getWorldPosition(borderWorldPosition)
+    const distanceX = borderPos.x * (scaleX - 1) - imagePos.x
+    borderRef.current.translateX(distanceX)
+    // console.log(imagePos)
+    // console.log(borderPos)
+
+    // finally, reposition the boxes
+    const xOff = size[0] * scale.x /2
+    const yOff = size[1] * scale.y /2
+    const bottomLeft = [imagePos.x-xOff, imagePos.y - yOff, 10]
+    const bottomRight = [imagePos.x+xOff, imagePos.y-yOff, 10]
+    const topRight = [imagePos.x+xOff, imagePos.y+yOff, 10]
+    const topLeft = [imagePos.x-xOff, imagePos.y+yOff, 10]
+
+    repositionBox(bottomLeftRef, bottomLeft)
+    repositionBox(bottomRightRef, bottomRight)
+    repositionBox(topRightRef, topRight)
+    repositionBox(topLeftRef, topLeft)
+
+    //  dragControlsRef.current.enabled(true)
+  }
+
+  const dragControlsRef = useRef()
+  const imageRef = useRef()
+  const borderRef = useRef()
+
+  // surely there's a better way to handle the corners
+  const topLeftRef = useRef()
+  const topRightRef = useRef()
+  const bottomLeftRef = useRef()
+  const bottomRightRef = useRef()
 
   // ref: https://codesandbox.io/p/sandbox/btsbj?file=%2Fsrc%2Fstyles.css%3A10%2C13 
   // Feed hover state into useCursor, which sets document.body.style.cursor to pointer|auto
   // use e.stop propogation so that remain "hovered" when hovering overlapping objects
   useCursor(hovered)
+
+  const bottomLeft = [position[0]-size[0]/2, position[1]-size[1]/2, 10]
+  const bottomRight = [position[0]+size[0]/2, position[1]-size[1]/2, 10]
+  const topRight = [position[0]+size[0]/2, position[1]+size[1]/2, 10]
+  const topLeft = [position[0]-size[0]/2, position[1]+size[1]/2, 10]
+
+  const points = [bottomLeft,bottomRight, topRight,topLeft,bottomLeft]
 
   // drag controls: to not let it interfere with camera controls, set camera controls to default!
   // also interesting property of stacking images if dragging one on top of another (?)
@@ -28,25 +173,38 @@ function GalleryImage({ position, size, image, handleClick }) {
     <>
       <DragControls>
         <Image url={image.imageUrl}  position={position}
-        onClick={handleImageClick}
-        onPointerOver={(e) => (e.stopPropagation(), setHovered(true))}
-        onPointerOut={(e) => setHovered(false)}
+          onClick={handleImageClick}
+          onPointerMissed={(e) => e.type === 'click' && (setClicked(false))}
+          onPointerOver={(e) => (e.stopPropagation(), setHovered(true))}
+          onPointerOut={(e) => setHovered(false)}
+          ref={imageRef}
         >
           <planeGeometry args={size} />
         </Image>
+        <BoxPoint ref={topLeftRef} pos={topLeft} visible={clicked} style="nwse-resize" handleDrag={handleResize}/>
+        <BoxPoint ref={bottomRightRef} pos={bottomRight} visible={clicked} style="nwse-resize" handleDrag={handleResize}/>
+        <BoxPoint ref={topRightRef} pos={topRight} visible={clicked} style="nesw-resize" handleDrag={handleResize}/>
+        <BoxPoint ref={bottomLeftRef} pos={bottomLeft} visible={clicked} style="nesw-resize" handleDrag={handleResize}/>
+        <Line
+          ref={borderRef}
+          points={points}
+          visible={clicked}                      
+          color={"#23aaff"}       // Default
+          lineWidth={1}           // In pixels (default)
+        />
       </DragControls>
     </>
   );
 }
 
 export default function HomeGallery() {
-  const [pos, setPos] = useState([0, 0, 0]);
+  const [pos, setPos] = useState([0, 0, 10]);
   const [currImg, setCurrImg] = useState(null)
   const images = useAppSelector(selectAllImages)
 
+  // better to handle this per image for dragging, after all
   function handleClick(image) {
     setCurrImg(image)
-    // setPos(position)
   }
 
   // this just puts them in a line for now
@@ -73,7 +231,7 @@ export default function HomeGallery() {
   return (
     <div className="">
       <Canvas orthographic camera={{ zoom: 10, position: [0,0,100] }} 
-      style={{minHeight:'100vh', background: '#272730'}}
+      style={{height:'100vh', background: '#272730'}}
       onPointerMissed={() => {setCurrImg(null)}}> 
         <Center>
           {renderedImages}
@@ -92,14 +250,7 @@ export default function HomeGallery() {
                 three: ACTION.TOUCH_ZOOM_TRUCK,
               }}
           />
-          {currImg && 
-            <>
-            {/* <mesh position={pos}>
-              <planeGeometry args={[13,13]} />
-              <meshStandardMaterial/>
-            </mesh> */}
-            </>
-          }
+          {/* <ambientLight /> */}
         </Center>
       </Canvas>
             <div>
@@ -114,7 +265,7 @@ export default function HomeGallery() {
             imageId={currImg.id}
           />
           <Link to={`/images/${currImg.id}`} className='m-2'>
-          <p class="text-center">Go to Image Page</p></Link>
+          <p className="text-center">Go to Image Page</p></Link>
         </div>
         }
       </div>
