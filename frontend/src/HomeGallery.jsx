@@ -69,7 +69,7 @@ function GalleryImage({ position, size, image, handleClick, ref, handleDragStart
     imageRef.current.translateX(startPos[0])
     // move corner boxes
     positionCornerBoxes()
-  }, []); // empty here will make it only run once
+  }, []); // empty here will make it only run once (tho it runs twice in dev)
 
   // ref for position: https://discourse.threejs.org/t/get-object-position-in-a-three-js-scene-dynamically/9178 
   // note that object.position is always relative
@@ -102,6 +102,34 @@ function GalleryImage({ position, size, image, handleClick, ref, handleDragStart
     setOppositeCorner(null)
     handleDragEnd()
     setResizing(false)
+
+    // need to update bounding sphere as well for collision detection
+    const vertices = imageRef.current.geometry.attributes.position.array
+    const width = (Math.abs(vertices[0]) + Math.abs(vertices[9]))
+    const height = (Math.abs(vertices[0+1]) + Math.abs(vertices[9+1]))
+    imageRef.current.geometry.boundingSphere.radius = Math.max(width, height)
+
+    // lazy - can't figure out how to change Line2 vertex positions
+    // so I'll just scale and translate at the end
+    borderRef.current.scale.set(width/size[0], height/size[1])
+
+    const imagePos = imageRef.current.getWorldPosition(worldPosition)
+    borderRef.current.getWorldPosition(borderWorldPosition)
+    borderRef.current.translateX(borderWorldPosition.x - imagePos.x)
+    borderRef.current.translateY(borderWorldPosition.y - imagePos.y)
+
+    // also readjust boxes
+    const xOff = width/2
+    const yOff = height/2
+    const bottomLeft = [imagePos.x-xOff, imagePos.y - yOff, 10]
+    const bottomRight = [imagePos.x+xOff, imagePos.y-yOff, 10]
+    const topRight = [imagePos.x+xOff, imagePos.y+yOff, 10]
+    const topLeft = [imagePos.x-xOff, imagePos.y+yOff, 10]
+
+    repositionBox(bottomLeftRef, bottomLeft)
+    repositionBox(bottomRightRef, bottomRight)
+    repositionBox(topRightRef, topRight)
+    repositionBox(topLeftRef, topLeft)
   }
 
   function positionCornerBoxes() {
@@ -122,7 +150,6 @@ function GalleryImage({ position, size, image, handleClick, ref, handleDragStart
 
   function handleResize(mousePos) {
     if(!oppositeCorner) return
-
     // instead of scaling the image, move the corners to the current mouse position
     const vertices = imageRef.current.geometry.attributes.position.array
 
@@ -134,7 +161,6 @@ function GalleryImage({ position, size, image, handleClick, ref, handleDragStart
     // figure out which corner and how to change
     // this is how box is constructed:
     // [top left, top right, bottom left, bottom right]
-    // note: changing just one corner = distorting
     // there should be a better way to manage this...
     switch (oppositeCorner) {
       case 'topRight':
@@ -143,16 +169,16 @@ function GalleryImage({ position, size, image, handleClick, ref, handleDragStart
         vertices[3+1] = vertices[0+1] = diffY
         break;
       case 'topLeft': // control top left and bottom left
-        vertices[0] = vertices[6] = diffX 
-        vertices[0+1] = vertices[3+1] = diffY 
+        vertices[0] = vertices[6] = diffX
+        vertices[0+1] = vertices[3+1] = diffY
         break;
       case 'bottomRight':
-        vertices[9] = vertices[3] = diffX 
-        vertices[9+1] = vertices[6+1] = diffY 
+        vertices[9] = vertices[3] = diffX
+        vertices[9+1] = vertices[6+1] = diffY
         break;
       case 'bottomLeft':
-        vertices[6] = vertices[0] = diffX 
-        vertices[6+1] = vertices[9+1] =diffY 
+        vertices[6] = vertices[0] = diffX
+        vertices[6+1] = vertices[9+1] = diffY
         break;
       default:
         console.log('nada')
@@ -162,12 +188,6 @@ function GalleryImage({ position, size, image, handleClick, ref, handleDragStart
 
     // this lets three know the positions have been changed, need to update them
     imageRef.current.geometry.attributes.position.needsUpdate = true
-
-    // We need to do the same to the border box
-    console.log(borderRef.current.geometry.attributes.position)
-
-    // finally, reposition the boxes
-    positionCornerBoxes()
   }
 
   useImperativeHandle(ref, () => ({ handleResize }));
@@ -215,13 +235,13 @@ function GalleryImage({ position, size, image, handleClick, ref, handleDragStart
         />
           <planeGeometry args={size} />
         </Image>
-        <BoxPoint ref={topLeftRef} pos={topLeft} visible={clicked}
+        <BoxPoint ref={topLeftRef} pos={topLeft} visible={clicked && !resizing}
         style="nwse-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart('topLeft')} handleResizeEnd={handleResizeEnd}/>
-        <BoxPoint ref={bottomRightRef} pos={bottomRight} visible={clicked} 
+        <BoxPoint ref={bottomRightRef} pos={bottomRight} visible={clicked && !resizing} 
         style="nwse-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart('bottomRight')} handleResizeEnd={handleResizeEnd}/>
-        <BoxPoint ref={topRightRef} pos={topRight} visible={clicked} 
+        <BoxPoint ref={topRightRef} pos={topRight} visible={clicked && !resizing} 
         style="nesw-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart('topRight')} handleResizeEnd={handleResizeEnd}/>
-        <BoxPoint ref={bottomLeftRef} pos={bottomLeft} visible={clicked} 
+        <BoxPoint ref={bottomLeftRef} pos={bottomLeft} visible={clicked && !resizing} 
         style="nesw-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart('bottomLeft')} handleResizeEnd={handleResizeEnd}/>
       </DragControls>
     </>
