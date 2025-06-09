@@ -1,6 +1,6 @@
 import { Canvas, useThree } from "@react-three/fiber";
 import { CameraControls, Center, DragControls, Image, CameraControlsImpl, useCursor, Line } from "@react-three/drei";
-import { useState, useRef, useMemo } from "react";
+import { useState, useRef, useImperativeHandle } from "react";
 import { Link } from "react-router-dom";
 import * as THREE from "three"
 
@@ -14,39 +14,21 @@ const { ACTION } = CameraControlsImpl;
 function BoxPoint({pos, visible, style, handleDrag, ref, handleResizeStart, handleResizeEnd}) {
   const [hovered, setHovered] = useState(false);
   const [drag, setDrag] = useState(false)
-  const [mousePos, setMousePos] = useState(new THREE.Vector2( 0, 0 ))
 
   const defaultControls = useThree(
     (state) => state.controls,
   );
 
   function handleDragStart() {
-    // console.log("drag starting!!")
     setDrag(true)
     defaultControls.enabled = false
     handleResizeStart()
   }
 
   function handleDragEnd() {
-    // console.log("drag end!!")
     setDrag(false)
     defaultControls.enabled = true
     handleResizeEnd()
-  }
-
-  // capture the mouse move event to get mouse position
-  function handleMove(e) {
-    const currPos = new THREE.Vector2( e.clientX, e.clientY );
-    console.log("curr1")
-    console.log(currPos)
-    console.log("prev")
-    console.log(mousePos)
-    
-    const diff = new THREE.Vector2(mousePos.x - currPos.x, mousePos.y - currPos.y).normalize()
-    console.log("diff")
-    console.log(diff)
-    setMousePos(currPos)
-    handleDrag(diff.x > 0? (1.01):0.99, diff.y > 0? (1.01):0.99)
   }
 
   useCursor(hovered, style, 'auto')
@@ -63,7 +45,6 @@ function BoxPoint({pos, visible, style, handleDrag, ref, handleResizeStart, hand
         ref={ref}
         onPointerDown={handleDragStart}
         onPointerUp={handleDragEnd}
-        onPointerMove={drag? (e) => handleMove(e) : {}}
     >
       <planeGeometry size={[0.25,0.25]} />
       <meshBasicMaterial color={"#23aaff"} />
@@ -72,8 +53,7 @@ function BoxPoint({pos, visible, style, handleDrag, ref, handleResizeStart, hand
 }
 
 // ref for drawing a box: https://stackoverflow.com/questions/68061538/difficulty-creating-basic-line-react-three-fiber-and-typescript 
-
-function GalleryImage({ position, size, image, handleClick }) {
+function GalleryImage({ position, size, image, handleClick, ref, handleDragStart, handleDragEnd }) {
   const [hovered, setHovered] = useState(false);
   const [clicked, setClicked] = useState(false)
   const [resizing, setResizing] = useState(false)
@@ -91,27 +71,23 @@ function GalleryImage({ position, size, image, handleClick }) {
   // why is moving a box so cumbersome??
   // note that position.set() is inaccurate, b/c those are LOCAL positions
   function repositionBox(ref, pos) {
-    // console.log("pos")
-    // console.log(pos)
     const boxPos = new THREE.Vector3();
     ref.current.getWorldPosition(boxPos)
-    // console.log("before")
-    // console.log(boxPos)
     const xDiff = pos[0] - boxPos.x
     const yDiff = pos[1] - boxPos.y
     ref.current.translateX(xDiff)
     ref.current.translateY(yDiff)
-    // console.log("after")
-    // console.log(boxPos)
   }
 
   // can't directly disable drag controls
   // but CAN pass true/false as props to autoMatrixUpdate
   function handleResizeStart() {
+    handleDragStart()
     setResizing(true)
   }
 
   function handleResizeEnd() {
+    handleDragEnd()
     setResizing(false)
   }
 
@@ -146,6 +122,8 @@ function GalleryImage({ position, size, image, handleClick }) {
     repositionBox(topRightRef, topRight)
     repositionBox(topLeftRef, topLeft)
   }
+
+  useImperativeHandle(ref, () => ({ handleResize }));
 
   const imageRef = useRef()
   const borderRef = useRef()
@@ -204,8 +182,9 @@ function GalleryImage({ position, size, image, handleClick }) {
 }
 
 export default function HomeGallery() {
-  const [mousePos, setMousePos] = useState(null);
+  const [mousePos, setMousePos] = useState(new THREE.Vector2( 0, 0 ));
   const [currImg, setCurrImg] = useState(null)
+  const [dragging, setDragging] = useState(false)
   const images = useAppSelector(selectAllImages)
 
   // better to handle this per image for dragging, after all
@@ -213,22 +192,51 @@ export default function HomeGallery() {
     setCurrImg(image)
   }
 
-  const imageRefs = Array(images.length)
+  function handleResizeStart() {
+    setDragging(true)
+  }
+
+  function handleResizeEnd() {
+    setDragging(false)
+  }
+
+  function handleMouseMove(e) {
+    if (currImg && dragging) {
+      const currPos = new THREE.Vector2( e.clientX, e.clientY );
+      // console.log("curr1")
+      // console.log(currPos)
+      // console.log("prev")
+      // console.log(mousePos)
+      
+      const diff = new THREE.Vector2(mousePos.x - currPos.x, mousePos.y - currPos.y).normalize()
+      // console.log("diff")
+      // console.log(diff)
+      setMousePos(currPos)
+      // find current image
+      const index = images.findIndex(img => img.id === currImg.id)
+      // call ref to resize
+      // console.log(imageRefs.current[index])
+      imageRefs.current[index].handleResize(diff.x > 0? (1.01):0.99, diff.y > 0? (1.01):0.99)
+    }
+  }
+
+  // ref for refs: https://mattclaffey.medium.com/adding-react-refs-to-an-array-of-items-96e9a12ab40c 
+  const imageRefs = useRef(new Array(images.length))
 
   // this just puts them in a line for now
   let start = 10
   const renderedImages = images.map((img, index) => {
     start += 10
-    const ref = useRef()
-    imageRefs[index] = ref
     return (
     <GalleryImage
       position={[start, 0, 0]}
       size={[10, 10]}
       image={img}
       handleClick={handleClick}
-      key={img.id}
-      ref = {ref}
+      key={index}
+      handleDragStart={handleResizeStart}
+      handleDragEnd={handleResizeEnd}
+      ref = {(e) => imageRefs.current.splice (index, 1, e)}
     />
     )
   })
@@ -243,7 +251,8 @@ export default function HomeGallery() {
     <div className="">
       <Canvas orthographic camera={{ zoom: 10, position: [0,0,100] }} 
       style={{height:'100vh', background: '#272730'}}
-      onPointerMissed={() => {setCurrImg(null)}}
+      onPointerMissed={() => {setCurrImg(null), console.log(imageRefs.current)}}
+      onMouseMove={(e) => handleMouseMove(e)}
       > 
         <Center>
           {renderedImages}
