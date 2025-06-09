@@ -1,6 +1,6 @@
 import { Canvas, useThree } from "@react-three/fiber";
 import { CameraControls, Center, DragControls, Image, CameraControlsImpl, useCursor, Line } from "@react-three/drei";
-import { useState, useRef, useImperativeHandle } from "react";
+import { useState, useRef, useImperativeHandle, useEffect } from "react";
 import { Link } from "react-router-dom";
 import * as THREE from "three"
 
@@ -11,7 +11,7 @@ import ImageDetail from "./components/ImageDetail"
 const { ACTION } = CameraControlsImpl;
 
 // cursor styles: https://developer.mozilla.org/en-US/docs/Web/CSS/cursor 
-function BoxPoint({pos, visible, style, handleDrag, ref, handleResizeStart, handleResizeEnd}) {
+function BoxPoint({pos, visible, style, ref, handleResizeStart, handleResizeEnd}) {
   const [hovered, setHovered] = useState(false);
   const [drag, setDrag] = useState(false)
 
@@ -53,12 +53,23 @@ function BoxPoint({pos, visible, style, handleDrag, ref, handleResizeStart, hand
 }
 
 // ref for drawing a box: https://stackoverflow.com/questions/68061538/difficulty-creating-basic-line-react-three-fiber-and-typescript 
-function GalleryImage({ position, size, image, handleClick, ref, handleDragStart, handleDragEnd }) {
+function GalleryImage({ position, size, image, handleClick, ref, handleDragStart, handleDragEnd, startPos }) {
   const [hovered, setHovered] = useState(false);
   const [clicked, setClicked] = useState(false)
   const [resizing, setResizing] = useState(false)
+  const [oppositeCorner, setOppositeCorner] = useState(null)
   const worldPosition = new THREE.Vector3();
   const borderWorldPosition = new THREE.Vector3();
+
+  // move image latently into the right spot
+  // this is because I want to keep (local) position = 0
+  // so that box scales well with it
+  useEffect(() => {
+    // move image
+    imageRef.current.translateX(startPos[0])
+    // move corner boxes
+    positionCornerBoxes()
+  }, []); // empty here will make it only run once
 
   // ref for position: https://discourse.threejs.org/t/get-object-position-in-a-three-js-scene-dynamically/9178 
   // note that object.position is always relative
@@ -81,35 +92,43 @@ function GalleryImage({ position, size, image, handleClick, ref, handleDragStart
 
   // can't directly disable drag controls
   // but CAN pass true/false as props to autoMatrixUpdate
-  function handleResizeStart() {
+  function handleResizeStart(corner) {
+    const cubeBoundingBox = new THREE.Box3().setFromObject(imageRef.current);
+    const imageSize = cubeBoundingBox.getSize(borderWorldPosition);
+    const imagePos = imageRef.current.getWorldPosition(worldPosition)
+
+    let oppositeCorner;
+    switch (corner) {
+      case 'topRight':
+        oppositeCorner = new THREE.Vector2(imagePos.x - imageSize.x/2, imagePos.y - imageSize.y/2)
+        break;
+      case 'topLeft':
+        oppositeCorner = new THREE.Vector2(imagePos.x + imageSize.x/2, imagePos.y - imageSize.y/2)
+        break;
+      case 'bottomRight':
+        oppositeCorner = new THREE.Vector2(imagePos.x - imageSize.x/2, imagePos.y + imageSize.y/2)
+        break;
+      case 'bottomLeft':
+        oppositeCorner = new THREE.Vector2(imagePos.x + imageSize.x/2, imagePos.y + imageSize.y/2)
+        break;
+      default:
+        console.log('nada')
+        // nothing
+    }
+    setOppositeCorner(oppositeCorner)
     handleDragStart()
     setResizing(true)
   }
 
   function handleResizeEnd() {
+    setOppositeCorner(null)
     handleDragEnd()
     setResizing(false)
   }
 
-  function handleResize(scaleX, scaleY) {
-    // scale the image
+  function positionCornerBoxes() {
     const scale = imageRef.current.scale
-    imageRef.current.scale.set(scale.x*scaleX,scale.y*scaleY,scale.z)
-    
-    // repositionBox(borderRef, [imagePos.x, imagePos.y, 10])
-    // make sure to scale the border to the same size!
-    borderRef.current.scale.set(scale.x,scale.y,1)
-    // but then border moves after scaling, so need to bring it back
-    // only seems to be a displacement on the X?
-    // is some weird function of position and scale, idk man
     const imagePos = imageRef.current.getWorldPosition(worldPosition)
-    const borderPos = borderRef.current.getWorldPosition(borderWorldPosition)
-    const distanceX = borderPos.x * (scaleX - 1) - imagePos.x
-    borderRef.current.translateX(distanceX)
-    // console.log(imagePos)
-    // console.log(borderPos)
-
-    // finally, reposition the boxes
     const xOff = size[0] * scale.x /2
     const yOff = size[1] * scale.y /2
     const bottomLeft = [imagePos.x-xOff, imagePos.y - yOff, 10]
@@ -121,6 +140,25 @@ function GalleryImage({ position, size, image, handleClick, ref, handleDragStart
     repositionBox(bottomRightRef, bottomRight)
     repositionBox(topRightRef, topRight)
     repositionBox(topLeftRef, topLeft)
+  }
+
+  function handleResize(mousePos) {
+    if(!oppositeCorner) return
+
+    // calculate difference between anchor corner and mouse pos
+    const diff = new THREE.Vector3(mousePos.x - oppositeCorner.x, mousePos.y - oppositeCorner.y, 0)
+    const scaleX = Math.abs(diff.x / size[0])
+    const scaleY = Math.abs(diff.y / size[1])
+
+    // scale the image
+    const scale = imageRef.current.scale
+    imageRef.current.scale.set(scaleX,scaleY,scale.z)
+
+    // no need to scale box separately if it's a child of the image!!
+    // borderRef.current.scale.set(scaleX,scaleY,borderRef.current.scale.z);
+
+    // finally, reposition the boxes
+    positionCornerBoxes()
   }
 
   useImperativeHandle(ref, () => ({ handleResize }));
@@ -159,16 +197,6 @@ function GalleryImage({ position, size, image, handleClick, ref, handleDragStart
           onPointerOut={(e) => setHovered(false)}
           ref={imageRef}
         >
-          <planeGeometry args={size} />
-        </Image>
-        <BoxPoint ref={topLeftRef} pos={topLeft} visible={clicked} 
-        style="nwse-resize" handleDrag={handleResize} handleResizeStart={handleResizeStart} handleResizeEnd={handleResizeEnd}/>
-        <BoxPoint ref={bottomRightRef} pos={bottomRight} visible={clicked} 
-        style="nwse-resize" handleDrag={handleResize} handleResizeStart={handleResizeStart} handleResizeEnd={handleResizeEnd}/>
-        <BoxPoint ref={topRightRef} pos={topRight} visible={clicked} 
-        style="nesw-resize" handleDrag={handleResize} handleResizeStart={handleResizeStart} handleResizeEnd={handleResizeEnd}/>
-        <BoxPoint ref={bottomLeftRef} pos={bottomLeft} visible={clicked} 
-        style="nesw-resize" handleDrag={handleResize} handleResizeStart={handleResizeStart} handleResizeEnd={handleResizeEnd}/>
         <Line
           ref={borderRef}
           points={points}
@@ -176,16 +204,26 @@ function GalleryImage({ position, size, image, handleClick, ref, handleDragStart
           color={"#23aaff"}       // Default
           lineWidth={1}           // In pixels (default)
         />
+          <planeGeometry args={size} />
+        </Image>
+        <BoxPoint ref={topLeftRef} pos={topLeft} visible={clicked}
+        style="nwse-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart('topLeft')} handleResizeEnd={handleResizeEnd}/>
+        <BoxPoint ref={bottomRightRef} pos={bottomRight} visible={clicked} 
+        style="nwse-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart('bottomRight')} handleResizeEnd={handleResizeEnd}/>
+        <BoxPoint ref={topRightRef} pos={topRight} visible={clicked} 
+        style="nesw-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart('topRight')} handleResizeEnd={handleResizeEnd}/>
+        <BoxPoint ref={bottomLeftRef} pos={bottomLeft} visible={clicked} 
+        style="nesw-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart('bottomLeft')} handleResizeEnd={handleResizeEnd}/>
       </DragControls>
     </>
   );
 }
 
 export default function HomeGallery() {
-  const [mousePos, setMousePos] = useState(new THREE.Vector2( 0, 0 ));
   const [currImg, setCurrImg] = useState(null)
   const [dragging, setDragging] = useState(false)
   const images = useAppSelector(selectAllImages)
+  const vector = new THREE.Vector3();
 
   // better to handle this per image for dragging, after all
   function handleClick(image) {
@@ -200,42 +238,38 @@ export default function HomeGallery() {
     setDragging(false)
   }
 
-  function handleMouseMove(e) {
+  function handleMouseMove(event) {
     if (currImg && dragging) {
-      const currPos = new THREE.Vector2( e.clientX, e.clientY );
-      // console.log("curr1")
-      // console.log(currPos)
-      // console.log("prev")
-      // console.log(mousePos)
-      
-      const diff = new THREE.Vector2(mousePos.x - currPos.x, mousePos.y - currPos.y).normalize()
-      // console.log("diff")
-      // console.log(diff)
-      setMousePos(currPos)
-      // find current image
       const index = images.findIndex(img => img.id === currImg.id)
-      // call ref to resize
-      // console.log(imageRefs.current[index])
-      imageRefs.current[index].handleResize(diff.x > 0? (1.01):0.99, diff.y > 0? (1.01):0.99)
+
+      // ref to transform mouse pos: https://stackoverflow.com/questions/13055214/mouse-canvas-x-y-to-three-js-world-x-y-z
+      const camera = cameraControlRef.current._camera
+      vector.set(
+        (event.clientX / window.innerWidth) * 2 - 1,
+        - (event.clientY / window.innerHeight) * 2 + 1,
+        0,
+      );
+      vector.unproject(camera);
+      imageRefs.current[index].handleResize(vector)
     }
   }
 
   // ref for refs: https://mattclaffey.medium.com/adding-react-refs-to-an-array-of-items-96e9a12ab40c 
   const imageRefs = useRef(new Array(images.length))
 
-  // this just puts them in a line for now
-  let start = 10
+  let start = 0
   const renderedImages = images.map((img, index) => {
     start += 10
     return (
     <GalleryImage
-      position={[start, 0, 0]}
+      position={[0, 0, 0]}
       size={[10, 10]}
       image={img}
       handleClick={handleClick}
       key={index}
       handleDragStart={handleResizeStart}
       handleDragEnd={handleResizeEnd}
+      startPos={[start, 0, 0]}
       ref = {(e) => imageRefs.current.splice (index, 1, e)}
     />
     )
@@ -251,7 +285,7 @@ export default function HomeGallery() {
     <div className="">
       <Canvas orthographic camera={{ zoom: 10, position: [0,0,100] }} 
       style={{height:'100vh', background: '#272730'}}
-      onPointerMissed={() => {setCurrImg(null), console.log(imageRefs.current)}}
+      onPointerMissed={() => {setCurrImg(null)}}
       onMouseMove={(e) => handleMouseMove(e)}
       > 
         <Center>
