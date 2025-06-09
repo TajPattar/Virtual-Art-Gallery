@@ -93,29 +93,7 @@ function GalleryImage({ position, size, image, handleClick, ref, handleDragStart
   // can't directly disable drag controls
   // but CAN pass true/false as props to autoMatrixUpdate
   function handleResizeStart(corner) {
-    const cubeBoundingBox = new THREE.Box3().setFromObject(imageRef.current);
-    const imageSize = cubeBoundingBox.getSize(borderWorldPosition);
-    const imagePos = imageRef.current.getWorldPosition(worldPosition)
-
-    let oppositeCorner;
-    switch (corner) {
-      case 'topRight':
-        oppositeCorner = new THREE.Vector2(imagePos.x - imageSize.x/2, imagePos.y - imageSize.y/2)
-        break;
-      case 'topLeft':
-        oppositeCorner = new THREE.Vector2(imagePos.x + imageSize.x/2, imagePos.y - imageSize.y/2)
-        break;
-      case 'bottomRight':
-        oppositeCorner = new THREE.Vector2(imagePos.x - imageSize.x/2, imagePos.y + imageSize.y/2)
-        break;
-      case 'bottomLeft':
-        oppositeCorner = new THREE.Vector2(imagePos.x + imageSize.x/2, imagePos.y + imageSize.y/2)
-        break;
-      default:
-        console.log('nada')
-        // nothing
-    }
-    setOppositeCorner(oppositeCorner)
+    setOppositeCorner(corner)
     handleDragStart()
     setResizing(true)
   }
@@ -145,17 +123,48 @@ function GalleryImage({ position, size, image, handleClick, ref, handleDragStart
   function handleResize(mousePos) {
     if(!oppositeCorner) return
 
-    // calculate difference between anchor corner and mouse pos
-    const diff = new THREE.Vector3(mousePos.x - oppositeCorner.x, mousePos.y - oppositeCorner.y, 0)
-    const scaleX = Math.abs(diff.x / size[0])
-    const scaleY = Math.abs(diff.y / size[1])
+    // instead of scaling the image, move the corners to the current mouse position
+    const vertices = imageRef.current.geometry.attributes.position.array
 
-    // scale the image
-    const scale = imageRef.current.scale
-    imageRef.current.scale.set(scaleX,scaleY,scale.z)
+    // calculate difference between corner position and mouse position
+    imageRef.current.getWorldPosition(worldPosition)
+    const diffX = mousePos.x - worldPosition.x
+    const diffY = mousePos.y - worldPosition.y
 
-    // no need to scale box separately if it's a child of the image!!
-    // borderRef.current.scale.set(scaleX,scaleY,borderRef.current.scale.z);
+    // figure out which corner and how to change
+    // this is how box is constructed:
+    // [top left, top right, bottom left, bottom right]
+    // note: changing just one corner = distorting
+    // there should be a better way to manage this...
+    switch (oppositeCorner) {
+      case 'topRight':
+        // update vertex positions of corners
+        vertices[3] = vertices[9] = diffX
+        vertices[3+1] = vertices[0+1] = diffY
+        break;
+      case 'topLeft': // control top left and bottom left
+        vertices[0] = vertices[6] = diffX 
+        vertices[0+1] = vertices[3+1] = diffY 
+        break;
+      case 'bottomRight':
+        vertices[9] = vertices[3] = diffX 
+        vertices[9+1] = vertices[6+1] = diffY 
+        break;
+      case 'bottomLeft':
+        vertices[6] = vertices[0] = diffX 
+        vertices[6+1] = vertices[9+1] =diffY 
+        break;
+      default:
+        console.log('nada')
+        // nothing
+        return
+    }
+
+    // this lets three know the positions have been changed, need to update them
+    imageRef.current.geometry.attributes.position.needsUpdate = true
+
+    // We need to do the same to the border box
+    console.log(borderRef.current.geometry.attributes.position)
 
     // finally, reposition the boxes
     positionCornerBoxes()
