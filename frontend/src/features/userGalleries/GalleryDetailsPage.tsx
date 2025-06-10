@@ -111,7 +111,7 @@ function GalleryDetailsPage() {
             <div className="row mt-4 sticky-bottom bg-body-tertiary">
 
                 <div className="col d-flex justify-content-between">
-                    <button className="btn btn-primary w-25" onClick={() => navigate(`/galleries/${galleryId}/personal-gallery`)}>Enter Gallery</button>
+                    <button className="btn btn-primary w-25" onClick={() => navigate(`/galleries/${galleryId}/map`)}>Enter Gallery</button>
                     {isAuthenticated && isGalleryOwner &&
                         <>
                             <button
