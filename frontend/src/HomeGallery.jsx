@@ -15,12 +15,6 @@ const Mode = {
     ROTATE: 2
 };
 
-// ref: https://matthew-brett.github.io/teaching/rotation_2d.html 
-function rotateVector(angle, vector) {
-  return [vector[0] * Math.cos(angle) - vector[1] * Math.sin(angle),
-  vector[0] * Math.sin(angle) + vector[1] * Math.cos(angle)]
-}
-
 // cursor styles: https://developer.mozilla.org/en-US/docs/Web/CSS/cursor 
 function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
   const [hovered, setHovered] = useState(false);
@@ -143,28 +137,12 @@ function GalleryImage({ position, size, image, handleClick, ref, handleDragStart
           // maybe forming a box around -> sets as bounding box, interfere with pre-existing sphere somehow?
           imageRef.current.getWorldPosition(worldPosition)
 
-          // need to adjust corner boxes when it's rotated
-          // const angle = imageRef.current.rotation.z
-          // const xOff = width / 2
-          // const yOff = height / 2
-          // const bottomLeft = rotateVector(angle, [worldPosition.x-xOff, worldPosition.y - yOff, 10])
-          // const bottomRight = rotateVector(angle, [worldPosition.x+xOff, worldPosition.y-yOff, 10])
-          // const topRight = rotateVector(angle, [worldPosition.x+xOff, worldPosition.y+yOff, 10])
-          // const topLeft = rotateVector(angle, [worldPosition.x-xOff, worldPosition.y+yOff, 10])
-          // const middleTop = rotateVector(angle, [worldPosition.x, worldPosition.y + yOff + yOff/2, 10])
-
-          // repositionBox(bottomLeftRef, bottomLeft)
-          // repositionBox(bottomRightRef, bottomRight)
-          // repositionBox(topRightRef, topRight)
-          // repositionBox(topLeftRef, topLeft)
-          // repositionBox(rotateRef, middleTop)
-
-          repositionBox(bottomLeftRef,[worldPosition.x + vertices[6], worldPosition.y + vertices[6+1]])
-          repositionBox(bottomRightRef, [worldPosition.x + vertices[9], worldPosition.y + vertices[9+1]])
-          repositionBox(topRightRef, [worldPosition.x + vertices[3], worldPosition.y + vertices[3+1]])
-          repositionBox(topLeftRef, [worldPosition.x + vertices[0], worldPosition.y + vertices[0+1]])
-          const center = [worldPosition.x + (vertices[3] + vertices[0]) / 2, worldPosition.y + (vertices[3+1] + vertices[6+1])/ 2]
-          repositionBox(rotateRef, [center[0], center[1] + height / 2 + 5])
+          // using relative positioning is the simplest way to reposition corner boxes...
+          topRightRef.current.position.set(width / 2, height / 2, 10)
+          topLeftRef.current.position.set(- width / 2, height / 2, 10)
+          bottomRightRef.current.position.set(width / 2, - height / 2, 10)
+          bottomLeftRef.current.position.set(- width / 2, - height / 2, 10)
+          rotateRef.current.position.set(0, height / 2 + 5, 10)
         }
       } else if (mode === Mode.ROTATE) {
           // nothing special needed
@@ -215,8 +193,8 @@ function GalleryImage({ position, size, image, handleClick, ref, handleDragStart
       switch (corner) {
         case 'topRight':
           // update vertex positions of corners
-          vertices[3] = vertices[9] = rotateX
-          vertices[3+1] = vertices[0+1] = rotateY
+          vertices[3] = vertices[9] = diffX
+          vertices[3+1] = vertices[0+1] = diffY
           break;
         case 'topLeft': // control top left and bottom left
           vertices[0] = vertices[6] = diffX
