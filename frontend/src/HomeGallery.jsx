@@ -10,6 +10,17 @@ import ImageDetail from "./components/ImageDetail"
 
 const { ACTION } = CameraControlsImpl;
 
+const Mode = {
+    SCALE: 1,
+    ROTATE: 2
+};
+
+// ref: https://matthew-brett.github.io/teaching/rotation_2d.html 
+function rotateVector(angle, vector) {
+  return [vector[0] * Math.cos(angle) - vector[1] * Math.sin(angle),
+  vector[0] * Math.sin(angle) + vector[1] * Math.cos(angle)]
+}
+
 // cursor styles: https://developer.mozilla.org/en-US/docs/Web/CSS/cursor 
 function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
   const [hovered, setHovered] = useState(false);
@@ -48,12 +59,13 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
 function GalleryImage({ position, size, image, handleClick, ref, handleDragStart, handleDragEnd, startPos, resizeEndRef }) {
   const [hovered, setHovered] = useState(false);
   const [clicked, setClicked] = useState(false)
-  const [resizing, setResizing] = useState(false)
+  const [resizing, setResizing] = useState(null)
   const [corner, setCorner] = useState(null)
   const [dragStartVertices, setDragStartVertices] = useState(null)
 
   // set once and reuse
   const worldPosition = new THREE.Vector3();
+  const boxPos = new THREE.Vector3()
 
   // move image latently into the right spot
   // this is because I want to keep (local) position = 0
@@ -80,7 +92,6 @@ function GalleryImage({ position, size, image, handleClick, ref, handleDragStart
   // why is moving a box so cumbersome??
   // note that position.set() is inaccurate, b/c those are LOCAL positions
   function repositionBox(ref, pos) {
-    const boxPos = new THREE.Vector3();
     ref.current.getWorldPosition(boxPos)
     const xDiff = pos[0] - boxPos.x
     const yDiff = pos[1] - boxPos.y
@@ -90,10 +101,10 @@ function GalleryImage({ position, size, image, handleClick, ref, handleDragStart
 
   // can't directly disable drag controls
   // but CAN pass true/false as props to autoMatrixUpdate
-  function handleResizeStart(corner) {
+  function handleResizeStart(corner, mode) {
     setCorner(corner)
-    handleDragStart()
-    setResizing(true)
+    handleDragStart(mode)
+    setResizing(mode)
     // make sure to make a copy!!
     setDragStartVertices(imageRef.current.geometry.attributes.position.array.slice())
   }
@@ -103,36 +114,63 @@ function GalleryImage({ position, size, image, handleClick, ref, handleDragStart
     ref.current.translateY(y)
   }
 
-  function handleResizeEnd() {
+  function handleResizeEnd(mode) {
+    console.log(mode)
     setCorner(null)
     defaultControls.enabled = true
-    if (resizing) {
-      const vertices = imageRef.current.geometry.attributes.position.array
-      const xDiff = (vertices[0] - dragStartVertices[0] + (vertices[3] - dragStartVertices[3])) / 2
-      const yDiff = (vertices[0+1] - dragStartVertices[0+1] + (vertices[9+1] - dragStartVertices[9+1])) / 2
+    if (resizing) { 
+      if (mode === Mode.SCALE) {
+        const vertices = imageRef.current.geometry.attributes.position.array
+        const xDiff = (vertices[0] - dragStartVertices[0] + (vertices[3] - dragStartVertices[3])) / 2
+        const yDiff = (vertices[0+1] - dragStartVertices[0+1] + (vertices[9+1] - dragStartVertices[9+1])) / 2
 
-      if((Math.abs(xDiff) > 0.0001 || Math.abs(yDiff) > 0.0001) || true) {
-        const width = Math.abs(vertices[0] - vertices[9])
-        const height = Math.abs(vertices[0+1] - vertices[9+1])
+        if((Math.abs(xDiff) > 0.0001 || Math.abs(yDiff) > 0.0001) || true) {
+          const width = Math.abs(vertices[0] - vertices[9])
+          const height = Math.abs(vertices[0+1] - vertices[9+1])
 
-        // update highlight border size
-        borderRef.current.scale.set(width/size[0], height/size[1])
-        translateXY(borderRef, xDiff, yDiff)
+          // update highlight border size
+          borderRef.current.scale.set(width/size[0], height/size[1])
+          translateXY(imageRef, xDiff, yDiff)
 
-        // need to update bounding sphere as well for collision detection
-        // okay to make it bigger, so use max rather than pythagorus to keep things simple
-        imageRef.current.geometry.boundingSphere.radius = Math.max(width, height)
+          // recenter vertices, so point of rotation is in center
+          imageRef.current.geometry.center();
 
-        // note: don't use the "box3 around object" method! it is inaccurate and screws up raycasting!!
-        // maybe forming a box around -> sets as bounding box, interfere with pre-existing sphere somehow?
-        imageRef.current.getWorldPosition(worldPosition)
-        repositionBox(bottomLeftRef, [worldPosition.x + vertices[6], worldPosition.y + vertices[6+1]])
-        repositionBox(bottomRightRef, [worldPosition.x + vertices[9], worldPosition.y + vertices[9+1]])
-        repositionBox(topRightRef, [worldPosition.x + vertices[3], worldPosition.y + vertices[3+1]])
-        repositionBox(topLeftRef, [worldPosition.x + vertices[0], worldPosition.y + vertices[0+1]])
+          // need to update bounding sphere as well for collision detection
+          // okay to make it bigger, so use max rather than pythagorus to keep things simple
+          imageRef.current.geometry.boundingSphere.radius = Math.max(width, height)
+
+          // note: don't use the "box3 around object" method! it is inaccurate and screws up raycasting!!
+          // maybe forming a box around -> sets as bounding box, interfere with pre-existing sphere somehow?
+          imageRef.current.getWorldPosition(worldPosition)
+
+          // need to adjust corner boxes when it's rotated
+          // const angle = imageRef.current.rotation.z
+          // const xOff = width / 2
+          // const yOff = height / 2
+          // const bottomLeft = rotateVector(angle, [worldPosition.x-xOff, worldPosition.y - yOff, 10])
+          // const bottomRight = rotateVector(angle, [worldPosition.x+xOff, worldPosition.y-yOff, 10])
+          // const topRight = rotateVector(angle, [worldPosition.x+xOff, worldPosition.y+yOff, 10])
+          // const topLeft = rotateVector(angle, [worldPosition.x-xOff, worldPosition.y+yOff, 10])
+          // const middleTop = rotateVector(angle, [worldPosition.x, worldPosition.y + yOff + yOff/2, 10])
+
+          // repositionBox(bottomLeftRef, bottomLeft)
+          // repositionBox(bottomRightRef, bottomRight)
+          // repositionBox(topRightRef, topRight)
+          // repositionBox(topLeftRef, topLeft)
+          // repositionBox(rotateRef, middleTop)
+
+          repositionBox(bottomLeftRef,[worldPosition.x + vertices[6], worldPosition.y + vertices[6+1]])
+          repositionBox(bottomRightRef, [worldPosition.x + vertices[9], worldPosition.y + vertices[9+1]])
+          repositionBox(topRightRef, [worldPosition.x + vertices[3], worldPosition.y + vertices[3+1]])
+          repositionBox(topLeftRef, [worldPosition.x + vertices[0], worldPosition.y + vertices[0+1]])
+          const center = [worldPosition.x + (vertices[3] + vertices[0]) / 2, worldPosition.y + (vertices[3+1] + vertices[6+1])/ 2]
+          repositionBox(rotateRef, [center[0], center[1] + height / 2 + 5])
+        }
+      } else if (mode === Mode.ROTATE) {
+          // nothing special needed
       }
     }
-    setResizing(false)
+    setResizing(null)
     setDragStartVertices(null)
   }
 
@@ -145,55 +183,66 @@ function GalleryImage({ position, size, image, handleClick, ref, handleDragStart
     const bottomRight = [imagePos.x+xOff, imagePos.y-yOff, 10]
     const topRight = [imagePos.x+xOff, imagePos.y+yOff, 10]
     const topLeft = [imagePos.x-xOff, imagePos.y+yOff, 10]
+    const middleTop = [imagePos.x, imagePos.y + yOff + yOff/2, 10]
 
     repositionBox(bottomLeftRef, bottomLeft)
     repositionBox(bottomRightRef, bottomRight)
     repositionBox(topRightRef, topRight)
     repositionBox(topLeftRef, topLeft)
+    repositionBox(rotateRef, middleTop)
   }
 
   function handleResize(mousePos) {
     if(!corner || !resizing) return
-    // instead of scaling the image, move the corners to the current mouse position
     const vertices = imageRef.current.geometry.attributes.position.array
-
+    const angle = imageRef.current.rotation.z
     // calculate difference between corner position and mouse position
     imageRef.current.getWorldPosition(worldPosition)
     const diffX = mousePos.x - worldPosition.x
     const diffY = mousePos.y - worldPosition.y
 
-    // figure out which corner and how to change
-    // this is how box is constructed:
-    // [top left, top right, bottom left, bottom right]
-    // there should be a better way to manage this...
-    // note: offset caused by whether scrolled up or not! should change mousePos -> screenPos? Is that even possible??
-    // temp fix: hide nav bar/make it fixed top
-    switch (corner) {
-      case 'topRight':
-        // update vertex positions of corners
-        vertices[3] = vertices[9] = diffX
-        vertices[3+1] = vertices[0+1] = diffY
-        break;
-      case 'topLeft': // control top left and bottom left
-        vertices[0] = vertices[6] = diffX
-        vertices[0+1] = vertices[3+1] = diffY
-        break;
-      case 'bottomRight':
-        vertices[9] = vertices[3] = diffX
-        vertices[9+1] = vertices[6+1] = diffY
-        break;
-      case 'bottomLeft':
-        vertices[6] = vertices[0] = diffX
-        vertices[6+1] = vertices[9+1] = diffY
-        break;
-      default:
-        console.log('nada')
-        // nothing
-        return
-    }
+    // maybe better to manipulate vertices directly...?
+    // does not work well with rotating. 
+    const rotateX = diffX * Math.cos(angle) - diffY * Math.sin(angle)
+    const rotateY = diffX * Math.sin(angle) + diffY * Math.cos(angle)
 
-    // this lets three know the positions have been changed, need to update them
-    imageRef.current.geometry.attributes.position.needsUpdate = true
+    if (resizing === Mode.SCALE) { // instead of scaling the image, move the corners to the current mouse position
+      // this is how image plane is constructed:
+      // [top left, top right, bottom left, bottom right]
+      // there should be a better way to manage this...
+      // note: offset caused by whether scrolled up or not! should change mousePos -> screenPos? Is that even possible??
+      // temp fix: hide nav bar/make it fixed top
+      switch (corner) {
+        case 'topRight':
+          // update vertex positions of corners
+          vertices[3] = vertices[9] = rotateX
+          vertices[3+1] = vertices[0+1] = rotateY
+          break;
+        case 'topLeft': // control top left and bottom left
+          vertices[0] = vertices[6] = diffX
+          vertices[0+1] = vertices[3+1] = diffY
+          break;
+        case 'bottomRight':
+          vertices[9] = vertices[3] = diffX
+          vertices[9+1] = vertices[6+1] = diffY
+          break;
+        case 'bottomLeft':
+          vertices[6] = vertices[0] = diffX
+          vertices[6+1] = vertices[9+1] = diffY
+          break;
+        default:
+          console.log('nada')
+          // nothing
+          return
+      }
+
+      // this lets three know the positions have been changed, need to update them
+      imageRef.current.geometry.attributes.position.needsUpdate = true
+    }
+    else if (resizing === Mode.ROTATE) {
+      const angle = Math.atan2(diffY, diffX)
+      imageRef.current.rotation.z = angle - Math.PI / 2
+    }
   }
 
   useImperativeHandle(ref, () => ({ handleResize }));
@@ -207,11 +256,12 @@ function GalleryImage({ position, size, image, handleClick, ref, handleDragStart
   const topRightRef = useRef()
   const bottomLeftRef = useRef()
   const bottomRightRef = useRef()
+  const rotateRef = useRef()
 
   // ref: https://codesandbox.io/p/sandbox/btsbj?file=%2Fsrc%2Fstyles.css%3A10%2C13 
   // Feed hover state into useCursor, which sets document.body.style.cursor to pointer|auto
   // use e.stop propogation so that remain "hovered" when hovering overlapping objects
-  useCursor(hovered)
+  useCursor(hovered, 'move', 'auto')
 
   const bottomLeft = [position[0]-size[0]/2, position[1]-size[1]/2, 10]
   const bottomRight = [position[0]+size[0]/2, position[1]-size[1]/2, 10]
@@ -240,16 +290,18 @@ function GalleryImage({ position, size, image, handleClick, ref, handleDragStart
           color={"#23aaff"}       // Default
           lineWidth={3}           // In pixels (default)
         />
+        <BoxPoint ref={topLeftRef} pos={topLeft} visible={clicked && !resizing}
+        style="nwse-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart('topLeft', Mode.SCALE)}/>
+        <BoxPoint ref={bottomRightRef} pos={bottomRight} visible={clicked && !resizing} 
+        style="nwse-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart('bottomRight', Mode.SCALE)}/>
+        <BoxPoint ref={topRightRef} pos={topRight} visible={clicked && !resizing} 
+        style="nesw-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart('topRight', Mode.SCALE)}/>
+        <BoxPoint ref={bottomLeftRef} pos={bottomLeft} visible={clicked && !resizing} 
+        style="nesw-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart('bottomLeft', Mode.SCALE)}/>
+        <BoxPoint ref={rotateRef} pos={[position[0], position[1] + size[0] / 2, 10]} visible={clicked && !resizing} 
+        style="nesw-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart('rotate', Mode.ROTATE)}/>
           <planeGeometry args={size} />
         </Image>
-        <BoxPoint ref={topLeftRef} pos={topLeft} visible={clicked && !resizing}
-        style="nwse-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart('topLeft')}/>
-        <BoxPoint ref={bottomRightRef} pos={bottomRight} visible={clicked && !resizing} 
-        style="nwse-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart('bottomRight')}/>
-        <BoxPoint ref={topRightRef} pos={topRight} visible={clicked && !resizing} 
-        style="nesw-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart('topRight')}/>
-        <BoxPoint ref={bottomLeftRef} pos={bottomLeft} visible={clicked && !resizing} 
-        style="nesw-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart('bottomLeft')}/>
       </DragControls>
     </>
   );
@@ -257,7 +309,7 @@ function GalleryImage({ position, size, image, handleClick, ref, handleDragStart
 
 export default function HomeGallery() {
   const [currImg, setCurrImg] = useState(null)
-  const [dragging, setDragging] = useState(false)
+  const [dragging, setDragging] = useState(null)
   const images = useAppSelector(selectAllImages)
   const vector = new THREE.Vector3();
 
@@ -266,8 +318,8 @@ export default function HomeGallery() {
     setCurrImg(image)
   }
 
-  function handleResizeStart() {
-    setDragging(true)
+  function handleResizeStart(mode) {
+    setDragging(mode)
   }
 
   // note: faster to report resize end on mouse up here
@@ -276,9 +328,9 @@ export default function HomeGallery() {
   function handleResizeEnd() {
     if (currImg && dragging) {
       const index = images.findIndex(img => img.id === currImg.id)
-      resizeEndRefs.current[index].handleResizeEnd()
+      resizeEndRefs.current[index].handleResizeEnd(dragging)
     }
-    setDragging(false)
+    setDragging(null)
   }
 
   function handleMouseMove(event) {
