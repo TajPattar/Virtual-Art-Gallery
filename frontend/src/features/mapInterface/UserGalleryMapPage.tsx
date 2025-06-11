@@ -1,7 +1,7 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks.js';
 import { selectCurrentUsername } from '../auth/authslice';
-import { selectAllGalleryImages, selectGalleryById } from '../userGalleries/galleriesSlice';
+import { selectGalleryById } from '../userGalleries/galleriesSlice';
 import { GalleryMapInterface } from "../../components/GalleryMapInterface"
 
 export const UserGalleryMapPage = () => {
@@ -13,7 +13,6 @@ export const UserGalleryMapPage = () => {
         return(<p>Gallery does not exist</p>)
     }
 
-    // const images = useAppSelector(state => selectAllGalleryImages(state, gallery.id))
     const images = gallery.images
 
     return (

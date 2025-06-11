@@ -1,7 +1,6 @@
 import { useAppSelector } from '@/app/hooks.js';
 import { selectCurrentUsername } from '../auth/authslice';
 import { GalleryMapInterface } from "../../components/GalleryMapInterface"
-import { selectAllImages } from '../userImages/imagesslice';
 import { selectGalleryById } from '../userGalleries/galleriesSlice';
 
 export const PlatformGalleryMapPage = () => {
@@ -14,7 +13,6 @@ export const PlatformGalleryMapPage = () => {
         return(<p>Gallery does not exist</p>)
     }
 
-    // const images = useAppSelector(state => selectAllGalleryImages(state, gallery.id))
     const images = gallery.images
 
     return (
