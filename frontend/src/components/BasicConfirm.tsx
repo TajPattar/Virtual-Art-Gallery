@@ -28,7 +28,8 @@ export const BasicConfirm = ({title, body, disabled, handleConfirm}:
                 <Button variant="secondary" onClick={handleClose}>
                     Close
                 </Button>
-                <Button variant="primary" onClick={handleConfirm}>
+                <Button variant="primary" onClick={() => {setShow(false)
+                    handleConfirm()}}>
                     Confirm
                 </Button>
             </Modal.Footer>

@@ -1,19 +1,28 @@
 import { Canvas } from "@react-three/fiber";
 import { CameraControls, Center, CameraControlsImpl } from "@react-three/drei";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import * as THREE from "three"
 
-import { useAppSelector } from "../app/hooks"
-import { selectAllImages, selectImageById } from "../features/userImages/imagesslice";
+import { useAppDispatch } from "../app/hooks"
 import { ImageSidePanel } from "./ImageSidePanel"
 import { GalleryImage } from "./GalleryImage";
+import { removeFromGallery, updateGalleryImages } from "@/features/userGalleries/galleriesSlice";
+import { BasicConfirm } from "./BasicConfirm";
 
 const { ACTION } = CameraControlsImpl;
 
-export const GalleryMapInterface = ({currentUser, isEditing}) => {
+export const GalleryMapInterface = ({currentUser, isEditing, gallery}) => {
+  const [images, setImages] = useState(gallery.images)
   const [currImgId, setCurrImgId] = useState(null)
   const [dragging, setDragging] = useState(0)
-  const images = useAppSelector(selectAllImages)
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    console.log(images);
+  }, [images])
+
   const vector = new THREE.Vector3();
 
   // better to handle this per image for dragging, after all
@@ -31,7 +40,7 @@ export const GalleryMapInterface = ({currentUser, isEditing}) => {
   function handleResizeEnd() {
     if (currImgId && dragging) {
       const index = images.findIndex(img => img.id === currImgId)
-      resizeEndRefs.current[index].handleResizeEnd(dragging)
+      transformEndRefs.current[index].handleResizeEnd(dragging)
     }
     setDragging(0)
   }
@@ -48,31 +57,56 @@ export const GalleryMapInterface = ({currentUser, isEditing}) => {
         0,
       );
       vector.unproject(camera);
-      imageRefs.current[index].handleResize(vector)
+      transformRefs.current[index].handleResize(vector)
     }
   }
 
-  const currImg = useAppSelector((state) => selectImageById(state, currImgId))
+  // doesn't actually remove from gallery
+  // changes only applied on save
+  function handleRemove() {
+    let newImages = []
+    for (let i = 0; i < images.length; i++) {
+      newImages.push(imageRefs.current[i].getImageDetails())
+      newImages[i].id = images[i].id
+    }
+    newImages.splice(images.findIndex(img => img.id === currImgId), 1)
+    setImages([...newImages])
+    console.log(images)
+    setCurrImgId(null)
+  }
+
+  function saveGallery() {
+    let newImages = []
+    for (let i = 0; i < images.length; i++) {
+      newImages.push(imageRefs.current[i].getImageDetails())
+      newImages[i].id = images[i].id
+    }
+    dispatch(updateGalleryImages({galleryId: gallery.id, images: newImages}))
+    navigate(`/galleries/${gallery.id}`)
+  }
 
   // ref for refs: https://mattclaffey.medium.com/adding-react-refs-to-an-array-of-items-96e9a12ab40c 
   const imageRefs = useRef(new Array(images.length))
-  const resizeEndRefs = useRef(new Array(images.length))
+  const transformEndRefs = useRef(new Array(images.length))
+  const transformRefs = useRef(new Array(images.length))
   const cameraControlRef = useRef()
 
-  let start = 0
+  // minor problem: Image has autocover, so images will be cropped if wrong scale as opposed to warp
+  // change to normal mesh or latently adjust scale?
   const renderedImages = images.map((img, index) => {
-    start += 10
     return (
     <GalleryImage
-      position={[0, 0, 0]}
-      size={[10, 10]}
-      image={img}
+      position={[img.positionX, img.positionY, 0]}
+      size={[img.width, img.height]}
+      image={img.id}
       handleClick={() => handleClick(img.id)}
-      key={index}
+      key={img.id}
       handleDragStart={handleResizeStart}
-      startPos={[start, 0, 0]}
-      ref = {(e) => imageRefs.current.splice (index, 1, e)}
-      resizeEndRef = {(e) => resizeEndRefs.current.splice (index, 1, e)}
+      ref = {(e) => transformRefs.current.splice (index, 1, e)}
+      resizeEndRef = {(e) => transformEndRefs.current.splice (index, 1, e)}
+      isEditing = {isEditing}
+      rotation = {img.rotation}
+      imageDetailsRef = {(e) => imageRefs.current.splice (index, 1, e)}
     />
     )
   })
@@ -108,7 +142,18 @@ export const GalleryMapInterface = ({currentUser, isEditing}) => {
         </Center>
       </Canvas>
       <div>
-        {currImg && <ImageSidePanel image={currImg} currentUser={currentUser} isEditing={isEditing} />}
+        {currImgId && <ImageSidePanel imageId={currImgId} currentUser={currentUser} 
+        isEditing={isEditing} handleRemove={handleRemove}/>}
+        {isEditing &&
+          <div style={{position:'absolute', top:0, right:0, zIndex:10}}>
+            <BasicConfirm 
+              title="Save"
+              body="Save changes made to gallery?"
+              disabled={false}
+              handleConfirm={saveGallery}
+            />
+          </div>
+        }
         <div className="justify-end" style={{position:'absolute', bottom:0, right:0, zIndex:10}}>
           <button className="zoom-button" onClick={() => {cameraControlRef.current.zoom(1, true)}}>+</button>
           <button className="zoom-button" onClick={() => cameraControlRef.current.zoom(-1, true)}>-</button>

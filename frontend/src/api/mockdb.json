@@ -176,7 +176,33 @@
           "comment": "comment1"
         }
       ],
-      "userLikes": []
+      "userLikes": [],
+      "images": [
+        {
+          "id": 1,
+          "rotation": 0,
+          "positionX": 10,
+          "positionY": 10,
+          "width": 20,
+          "height": 20
+        },
+        {
+          "id": 2,
+          "rotation": 0,
+          "positionX": 20,
+          "positionY": 50,
+          "width": 10,
+          "height": 10
+        },
+        {
+          "id": 5,
+          "rotation": 0,
+          "positionX": 0,
+          "positionY": -10,
+          "width": 5,
+          "height": 10
+        }
+      ]
     },
     {
       "image": "/UBCLOGO.jpg",
@@ -185,7 +211,33 @@
       "description": "222 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec n",
       "posterId": 2,
       "comments": [],
-      "userLikes": []
+      "userLikes": [],
+      "images": [
+                {
+          "id": 1,
+          "rotation": 0,
+          "positionX": 10,
+          "positionY": 10,
+          "width": 20,
+          "height": 20
+        },
+        {
+          "id": 2,
+          "rotation": 0,
+          "positionX": 20,
+          "positionY": 50,
+          "width": 10,
+          "height": 10
+        },
+        {
+          "id": 5,
+          "rotation": 0,
+          "positionX": 0,
+          "positionY": -10,
+          "width": 5,
+          "height": 10
+        }
+      ]
     }
   ]
 }

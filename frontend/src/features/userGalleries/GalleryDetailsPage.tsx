@@ -116,7 +116,7 @@ function GalleryDetailsPage() {
                         <>
                             <button
                                 className="btn btn-primary w-25"
-                                onClick={() => navigate(`/galleries/${galleryId}/edit-personal-gallery`)}>
+                                onClick={() => navigate(`/galleries/${galleryId}/map/edit`)}>
                                 Edit Gallery Map
                             </button>
                             <button

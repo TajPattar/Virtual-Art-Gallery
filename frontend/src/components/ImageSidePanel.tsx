@@ -1,28 +1,37 @@
 import { useNavigate } from 'react-router-dom'
 
-import { useAppDispatch } from '@/app/hooks'
+import { useAppDispatch, useAppSelector } from '@/app/hooks'
 import { toggleImageLike } from '@/features/userImages/imagesslice'
-import { addCommentToImage } from '@/features/userImages/imagesslice'
+import { addCommentToImage, selectImageById } from '@/features/userImages/imagesslice'
 
+import { BasicConfirm } from './BasicConfirm'
 import ImageDetail from './ImageDetail'
 import LikeButton from './LikeButton'
-import { type Image } from '../api/utils'
 import CommentsList from './CommentsList'
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
-export const ImageSidePanel = ({ image, currentUser, isEditing }:
-    { image:Image, currentUser:string, isEditing:boolean }) => {
-
-    const isAuthenticated = currentUser !== null
-    const isOwner = (image && parseInt(currentUser) === image.posterId)
-    
+export const ImageSidePanel = ({ imageId, currentUser, isEditing, handleRemove }:
+    { imageId:number, currentUser:string, isEditing:boolean, handleRemove: () => void}) => {
     const dispatch = useAppDispatch()
     const navigate = useNavigate()
+    const image = useAppSelector((state) => selectImageById(state, imageId))
+    const isAuthenticated = currentUser !== null
+
+    if (!image) {
+        return (<p>Image not found</p>)
+    }
+
+    const isOwner = (image && parseInt(currentUser) === image.posterId)
 
     function handleGoToImage() {
-        navigate(`/images/${image.id}`)
+        navigate(`/images/${imageId}`)
 
         // if editing, make sure to save changes before navigating
+    }
+
+    function removeImage() {
+        // remove image from gallery here
+        handleRemove()
     }
 
     return(
@@ -40,7 +49,14 @@ export const ImageSidePanel = ({ image, currentUser, isEditing }:
                             onLike={(id, userId) => dispatch(toggleImageLike({ imageId: id, userId: userId }))}
                             hasLiked={() => currentUser ? image.userLikes.includes(parseInt(currentUser)) : false}
                         />
-                        <button onClick={handleGoToImage}>View Image Page</button>
+                        {isOwner && isEditing &&                        
+                        <BasicConfirm
+                            title="Remove"
+                            body="Remove this image from the gallery?"
+                            disabled={false}
+                            handleConfirm = {removeImage}
+                        />}
+                        <button onClick={handleGoToImage}>Image Page</button>
                     </div>
                     <ImageDetail 
                         image={image} 

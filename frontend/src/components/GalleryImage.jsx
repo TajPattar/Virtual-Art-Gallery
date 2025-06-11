@@ -3,6 +3,9 @@ import { DragControls, Image, useCursor, Line } from "@react-three/drei";
 import { useState, useRef, useImperativeHandle, useEffect } from "react";
 import * as THREE from "three"
 
+import { useAppSelector } from "@/app/hooks";
+import { selectImageById } from "@/features/userImages/imagesslice";
+
 const TransformBox = {
   NONE: 0,
   TOP_LEFT: 1,
@@ -45,11 +48,13 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
 }
 
 // ref for drawing a box: https://stackoverflow.com/questions/68061538/difficulty-creating-basic-line-react-three-fiber-and-typescript 
-export const GalleryImage = ({ position, size, image, handleClick, ref, handleDragStart, startPos, resizeEndRef }) => {
+export const GalleryImage = ({ position, size, image, handleClick, ref, 
+  handleDragStart, resizeEndRef, isEditing, rotation, imageDetailsRef }) => {
   const [hovered, setHovered] = useState(false);
   const [clicked, setClicked] = useState(false)
   const [mode, setMode] = useState(TransformBox.NONE)
   const [dragStartVertices, setDragStartVertices] = useState(null)
+  const imageObj = useAppSelector(state => selectImageById(state, image))
 
   // set once and reuse
   const worldPosition = new THREE.Vector3();
@@ -58,8 +63,9 @@ export const GalleryImage = ({ position, size, image, handleClick, ref, handleDr
   // this is because I want to keep (local) position = 0
   // so that box scales well with it
   useEffect(() => {
-    // move image
-    imageRef.current.translateX(startPos[0])
+    translateXY(imageRef, position[0], position[1])
+    imageRef.current.rotation.z = rotation
+    imageRef.current.getWorldPosition(worldPosition)
   }, []); // empty here will make it only run once (tho it runs twice in dev)
 
   const defaultControls = useThree(
@@ -72,6 +78,21 @@ export const GalleryImage = ({ position, size, image, handleClick, ref, handleDr
   function handleImageClick() {
     handleClick()
     setClicked(true)
+  }
+
+  function getImageDetails() {
+    const vertices = imageRef.current.geometry.attributes.position.array
+    const width = Math.abs(vertices[0] - vertices[9])
+    const height = Math.abs(vertices[0+1] - vertices[9+1])
+    imageRef.current.getWorldPosition(worldPosition)
+    return {
+            id: 0,
+            positionX: worldPosition.x,
+            positionY: worldPosition.y,
+            width: width,
+            height: height,
+            rotation: imageRef.current.rotation.z
+    }
   }
 
   // can't directly disable drag controls
@@ -178,6 +199,7 @@ export const GalleryImage = ({ position, size, image, handleClick, ref, handleDr
   // consider managing these better
   useImperativeHandle(ref, () => ({ handleResize }));
   useImperativeHandle(resizeEndRef, () => ({ handleResizeEnd }));
+  useImperativeHandle(imageDetailsRef, () => ({ getImageDetails }));
 
   const imageRef = useRef()
   const borderRef = useRef()
@@ -192,12 +214,12 @@ export const GalleryImage = ({ position, size, image, handleClick, ref, handleDr
   // ref: https://codesandbox.io/p/sandbox/btsbj?file=%2Fsrc%2Fstyles.css%3A10%2C13 
   // Feed hover state into useCursor, which sets document.body.style.cursor to pointer|auto
   // use e.stop propogation so that remain "hovered" when hovering overlapping objects
-  useCursor(hovered, 'move', 'auto')
+  useCursor(hovered && isEditing, 'move', 'auto')
 
-  const bottomLeft = [position[0]-size[0]/2, position[1]-size[1]/2, 10]
-  const bottomRight = [position[0]+size[0]/2, position[1]-size[1]/2, 10]
-  const topRight = [position[0]+size[0]/2, position[1]+size[1]/2, 10]
-  const topLeft = [position[0]-size[0]/2, position[1]+size[1]/2, 10]
+  const bottomLeft = [-size[0]/2, -size[1]/2, 10]
+  const bottomRight = [size[0]/2, -size[1]/2, 10]
+  const topRight = [size[0]/2, size[1]/2, 10]
+  const topLeft = [-size[0]/2, size[1]/2, 10]
 
   const points = [bottomLeft,bottomRight, topRight,topLeft,bottomLeft]
 
@@ -206,32 +228,35 @@ export const GalleryImage = ({ position, size, image, handleClick, ref, handleDr
   // pivot controls: look interesting for 3d stuff, also has built in rotation
   return (
     <>
-      <DragControls autoTransform={!mode}>
-        <Image url={image.imageUrl}  position={position}
+      <DragControls autoTransform={!mode && isEditing}>
+        <Image url={imageObj.imageUrl}  position={[0,0,0]}
           onClick={handleImageClick}
           onPointerMissed={(e) => e.type === 'click' && (setClicked(false))}
           onPointerOver={(e) => (e.stopPropagation(), setHovered(true))}
           onPointerOut={(e) => setHovered(false)}
           ref={imageRef}
         >
-        <Line
-          ref={borderRef}
-          points={points}
-          visible={clicked}                      
-          color={"#23aaff"}       // Default
-          lineWidth={3}           // In pixels (default)
-        />
-        <BoxPoint ref={topLeftRef} pos={topLeft} visible={clicked && !mode}
-        style="nwse-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.TOP_LEFT)}/>
-        <BoxPoint ref={bottomRightRef} pos={bottomRight} visible={clicked && !mode} 
-        style="nwse-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.BOTTOM_RIGHT)}/>
-        <BoxPoint ref={topRightRef} pos={topRight} visible={clicked && !mode} 
-        style="nesw-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.TOP_RIGHT)}/>
-        <BoxPoint ref={bottomLeftRef} pos={bottomLeft} visible={clicked && !mode} 
-        style="nesw-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.bottomLeftE)}/>
-        <BoxPoint ref={rotateRef} pos={[position[0], position[1] + size[0] / 2 + 5, 10]} visible={clicked && !mode} 
-        style="crosshair" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.ROTATE)}/>
           <planeGeometry args={size} />
+          <Line
+            ref={borderRef}
+            points={points}
+            visible={clicked}                      
+            color={"#23aaff"}       // Default
+            lineWidth={3}           // In pixels (default)
+          />
+        {isEditing && 
+        <>
+          <BoxPoint ref={topLeftRef} pos={topLeft} visible={clicked && !mode}
+          style="nwse-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.TOP_LEFT)}/>
+          <BoxPoint ref={bottomRightRef} pos={bottomRight} visible={clicked && !mode} 
+          style="nwse-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.BOTTOM_RIGHT)}/>
+          <BoxPoint ref={topRightRef} pos={topRight} visible={clicked && !mode} 
+          style="nesw-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.TOP_RIGHT)}/>
+          <BoxPoint ref={bottomLeftRef} pos={bottomLeft} visible={clicked && !mode} 
+          style="nesw-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.bottomLeftE)}/>
+          <BoxPoint ref={rotateRef} pos={[0, size[0] / 2 + 5, 10]} visible={clicked && !mode} 
+          style="crosshair" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.ROTATE)}/>
+        </>}
         </Image>
       </DragControls>
     </>

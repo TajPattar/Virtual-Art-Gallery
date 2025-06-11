@@ -2,7 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
 import type { RootState } from '@/app/store'
 
-import { type Comment, type Gallery } from '@/api/utils'
+import { type Comment, type Gallery, type GalleryImage } from '@/api/utils'
 import db from '@/api/mockdb.json'
 
 // note that fields must be serializable
@@ -46,11 +46,25 @@ const galleriesSlice = createSlice({
                 }
             }
         },
+        updateGalleryImages: (state, action: PayloadAction<{ galleryId: number, images: GalleryImage[] }>) => {
+            const {galleryId, images} = action.payload
+            const gallery = state.find(g => g.id === galleryId)
+            if (gallery) {
+                gallery.images = images
+            }
+        },
+        removeFromGallery: (state, action: PayloadAction<{ galleryId: number, imageId: number }>) => {
+            const {galleryId, imageId} = action.payload
+            const gallery = state.find(g => g.id === galleryId)
+            if (gallery) {
+                gallery.images.splice(gallery.images.findIndex(img => img.id === imageId), 1)
+            }
+        },
     },
 })
 
 // export the auto-generated action creator with the same name
-export const { deleteGallery, addCommentToGallery, toggleGalleryLike, updateGallery } = galleriesSlice.actions
+export const { deleteGallery, addCommentToGallery, toggleGalleryLike, updateGallery, removeFromGallery, updateGalleryImages } = galleriesSlice.actions
 
 // export the reducer function for posts we just made
 export default galleriesSlice.reducer
@@ -62,27 +76,16 @@ export const selectAllGalleries = (state: RootState) => state.galleries
 export const selectGalleryById = (state: RootState, galleryId: number) =>
     state.galleries.find(gallery => gallery.id === galleryId)
 
-// export const selectProductByName = (state: RootState, productName: string) => {
-//     const results = [];
-//     for (let i = 0; i < state.products.length; i++) {
-//         if (state.products[i].name.toLowerCase().includes(productName.toLowerCase())) {
-//             results.push(state.products[i])
-//         }
-//     }
-//     return results
-// }
-
-// export const selectProductsByCategories = (state: RootState, categories: string[]) => {
-//     const results = [];
-//     for (let i = 0; i < state.products.length; i++) {
-//         for (let j = 0; j < categories.length; j++) {
-//             if (state.products[i].category.toLowerCase() === categories[j].toLowerCase()) {
-//                 results.push(state.products[i])
-//             }
-//         }
-//     }
-//     return results
-// }
-
-// export const selectProductById = (state: RootState, productId: string) =>
-//     state.products.find(product => product.id === productId) 
+export const selectAllGalleryImages = (state: RootState, galleryId: number) => {
+    const gallery = state.galleries.find(gallery => gallery.id === galleryId)
+    let images = []
+    if (gallery) {
+        for (let i = 0; i < gallery.images.length; i++) {
+            const img = state.images.find(img => img.id === gallery.images[i].id)
+            if (img) {
+                images.push(img)
+            }
+        }
+    }
+    return images
+}

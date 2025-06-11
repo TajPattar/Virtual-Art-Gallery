@@ -20,7 +20,9 @@ import EditGalleryDetailsPage from "./features/userGalleries/EditGalleryDetailsP
 import Login from './features/auth/Login';
 import Register from './features/auth/Register';
 import GalleryDetailsPage from './features/userGalleries/GalleryDetailsPage';
-import { UserGalleryMapPage } from './features/userGalleries/UserGalleryMapPage';
+import { UserGalleryMapPage } from './features/mapInterface/UserGalleryMapPage';
+import { PlatformGalleryMapPage } from './features/mapInterface/PlatformGalleryMap';
+import { EditGalleryMapPage } from './features/mapInterface/EditGalleryMapPage';
 
 function App() {
   // const dispatch = useAppDispatch()
@@ -44,7 +46,7 @@ function App() {
         <NavBar />
       </div>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<PlatformGalleryMapPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/EditGalleryDetailsPage" element={<EditGalleryDetailsPage />} />
@@ -61,6 +63,7 @@ function App() {
         <Route path="*" element={<h3>Oops... Page not found.</h3>} />
 
         <Route path="/galleries/:galleryId/map" element={<UserGalleryMapPage />} />
+        <Route path="/galleries/:galleryId/map/edit" element={<EditGalleryMapPage />} />
 
         {/* Can edit the following paths if desired */}
         <Route path="/galleries/:galleryId/personal-gallery" element={<PersonalGallery />} />
