@@ -27,6 +27,15 @@ export interface User {
   email: string;
 };
 
+export interface GalleryImage {
+  id: number,
+  rotation: number,
+  positionX: number,
+  positionY: number,
+  width: number,
+  height: number
+}
+
 export interface Gallery {
   id: number;
   name: string;
@@ -35,4 +44,5 @@ export interface Gallery {
   description: string;
   comments: Comment[];
   userLikes: number[];
+  images: GalleryImage[]
 };

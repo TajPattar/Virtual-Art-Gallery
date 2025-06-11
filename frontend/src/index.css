@@ -160,22 +160,6 @@ nav a:hover {
   color:blue;
 }
 
-/* like not working */
-.thumbnailLike::before {
-  opacity: 100;
-  z-index: 2;
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  padding: 0.5em 0.5em;
-  content:"<3";
-  color: red;
-}
-
-.thumbnailLike:hover {
-  color: pink;
-}
-
 .errMsg {
   color: red
 }
@@ -232,7 +216,7 @@ canvas:active{
   left: 0;
   background-color: whitesmoke;
   overflow-x: hidden;
-  transition: 0.5s;
+  transition: 0.3s;
   /* padding-top: 60px; */
 }
 
@@ -249,10 +233,10 @@ canvas:active{
   margin-left: 50px;
 }
 
-/* @media screen and (max-height: 450px) {
+@media screen and (max-height: 450px) {
   .sidenav {padding-top: 15px;}
   .sidenav a {font-size: 18px;}
-} */
+}
 
 .zoom-button {
   border-radius: 50%;
