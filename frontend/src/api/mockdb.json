@@ -20,13 +20,13 @@
           "comment": "comment2"
         }
       ],
-      "userLikes": [],
+      "userLikes": [2],
       "width": 184,
       "height": 184
     },
     {
       "id": 7,
-      "posterId": 2,
+      "posterId": 1,
       "imageUrl": "/mockImage.jpg",
       "title": "title2",
       "description": "description2",
@@ -39,7 +39,7 @@
           "comment": "comment1"
         }
       ],
-      "userLikes": [],
+      "userLikes": [2],
       "width": 184,
       "height": 184
     },
@@ -64,7 +64,7 @@
     },
     {
       "id": 5,
-      "posterId": 2,
+      "posterId": 1,
       "imageUrl": "/mockImage2.png",
       "title": "title4",
       "description": "description2",
@@ -77,13 +77,13 @@
           "comment": "comment1"
         }
       ],
-      "userLikes": [],
+      "userLikes": [2],
       "width": 249,
       "height": 210
     },
     {
       "id": 4,
-      "posterId": 1,
+      "posterId": 2,
       "imageUrl": "/mockImage.png",
       "title": "title",
       "description": "description",
@@ -120,13 +120,13 @@
           "comment": "comment1"
         }
       ],
-      "userLikes": [],
+      "userLikes": [1],
       "width": 309,
       "height": 354
     },
     {
       "id": 2,
-      "posterId": 2,
+      "posterId": 1,
       "imageUrl": "/mockImage.png",
       "title": "title3",
       "description": "description2",
@@ -139,13 +139,13 @@
           "comment": "comment1"
         }
       ],
-      "userLikes": [],
+      "userLikes": [2],
       "width": 309,
       "height": 354
     },
     {
       "id": 1,
-      "posterId": 2,
+      "posterId": 1,
       "imageUrl": "/mockImage.png",
       "title": "title4",
       "description": "description2",
@@ -158,7 +158,7 @@
           "comment": "comment1"
         }
       ],
-      "userLikes": [],
+      "userLikes": [2],
       "width": 309,
       "height": 354
     }
@@ -169,14 +169,22 @@
       "username": "username1",
       "email": "username1@example.com",
       "image": "/mockImage.png",
-      "bio": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec neque lobortis egestas vitae at tortor. Ut a libero ut magna placerat facilisis sit amet eget lorem. Aenean massa lectus, dictum quis commodo sed, faucibus ac est. Phasellus at ante vitae turpis molestie rhoncus. Fusce sed odio volutpat, blandit lectus fringilla, sagittis ex. Curabitur tempor nisl condimentum mauris vehicula, ut tristique sapien luctus. Nulla eget tincidunt orci. Sed id purus arcu. Pellentesque ac lorem porttitor, mollis nisi id, venenatis leo. Pellentesque ac risus dapibus sem interdum ullamcorper. Morbi quis ante odio. Nulla consequat varius justo vehicula imperdiet. Sed consequat ornare purus, non pellentesque eros rutrum non."
+      "bio": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec neque lobortis egestas vitae at tortor. Ut a libero ut magna placerat facilisis sit amet eget lorem. Aenean massa lectus, dictum quis commodo sed, faucibus ac est. Phasellus at ante vitae turpis molestie rhoncus. Fusce sed odio volutpat, blandit lectus fringilla, sagittis ex. Curabitur tempor nisl condimentum mauris vehicula, ut tristique sapien luctus. Nulla eget tincidunt orci. Sed id purus arcu. Pellentesque ac lorem porttitor, mollis nisi id, venenatis leo. Pellentesque ac risus dapibus sem interdum ullamcorper. Morbi quis ante odio. Nulla consequat varius justo vehicula imperdiet. Sed consequat ornare purus, non pellentesque eros rutrum non.",
+      "images": [8, 7, 5, 2, 1],
+      "galleries": [2],
+      "likedImages": [3],
+      "likedGalleries": [1]
     },
     {
       "id": 2,
       "username": "username2",
       "email": "username2@example.com",
       "image": "/mockImage2.png",
-      "bio": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec neque lobortis egestas vitae at tortor. Ut a libero ut magna placerat facilisis sit amet eget lorem. Aenean massa lectus, dictum quis commodo sed, faucibus ac est. Phasellus at ante vitae turpis molestie rhoncus. Fusce sed odio volutpat, blandit lectus fringilla, sagittis ex. Curabitur tempor nisl condimentum mauris vehicula, ut tristique sapien luctus. Nulla eget tincidunt orci. Sed id purus arcu. Pellentesque ac lorem porttitor, mollis nisi id, venenatis leo. Pellentesque ac risus dapibus sem interdum ullamcorper. Morbi quis ante odio. Nulla consequat varius justo vehicula imperdiet. Sed consequat ornare purus, non pellentesque eros rutrum non."
+      "bio": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec neque lobortis egestas vitae at tortor. Ut a libero ut magna placerat facilisis sit amet eget lorem. Aenean massa lectus, dictum quis commodo sed, faucibus ac est. Phasellus at ante vitae turpis molestie rhoncus. Fusce sed odio volutpat, blandit lectus fringilla, sagittis ex. Curabitur tempor nisl condimentum mauris vehicula, ut tristique sapien luctus. Nulla eget tincidunt orci. Sed id purus arcu. Pellentesque ac lorem porttitor, mollis nisi id, venenatis leo. Pellentesque ac risus dapibus sem interdum ullamcorper. Morbi quis ante odio. Nulla consequat varius justo vehicula imperdiet. Sed consequat ornare purus, non pellentesque eros rutrum non.",
+      "images": [6, 4, 3],
+      "galleries": [1],
+      "likedImages": [8, 7, 5, 2, 1],
+      "likedGalleries": []
     }
   ],
   "galleries": [
@@ -227,7 +235,7 @@
       "description": "222 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec n",
       "posterId": 2,
       "comments": [],
-      "userLikes": [],
+      "userLikes": [1],
       "images": [
                 {
           "id": 1,

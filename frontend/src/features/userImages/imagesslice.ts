@@ -98,5 +98,13 @@ export default imagesSlice.reducer
 // instead of manually changing duplicated code
 export const selectAllImages = (state: RootState) => state.images
 
+export const selectUserImages = (state: RootState, id: number) => {
+  return state.images.filter((image) => image.posterId === id);
+}
+
+export const selectUserImagesLiked = (state: RootState, id: number) => {
+  return state.images.filter(image => image.userLikes.includes(id));
+}
+
 export const selectImageById = (state: RootState, imageId: number) =>
     state.images.find(image => image.id === imageId)
