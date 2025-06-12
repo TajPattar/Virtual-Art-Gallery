@@ -2,12 +2,12 @@ import { Canvas } from "@react-three/fiber";
 import { CameraControls, Center, CameraControlsImpl } from "@react-three/drei";
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import * as THREE from "three"
+import * as THREE from "three";
 
-import { useAppDispatch } from "../app/hooks"
-import { ImageSidePanel } from "./ImageSidePanel"
+import { useAppDispatch } from "../app/hooks";
+import { ImageSidePanel } from "./ImageSidePanel";
 import { GalleryImage } from "./GalleryImage";
-import { removeFromGallery, updateGalleryImages } from "@/features/userGalleries/galleriesSlice";
+import { updateGalleryImages } from "@/features/userGalleries/galleriesSlice";
 import { BasicConfirm } from "./BasicConfirm";
 
 const { ACTION } = CameraControlsImpl;
@@ -85,7 +85,7 @@ export const GalleryMapInterface = ({currentUser, isEditing, gallery}) => {
     navigate(`/galleries/${gallery.id}`)
   }
 
-  // ref for refs: https://mattclaffey.medium.com/adding-react-refs-to-an-array-of-items-96e9a12ab40c 
+  // ref for refs: https://mattclaffey.medium.com/adding-react-refs-to-an-array-of-items-96e9a12ab40c
   const imageRefs = useRef(new Array(images.length))
   const transformEndRefs = useRef(new Array(images.length))
   const transformRefs = useRef(new Array(images.length))
@@ -95,19 +95,19 @@ export const GalleryMapInterface = ({currentUser, isEditing, gallery}) => {
   // change to normal mesh or latently adjust scale?
   const renderedImages = images.map((img, index) => {
     return (
-    <GalleryImage
-      position={[img.positionX, img.positionY, 0]}
-      size={[img.width, img.height]}
-      image={img.id}
-      handleClick={() => handleClick(img.id)}
-      key={img.id}
-      handleDragStart={handleResizeStart}
-      ref = {(e) => transformRefs.current.splice (index, 1, e)}
-      resizeEndRef = {(e) => transformEndRefs.current.splice (index, 1, e)}
-      isEditing = {isEditing}
-      rotation = {img.rotation}
-      imageDetailsRef = {(e) => imageRefs.current.splice (index, 1, e)}
-    />
+      <GalleryImage
+        position={[img.positionX, img.positionY, 0]}
+        size={[img.width, img.height]}
+        image={img.id}
+        handleClick={() => handleClick(img.id)}
+        key={img.id}
+        handleDragStart={handleResizeStart}
+        ref={(e) => transformRefs.current.splice(index, 1, e)}
+        resizeEndRef={(e) => transformEndRefs.current.splice(index, 1, e)}
+        isEditing={isEditing}
+        rotation={img.rotation}
+        imageDetailsRef={(e) => imageRefs.current.splice(index, 1, e)}
+      />
     )
   })
 
@@ -116,12 +116,12 @@ export const GalleryMapInterface = ({currentUser, isEditing, gallery}) => {
   // - but there's a much more direct way of controlling zoom than orbitcontrols, which is nice
   return (
     <div className="" style={{height:'100vh'}}>
-      <Canvas orthographic camera={{ zoom: 10, position: [0,0,100] }} 
+      <Canvas orthographic camera={{ zoom: 10, position: [0, 0, 100] }}
       style={{background: '#272730'}}
       onPointerMissed={() => {setCurrImgId(null)}}
       onMouseMove={(e) => handleMouseMove(e)}
       onPointerUp={handleResizeEnd}
-      > 
+      >
         <Center>
           {renderedImages}
           <CameraControls
@@ -142,11 +142,11 @@ export const GalleryMapInterface = ({currentUser, isEditing, gallery}) => {
         </Center>
       </Canvas>
       <div>
-        {currImgId && <ImageSidePanel imageId={currImgId} currentUser={currentUser} 
+        {currImgId && <ImageSidePanel imageId={currImgId} currentUser={currentUser}
         isEditing={isEditing} handleRemove={handleRemove}/>}
         {isEditing &&
           <div style={{position:'absolute', top:0, right:0, zIndex:10}}>
-            <BasicConfirm 
+            <BasicConfirm
               title="Save"
               body="Save changes made to gallery?"
               disabled={false}
@@ -161,4 +161,4 @@ export const GalleryMapInterface = ({currentUser, isEditing, gallery}) => {
       </div>
     </div>
   );
-}
+};
