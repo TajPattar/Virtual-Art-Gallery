@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks.js';
 import { selectCurrentUsername } from '../auth/authslice';
 import { selectGalleryById } from '../userGalleries/galleriesSlice';

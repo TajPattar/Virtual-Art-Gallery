@@ -1,7 +1,7 @@
 import { Canvas } from "@react-three/fiber";
 import { CameraControls, Center, CameraControlsImpl } from "@react-three/drei";
 import { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import * as THREE from "three";
 
 import { useAppDispatch } from "../app/hooks";
@@ -9,6 +9,7 @@ import { ImageSidePanel } from "./ImageSidePanel";
 import { GalleryImage } from "./GalleryImage";
 import { updateGalleryImages } from "@/features/userGalleries/galleriesSlice";
 import { BasicConfirm } from "./BasicConfirm";
+import UserLabel from "./UserLabel";
 
 const { ACTION } = CameraControlsImpl;
 
@@ -115,50 +116,69 @@ export const GalleryMapInterface = ({currentUser, isEditing, gallery}) => {
   // - dolly doesn't seem to work as well for 2d (unlike orbitcontrols), replaced dolly controls with zoom
   // - but there's a much more direct way of controlling zoom than orbitcontrols, which is nice
   return (
-    <div className="" style={{height:'100vh'}}>
-      <Canvas orthographic camera={{ zoom: 10, position: [0, 0, 100] }}
-      style={{background: '#272730'}}
-      onPointerMissed={() => {setCurrImgId(null)}}
-      onMouseMove={(e) => handleMouseMove(e)}
-      onPointerUp={handleResizeEnd}
-      >
-        <Center>
-          {renderedImages}
-          <CameraControls
-            makeDefault
-            ref={cameraControlRef}
-            mouseButtons={
-              {left: ACTION.TRUCK,
-                middle: ACTION.ZOOM,
-                right: ACTION.TRUCK,
-                wheel: ACTION.ZOOM,
-              }}
-            touches={{
+    <>
+      <div className="row">
+        <div className="col">
+          <h1>{gallery.name}</h1>
+          <h4>
+            <UserLabel userId={gallery.posterId} />
+          </h4>
+        </div>
+        <div className="col">
+          {currentUser && currentUser.posterId === gallery.posterId && (
+            <button className="btn btn-primary">New image positions</button>
+          )}
+          <Link to={`/users/${gallery.posterId}/galleries`} className="btn btn-secondary m-auto">
+            Back to galleries
+          </Link>
+        </div>
+      </div>
+      <div className="" style={{ height: '100vh' }}>
+        <Canvas orthographic camera={{ zoom: 10, position: [0, 0, 100] }}
+          style={{ background: '#272730' }}
+          onPointerMissed={() => { setCurrImgId(null) }}
+          onMouseMove={(e) => handleMouseMove(e)}
+          onPointerUp={handleResizeEnd}
+        >
+          <Center>
+            {renderedImages}
+            <CameraControls
+              makeDefault
+              ref={cameraControlRef}
+              mouseButtons={
+                {
+                  left: ACTION.TRUCK,
+                  middle: ACTION.ZOOM,
+                  right: ACTION.TRUCK,
+                  wheel: ACTION.ZOOM,
+                }}
+              touches={{
                 one: ACTION.TOUCH_TRUCK,
                 two: ACTION.TOUCH_ZOOM_TRUCK,
                 three: ACTION.TOUCH_ZOOM_TRUCK,
               }}
-          />
-        </Center>
-      </Canvas>
-      <div>
-        {currImgId && <ImageSidePanel imageId={currImgId} currentUser={currentUser}
-        isEditing={isEditing} handleRemove={handleRemove}/>}
-        {isEditing &&
-          <div style={{position:'absolute', top:0, right:0, zIndex:10}}>
-            <BasicConfirm
-              title="Save"
-              body="Save changes made to gallery?"
-              disabled={false}
-              handleConfirm={saveGallery}
             />
+          </Center>
+        </Canvas>
+        <div>
+          {currImgId && <ImageSidePanel imageId={currImgId} currentUser={currentUser}
+            isEditing={isEditing} handleRemove={handleRemove} />}
+          {isEditing &&
+            <div style={{ position: 'absolute', top: 0, right: 0, zIndex: 10 }}>
+              <BasicConfirm
+                title="Save"
+                body="Save changes made to gallery?"
+                disabled={false}
+                handleConfirm={saveGallery}
+              />
+            </div>
+          }
+          <div className="justify-end" style={{ position: 'absolute', bottom: 0, right: 0, zIndex: 10 }}>
+            <button className="zoom-button" onClick={() => { cameraControlRef.current.zoom(1, true) }}>+</button>
+            <button className="zoom-button" onClick={() => cameraControlRef.current.zoom(-1, true)}>-</button>
           </div>
-        }
-        <div className="justify-end" style={{position:'absolute', bottom:0, right:0, zIndex:10}}>
-          <button className="zoom-button" onClick={() => {cameraControlRef.current.zoom(1, true)}}>+</button>
-          <button className="zoom-button" onClick={() => cameraControlRef.current.zoom(-1, true)}>-</button>
         </div>
       </div>
-    </div>
+    </>
   );
 };
