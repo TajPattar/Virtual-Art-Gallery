@@ -8,14 +8,22 @@ import { BasicConfirm } from './BasicConfirm'
 import ImageDetail from './ImageDetail'
 import LikeButton from './LikeButton'
 import CommentsList from './CommentsList'
+import { useEffect, useState } from 'react'
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageSidePanel = ({ imageId, currentUser, isEditing, handleRemove }:
     { imageId:number, currentUser:string, isEditing:boolean, handleRemove: () => void}) => {
-    const dispatch = useAppDispatch()
-    const navigate = useNavigate()
-    const image = useAppSelector((state) => selectImageById(state, imageId))
-    const isAuthenticated = currentUser !== null
+    const [visible, setVisible] = useState(true);
+    const dispatch = useAppDispatch();
+    const navigate = useNavigate();
+    const image = useAppSelector((state) => selectImageById(state, imageId));
+    const isAuthenticated = currentUser !== null;
+
+    useEffect(() => {
+        if (!visible) {
+            setVisible(true);
+        }
+    }, [image]);
 
     if (!image) {
         return (<p>Image not found</p>)
@@ -35,12 +43,17 @@ export const ImageSidePanel = ({ imageId, currentUser, isEditing, handleRemove }
     }
 
     return(
-        <div className="sidenav" style={{width:(image? '350px' : 0)}}>
+        <div className="sidenav" style={{ width: (image && visible ? '350px' : 0) }}>
             {image &&
                 <div className="sidenavBody">
+                    <div style={{ textAlign: "right" }}>
+                        <button onClick={() => setVisible(false)}>
+                            &times;
+                        </button>
+                    </div>
                     <img src={image.imageUrl} style={{width:'100%'}}/>
                     <div className = "d-flex tw:p-1.5 justify-content-between">
-                        <LikeButton 
+                        <LikeButton
                             isAuthenticated={isAuthenticated}
                             currentUser={currentUser}
                             isOwner={isOwner}
@@ -49,7 +62,7 @@ export const ImageSidePanel = ({ imageId, currentUser, isEditing, handleRemove }
                             onLike={(id, userId) => dispatch(toggleImageLike({ imageId: id, userId: userId }))}
                             hasLiked={() => currentUser ? image.userLikes.includes(parseInt(currentUser)) : false}
                         />
-                        {isOwner && isEditing &&                        
+                        {isOwner && isEditing &&
                         <BasicConfirm
                             title="Remove"
                             body="Remove this image from the gallery?"
@@ -58,15 +71,15 @@ export const ImageSidePanel = ({ imageId, currentUser, isEditing, handleRemove }
                         />}
                         <button onClick={handleGoToImage}>Image Page</button>
                     </div>
-                    <ImageDetail 
-                        image={image} 
+                    <ImageDetail
+                        image={image}
                         isAuthenticated={isAuthenticated}
                         isImageOwner={isOwner}
                         imageId={image.id + ""}
                     />
-                    {!isEditing && 
+                    {!isEditing &&
                     <>
-                        <CommentsList 
+                        <CommentsList
                             isAuthenticated={isAuthenticated}
                             currentUser={currentUser}
                             comments={image.comments}

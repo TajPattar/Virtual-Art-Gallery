@@ -4,9 +4,8 @@ import LikeButton from '@/components/LikeButton';
 import UserLabel from '@/components/UserLabel';
 import { selectCurrentUsername } from '@/features/auth/authslice';
 import { addCommentToGallery, selectGalleryById, toggleGalleryLike } from '@/features/userGalleries/galleriesSlice';
-import React from 'react';
 import { Button } from 'react-bootstrap';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 //TODO for now all the buttons are the same colour.
 // Do we want to have different colours for Enter Gallery, Edit Gallery and Edit Gallery details??
