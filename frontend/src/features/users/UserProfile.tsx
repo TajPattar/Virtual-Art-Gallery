@@ -65,7 +65,7 @@ export const UserProfile = () => {
             <ProfileTabs user={user} />
             <div className="" style={{ padding:'2rem' }} >
                 <div className="row">
-                    <div className="col-sm-3 pb-3">
+                    <div className="col-sm-3 pb-3 d-flex flex-column align-items-center">
                         <img src={previewImage || profileImage} className="rounded-circle profile-pic-large"/>
                         <div>
                             {isProfileOwner && (

@@ -1,6 +1,6 @@
 import { type Thumbnail } from "../../components/ImageThumbnail"
 import { useAppSelector } from '@/app/hooks'
-import { selectAllGalleries } from "../userGalleries/galleriesSlice"
+import { selectUserGalleriesLiked } from "../userGalleries/galleriesSlice"
 import { ProfileTabs } from "@/components/ProfileTabs"
 import { useParams } from 'react-router-dom'
 import { ThumbnailList } from "../../components/ThumbnailList"
@@ -17,9 +17,8 @@ export const AllFavouriteGalleriesPage = () => {
         )
     }
 
-    // replace with select favourites of currently viewing user
-    const gallerys = useAppSelector(selectAllGalleries)
-    const thumbnails:Thumbnail[] = gallerys.map(gallery => {
+    const galleries = useAppSelector(state => selectUserGalleriesLiked(state, Number(userId)))
+    const thumbnails:Thumbnail[] = galleries.map(gallery => {
         const thumbnail:Thumbnail = {id: gallery.id, title: gallery.name, imageUrl: gallery.image}
         return thumbnail
     })

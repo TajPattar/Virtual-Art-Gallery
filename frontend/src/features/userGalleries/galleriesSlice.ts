@@ -73,6 +73,14 @@ export default galleriesSlice.reducer
 // instead of manually changing duplicated code
 export const selectAllGalleries = (state: RootState) => state.galleries
 
+export const selectUserGalleries = (state: RootState, id: number) => {
+  return state.galleries.filter((gallery) => gallery.posterId === id);
+}
+
+export const selectUserGalleriesLiked = (state: RootState, id: number) => {
+  return state.galleries.filter(gallery => gallery.userLikes.includes(id));
+}
+
 export const selectGalleryById = (state: RootState, galleryId: number) =>
     state.galleries.find(gallery => gallery.id === galleryId)
 
