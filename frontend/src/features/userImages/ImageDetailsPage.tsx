@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams } from "react-router-dom"
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom"
 import { selectCurrentUsername } from "../auth/authslice";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { addCommentToImage, deleteImage, selectImageById, toggleImageLike } from "./imagesslice";
@@ -26,6 +26,7 @@ function ImageDetailsPage() {
   const image = useAppSelector((state: RootState) => imageId ? selectImageById(state, parseInt(imageId)) : undefined)
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
+  const location = useLocation()
 
   if (!image || !imageId) return <p>Image does not exist.</p>
 
@@ -39,11 +40,24 @@ function ImageDetailsPage() {
     navigate("/")
   }
 
+  const handleBack = () => {
+    const fromPath = location.state?.from;
+    if (fromPath) {
+      navigate(fromPath);
+    } else {
+      navigate(`/users/${image.posterId}/images`); // Default route if no 'from' path
+    }
+  }
+
   return (
     <Container>
-      <Link to={`/users/${image.posterId}/images`}>
-        <Button variant="primary" className="my-2">Back to All Images</Button>
-      </Link>
+      {/* If there are more ways to go to this image details page, need to check more robustly via location.state
+      Currently, only image clicked on gallery has state, so if state is also passed from all images page, this would have unexpected "Back to Gallery" */}
+      <Button variant="primary" className="my-2" onClick={handleBack}>
+        {location.state ?
+          <>Back to Gallery</> :
+          <>Back to Images</>}
+      </Button>
       <Row>
         <div className="d-flex justify-content-center">
           <img src={image.imageUrl} className="tw:w-full tw:md:w-90" />
