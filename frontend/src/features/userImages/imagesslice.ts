@@ -17,8 +17,9 @@ const imagesSlice = createSlice({
     name: 'images',
     initialState,
     reducers: {
-        saveImage: (state, action: PayloadAction<{ posterId: number, imageUrl: string, description: string, title: string, tags: string[] }>) => {
-            const { posterId, imageUrl, description, title, tags } = action.payload
+        saveImage: (state, action: PayloadAction<{ posterId: number, imageUrl: string, description: string,
+            title: string, tags: string[], width: number, height: number }>) => {
+            const { posterId, imageUrl, description, title, tags, width, height } = action.payload
 
             const newId = state[0]?.id ? state[0].id + 1 : 1
 
@@ -33,6 +34,8 @@ const imagesSlice = createSlice({
                 tags: tags,
                 comments: [],
                 userLikes: [],
+                width: width,
+                height: height
             }
             
             state.unshift(newImage);
