@@ -1,7 +1,7 @@
 {
   "images": [
     {
-      "id": 1,
+      "id": 8,
       "posterId": 1,
       "imageUrl": "/mockImage.jpg",
       "title": "title",
@@ -20,11 +20,13 @@
           "comment": "comment2"
         }
       ],
-      "userLikes": []
+      "userLikes": [2],
+      "width": 184,
+      "height": 184
     },
     {
-      "id": 2,
-      "posterId": 2,
+      "id": 7,
+      "posterId": 1,
       "imageUrl": "/mockImage.jpg",
       "title": "title2",
       "description": "description2",
@@ -37,67 +39,75 @@
           "comment": "comment1"
         }
       ],
-      "userLikes": []
-    },
-    {
-      "id": 3,
-      "posterId": 2,
-      "imageUrl": "/mockImage2.png",
-      "title": "title3",
-      "description": "description2",
-      "tags": [
-        "tag1"
-      ],
-      "comments": [
-        {
-          "userId": 1,
-          "comment": "comment1"
-        }
-      ],
-      "userLikes": []
-    },
-    {
-      "id": 4,
-      "posterId": 2,
-      "imageUrl": "/mockImage2.png",
-      "title": "title4",
-      "description": "description2",
-      "tags": [
-        "tag1"
-      ],
-      "comments": [
-        {
-          "userId": 1,
-          "comment": "comment1"
-        }
-      ],
-      "userLikes": []
-    },
-    {
-      "id": 5,
-      "posterId": 1,
-      "imageUrl": "/mockImage.png",
-      "title": "title",
-      "description": "description",
-      "tags": [
-        "tag1",
-        "tag2"
-      ],
-      "comments": [
-        {
-          "userId": 1,
-          "comment": "comment1"
-        },
-        {
-          "userId": 2,
-          "comment": "comment2"
-        }
-      ],
-      "userLikes": []
+      "userLikes": [2],
+      "width": 184,
+      "height": 184
     },
     {
       "id": 6,
       "posterId": 2,
+      "imageUrl": "/mockImage2.png",
+      "title": "title3",
+      "description": "description2",
+      "tags": [
+        "tag1"
+      ],
+      "comments": [
+        {
+          "userId": 1,
+          "comment": "comment1"
+        }
+      ],
+      "userLikes": [],
+      "width": 249,
+      "height": 210
+    },
+    {
+      "id": 5,
+      "posterId": 1,
+      "imageUrl": "/mockImage2.png",
+      "title": "title4",
+      "description": "description2",
+      "tags": [
+        "tag1"
+      ],
+      "comments": [
+        {
+          "userId": 1,
+          "comment": "comment1"
+        }
+      ],
+      "userLikes": [2],
+      "width": 249,
+      "height": 210
+    },
+    {
+      "id": 4,
+      "posterId": 2,
+      "imageUrl": "/mockImage.png",
+      "title": "title",
+      "description": "description",
+      "tags": [
+        "tag1",
+        "tag2"
+      ],
+      "comments": [
+        {
+          "userId": 1,
+          "comment": "comment1"
+        },
+        {
+          "userId": 2,
+          "comment": "comment2"
+        }
+      ],
+      "userLikes": [],
+      "width": 309,
+      "height": 354
+    },
+    {
+      "id": 3,
+      "posterId": 2,
       "imageUrl": "/mockImage.png",
       "title": "title2",
       "description": "description2",
@@ -110,11 +120,13 @@
           "comment": "comment1"
         }
       ],
-      "userLikes": []
+      "userLikes": [1],
+      "width": 309,
+      "height": 354
     },
     {
-      "id": 7,
-      "posterId": 2,
+      "id": 2,
+      "posterId": 1,
       "imageUrl": "/mockImage.png",
       "title": "title3",
       "description": "description2",
@@ -127,11 +139,13 @@
           "comment": "comment1"
         }
       ],
-      "userLikes": []
+      "userLikes": [2],
+      "width": 309,
+      "height": 354
     },
     {
-      "id": 8,
-      "posterId": 2,
+      "id": 1,
+      "posterId": 1,
       "imageUrl": "/mockImage.png",
       "title": "title4",
       "description": "description2",
@@ -144,7 +158,9 @@
           "comment": "comment1"
         }
       ],
-      "userLikes": []
+      "userLikes": [2],
+      "width": 309,
+      "height": 354
     },
     {
       "id": 9,
@@ -161,7 +177,9 @@
           "comment": "comment1"
         }
       ],
-      "userLikes": [1,2,3,4,5,6]
+      "userLikes": [1,2,3,4,5,6],
+      "width": 1196,
+      "height": 303
     }
   ],
   "users": [
@@ -212,7 +230,7 @@
     {
       "image": "/UBCLOGO.jpg",
       "name": "name",
-      "id": 1,
+      "id": 2,
       "posterId": 1,
       "description": "111 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec n",
       "comments": [
@@ -252,11 +270,11 @@
     {
       "image": "/UBCLOGO.jpg",
       "name": "name2",
-      "id": 2,
+      "id": 1,
       "description": "222 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec n",
       "posterId": 2,
       "comments": [],
-      "userLikes": [],
+      "userLikes": [1],
       "images": [
         {
           "id": 1,

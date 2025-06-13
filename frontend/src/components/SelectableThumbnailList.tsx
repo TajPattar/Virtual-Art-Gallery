@@ -63,8 +63,9 @@ export const SelectableThumbnailList = ({isGalleryList, thumbnails}:{isGalleryLi
     function handleNewGallery() {
         console.log("creating new gallery!")
         console.log(selectedImages)
-        navigate("/editGallery/1")
-        // send new gallery request to backend, should return with a gallery id to navigate to
+        const newId = 2;
+        navigate(`/galleries/${newId}/map/edit`)
+        // TODO: send new gallery request to backend, should return with a gallery id to navigate to
     }
 
     // find user here to check user exists
