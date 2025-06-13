@@ -47,8 +47,6 @@ function SearchPage() {
   const users = useAppSelector(selectAllUsers)
 
   useEffect(() => {
-    console.log("running");
-    
     // TODO: REFACTOR
     const query = searchParams.get("query") || "";
     const keywords = tokenize(query)
@@ -164,7 +162,7 @@ function SearchPage() {
       if (isUrlCategory(SearchCategory.IMAGES) || isUrlCategory(SearchCategory.GALLERY)) {
         return (
           <div>
-            <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={() => { }} isGallery={false} />
+            <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={() => { }} isGallery={isUrlCategory(SearchCategory.GALLERY)} />
           </div>
         )
       } else if (isUrlCategory(SearchCategory.USERS)) {
