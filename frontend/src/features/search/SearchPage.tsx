@@ -1,5 +1,5 @@
 import { useAppSelector } from "@/app/hooks"
-import { useEffect, useState } from "react"
+import { Fragment, useEffect, useState } from "react"
 import { InputGroup, DropdownButton, Dropdown, Form, Button, Container, Card, CardSubtitle, CardText, Stack, Image } from "react-bootstrap"
 import { Link, useSearchParams } from "react-router-dom"
 import { selectAllImages } from "../userImages/imagesslice"
@@ -8,6 +8,7 @@ import { ThumbnailList } from "@/components/ThumbnailList"
 import { selectAllGalleries } from "../userGalleries/galleriesSlice"
 import { selectAllUsers } from "../auth/authslice"
 import { User } from "@/api/utils"
+import UserThumbnailList from "./UserThumbnailList"
 
 /*
 why should we use query strings? -> when we click back button, search is restored
@@ -22,12 +23,18 @@ enum SearchCategory {
   USERS = "Users"
 }
 
+enum FilterBy {
+  MOST_RECENT = "Most Recent",
+  MOST_LIKES = "Most Likes"
+}
+
 function SearchPage() {
   const [category, setCategory] = useState(SearchCategory.IMAGES)
   const [searchParams, setSearchParams] = useSearchParams()
   const [thumbnails, setThumbnails] = useState<Thumbnail[]>([])
   const [userThumbnails, setUserThumbnails] = useState<User[]>([]) // this is different because user does not have a thumbnail
   const [searchText, setSearchText] = useState("")
+  const [filterBy, setFilterBy] = useState(FilterBy.MOST_RECENT)
 
   // this will be replaced by server filtering, so the client is not grabbing everything
   const images = useAppSelector(selectAllImages)
@@ -45,15 +52,31 @@ function SearchPage() {
       const castedCategory: SearchCategory = categoryParam
       setCategory(castedCategory)
     }
+
+    // type guard function
+    const isFilterBy = (s: string): s is FilterBy => {
+      return (Object.values(FilterBy) as string[]).includes(s)
+    }
+
+    const filterByParam = searchParams.get("filterBy")
+    if (filterByParam && isFilterBy(filterByParam)) {
+      const castedFilter: FilterBy = filterByParam
+      setFilterBy(castedFilter)
+    }
   }, [])
 
   useEffect(() => {
+    // TODO: REFACTOR
     const keywords = tokenize(searchText)
 
     if (isUrlCategory(SearchCategory.IMAGES)) {
+      // TODO: REFACTOR
       // maybe we can simplify this
       if (searchText.trim() === "") {
-        setThumbnails(images.map(image => ({ id: image.id, title: image.title, imageUrl: image.imageUrl })))
+        setThumbnails([...images] // cannot modify the original, need to make a copy
+          .sort((a, b) => isUrlFilter(FilterBy.MOST_LIKES) ? b.userLikes.length - a.userLikes.length : 0)
+          .map(image => ({ id: image.id, title: image.title, imageUrl: image.imageUrl }))
+        )
         return
       }
 
@@ -63,13 +86,25 @@ function SearchPage() {
           image.title, image.description, ...image.tags
         ].join().toLowerCase()
       }))
-      const filteredImages = indexedImages.filter(image =>
-        keywords.some(keyword => image.toBeSearchedText.includes(keyword))
-      )
-      setThumbnails(filteredImages.map(image => ({ id: image.id, title: image.title, imageUrl: image.imageUrl })))
+
+      const result = indexedImages
+        .filter(image => keywords.some(keyword => image.toBeSearchedText.includes(keyword)))
+        .sort((a, b) =>
+          isUrlFilter(FilterBy.MOST_LIKES) ?
+            b.userLikes.length - a.userLikes.length : 0 // since default is most recent, we do not need to handle that
+        )
+        .map(image => ({ id: image.id, title: image.title, imageUrl: image.imageUrl }))
+      console.log(result);
+
+      setThumbnails(result)
     } else if (isUrlCategory(SearchCategory.GALLERY)) {
+      // TODO: REFACTOR
+      // maybe we can simplify this
       if (searchText.trim() === "") {
-        setThumbnails(galleries.map(gallery => ({ id: gallery.id, title: gallery.name, imageUrl: gallery.image })))
+        setThumbnails([...galleries] // cannot modify the original, need to make a copy
+          .sort((a, b) => isUrlFilter(FilterBy.MOST_LIKES) ? b.userLikes.length - a.userLikes.length : 0)
+          .map(gallery => ({ id: gallery.id, title: gallery.name, imageUrl: gallery.image }))
+        )
         return
       }
 
@@ -79,10 +114,16 @@ function SearchPage() {
           gallery.name, gallery.description
         ].join().toLowerCase()
       }))
-      const filteredGalleries = indexedGalleries.filter(gallery =>
-        keywords.some(keyword => gallery.toBeSearchedText.includes(keyword))
-      )
-      setThumbnails(filteredGalleries.map(gallery => ({ id: gallery.id, title: gallery.name, imageUrl: gallery.image })))
+
+      const result = indexedGalleries
+        .filter(gallery => keywords.some(keyword => gallery.toBeSearchedText.includes(keyword)))
+        .sort((a, b) =>
+          isUrlFilter(FilterBy.MOST_LIKES) ?
+            b.userLikes.length - a.userLikes.length : 0 // since default is most recent, we do not need to handle that
+        )
+        .map(gallery => ({ id: gallery.id, title: gallery.name, imageUrl: gallery.image }))
+
+      setThumbnails(result)
     } else if (isUrlCategory(SearchCategory.USERS)) {
       if (searchText.trim() === "") {
         setUserThumbnails(users)
@@ -107,7 +148,8 @@ function SearchPage() {
   const handleSearchClick = () => {
     setSearchParams({
       query: searchText,
-      category: category
+      category: category,
+      filterBy: filterBy
     })
   }
 
@@ -130,6 +172,10 @@ function SearchPage() {
     return searchParams.get("category") === urlCategory
   }
 
+  const isUrlFilter = (urlFilter: FilterBy): boolean => {
+    return searchParams.get("filterBy") === urlFilter
+  }
+
   const renderThumbnails = () => {
     if (searchParams.size !== 0) {
       if (isUrlCategory(SearchCategory.IMAGES) || isUrlCategory(SearchCategory.GALLERY)) {
@@ -140,23 +186,7 @@ function SearchPage() {
         )
       } else if (isUrlCategory(SearchCategory.USERS)) {
         return (
-          // https://getbootstrap.com/docs/5.0/layout/grid/
-          <div className="row g-3 row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4">
-            {userThumbnails.map(user => (
-              <div className="col" key={user.id}>
-                <Card className="h-100">
-                  <Card.Body>
-                    <div className="d-flex flex-column flex-md-row align-items-center">
-                      <Image roundedCircle src={user.image} className="me-md-3 mb-2 mb-md-0"
-                        style={{ width: 100, height: 100 }} />
-                      <span className="text-truncate"
-                        style={{ maxWidth: "150px" }}>{user.username}</span>
-                    </div>
-                  </Card.Body>
-                </Card>
-              </div>
-            ))}
-          </div>
+          <UserThumbnailList userThumbnails={userThumbnails} />
         )
       } else {
         // other
@@ -165,12 +195,33 @@ function SearchPage() {
     }
   }
 
+  const renderNotFound = () => {
+    if (searchParams.size === 0) return
+
+    const isUserCategory = isUrlCategory(SearchCategory.USERS);
+    const isImageCategory = isUrlCategory(SearchCategory.IMAGES) || isUrlCategory(SearchCategory.GALLERY);
+    const results = isUserCategory ? userThumbnails
+      : isImageCategory ? thumbnails
+        : null
+
+    if (results !== null && results.length === 0 && searchParams.get("query") === searchText) {
+      return (
+        <h3 className="text-center">
+          Your search for “{searchText}” didn’t return any results.
+        </h3>
+      )
+    }
+
+    return null
+  }
+
   return (
     <Container>
-      <div className="w-75 m-auto p-4">
+      {/* <div className="w-75 m-auto p-3"> */}
+      <div className="col col-md-7 mx-auto p-3">
         <InputGroup>
           <DropdownButton
-            variant="outline-secondary"
+            variant="secondary"
             title={category}
           >
             {
@@ -184,25 +235,41 @@ function SearchPage() {
               ))
             }
           </DropdownButton>
-          <Form.Control placeholder={`Search in ${category}`} value={searchText} onChange={e => setSearchText(e.target.value)} onKeyDown={handleSearchFieldKeyDown} />
-          <Button variant="outline-success" onClick={handleSearchClick}>
+          <Form.Control autoFocus placeholder={`Search in ${category}`} value={searchText} onChange={e => setSearchText(e.target.value)} onKeyDown={handleSearchFieldKeyDown} />
+          <Button variant="success" onClick={handleSearchClick}>
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-search" viewBox="0 0 16 16">
               <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
             </svg>
           </Button>
         </InputGroup>
       </div>
-      {renderThumbnails()}
-      {(category === SearchCategory.IMAGES || category === SearchCategory.GALLERY) &&
-        thumbnails.length === 0 &&
-        searchParams.size !== 0 &&
-        searchText === searchParams.get("query") &&
-        <div>
-          <h3 className="text-center">Your search for "{searchText}" didn't return any results.</h3>
+      {/* https://getbootstrap.com/docs/5.0/components/button-group/ */}
+      {category !== SearchCategory.USERS &&
+        <div className="text-center mb-3">
+          <span className="me-2">Sort by:</span>
+          <div className="btn-group btn-group-sm" role="group">
+            {(Object.keys(FilterBy) as Array<keyof typeof FilterBy>).map(filterKey => (
+              <Fragment key={filterKey}>
+                <input
+                  type="radio"
+                  className="btn-check"
+                  id={filterKey}
+                  checked={filterBy === FilterBy[filterKey]}
+                  onChange={() => setFilterBy(FilterBy[filterKey])}
+                />
+                <label className="btn btn-outline-primary" htmlFor={filterKey}>
+                  {FilterBy[filterKey]}
+                </label>
+              </Fragment>
+            ))}
+          </div>
         </div>
       }
+      {renderThumbnails()}
+      {renderNotFound()}
     </Container>
   )
 }
 
 export default SearchPage
+
