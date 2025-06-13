@@ -1,7 +1,7 @@
 import { useAppSelector } from "@/app/hooks"
 import { Fragment, useEffect, useState } from "react"
-import { InputGroup, DropdownButton, Dropdown, Form, Button, Container, Card, CardSubtitle, CardText, Stack, Image } from "react-bootstrap"
-import { Link, useSearchParams } from "react-router-dom"
+import { InputGroup, DropdownButton, Dropdown, Form, Button, Container } from "react-bootstrap"
+import { useSearchParams } from "react-router-dom"
 import { selectAllImages } from "../userImages/imagesslice"
 import { Thumbnail } from "@/components/ImageThumbnail"
 import { ThumbnailList } from "@/components/ThumbnailList"
@@ -29,12 +29,17 @@ enum FilterBy {
 }
 
 function SearchPage() {
-  const [category, setCategory] = useState(SearchCategory.IMAGES)
   const [searchParams, setSearchParams] = useSearchParams()
+
+  const initialCategory = searchParams.get("category") as SearchCategory || SearchCategory.IMAGES
+  const initialFilter = searchParams.get("filterBy") as FilterBy || FilterBy.MOST_RECENT
+  const initialQuery = searchParams.get("query") || ""
+
+  const [category, setCategory] = useState(initialCategory)
+  const [filterBy, setFilterBy] = useState(initialFilter)
+  const [searchText, setSearchText] = useState(initialQuery)
   const [thumbnails, setThumbnails] = useState<Thumbnail[]>([])
   const [userThumbnails, setUserThumbnails] = useState<User[]>([]) // this is different because user does not have a thumbnail
-  const [searchText, setSearchText] = useState("")
-  const [filterBy, setFilterBy] = useState(FilterBy.MOST_RECENT)
 
   // this will be replaced by server filtering, so the client is not grabbing everything
   const images = useAppSelector(selectAllImages)
@@ -42,37 +47,16 @@ function SearchPage() {
   const users = useAppSelector(selectAllUsers)
 
   useEffect(() => {
-    // type guard function
-    const isSearchCategory = (s: string): s is SearchCategory => {
-      return (Object.values(SearchCategory) as string[]).includes(s)
-    }
-
-    const categoryParam = searchParams.get("category")
-    if (categoryParam && isSearchCategory(categoryParam)) {
-      const castedCategory: SearchCategory = categoryParam
-      setCategory(castedCategory)
-    }
-
-    // type guard function
-    const isFilterBy = (s: string): s is FilterBy => {
-      return (Object.values(FilterBy) as string[]).includes(s)
-    }
-
-    const filterByParam = searchParams.get("filterBy")
-    if (filterByParam && isFilterBy(filterByParam)) {
-      const castedFilter: FilterBy = filterByParam
-      setFilterBy(castedFilter)
-    }
-  }, [])
-
-  useEffect(() => {
+    console.log("running");
+    
     // TODO: REFACTOR
-    const keywords = tokenize(searchText)
+    const query = searchParams.get("query") || "";
+    const keywords = tokenize(query)
 
     if (isUrlCategory(SearchCategory.IMAGES)) {
       // TODO: REFACTOR
       // maybe we can simplify this
-      if (searchText.trim() === "") {
+      if (query.trim() === "") {
         setThumbnails([...images] // cannot modify the original, need to make a copy
           .sort((a, b) => isUrlFilter(FilterBy.MOST_LIKES) ? b.userLikes.length - a.userLikes.length : 0)
           .map(image => ({ id: image.id, title: image.title, imageUrl: image.imageUrl }))
@@ -94,13 +78,12 @@ function SearchPage() {
             b.userLikes.length - a.userLikes.length : 0 // since default is most recent, we do not need to handle that
         )
         .map(image => ({ id: image.id, title: image.title, imageUrl: image.imageUrl }))
-      console.log(result);
 
       setThumbnails(result)
     } else if (isUrlCategory(SearchCategory.GALLERY)) {
       // TODO: REFACTOR
       // maybe we can simplify this
-      if (searchText.trim() === "") {
+      if (query.trim() === "") {
         setThumbnails([...galleries] // cannot modify the original, need to make a copy
           .sort((a, b) => isUrlFilter(FilterBy.MOST_LIKES) ? b.userLikes.length - a.userLikes.length : 0)
           .map(gallery => ({ id: gallery.id, title: gallery.name, imageUrl: gallery.image }))
@@ -125,7 +108,7 @@ function SearchPage() {
 
       setThumbnails(result)
     } else if (isUrlCategory(SearchCategory.USERS)) {
-      if (searchText.trim() === "") {
+      if (query.trim() === "") {
         setUserThumbnails(users)
         return
       }
@@ -190,7 +173,7 @@ function SearchPage() {
         )
       } else {
         // other
-        return <h3 className="text-center">Category "{searchParams.get("category")}" does not exist.</h3>
+        return <h3 className="text-center m-4">Category "{searchParams.get("category")}" does not exist.</h3>
       }
     }
   }
@@ -206,8 +189,8 @@ function SearchPage() {
 
     if (results !== null && results.length === 0 && searchParams.get("query") === searchText) {
       return (
-        <h3 className="text-center">
-          Your search for “{searchText}” didn’t return any results.
+        <h3 className="text-center m-4">
+          Your search for “{searchText}” didn't return any results.
         </h3>
       )
     }
@@ -217,7 +200,6 @@ function SearchPage() {
 
   return (
     <Container>
-      {/* <div className="w-75 m-auto p-3"> */}
       <div className="col col-md-7 mx-auto p-3">
         <InputGroup>
           <DropdownButton
