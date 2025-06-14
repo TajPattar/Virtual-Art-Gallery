@@ -35,7 +35,8 @@ const imagesSlice = createSlice({
                 comments: [],
                 userLikes: [],
                 width: width,
-                height: height
+                height: height,
+                inPlatformGallery: false
             }
             
             state.unshift(newImage);
@@ -85,11 +86,19 @@ const imagesSlice = createSlice({
                 state.splice(index, 1)
             }
         },
+        toggleInPlatformGallery: (state, action: PayloadAction<number>) => {
+            const id = action.payload
+            const image = state.find(i => i.id === id)
+            if (image) {
+                image.inPlatformGallery = !image.inPlatformGallery 
+            }
+        },
     },
 })
 
 // export the auto-generated action creator with the same name
-export const { saveImage, addCommentToImage, toggleImageLike, updateImageDetails, deleteImage } = imagesSlice.actions
+export const { saveImage, addCommentToImage, toggleImageLike, updateImageDetails,
+    deleteImage, toggleInPlatformGallery } = imagesSlice.actions
 
 // export the reducer function for posts we just made
 export default imagesSlice.reducer
@@ -104,6 +113,14 @@ export const selectUserImages = (state: RootState, id: number) => {
 
 export const selectUserImagesLiked = (state: RootState, id: number) => {
   return state.images.filter(image => image.userLikes.includes(id));
+}
+
+export const selectUserImagesInPlatform = (state: RootState, id: number) => {
+  return state.images.filter(image => image.posterId == id && image.inPlatformGallery);
+}
+
+export const selectAllImagesInPlatform = (state: RootState) => {
+  return state.images.filter(image => image.inPlatformGallery);
 }
 
 export const selectImageById = (state: RootState, imageId: number) =>

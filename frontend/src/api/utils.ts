@@ -9,6 +9,7 @@ export interface Image {
   userLikes: number[];
   width: number;
   height: number;
+  inPlatformGallery: boolean;
 };
 
 export interface Images {
