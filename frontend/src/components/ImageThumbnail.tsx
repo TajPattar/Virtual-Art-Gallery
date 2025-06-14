@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from "react"
 
 import {type Image} from '@/api/utils'
@@ -23,6 +23,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
     const dispatch = useAppDispatch()
     const item = useAppSelector((state) => !isGallery ? selectImageById(state, thumbnail.id) : selectGalleryById(state, thumbnail.id))
     const currentUser = useAppSelector(selectCurrentUsername)
+    const location = useLocation()
 
     // function runs when value of `selecting` changes
     useEffect(() => {
@@ -44,7 +45,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
             setSelected(!selected)
         } else {
             if (isGallery) {
-                navigate(`/galleries/${thumbnail.id}`)
+                navigate(`/galleries/${thumbnail.id}`, { state: { from: location.pathname } })
             } else {
             navigate(`/images/${thumbnail.id}`)
             }

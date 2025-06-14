@@ -6,7 +6,7 @@ import UserLabel from '@/components/UserLabel';
 import { selectCurrentUsername } from '@/features/auth/authslice';
 import { addCommentToGallery, selectGalleryById, toggleGalleryLike } from '@/features/userGalleries/galleriesSlice';
 import { Button } from 'react-bootstrap';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 function GalleryDetailsPage() {
     const navigate = useNavigate();
@@ -14,6 +14,7 @@ function GalleryDetailsPage() {
     const currentUser = useAppSelector(selectCurrentUsername)
     const gallery = useAppSelector(state => selectGalleryById(state, Number(galleryId)))
     const dispatch = useAppDispatch()
+    const from = useLocation().state?.from
 
     if (!gallery || !galleryId) return <h3>Gallery does not exist.</h3>
 
@@ -84,17 +85,17 @@ function GalleryDetailsPage() {
             <div className="row mt-4 sticky-bottom bg-body-tertiary">
 
                 <div className="col d-flex justify-content-between">
-                    <button className="btn btn-primary w-25" onClick={() => navigate(`/galleries/${galleryId}/map`)}>Enter Gallery</button>
+                    <button className="btn btn-primary w-25" onClick={() => navigate(`/galleries/${galleryId}/map`, { state: { from } })}>Enter Gallery</button>
                     {isAuthenticated && isGalleryOwner &&
                         <>
                             <button
                                 className="btn btn-primary w-25"
-                                onClick={() => navigate(`/galleries/${galleryId}/map/edit`)}>
+                                onClick={() => navigate(`/galleries/${galleryId}/map/edit`, { state: { from } })}>
                                 Edit Gallery Map
                             </button>
                             <button
                                 className="btn btn-primary w-25"
-                                onClick={() => navigate(`/galleries/${galleryId}/edit`)}>
+                                onClick={() => navigate(`/galleries/${galleryId}/edit`, { state: { from } })}>
                                 Edit Gallery Details
                             </button>
                         </>

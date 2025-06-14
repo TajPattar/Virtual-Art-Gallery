@@ -1,7 +1,7 @@
 import { Canvas } from "@react-three/fiber";
 import { CameraControls, Center, CameraControlsImpl } from "@react-three/drei";
 import { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { replace, useLocation, useNavigate } from "react-router-dom";
 import * as THREE from "three"
 
 import { useAppDispatch } from "../app/hooks"
@@ -12,12 +12,13 @@ import { BasicConfirm } from "./BasicConfirm";
 
 const { ACTION } = CameraControlsImpl;
 
-export const GalleryMapInterface = ({currentUser, isEditing, gallery}) => {
+export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [images, setImages] = useState(gallery.images)
   const [currImgId, setCurrImgId] = useState(null)
   const [dragging, setDragging] = useState(0)
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
+  const from = useLocation().state?.from
 
   useEffect(() => {
     console.log(images);
@@ -81,8 +82,8 @@ export const GalleryMapInterface = ({currentUser, isEditing, gallery}) => {
       newImages.push(imageRefs.current[i].getImageDetails())
       newImages[i].id = images[i].id
     }
-    dispatch(updateGalleryImages({galleryId: gallery.id, images: newImages}))
-    navigate(`/galleries/${gallery.id}`)
+    dispatch(updateGalleryImages({ galleryId: gallery.id, images: newImages }))
+    navigate(`/galleries/${gallery.id}`, { replace: true, state: { from } })
   }
 
   // ref for refs: https://mattclaffey.medium.com/adding-react-refs-to-an-array-of-items-96e9a12ab40c 
@@ -95,19 +96,19 @@ export const GalleryMapInterface = ({currentUser, isEditing, gallery}) => {
   // change to normal mesh or latently adjust scale?
   const renderedImages = images.map((img, index) => {
     return (
-    <GalleryImage
-      position={[img.positionX, img.positionY, 0]}
-      size={[img.width, img.height]}
-      image={img.id}
-      handleClick={() => handleClick(img.id)}
-      key={img.id}
-      handleDragStart={handleResizeStart}
-      ref = {(e) => transformRefs.current.splice (index, 1, e)}
-      resizeEndRef = {(e) => transformEndRefs.current.splice (index, 1, e)}
-      isEditing = {isEditing}
-      rotation = {img.rotation}
-      imageDetailsRef = {(e) => imageRefs.current.splice (index, 1, e)}
-    />
+      <GalleryImage
+        position={[img.positionX, img.positionY, 0]}
+        size={[img.width, img.height]}
+        image={img.id}
+        handleClick={() => handleClick(img.id)}
+        key={img.id}
+        handleDragStart={handleResizeStart}
+        ref={(e) => transformRefs.current.splice(index, 1, e)}
+        resizeEndRef={(e) => transformEndRefs.current.splice(index, 1, e)}
+        isEditing={isEditing}
+        rotation={img.rotation}
+        imageDetailsRef={(e) => imageRefs.current.splice(index, 1, e)}
+      />
     )
   })
 
@@ -115,38 +116,39 @@ export const GalleryMapInterface = ({currentUser, isEditing, gallery}) => {
   // - dolly doesn't seem to work as well for 2d (unlike orbitcontrols), replaced dolly controls with zoom
   // - but there's a much more direct way of controlling zoom than orbitcontrols, which is nice
   return (
-    <div className="" style={{height:'100vh'}}>
-      <Canvas orthographic camera={{ zoom: 10, position: [0,0,100] }} 
-      style={{background: '#272730'}}
-      onPointerMissed={() => {setCurrImgId(null)}}
-      onMouseMove={(e) => handleMouseMove(e)}
-      onPointerUp={handleResizeEnd}
-      > 
+    <div className="" style={{ height: '100vh' }}>
+      <Canvas orthographic camera={{ zoom: 10, position: [0, 0, 100] }}
+        style={{ background: '#272730' }}
+        onPointerMissed={() => { setCurrImgId(null) }}
+        onMouseMove={(e) => handleMouseMove(e)}
+        onPointerUp={handleResizeEnd}
+      >
         <Center>
           {renderedImages}
           <CameraControls
             makeDefault
             ref={cameraControlRef}
             mouseButtons={
-              {left: ACTION.TRUCK,
+              {
+                left: ACTION.TRUCK,
                 middle: ACTION.ZOOM,
                 right: ACTION.TRUCK,
                 wheel: ACTION.ZOOM,
               }}
             touches={{
-                one: ACTION.TOUCH_TRUCK,
-                two: ACTION.TOUCH_ZOOM_TRUCK,
-                three: ACTION.TOUCH_ZOOM_TRUCK,
-              }}
+              one: ACTION.TOUCH_TRUCK,
+              two: ACTION.TOUCH_ZOOM_TRUCK,
+              three: ACTION.TOUCH_ZOOM_TRUCK,
+            }}
           />
         </Center>
       </Canvas>
       <div>
-        {currImgId && <ImageSidePanel imageId={currImgId} currentUser={currentUser} 
-        isEditing={isEditing} handleRemove={handleRemove}/>}
+        {currImgId && <ImageSidePanel imageId={currImgId} currentUser={currentUser}
+          isEditing={isEditing} handleRemove={handleRemove} />}
         {isEditing &&
-          <div style={{position:'absolute', top:0, right:0, zIndex:10}}>
-            <BasicConfirm 
+          <div style={{ position: 'absolute', top: 0, right: 0, zIndex: 10 }}>
+            <BasicConfirm
               title="Save"
               body="Save changes made to gallery?"
               disabled={false}
@@ -154,8 +156,8 @@ export const GalleryMapInterface = ({currentUser, isEditing, gallery}) => {
             />
           </div>
         }
-        <div className="justify-end" style={{position:'absolute', bottom:0, right:0, zIndex:10}}>
-          <button className="zoom-button" onClick={() => {cameraControlRef.current.zoom(1, true)}}>+</button>
+        <div className="justify-end" style={{ position: 'absolute', bottom: 0, right: 0, zIndex: 10 }}>
+          <button className="zoom-button" onClick={() => { cameraControlRef.current.zoom(1, true) }}>+</button>
           <button className="zoom-button" onClick={() => cameraControlRef.current.zoom(-1, true)}>-</button>
         </div>
       </div>

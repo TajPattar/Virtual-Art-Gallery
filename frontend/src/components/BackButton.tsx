@@ -1,16 +1,19 @@
 import { Button } from "react-bootstrap";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 function BackButton() {
   const navigate = useNavigate()
+  const location = useLocation()
 
   const handleBack = () => {
     const hasPreviousPage = window.history.state?.idx
 
-    if (hasPreviousPage) {
-      navigate(-1);
+    if (!hasPreviousPage) navigate("/")
+
+    if (location.state?.from) {
+      navigate(location.state.from)
     } else {
-      navigate("/"); // default route if got to this page via url
+      navigate(-1);
     }
   }
 

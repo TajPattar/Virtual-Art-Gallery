@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { useAppSelector, useAppDispatch } from '@/app/hooks';
 import { selectCurrentUsername } from '@/features/auth/authslice';
@@ -24,7 +24,7 @@ const EditGalleryDetailsPage: React.FC = () => {
     const gallery = useAppSelector(state => selectGalleryById(state, Number(galleryId)))
     const navigate = useNavigate();
     const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
-
+    const from = useLocation().state?.from
 
     useEffect(() => {
         if (gallery) {
@@ -72,13 +72,16 @@ const EditGalleryDetailsPage: React.FC = () => {
 
             }
         }));
-        navigate(`/galleries/${galleryId}`);
+        goBack()
     };
-
 
     const handleCancel = () => {
-        navigate(`/galleries/${galleryId}`);
+        goBack()
     };
+
+    const goBack = () => {
+        navigate(`/galleries/${galleryId}`, { replace: true, state: { from } });
+    }
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
