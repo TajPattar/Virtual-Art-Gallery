@@ -24,19 +24,19 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
     const item = useAppSelector((state) => !isGallery ? selectImageById(state, thumbnail.id) : selectGalleryById(state, thumbnail.id))
     const currentUser = useAppSelector(selectCurrentUsername)
 
-    if (!item) {
-        return <p>Could not load item</p>
-    }
-
-    const isOwner = currentUser === item.posterId.toString()
-    const isStarred = isGallery ? false : (item as Image).inPlatformGallery 
-
     // function runs when value of `selecting` changes
     useEffect(() => {
         if (!selecting) {
             setSelected(false)
         }
     }, [selecting]);
+
+    if (!item) {
+        return <p>Could not load item</p>
+    }
+
+    const isOwner = currentUser === item.posterId.toString()
+    const isStarred = isGallery ? false : (item as Image).inPlatformGallery 
 
     function handleImageClick() {
         if (selecting) {
