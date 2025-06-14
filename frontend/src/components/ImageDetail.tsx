@@ -4,6 +4,7 @@ import { updateImageDetails } from "@/features/userImages/imagesslice";
 import { useEffect, useState } from "react";
 import { Button, Card, Stack, Form, Image, Badge, CloseButton, InputGroup } from "react-bootstrap";
 import UserLabel from "./UserLabel";
+import TagList from "./TagList";
 
 function ImageDetail({ image, isAuthenticated, isImageOwner, imageId }:
   { image: imageObj, isAuthenticated: boolean, isImageOwner: boolean, imageId: string }
@@ -97,14 +98,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId }:
               <span className="fs-5">{image.description}</span>
             </Card.Text>
 
-            <div>
-              <p className="">Tags:</p>
-              {image.tags.map((tag, index) => (
-                <Badge key={index} bg="dark m-1">
-                  {tag}
-                </Badge>
-              ))}
-            </div>
+            <TagList tags={image.tags} />
           </div>
           :
           <>

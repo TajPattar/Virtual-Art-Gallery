@@ -4,7 +4,6 @@ import { AllFavouriteGalleriesPage } from './features/userFavourites/AllFavourit
 import { AllImagesPage } from './features/userImages/AllImagesPage';
 import { AllGalleriesPage } from './features/userGalleries/AllGalleriesPage';
 import { NavBar } from './components/NavBar';
-import Home from './Home';
 import ImageDetailsPage from './features/userImages/ImageDetailsPage';
 import './App.css'
 import { UserProfile } from './features/users/UserProfile'
@@ -23,6 +22,7 @@ import GalleryDetailsPage from './features/userGalleries/GalleryDetailsPage';
 import { UserGalleryMapPage } from './features/mapInterface/UserGalleryMapPage';
 import { PlatformGalleryMapPage } from './features/mapInterface/PlatformGalleryMap';
 import { EditGalleryMapPage } from './features/mapInterface/EditGalleryMapPage';
+import SearchPage from './features/search/SearchPage';
 
 function App() {
   // const dispatch = useAppDispatch()
@@ -58,7 +58,6 @@ function App() {
         <Route path="/upload" element={<ImageUpload />} />
         <Route path="/images/:imageId" element={<ImageDetailsPage />} />
         <Route path="/galleries/:galleryId" element={<GalleryDetailsPage />} />
-        {/* TODO: Maybe embed the editing into gallery details page? */}
         <Route path="/galleries/:galleryId/edit" element={<EditGalleryDetailsPage />} />
         <Route path="*" element={<h3>Oops... Page not found.</h3>} />
 
@@ -71,6 +70,7 @@ function App() {
 
         {/* The below are not linked because I'm not sure how it works */}
         <Route path="/galleries/:galleryId/platform-wide-gallery" element={<PlatformWideGallery />} />
+        <Route path="/search" element={<SearchPage />} />
       </Routes>
     </Router >
   )
