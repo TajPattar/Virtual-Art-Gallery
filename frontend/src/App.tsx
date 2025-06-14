@@ -60,6 +60,7 @@ function App() {
         <Route path="/galleries/:galleryId/map" element={<UserGalleryMapPage />} />
         <Route path="/galleries/:galleryId/map/edit" element={<EditGalleryMapPage />} />
         <Route path="*" element={<h3>Oops... Page not found.</h3>} />
+                <Route path="/search" element={<SearchPage />} />
       </Routes>
     </Router>
   )
