@@ -262,3 +262,4 @@ export const GalleryImage = ({ position, size, image, handleClick, ref,
     </>
   );
 }
+

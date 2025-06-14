@@ -26,7 +26,7 @@ export const ImageSidePanel = ({ imageId, currentUser, isEditing, handleRemove }
 
     function handleGoToImage() {
         // pass current location path so button in image details go back to gallery map
-        navigate(`/images/${imageId}`, { state: { from: location.pathname } })
+        navigate(`/images/${imageId}`)
 
         // if editing, make sure to save changes before navigating
     }
