@@ -1,18 +1,14 @@
-import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom'
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom'
 import { AllFavouriteImagesPage } from './features/userFavourites/AllFavouriteImagesPage';
 import { AllFavouriteGalleriesPage } from './features/userFavourites/AllFavouriteGalleriesPage';
 import { AllImagesPage } from './features/userImages/AllImagesPage';
 import { AllGalleriesPage } from './features/userGalleries/AllGalleriesPage';
 import { NavBar } from './components/NavBar';
-import Home from './Home';
 import ImageDetailsPage from './features/userImages/ImageDetailsPage';
 import './App.css'
 import { UserProfile } from './features/users/UserProfile'
 import { ImageUpload } from './components/ImageUpload'
 import 'bootstrap/dist/css/bootstrap.min.css';
-import PersonalGallery from './PersonalGallery';
-import PlatformWideGallery from './PlatformWideGallery';
-import EditPersonalGallery from './EditPersonalGallery';
 import './tailwind.css'
 // import { useAppDispatch } from './app/hooks';
 // import { userLoggedIn } from './features/auth/authslice';
@@ -42,9 +38,7 @@ function App() {
         <button onClick={() => dispatch(userLoggedIn({ user: "2" }))} className='m-2'>Switch to user 2</button>
         <button onClick={() => dispatch(userLoggedIn({ user: null }))} className='m-2'>Switch to user null</button>
       </div> */}
-      <div className='sideNavBar'>
-        <NavBar />
-      </div>
+      <NavBar />
       <Routes>
         <Route path="/" element={<PlatformGalleryMapPage />} />
         <Route path="/login" element={<Login />} />
@@ -60,19 +54,12 @@ function App() {
         <Route path="/galleries/:galleryId" element={<GalleryDetailsPage />} />
         {/* TODO: Maybe embed the editing into gallery details page? */}
         <Route path="/galleries/:galleryId/edit" element={<EditGalleryDetailsPage />} />
-        <Route path="*" element={<h3>Oops... Page not found.</h3>} />
 
         <Route path="/galleries/:galleryId/map" element={<UserGalleryMapPage />} />
         <Route path="/galleries/:galleryId/map/edit" element={<EditGalleryMapPage />} />
-
-        {/* Can edit the following paths if desired */}
-        <Route path="/galleries/:galleryId/personal-gallery" element={<PersonalGallery />} />
-        <Route path="/galleries/:galleryId/edit-personal-gallery" element={<EditPersonalGallery />} />
-
-        {/* The below are not linked because I'm not sure how it works */}
-        <Route path="/galleries/:galleryId/platform-wide-gallery" element={<PlatformWideGallery />} />
+        <Route path="*" element={<h3>Oops... Page not found.</h3>} />
       </Routes>
-    </Router >
+    </Router>
   )
 };
 

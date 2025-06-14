@@ -126,7 +126,7 @@ export const GalleryMapInterface = ({currentUser, isEditing, gallery}) => {
         </div>
         <div className="col">
           {currentUser && currentUser.posterId === gallery.posterId && (
-            <button className="btn btn-primary">New image positions</button>
+            <button className="btn btn-primary me-2">New image positions</button>
           )}
           <Link to={`/users/${gallery.posterId}/galleries`} className="btn btn-secondary m-auto">
             Back to galleries
