@@ -1,4 +1,5 @@
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
+import BackButton from '@/components/BackButton';
 import CommentsList from '@/components/CommentsList';
 import LikeButton from '@/components/LikeButton';
 import UserLabel from '@/components/UserLabel';
@@ -6,23 +7,6 @@ import { selectCurrentUsername } from '@/features/auth/authslice';
 import { addCommentToGallery, selectGalleryById, toggleGalleryLike } from '@/features/userGalleries/galleriesSlice';
 import { Button } from 'react-bootstrap';
 import { useNavigate, useParams } from 'react-router-dom';
-
-//TODO for now all the buttons are the same colour.
-// Do we want to have different colours for Enter Gallery, Edit Gallery and Edit Gallery details??
-// Possibly Green fpr Enter Gallery and yellow for others?
-
-// interface GalleryData {
-//     title: string;
-//     description: string;
-//     likes: number;
-//     comments: Array<{
-//         user: string;
-//         text: string;
-//     }>;
-// }
-
-// This is pretty much same as IndivudalGalleryPageUserLoggedIn but only 1 button
-// Are we fine with the single button here being blue? Or should all enter gallery buttons be green?
 
 function GalleryDetailsPage() {
     const navigate = useNavigate();
@@ -35,16 +19,6 @@ function GalleryDetailsPage() {
 
     const isAuthenticated = currentUser !== null
     const isGalleryOwner = currentUser === gallery.posterId.toString() // posterId is number, currentUser is string? -> username?
-
-    // const [gallery, setGallery] = React.useState<GalleryData>({
-    //     title: "Gallery Title",
-    //     description: "Description will go here",
-    //     likes: 1000000000000000,
-    //     comments: [
-    //         { user: "Example user 1", text: "comment will go here" },
-    //         { user: "2nd Example user", text: "for now just did 2 users for example" }
-    //     ]
-    // });
 
     return (
         // Asked different AI's to show different proportions and adjusted accordingly, If thumbnail seems to big or dispraportionate can change
@@ -71,7 +45,7 @@ function GalleryDetailsPage() {
                 {/* Right - User Info */}
                 <div className='col-md-4 d-flex flex-column justify-content-start'>
                     <div>
-                        <Button variant="primary" className="my-2" onClick={() => navigate(`/users/${gallery.posterId}/galleries`)}>Back to All Galleries</Button>
+                        <BackButton />
                     </div>
                     <div className="d-flex flex-column justify-content-start pt-4">
                         <div className="d-flex align-items-center mb-3">

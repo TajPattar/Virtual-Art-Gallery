@@ -19,6 +19,8 @@ import GalleryDetailsPage from './features/userGalleries/GalleryDetailsPage';
 import { UserGalleryMapPage } from './features/mapInterface/UserGalleryMapPage';
 import { PlatformGalleryMapPage } from './features/mapInterface/PlatformGalleryMap';
 import { EditGalleryMapPage } from './features/mapInterface/EditGalleryMapPage';
+import { PlatformImagesPage } from './features/userImages/PlatformImagesPage'
+import SearchPage from './features/search/SearchPage';
 
 function App() {
   // const dispatch = useAppDispatch()
@@ -48,11 +50,11 @@ function App() {
         <Route path="/users/:userId/galleries" element={<AllGalleriesPage />} />
         <Route path="/users/:userId/favorite-images" element={<AllFavouriteImagesPage />} />
         <Route path="/users/:userId/favorite-galleries" element={<AllFavouriteGalleriesPage />} />
+        <Route path="/users/:userId/platform-images" element={<PlatformImagesPage />} />
         <Route path="/users/:userId/profile" element={<UserProfile />} />
         <Route path="/upload" element={<ImageUpload />} />
         <Route path="/images/:imageId" element={<ImageDetailsPage />} />
         <Route path="/galleries/:galleryId" element={<GalleryDetailsPage />} />
-        {/* TODO: Maybe embed the editing into gallery details page? */}
         <Route path="/galleries/:galleryId/edit" element={<EditGalleryDetailsPage />} />
 
         <Route path="/galleries/:galleryId/map" element={<UserGalleryMapPage />} />

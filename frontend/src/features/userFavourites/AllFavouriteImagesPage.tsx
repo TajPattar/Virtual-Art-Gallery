@@ -1,6 +1,6 @@
 import { type Thumbnail } from "../../components/ImageThumbnail"
 import { useAppSelector } from '@/app/hooks'
-import { selectAllImages } from "../userImages/imagesslice"
+import { selectAllImages, selectUserImagesLiked } from "../userImages/imagesslice"
 import { ProfileTabs } from "@/components/ProfileTabs"
 import { useParams } from 'react-router-dom'
 import { ThumbnailList } from "../../components/ThumbnailList"
@@ -17,8 +17,7 @@ export const AllFavouriteImagesPage = () => {
         )
     }
 
-    // replace with select favourites of currently viewing user
-    const images = useAppSelector(selectAllImages)
+    const images = useAppSelector(state => selectUserImagesLiked(state, Number(userId)))
     const thumbnails:Thumbnail[] = images.map(image => {
         const thumbnail:Thumbnail = {id: image.id, title: image.title, imageUrl: image.imageUrl}
         return thumbnail

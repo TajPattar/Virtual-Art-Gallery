@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 import { useAppDispatch, useAppSelector } from '@/app/hooks'
 import { toggleImageLike } from '@/features/userImages/imagesslice'
@@ -16,6 +16,7 @@ export const ImageSidePanel = ({ imageId, currentUser, isEditing, handleRemove }
     const [visible, setVisible] = useState(true);
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
+    const location = useLocation()
     const image = useAppSelector((state) => selectImageById(state, imageId));
     const isAuthenticated = currentUser !== null;
 
@@ -32,6 +33,7 @@ export const ImageSidePanel = ({ imageId, currentUser, isEditing, handleRemove }
     const isOwner = (image && parseInt(currentUser) === image.posterId)
 
     function handleGoToImage() {
+        // pass current location path so button in image details go back to gallery map
         navigate(`/images/${imageId}`)
 
         // if editing, make sure to save changes before navigating

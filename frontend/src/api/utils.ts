@@ -7,6 +7,9 @@ export interface Image {
   tags: string[];
   comments: Comment[];
   userLikes: number[];
+  width: number;
+  height: number;
+  inPlatformGallery: boolean;
 };
 
 export interface Images {

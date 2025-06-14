@@ -21,6 +21,8 @@ export const ImageUpload = () => {
         title: string;
         description: string;
         tags: string[];
+        width: number;
+        height: number;
     };
 
     const [editing, setEditing] = useState(false);
@@ -39,18 +41,32 @@ export const ImageUpload = () => {
         if (files) {
             const fileArray = Array.from(files);
 
-            const newImageInfos = fileArray.map((file) => {
-                const imagePreview = URL.createObjectURL(file);
-                return {
-                    imagePreview,
-                    title: `Untitled`,
-                    description: '',
-                    tags: []
-                };
+            // Read each image and create a promise
+            const newImageInfosPromises = fileArray.map((file) => {
+                return new Promise<ImageInfo>((resolve) => {
+                    const imagePreview = URL.createObjectURL(file);
+                    const image = new Image();
+                    image.onload = () => {
+                        resolve({
+                            imagePreview,
+                            title: `Untitled`,
+                            description: '',
+                            tags: [],
+                            width: image.width,
+                            height: image.height
+                        });
+                    };
+                    image.src = imagePreview;
+                });
             });
-            setImageInfos((prevImageInfos) => [...prevImageInfos, ...newImageInfos]);
+
+            // Update Image Data after loading all images
+            Promise.all(newImageInfosPromises).then((newImageInfos) => {
+                setImageInfos((prevImageInfos) => [...prevImageInfos, ...(newImageInfos as ImageInfo[])]);
+            });
         }
-    };
+    }
+
 
     const handleAddTag = (additionalTags: string) => {
         const newTag = additionalTags.trim()
@@ -72,13 +88,13 @@ export const ImageUpload = () => {
         imageInfos.forEach((info, index) => {
             if (currentUser) {
                 const newImage = {
-                    // TODO: assign new id to new image
-                    // id: Date.now(),
                     posterId: parseInt(currentUser),
                     imageUrl: info.imagePreview,
                     description: info.description,
                     title: info.title,
-                    tags: info.tags
+                    tags: info.tags,
+                    width: info.width,
+                    height: info.height
                 }
                 // TODO: add function to save new images
                 dispatch(saveImage(newImage))
@@ -124,12 +140,15 @@ export const ImageUpload = () => {
 
     return (
         <div className="container flex-column min-vh-100">
+            {/* Image Uploading Container */}
             <h2>Upload Images</h2>
+            {/* Button to Upload Images */}
             <div className="row">
                 <div className="form-group mb-3">
                     <input type="file" accept="image/*" className="form-control" multiple onChange={handleImageUpload} />
                 </div>
 
+                {/* Display for Currently Uploaded Images */}
                 {imageInfos.length > 0 && (
                     <div className="">
                         <div className="row">
@@ -160,16 +179,15 @@ export const ImageUpload = () => {
                 </div>
             </div>
 
-            {/* Modal for image info editing */}
+            {/* Modal for Image Info Editing */}
             {editing && selectedImageIndex !== null && (
-
                 <>
                     <div className="modal-backdrop fade show"></div>
                     <div className="modal" style={{ display: 'block' }} onClick={() => setEditing(false)}>
-                        <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
+                        <div className="modal-dialog" style={{ maxWidth: `${imageInfos[selectedImageIndex].width}px` }} onClick={(e) => e.stopPropagation()}>
                             <div className="modal-content">
                                 <div className="modal-header">
-                                    <h5 className="modal-title">Edit Image Info </h5>
+                                    <h5 className="modal-title">Edit Image Info</h5>
                                 </div>
                                 <div className="modal-body">
                                     <div className="mb-1">
@@ -190,12 +208,12 @@ export const ImageUpload = () => {
                                                 <textarea id="description" className="form-control" placeholder="Description"
                                                     value={description} onChange={e => setDescription(e.target.value)} />
                                             </div>
-                                                <label htmlFor="tags" className="col-sm-2 col-form-label">Tags:</label>
-                                                <div className="col-sm-8 d-flex">
-                                                    <input id="tags" type="text" className="form-control" placeholder="Enter tag"
-                                                        value={additionalTags} onChange={e => setAdditionalTags(e.target.value)} />
-                                                    <button type="button" className="btn btn-sm btn-danger" onClick={() => handleAddTag(additionalTags)} > Add </button>
-                                                </div>
+                                            <label htmlFor="tags" className="col-sm-2 col-form-label">Tags:</label>
+                                            <div className="col-sm-8 d-flex">
+                                                <input id="tags" type="text" className="form-control" placeholder="Enter tag"
+                                                    value={additionalTags} onChange={e => setAdditionalTags(e.target.value)} />
+                                                <button type="button" className="btn btn-sm btn-danger" onClick={() => handleAddTag(additionalTags)} > Add </button>
+                                            </div>
 
                                             {tags.length > 0 && (
                                                 <ul className="column">

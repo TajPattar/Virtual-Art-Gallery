@@ -10,6 +10,7 @@ import { GalleryImage } from "./GalleryImage";
 import { updateGalleryImages } from "@/features/userGalleries/galleriesSlice";
 import { BasicConfirm } from "./BasicConfirm";
 import UserLabel from "./UserLabel";
+import BackButton from "./BackButton";
 
 const { ACTION } = CameraControlsImpl;
 
@@ -117,23 +118,26 @@ export const GalleryMapInterface = ({currentUser, isEditing, gallery}) => {
   // - but there's a much more direct way of controlling zoom than orbitcontrols, which is nice
   return (
     <>
-      <div className="row">
-        <div className="col">
-          <h1>{gallery.name}</h1>
+      <div className="">
+        <div className="" style={{position:'absolute', zIndex:1}}>
+          <h1 className="text-light">{gallery.name}</h1>
           <h4>
-            <UserLabel userId={gallery.posterId} />
+            {/* fix later */}
+            {gallery.id !== 0 && <UserLabel userId={gallery.posterId} />}
           </h4>
+          {gallery.id !== 0 &&<BackButton />}
         </div>
-        <div className="col">
+        <div className="">
           {currentUser && currentUser.posterId === gallery.posterId && (
             <button className="btn btn-primary me-2">New image positions</button>
           )}
-          <Link to={`/users/${gallery.posterId}/galleries`} className="btn btn-secondary m-auto">
+          {/* {gallery.id !== 0 && <Link to={`/users/${gallery.posterId}/galleries`} className="btn btn-secondary m-auto">
             Back to galleries
-          </Link>
+          </Link>} */}
+          
         </div>
       </div>
-      <div className="" style={{ height: '100vh' }}>
+      <div className="box" style={{ height: '100vh' }}>
         <Canvas orthographic camera={{ zoom: 10, position: [0, 0, 100] }}
           style={{ background: '#272730' }}
           onPointerMissed={() => { setCurrImgId(null) }}
@@ -181,4 +185,4 @@ export const GalleryMapInterface = ({currentUser, isEditing, gallery}) => {
       </div>
     </>
   );
-};
+}

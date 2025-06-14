@@ -39,3 +39,5 @@ export const selectCurrentUsername = (state: RootState) => state.auth.user
 
 export const selectUserById = (state: RootState, userId: number) =>
     state.users.find(user => user.id === userId)
+
+export const selectAllUsers = (state: RootState) => state.users

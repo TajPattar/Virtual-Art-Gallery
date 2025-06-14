@@ -1,13 +1,15 @@
-import { Link, useNavigate, useParams } from "react-router-dom"
+import { useLocation, useNavigate, useParams } from "react-router-dom"
 import { selectCurrentUsername } from "../auth/authslice";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
-import { addCommentToImage, deleteImage, selectImageById, toggleImageLike } from "./imagesslice";
-import { Container, Row, Button, Stack } from "react-bootstrap";
+import { addCommentToImage, deleteImage, selectImageById, toggleImageLike, toggleInPlatformGallery } from "./imagesslice";
+import { Container, Row } from "react-bootstrap";
 import CommentsList from "../../components/CommentsList";
 import { RootState } from "../../app/store";
 import ImageDetail from "../../components/ImageDetail";
 import { ConfirmDelete } from "../../components/ConfirmDelete";
 import LikeButton from "@/components/LikeButton";
+import { StarButton } from "@/components/StarButton";
+import BackButton from "@/components/BackButton";
 
 /*
 Individual image page
@@ -41,9 +43,7 @@ function ImageDetailsPage() {
 
   return (
     <Container>
-      <Link to={`/users/${image.posterId}/images`}>
-        <Button variant="primary" className="my-2">Back to All Images</Button>
-      </Link>
+      <BackButton />
       <Row>
         <div className="d-flex justify-content-center">
           <img src={image.imageUrl} className="tw:w-full tw:md:w-90" />
@@ -59,6 +59,13 @@ function ImageDetailsPage() {
               onLike={(id, userId) => dispatch(toggleImageLike({ imageId: id, userId: userId }))}
               hasLiked={() => currentUser ? image.userLikes.includes(parseInt(currentUser)) : false}
             />
+            &nbsp;
+            {isImageOwner &&
+              <StarButton
+                isStarred = {image.inPlatformGallery}
+                onStar = {() => dispatch(toggleInPlatformGallery(image.id))}
+              />
+            }
           </div>
           {isAuthenticated && isImageOwner &&
             <>

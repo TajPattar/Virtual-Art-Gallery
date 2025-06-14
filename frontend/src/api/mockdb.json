@@ -1,7 +1,7 @@
 {
   "images": [
     {
-      "id": 1,
+      "id": 8,
       "posterId": 1,
       "imageUrl": "/mockImage.jpg",
       "title": "title",
@@ -20,11 +20,14 @@
           "comment": "comment2"
         }
       ],
-      "userLikes": []
+      "userLikes": [2],
+      "width": 184,
+      "height": 184,
+      "inPlatformGallery": false
     },
     {
-      "id": 2,
-      "posterId": 2,
+      "id": 7,
+      "posterId": 1,
       "imageUrl": "/mockImage.jpg",
       "title": "title2",
       "description": "description2",
@@ -37,67 +40,79 @@
           "comment": "comment1"
         }
       ],
-      "userLikes": []
-    },
-    {
-      "id": 3,
-      "posterId": 2,
-      "imageUrl": "/mockImage2.png",
-      "title": "title3",
-      "description": "description2",
-      "tags": [
-        "tag1"
-      ],
-      "comments": [
-        {
-          "userId": 1,
-          "comment": "comment1"
-        }
-      ],
-      "userLikes": []
-    },
-    {
-      "id": 4,
-      "posterId": 2,
-      "imageUrl": "/mockImage2.png",
-      "title": "title4",
-      "description": "description2",
-      "tags": [
-        "tag1"
-      ],
-      "comments": [
-        {
-          "userId": 1,
-          "comment": "comment1"
-        }
-      ],
-      "userLikes": []
-    },
-    {
-      "id": 5,
-      "posterId": 1,
-      "imageUrl": "/mockImage.png",
-      "title": "title",
-      "description": "description",
-      "tags": [
-        "tag1",
-        "tag2"
-      ],
-      "comments": [
-        {
-          "userId": 1,
-          "comment": "comment1"
-        },
-        {
-          "userId": 2,
-          "comment": "comment2"
-        }
-      ],
-      "userLikes": []
+      "userLikes": [2],
+      "width": 184,
+      "height": 184,
+      "inPlatformGallery": false
     },
     {
       "id": 6,
       "posterId": 2,
+      "imageUrl": "/mockImage2.png",
+      "title": "title3",
+      "description": "description2",
+      "tags": [
+        "tag1"
+      ],
+      "comments": [
+        {
+          "userId": 1,
+          "comment": "comment1"
+        }
+      ],
+      "userLikes": [],
+      "width": 249,
+      "height": 210,
+      "inPlatformGallery": true
+    },
+    {
+      "id": 5,
+      "posterId": 1,
+      "imageUrl": "/mockImage2.png",
+      "title": "title4",
+      "description": "description2",
+      "tags": [
+        "tag1"
+      ],
+      "comments": [
+        {
+          "userId": 1,
+          "comment": "comment1"
+        }
+      ],
+      "userLikes": [2],
+      "width": 249,
+      "height": 210,
+      "inPlatformGallery": false
+    },
+    {
+      "id": 4,
+      "posterId": 2,
+      "imageUrl": "/mockImage.png",
+      "title": "title",
+      "description": "description",
+      "tags": [
+        "tag1",
+        "tag2"
+      ],
+      "comments": [
+        {
+          "userId": 1,
+          "comment": "comment1"
+        },
+        {
+          "userId": 2,
+          "comment": "comment2"
+        }
+      ],
+      "userLikes": [],
+      "width": 309,
+      "height": 354,
+      "inPlatformGallery": true
+    },
+    {
+      "id": 3,
+      "posterId": 2,
       "imageUrl": "/mockImage.png",
       "title": "title2",
       "description": "description2",
@@ -110,11 +125,14 @@
           "comment": "comment1"
         }
       ],
-      "userLikes": []
+      "userLikes": [1],
+      "width": 309,
+      "height": 354,
+      "inPlatformGallery": true
     },
     {
-      "id": 7,
-      "posterId": 2,
+      "id": 2,
+      "posterId": 1,
       "imageUrl": "/mockImage.png",
       "title": "title3",
       "description": "description2",
@@ -127,11 +145,14 @@
           "comment": "comment1"
         }
       ],
-      "userLikes": []
+      "userLikes": [2],
+      "width": 309,
+      "height": 354,
+      "inPlatformGallery": true
     },
     {
-      "id": 8,
-      "posterId": 2,
+      "id": 1,
+      "posterId": 1,
       "imageUrl": "/mockImage.png",
       "title": "title4",
       "description": "description2",
@@ -144,7 +165,30 @@
           "comment": "comment1"
         }
       ],
-      "userLikes": []
+      "userLikes": [2],
+      "width": 309,
+      "height": 354,
+      "inPlatformGallery": true
+    },
+    {
+      "id": 9,
+      "posterId": 3,
+      "imageUrl": "/mockImage4.png",
+      "title": "So many likes!",
+      "description": "wooooooooooooooooooooooooooooooooooooooooooow",
+      "tags": [
+        "wow"
+      ],
+      "comments": [
+        {
+          "userId": 1,
+          "comment": "comment1"
+        }
+      ],
+      "userLikes": [1,2,3,4,5,6],
+      "width": 1196,
+      "height": 303,
+      "inPlatformGallery": true
     }
   ],
   "users": [
@@ -161,13 +205,41 @@
       "email": "username2@example.com",
       "image": "/mockImage2.png",
       "bio": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec neque lobortis egestas vitae at tortor. Ut a libero ut magna placerat facilisis sit amet eget lorem. Aenean massa lectus, dictum quis commodo sed, faucibus ac est. Phasellus at ante vitae turpis molestie rhoncus. Fusce sed odio volutpat, blandit lectus fringilla, sagittis ex. Curabitur tempor nisl condimentum mauris vehicula, ut tristique sapien luctus. Nulla eget tincidunt orci. Sed id purus arcu. Pellentesque ac lorem porttitor, mollis nisi id, venenatis leo. Pellentesque ac risus dapibus sem interdum ullamcorper. Morbi quis ante odio. Nulla consequat varius justo vehicula imperdiet. Sed consequat ornare purus, non pellentesque eros rutrum non."
+    },
+    {
+      "id": 3,
+      "username": "very longgggggggggg usernameeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "email": "heloooooooooooooooooooooooooooooooooooooooo@example.com",
+      "image": "/mockImage2.png",
+      "bio": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec neque lobortis egestas vitae at tortor. Ut a libero ut magna placerat facilisis sit amet eget lorem. Aenean massa lectus, dictum quis commodo sed, faucibus ac est. Phasellus at ante vitae turpis molestie rhoncus. Fusce sed odio volutpat, blandit lectus fringilla, sagittis ex. Curabitur tempor nisl condimentum mauris vehicula, ut tristique sapien luctus. Nulla eget tincidunt orci. Sed id purus arcu. Pellentesque ac lorem porttitor, mollis nisi id, venenatis leo. Pellentesque ac risus dapibus sem interdum ullamcorper. Morbi quis ante odio. Nulla consequat varius justo vehicula imperdiet. Sed consequat ornare purus, non pellentesque eros rutrum non."
+    },
+    {
+      "id": 4,
+      "username": "username4",
+      "email": "username4@example.com",
+      "image": "/mockImage2.png",
+      "bio": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec neque lobortis egestas vitae at tortor. Ut a libero ut magna placerat facilisis sit amet eget lorem. Aenean massa lectus, dictum quis commodo sed, faucibus ac est. Phasellus at ante vitae turpis molestie rhoncus. Fusce sed odio volutpat, blandit lectus fringilla, sagittis ex. Curabitur tempor nisl condimentum mauris vehicula, ut tristique sapien luctus. Nulla eget tincidunt orci. Sed id purus arcu. Pellentesque ac lorem porttitor, mollis nisi id, venenatis leo. Pellentesque ac risus dapibus sem interdum ullamcorper. Morbi quis ante odio. Nulla consequat varius justo vehicula imperdiet. Sed consequat ornare purus, non pellentesque eros rutrum non."
+    },
+    {
+      "id": 5,
+      "username": "username5",
+      "email": "username5@example.com",
+      "image": "/mockImage2.png",
+      "bio": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec neque lobortis egestas vitae at tortor. Ut a libero ut magna placerat facilisis sit amet eget lorem. Aenean massa lectus, dictum quis commodo sed, faucibus ac est. Phasellus at ante vitae turpis molestie rhoncus. Fusce sed odio volutpat, blandit lectus fringilla, sagittis ex. Curabitur tempor nisl condimentum mauris vehicula, ut tristique sapien luctus. Nulla eget tincidunt orci. Sed id purus arcu. Pellentesque ac lorem porttitor, mollis nisi id, venenatis leo. Pellentesque ac risus dapibus sem interdum ullamcorper. Morbi quis ante odio. Nulla consequat varius justo vehicula imperdiet. Sed consequat ornare purus, non pellentesque eros rutrum non."
+    },
+    {
+      "id": 6,
+      "username": "username6",
+      "email": "username6@example.com",
+      "image": "/mockImage4.png",
+      "bio": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec neque lobortis egestas vitae at tortor. Ut a libero ut magna placerat facilisis sit amet eget lorem. Aenean massa lectus, dictum quis commodo sed, faucibus ac est. Phasellus at ante vitae turpis molestie rhoncus. Fusce sed odio volutpat, blandit lectus fringilla, sagittis ex. Curabitur tempor nisl condimentum mauris vehicula, ut tristique sapien luctus. Nulla eget tincidunt orci. Sed id purus arcu. Pellentesque ac lorem porttitor, mollis nisi id, venenatis leo. Pellentesque ac risus dapibus sem interdum ullamcorper. Morbi quis ante odio. Nulla consequat varius justo vehicula imperdiet. Sed consequat ornare purus, non pellentesque eros rutrum non."
     }
   ],
   "galleries": [
     {
       "image": "/UBCLOGO.jpg",
       "name": "name",
-      "id": 1,
+      "id": 2,
       "posterId": 1,
       "description": "111 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec n",
       "comments": [
@@ -207,13 +279,13 @@
     {
       "image": "/UBCLOGO.jpg",
       "name": "name2",
-      "id": 2,
+      "id": 1,
       "description": "222 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec n",
       "posterId": 2,
       "comments": [],
-      "userLikes": [],
+      "userLikes": [1],
       "images": [
-                {
+        {
           "id": 1,
           "rotation": 0,
           "positionX": 10,
