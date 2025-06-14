@@ -26,17 +26,13 @@ export const ProfileTabs = ({user}:{user:User}) => {
       </div>
       <Navbar className="bg-body-tertiary">
       <Container>
-        {/* <Navbar.Brand href={userPage + "/images"}>Images</Navbar.Brand> */}
           <Nav>
             <Link to={userPage + "/images"} className={isActive(userPage + "/images")}>Images</Link>
             <Link to={userPage + "/galleries"} className={isActive(userPage + "/galleries")}>Galleries</Link>
             <Link to={userPage + "/favorite-images"} className={isActive(userPage + "/favorite-images")}>Liked Images</Link>
             <Link to={userPage + "/favorite-galleries"} className={isActive(userPage + "/favorite-galleries")}>Liked Galleries</Link>
+            <Link to={userPage + "/platform-images"} className={isActive(userPage + "/platform-images")}>Images in Platform Gallery</Link>
             <Link to={userPage + "/profile"} className={isActive(userPage + "/profile")}>Profile</Link>
-            {/* <Nav.Link href={userPage + "/images"} className={isActive(userPage + "/images")}>Images</Nav.Link> */}
-            {/* <Nav.Link href={userPage + "/galleries"} className={isActive(userPage + "/galleries")}>Galleries</Nav.Link>
-            <Nav.Link href={userPage + "/favorites"} className={isActive(userPage + "/favorites")}>Favourites</Nav.Link>
-            <Nav.Link href={userPage + "/profile"} className={isActive(userPage + "/profile")}>Profile</Nav.Link> */}
           </Nav>
       </Container>
     </Navbar>

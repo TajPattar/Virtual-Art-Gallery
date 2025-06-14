@@ -22,7 +22,7 @@ export const NavBar = () => {
         <Navbar.Toggle aria-controls="basic-navbar-nav"/>
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="me-auto d-flex align-items-center">
-            <Link to={`/`}>Home</Link>
+            <Link to={`/`}>Platform Gallery</Link>
             {user &&
             <>
             <Link to={`/users/${currentUser}/images`}>Profile</Link>

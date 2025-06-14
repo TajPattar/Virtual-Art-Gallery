@@ -23,6 +23,7 @@ import GalleryDetailsPage from './features/userGalleries/GalleryDetailsPage';
 import { UserGalleryMapPage } from './features/mapInterface/UserGalleryMapPage';
 import { PlatformGalleryMapPage } from './features/mapInterface/PlatformGalleryMap';
 import { EditGalleryMapPage } from './features/mapInterface/EditGalleryMapPage';
+import { PlatformImagesPage } from './features/userImages/PlatformImagesPage'
 
 function App() {
   // const dispatch = useAppDispatch()
@@ -54,6 +55,7 @@ function App() {
         <Route path="/users/:userId/galleries" element={<AllGalleriesPage />} />
         <Route path="/users/:userId/favorite-images" element={<AllFavouriteImagesPage />} />
         <Route path="/users/:userId/favorite-galleries" element={<AllFavouriteGalleriesPage />} />
+        <Route path="/users/:userId/platform-images" element={<PlatformImagesPage />} />
         <Route path="/users/:userId/profile" element={<UserProfile />} />
         <Route path="/upload" element={<ImageUpload />} />
         <Route path="/images/:imageId" element={<ImageDetailsPage />} />

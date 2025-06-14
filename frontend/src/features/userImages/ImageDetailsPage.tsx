@@ -1,13 +1,14 @@
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom"
 import { selectCurrentUsername } from "../auth/authslice";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
-import { addCommentToImage, deleteImage, selectImageById, toggleImageLike } from "./imagesslice";
+import { addCommentToImage, deleteImage, selectImageById, toggleImageLike, toggleInPlatformGallery } from "./imagesslice";
 import { Container, Row, Button, Stack } from "react-bootstrap";
 import CommentsList from "../../components/CommentsList";
 import { RootState } from "../../app/store";
 import ImageDetail from "../../components/ImageDetail";
 import { ConfirmDelete } from "../../components/ConfirmDelete";
 import LikeButton from "@/components/LikeButton";
+import { StarButton } from "@/components/StarButton";
 
 /*
 Individual image page
@@ -73,6 +74,13 @@ function ImageDetailsPage() {
               onLike={(id, userId) => dispatch(toggleImageLike({ imageId: id, userId: userId }))}
               hasLiked={() => currentUser ? image.userLikes.includes(parseInt(currentUser)) : false}
             />
+            &nbsp;
+            {isImageOwner &&
+              <StarButton
+                isStarred = {image.inPlatformGallery}
+                onStar = {() => dispatch(toggleInPlatformGallery(image.id))}
+              />
+            }
           </div>
           {isAuthenticated && isImageOwner &&
             <>
