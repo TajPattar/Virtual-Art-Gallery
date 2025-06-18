@@ -6,7 +6,7 @@ import UserLabel from '@/components/UserLabel';
 import { selectCurrentUsername } from '@/features/auth/authslice';
 import { addCommentToGallery, selectGalleryById, toggleGalleryLike } from '@/features/userGalleries/galleriesSlice';
 import { Button } from 'react-bootstrap';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 function GalleryDetailsPage() {
     const navigate = useNavigate();
@@ -14,6 +14,7 @@ function GalleryDetailsPage() {
     const currentUser = useAppSelector(selectCurrentUsername)
     const gallery = useAppSelector(state => selectGalleryById(state, Number(galleryId)))
     const dispatch = useAppDispatch()
+    const from = useLocation().state?.from
 
     if (!gallery || !galleryId) return <h3>Gallery does not exist.</h3>
 
@@ -22,11 +23,12 @@ function GalleryDetailsPage() {
 
     return (
         // Asked different AI's to show different proportions and adjusted accordingly, If thumbnail seems to big or dispraportionate can change
-        <div className="d-flex flex-column p-4" style={{ boxSizing: 'border-box' }}>
-            <div className="row" style={{ flex: '1 1 auto', marginBottom: '1rem' }}>
+        <div className="d-flex flex-column p-4" style={{boxSizing: 'border-box'}}>
+            <div className="row" style={{flex: '1 1 auto', marginBottom: '1rem'}}>
                 {/* Upper Left - Thumbnail */}
                 <div className="col-md-8 d-flex justify-content-center align-items-start">
-                    <div className="border border-dark p-5 w-100 h-100 text-center" style={{ display: 'flex', flexDirection: 'column' }}>
+                    <div className="border border-dark p-5 w-100 h-100 text-center"
+                         style={{display: 'flex', flexDirection: 'column'}}>
                         <img
                             src={gallery.image}
                             alt="Gallery Thumbnail"
@@ -45,56 +47,63 @@ function GalleryDetailsPage() {
                 {/* Right - User Info */}
                 <div className='col-md-4 d-flex flex-column justify-content-start'>
                     <div>
-                        <BackButton />
+                        <BackButton/>
                     </div>
                     <div className="d-flex flex-column justify-content-start pt-4">
                         <div className="d-flex align-items-center mb-3">
-                            <UserLabel userId={gallery.posterId} />
+                            <UserLabel userId={gallery.posterId}/>
                         </div>
                         <h2 className="mb-3">{gallery.name}</h2>
                         <p className="text-secondary mb-4 tw:whitespace-pre-wrap">
                             {gallery.description}
                         </p>
 
-                        {/* Likes and Comments Section */}
-                        <div className="border-top pt-3 mb-4">
-                            <div className='mb-3'>
-                                <LikeButton
-                                    isAuthenticated={isAuthenticated}
-                                    currentUser={currentUser}
-                                    isOwner={isGalleryOwner}
-                                    entityId={gallery.id}
-                                    numberLikes={gallery.userLikes.length}
-                                    onLike={(id, userId) => dispatch(toggleGalleryLike({ galleryId: id, userId: userId }))}
-                                    hasLiked={() => currentUser ? gallery.userLikes.includes(parseInt(currentUser)) : false}
-                                />
-                            </div>
-                            <CommentsList
-                                isAuthenticated={isAuthenticated}
-                                currentUser={currentUser}
-                                comments={gallery.comments}
-                                entityId={gallery.id}
-                                onAddComment={(id, comment) => dispatch(addCommentToGallery({ galleryId: id, comment: comment }))}
-                            />
-                        </div>
+                        {/* likes */}
+                        <LikeButton
+                            isAuthenticated={isAuthenticated}
+                            currentUser={currentUser}
+                            isOwner={isGalleryOwner}
+                            entityId={gallery.id}
+                            numberLikes={gallery.userLikes.length}
+                            onLike={(id, userId) => dispatch(toggleGalleryLike({galleryId: id, userId: userId}))}
+                            hasLiked={() => currentUser ? gallery.userLikes.includes(parseInt(currentUser)) : false}
+                        />
                     </div>
                 </div>
             </div>
 
+            {/* Comments*/}
+            <div className="row">
+                <div className="col">
+                    <CommentsList
+                        isAuthenticated={isAuthenticated}
+                        currentUser={currentUser}
+                        comments={gallery.comments}
+                        entityId={gallery.id}
+                        onAddComment={(id, comment) => dispatch(addCommentToGallery({galleryId: id, comment: comment}))}
+                    />
+                </div>
+            </div>
+
+            {/* Buttons */}
+
+
             <div className="row mt-4 sticky-bottom bg-body-tertiary">
 
                 <div className="col d-flex justify-content-between">
-                    <button className="btn btn-primary w-25" onClick={() => navigate(`/galleries/${galleryId}/map`)}>Enter Gallery</button>
+                    <button className="btn btn-primary w-25"
+                            onClick={() => navigate(`/galleries/${galleryId}/map`, {state: {from}})}>Enter Gallery
+                    </button>
                     {isAuthenticated && isGalleryOwner &&
                         <>
                             <button
                                 className="btn btn-primary w-25"
-                                onClick={() => navigate(`/galleries/${galleryId}/map/edit`)}>
+                                onClick={() => navigate(`/galleries/${galleryId}/map/edit`, {state: {from}})}>
                                 Edit Gallery Map
                             </button>
                             <button
                                 className="btn btn-primary w-25"
-                                onClick={() => navigate(`/galleries/${galleryId}/edit`)}>
+                                onClick={() => navigate(`/galleries/${galleryId}/edit`, {state: {from}})}>
                                 Edit Gallery Details
                             </button>
                         </>

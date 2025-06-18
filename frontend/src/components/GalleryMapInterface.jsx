@@ -1,7 +1,7 @@
 import { Canvas } from "@react-three/fiber";
 import { CameraControls, Center, CameraControlsImpl } from "@react-three/drei";
 import { useState, useRef, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, replace, useLocation, useNavigate } from "react-router-dom";
 import * as THREE from "three";
 
 import { useAppDispatch } from "../app/hooks";
@@ -14,12 +14,13 @@ import BackButton from "./BackButton";
 
 const { ACTION } = CameraControlsImpl;
 
-export const GalleryMapInterface = ({currentUser, isEditing, gallery}) => {
+export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [images, setImages] = useState(gallery.images)
   const [currImgId, setCurrImgId] = useState(null)
   const [dragging, setDragging] = useState(0)
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
+  const from = useLocation().state?.from
 
   useEffect(() => {
     console.log(images);
@@ -83,8 +84,8 @@ export const GalleryMapInterface = ({currentUser, isEditing, gallery}) => {
       newImages.push(imageRefs.current[i].getImageDetails())
       newImages[i].id = images[i].id
     }
-    dispatch(updateGalleryImages({galleryId: gallery.id, images: newImages}))
-    navigate(`/galleries/${gallery.id}`)
+    dispatch(updateGalleryImages({ galleryId: gallery.id, images: newImages }))
+    navigate(`/galleries/${gallery.id}`, { replace: true, state: { from } })
   }
 
   // ref for refs: https://mattclaffey.medium.com/adding-react-refs-to-an-array-of-items-96e9a12ab40c
