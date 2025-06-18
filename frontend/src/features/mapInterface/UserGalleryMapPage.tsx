@@ -1,23 +1,23 @@
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks.js';
 import { selectCurrentUsername } from '../auth/authslice';
 import { selectGalleryById } from '../userGalleries/galleriesSlice';
-import { GalleryMapInterface } from "../../components/GalleryMapInterface"
+import { GalleryMapInterface } from "../../components/GalleryMapInterface";
 
 export const UserGalleryMapPage = () => {
-    const currUser = useAppSelector(selectCurrentUsername)
-    const { galleryId } = useParams()
-    const gallery = useAppSelector(state => selectGalleryById(state, Number(galleryId)))
+  const currUser = useAppSelector(selectCurrentUsername);
+  const { galleryId } = useParams();
+  const gallery = useAppSelector(state => selectGalleryById(state, Number(galleryId)));
 
-    if (!gallery) {
-        return(<p>Gallery does not exist</p>)
-    }
+  if (!gallery) {
+    return <p>Gallery does not exist</p>;
+  }
 
-    const images = gallery.images
+  const images = gallery.images;
 
-    return (
-        <>
-            <GalleryMapInterface currentUser={currUser} isEditing={false} gallery={gallery}/>
-        </>
-    )
-}
+  return (
+    <>
+      <GalleryMapInterface currentUser={currUser} isEditing={false} gallery={gallery} />
+    </>
+  );
+};

@@ -253,7 +253,7 @@ export const GalleryImage = ({ position, size, image, handleClick, ref,
           <BoxPoint ref={topRightRef} pos={topRight} visible={clicked && !mode} 
           style="nesw-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.TOP_RIGHT)}/>
           <BoxPoint ref={bottomLeftRef} pos={bottomLeft} visible={clicked && !mode} 
-          style="nesw-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.bottomLeftE)}/>
+          style="nesw-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.BOTTOM_LEFT)}/>
           <BoxPoint ref={rotateRef} pos={[0, size[0] / 2 + 5, 10]} visible={clicked && !mode} 
           style="crosshair" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.ROTATE)}/>
         </>}

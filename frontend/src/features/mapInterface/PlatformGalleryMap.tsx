@@ -27,7 +27,7 @@ export const PlatformGalleryMapPage = () => {
           id: 0,
           name: "Platform-Wide Gallery",
           image: "",
-          posterId: 0,
+          posterId: -1,
           description: "",
           comments: [],
           userLikes: [],

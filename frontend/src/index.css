@@ -70,7 +70,7 @@ button:focus-visible {
 /* Navbar */
 
 nav {
-  display: flex;
+  width: 100px;
   padding: 0;
   background: var(--redux-color);
 }
@@ -92,7 +92,7 @@ nav section {
   color: white;
 }
 
-nav a{
+nav a {
   font-weight: 700;
   padding: 0.1rem 1rem;
   border-radius: 4px;
@@ -193,18 +193,18 @@ html {
   padding: 0.5rem;
 }
 
-.sideNavBar{
-  position: sticky;
+.sideNavBar {
+  /* position: sticky; */
   top: 0;
-  /* left: 0; */
+  left: -100%;
   z-index: 3;
 }
 
 /* So that opening a modal won't change page size */
 /* https://stackoverflow.com/questions/18549790/bootstrap-modal-has-a-flaw  */
-body.modal-open, 
-.modal-open .navbar-fixed-top, 
-.modal-open .fixed-bottom 
+body.modal-open,
+.modal-open .navbar-fixed-top,
+.modal-open .fixed-bottom
 {
     margin-right: 0px;
     padding-right: 0px !important;
