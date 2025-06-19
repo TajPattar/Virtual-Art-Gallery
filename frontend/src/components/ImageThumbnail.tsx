@@ -1,11 +1,14 @@
 import { useLocation, useNavigate } from 'react-router-dom'
-import { useState, useEffect } from "react"
+import { useState, useEffect, RefAttributes } from "react"
+import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
+import Tooltip, { TooltipProps } from 'react-bootstrap/Tooltip';
 
 import {type Image} from '@/api/utils'
 import { useAppSelector, useAppDispatch } from '@/app/hooks'
 import { selectCurrentUsername } from '@/features/auth/authslice'
 import { selectImageById, toggleInPlatformGallery } from '@/features/userImages/imagesslice'
 import { selectGalleryById } from '@/features/userGalleries/galleriesSlice'
+import { JSX } from 'react/jsx-runtime';
 
 export interface Thumbnail {
     title: string
@@ -56,14 +59,31 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
         dispatch(toggleInPlatformGallery(thumbnail.id))
     }
 
+    // note: tooltips do not position themselves; need to pass in ref & style as props
+    const renderTooltip = (props: JSX.IntrinsicAttributes & TooltipProps & RefAttributes<HTMLDivElement>) => (
+        <Tooltip id="tooltip" {...props}>
+            {isStarred && <>Unshare from Platform Gallery</>}
+            {!isStarred && <>Share to Platform Gallery</>}
+        </Tooltip>
+    );
+
     // ref: https://www.w3schools.com/bootstrap/tryit.asp?filename=trybs_img_thumbnail2&stacked=h 
     // ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_css_image_overlay_icon
+    // tooltip: https://react-bootstrap.netlify.app/docs/components/overlays/ 
+    // note: offset for tooltip seems to not make triangle move with it?? not sure how to correct position
     return (
         <>
-            <div className="card thumbnailDiv p-0">
+            <div className="card thumbnailDiv p-0 border border-dark">
                 {!selecting && !isGallery && isOwner && 
-                <div className={isStarred? 'platformThumbnailSelected' : 'platformThumbnailUnselected'} 
-                onClick={handleStarClick}></div>}
+                    <OverlayTrigger
+                    placement='right'
+                    // offset={[10, 10]}
+                    delay={{ show: 250, hide: 400 }}
+                    overlay={renderTooltip}
+                    >
+                        <div className={isStarred? 'platformThumbnailSelected' : 'platformThumbnailUnselected'} 
+                        onClick={handleStarClick}></div>
+                    </OverlayTrigger>}
                 <div onClick={handleImageClick}>
                 <img src={`${thumbnail.imageUrl}`} className="card-img" alt={thumbnail.title}
                     style={{ height: '18rem', objectFit: 'cover' }}/>
