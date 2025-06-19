@@ -24,7 +24,7 @@ export const AllFavouriteImagesPage = () => {
             title: image.title,
             imageUrl: image.imageUrl,
             description: image.description,
-            tags: image.tags
+            ...(image.tags ? { tags: image.tags } : {})
         }
         return thumbnail
     })

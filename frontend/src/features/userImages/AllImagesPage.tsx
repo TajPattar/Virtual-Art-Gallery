@@ -12,8 +12,8 @@ export const AllImagesPage = () => {
             id: image.id,
             title: image.title,
             imageUrl: image.imageUrl,
-            description: image.description,  // Add this
-            tags: image.tags                // Add this
+            description: image.description,
+            ...(image.tags ? { tags: image.tags } : {})
         }
         return thumbnail
     })

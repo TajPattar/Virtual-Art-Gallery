@@ -262,7 +262,6 @@ nav a:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
-  -webkit-line-clamp: 10; /* Limit to 10 lines for now but can change*/
   -webkit-box-orient: vertical;
 }
 
