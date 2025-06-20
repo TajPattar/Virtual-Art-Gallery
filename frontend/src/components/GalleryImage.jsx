@@ -19,6 +19,10 @@ const TransformBox = {
 function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
   const [hovered, setHovered] = useState(false);
 
+  // -11 is a magic number... bc box point pos = 10, so 10-11 = -1
+  // need to replace with proper constants
+  const linePoints = [[0, 0, -11], [0, -5, -11]]
+
   const defaultControls = useThree(
     (state) => state.controls,
   );
@@ -28,6 +32,9 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
     handleResizeStart()
   }
 
+  // bad: fix this later
+  // note that line is rotatable, maybe should move outside so it's not 
+  // -> but then repositioning is a pain
   useCursor(hovered, style, 'auto')
   return (
     <mesh position={pos} 
@@ -41,7 +48,18 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
         ref={ref}
         onPointerDown={handleDragStart}
     >
-      <planeGeometry size={[0.25,0.25]} />
+      {style==='crosshair' && 
+      <>
+        <circleGeometry args={[0.5, 30]} />
+        <Line
+          // visible={clicked && !mode} 
+          points={linePoints}                  
+          color={"#23aaff"}
+          lineWidth={2}
+          // ref={rotateLineRef}
+        />
+      </>}
+      {style!=='crosshair' && <planeGeometry size={[0.25,0.25]} />}
       <meshBasicMaterial color={"#23aaff"} />
     </mesh>
   )
@@ -138,6 +156,7 @@ export const GalleryImage = ({ position, size, image, handleClick, ref,
         bottomRightRef.current.position.set(width / 2, - height / 2, 10)
         bottomLeftRef.current.position.set(- width / 2, - height / 2, 10)
         rotateRef.current.position.set(0, height / 2 + 5, 10)
+        // translateXY(rotateLineRef, 0, yDiff)
       }
     }
     setDragStartVertices(null)
@@ -152,40 +171,41 @@ export const GalleryImage = ({ position, size, image, handleClick, ref,
     const angle = imageRef.current.rotation.z
     // calculate difference between corner position and mouse position
     imageRef.current.getWorldPosition(worldPosition)
-    const diffX = mousePos.x - worldPosition.x
-    const diffY = mousePos.y - worldPosition.y
+    const rawDiffX = mousePos.x - worldPosition.x
+    const rawDiffY = mousePos.y - worldPosition.y
 
-    // maybe better to manipulate vertices directly...?
-    // does not work well with rotating. 
-    const rotateX = diffX * Math.cos(angle) - diffY * Math.sin(angle)
-    const rotateY = diffX * Math.sin(angle) + diffY * Math.cos(angle)
+    // this is a way to ensure uniform scaling, may be useful later (then take cos/sin)
+    const hyp = Math.sqrt(rawDiffX * rawDiffX + rawDiffY * rawDiffY)
+
+    // this ensures images scale nicely even when rotated
+    const diffX = rawDiffX * Math.cos(-angle) - rawDiffY * Math.sin(-angle)
+    const diffY = rawDiffX * Math.sin(-angle) + rawDiffY * Math.cos(-angle)
 
     // instead of scaling the image, move the corners to the current mouse position
     // this is how image plane is constructed:
     // [top left, top right, bottom left, bottom right]
     // there should be a better way to manage this...
     // note: offset caused by whether scrolled up or not! should change mousePos -> screenPos? Is that even possible??
-    // temp fix: hide nav bar/make it fixed top
     switch (mode) {
       case TransformBox.TOP_RIGHT:
-        // update vertex positions of corners
-        vertices[3] = vertices[9] = diffX
-        vertices[3+1] = vertices[0+1] = diffY
+        // update vertex positions of corners, use max to prevent setting img scale to negative
+        vertices[3] = vertices[9] = Math.max(diffX, vertices[6] + 0.1)
+        vertices[3+1] = vertices[0+1] = Math.max(diffY, vertices[6 + 1] + 0.1)
         break;
       case TransformBox.TOP_LEFT: // control top left and bottom left
-        vertices[0] = vertices[6] = diffX
-        vertices[0+1] = vertices[3+1] = diffY
+        vertices[0] = vertices[6] = Math.min(diffX, vertices[9] - 0.1)
+        vertices[0+1] = vertices[3+1] = Math.max(diffY, vertices[9 + 1] + 0.1)
         break;
       case TransformBox.BOTTOM_RIGHT:
-        vertices[9] = vertices[3] = diffX
-        vertices[9+1] = vertices[6+1] = diffY
+        vertices[9] = vertices[3] = Math.max(diffX, vertices[0] + 0.1)
+        vertices[9+1] = vertices[6+1] = Math.min(diffY, vertices[0 + 1] - 0.1)
         break;
       case TransformBox.BOTTOM_LEFT:
-        vertices[6] = vertices[0] = diffX
-        vertices[6+1] = vertices[9+1] = diffY
+        vertices[6] = vertices[0] = Math.min(diffX, vertices[3] - 0.1)
+        vertices[6+1] = vertices[9+1] = Math.min(diffY, vertices[3 + 1] - 0.1)
         break;
       case TransformBox.ROTATE:
-        imageRef.current.rotation.z = Math.atan2(diffY, diffX) - Math.PI / 2
+        imageRef.current.rotation.z = Math.atan2(rawDiffY, rawDiffX) - Math.PI / 2
         break
       default:
         console.log('ERROR: This transform box label does not exist: ' + mode)
@@ -210,11 +230,13 @@ export const GalleryImage = ({ position, size, image, handleClick, ref,
   const bottomLeftRef = useRef()
   const bottomRightRef = useRef()
   const rotateRef = useRef()
+  // const rotateLineRef = useRef()
 
   // ref: https://codesandbox.io/p/sandbox/btsbj?file=%2Fsrc%2Fstyles.css%3A10%2C13 
   // Feed hover state into useCursor, which sets document.body.style.cursor to pointer|auto
   // use e.stop propogation so that remain "hovered" when hovering overlapping objects
   useCursor(hovered && isEditing, 'move', 'auto')
+  useCursor(hovered && !isEditing, 'pointer', 'auto')
 
   const bottomLeft = [-size[0]/2, -size[1]/2, 10]
   const bottomRight = [size[0]/2, -size[1]/2, 10]
@@ -222,6 +244,7 @@ export const GalleryImage = ({ position, size, image, handleClick, ref,
   const topLeft = [-size[0]/2, size[1]/2, 10]
 
   const points = [bottomLeft,bottomRight, topRight,topLeft,bottomLeft]
+  // const linePoints = [[0, size[0] / 2 + 5, -1], [0, size[0] / 2, -1]]
 
   // drag controls: to not let it interfere with camera controls, set camera controls to default!
   // also interesting property of stacking images if dragging one on top of another (?)
@@ -240,7 +263,7 @@ export const GalleryImage = ({ position, size, image, handleClick, ref,
           <Line
             ref={borderRef}
             points={points}
-            visible={clicked}                      
+            visible={clicked || hovered}                      
             color={"#23aaff"}       // Default
             lineWidth={3}           // In pixels (default)
           />
