@@ -70,7 +70,8 @@ button:focus-visible {
 /* Navbar */
 
 nav {
-  width: 100px;
+  /* width: 100px; */
+  display: flex;
   padding: 0;
   background: var(--redux-color);
 }
