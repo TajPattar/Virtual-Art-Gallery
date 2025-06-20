@@ -45,7 +45,6 @@ function App() {
         <Route path="/" element={<PlatformGalleryMapPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/EditGalleryDetailsPage" element={<EditGalleryDetailsPage />} />
         <Route path="/users/:userId/images" element={<AllImagesPage />} />
         <Route path="/users/:userId/galleries" element={<AllGalleriesPage />} />
         <Route path="/users/:userId/favorite-images" element={<AllFavouriteImagesPage />} />
@@ -60,7 +59,7 @@ function App() {
         <Route path="/galleries/:galleryId/map" element={<UserGalleryMapPage />} />
         <Route path="/galleries/:galleryId/map/edit" element={<EditGalleryMapPage />} />
         <Route path="*" element={<h3>Oops... Page not found.</h3>} />
-                <Route path="/search" element={<SearchPage />} />
+        <Route path="/search" element={<SearchPage />} />
       </Routes>
     </Router>
   )
