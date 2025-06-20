@@ -45,7 +45,7 @@ export const ImageSidePanel = ({ imageId, currentUser, isEditing, handleRemove }
     }
 
     return(
-        <div className="sidenav" style={{ width: (image && visible ? '350px' : 0) }}>
+        <div className="sidenav" style={{ width: ((image && visible) ? '375px' : 0) }}>
             {image &&
                 <div className="sidenavBody">
                     <div style={{ textAlign: "right" }}>
@@ -65,13 +65,24 @@ export const ImageSidePanel = ({ imageId, currentUser, isEditing, handleRemove }
                             hasLiked={() => currentUser ? image.userLikes.includes(parseInt(currentUser)) : false}
                         />
                         {isOwner && isEditing &&
+                        <>
                         <BasicConfirm
                             title="Remove"
                             body="Remove this image from the gallery?"
                             disabled={false}
                             handleConfirm = {removeImage}
-                        />}
-                        <button onClick={handleGoToImage}>Image Page</button>
+                        />
+                        <BasicConfirm
+                            title="Image Page"
+                            body="Go to image page? (Remember to save any changes made to your gallery first!)"
+                            disabled={false}
+                            handleConfirm = {handleGoToImage}
+                        />
+                        </>
+                        }
+                        {!isEditing &&
+                            <button onClick={handleGoToImage}>Image Page</button>
+                        }
                     </div>
                     <ImageDetail
                         image={image}
