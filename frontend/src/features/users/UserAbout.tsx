@@ -5,7 +5,7 @@ import { selectCurrentUsername } from "../auth/authslice"
 import { selectUserById, updateUserProfile } from './usersslice'
 import { useState } from "react"
 
-export const UserProfile = () => {
+export const UserAbout = () => {
     const [editProfile, setEditProfile] = useState(false);
     const { userId } = useParams()
     const dispatch = useAppDispatch()
