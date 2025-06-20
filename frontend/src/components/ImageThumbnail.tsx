@@ -1,5 +1,8 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useState, useEffect } from "react";
+import { useState, useEffect, RefAttributes } from "react";
+import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
+import Tooltip, { TooltipProps } from 'react-bootstrap/Tooltip';
+
 import { type Image } from '@/api/utils';
 import { useAppSelector, useAppDispatch } from '@/app/hooks';
 import { selectCurrentUsername } from '@/features/auth/authslice';
@@ -59,6 +62,14 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
         navigate(`/search?query=${encodeURIComponent(tag)}&category=Images`);
     }
 
+    // note: tooltips do not position themselves; need to pass in ref & style as props
+    const renderTooltip = (props: TooltipProps & RefAttributes<HTMLDivElement>) => (
+        <Tooltip id="tooltip" {...props}>
+            {isStarred && <>Unshare from Platform Gallery</>}
+            {!isStarred && <>Share to Platform Gallery</>}
+        </Tooltip>
+    );
+
     const truncatedDescription = thumbnail.description
         ? thumbnail.description.length > 200 // 200 characters for now we can change if need be
             ? `${thumbnail.description.substring(0, 200)}...`
@@ -76,14 +87,21 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
             style={{ cursor: 'pointer' }}
         >
             {!selecting && !isGallery && isOwner &&
-                <div
-                    className={isStarred ? 'platformThumbnailSelected' : 'platformThumbnailUnselected'}
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        handleStarClick();
-                    }}
-                    style={{ zIndex: 3 }}
-                ></div>
+                // overlay trigger is what controls tooltip on star hover
+                <OverlayTrigger
+                    placement='right'
+                    delay={{ show: 250, hide: 250 }}
+                    overlay={renderTooltip}
+                    flip
+                >
+                    <div
+                        className={isStarred ? 'platformThumbnailSelected' : 'platformThumbnailUnselected'}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            handleStarClick();
+                        }}
+                    ></div>
+                </OverlayTrigger>
             }
 
             {selecting && <div className={selected ? 'selectedThumbnail' : 'hidden'}></div>}
