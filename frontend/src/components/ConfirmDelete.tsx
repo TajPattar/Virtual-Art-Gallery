@@ -34,7 +34,7 @@ export const ConfirmDelete = ({ numDeleting, handleDelete }: { numDeleting: numb
 
     return (
         <>
-            <button onClick={() => { setDeleting(true) }} disabled={numDeleting === 0} className="btn btn-danger btn-lg">
+            <button onClick={() => { setDeleting(true) }} disabled={numDeleting === 0} className="btn btn-danger btn-lg tw:pointer-events-auto">
                 Delete {(numDeleting > 0) ? `(${numDeleting})` : ""}
             </button>
             <Modal show={deleting} onHide={handleClose}>

@@ -20,7 +20,7 @@ export const ProfileTabs = ({ user }: { user: User }) => {
   // ref: https://react-bootstrap.netlify.app/docs/components/navbar/
   return (
     <>
-      <ProfileHeader user={user} />
+      <ProfileHeader />
       <Navbar className="tw:bg-red-500">
         <Container className="tw:bg-yellow-500">
           <Nav>

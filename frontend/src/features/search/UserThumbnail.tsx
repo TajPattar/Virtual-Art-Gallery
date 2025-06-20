@@ -5,7 +5,7 @@ import { Link } from "react-router-dom"
 function UserThumbnail({ user }: { user: User }) {
 
   return (
-    <Link to={`/users/${user.id}/profile`}>
+    <Link to={`/users/${user.id}/images`}>
       <Card className="h-100">
         <Card.Body>
           <div className="d-flex flex-column flex-md-row align-items-center">
