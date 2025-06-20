@@ -54,6 +54,11 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
         dispatch(toggleInPlatformGallery(thumbnail.id));
     }
 
+    function handleTagClick(tag: string, event: React.MouseEvent) {
+        event.stopPropagation();
+        navigate(`/search?query=${encodeURIComponent(tag)}&category=Images`);
+    }
+
     const truncatedDescription = thumbnail.description
         ? thumbnail.description.length > 200 // 200 characters for now we can change if need be
             ? `${thumbnail.description.substring(0, 200)}...`
@@ -81,9 +86,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
                 ></div>
             }
 
-
             {selecting && <div className={selected ? 'selectedThumbnail' : 'hidden'}></div>}
-
 
             <img
                 src={`${thumbnail.imageUrl}`}
@@ -115,7 +118,11 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
                     {!isGallery && displayTags.length > 0 && (
                         <div className="thumbnail-overlay-tags">
                             {displayTags.map((tag, index) => (
-                                <span key={index} className="thumbnail-overlay-tag">
+                                <span
+                                    key={index}
+                                    className="thumbnail-overlay-tag thumbnail-overlay-tag-clickable"
+                                    onClick={(e) => handleTagClick(tag, e)}
+                                >
                                     {tag}
                                 </span>
                             ))}

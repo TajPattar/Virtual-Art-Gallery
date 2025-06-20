@@ -141,6 +141,18 @@ hidden {
 }
 
 
+.thumbnail-overlay-tag-clickable {
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out, transform 0.1s ease-in-out;
+  pointer-events: auto;
+}
+
+.thumbnail-overlay-tag-clickable:hover {
+  background-color: #6b7280;
+  transform: translateY(-1px);
+}
+
+
 /*.thumbnail-title {*/
 /*  position: absolute;*/
 /*  bottom: 0;*/
