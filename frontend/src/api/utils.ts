@@ -39,6 +39,10 @@ export interface GalleryImage {
   height: number
 }
 
+export interface GalleryEffects {
+  stars: boolean
+}
+
 export interface Gallery {
   id: number;
   name: string;
@@ -48,4 +52,6 @@ export interface Gallery {
   comments: Comment[];
   userLikes: number[];
   images: GalleryImage[]
+  bgColor: string;
+  bgEffects: GalleryEffects
 };

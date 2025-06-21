@@ -1,5 +1,5 @@
-import { Canvas } from "@react-three/fiber";
-import { CameraControls, Center, CameraControlsImpl } from "@react-three/drei";
+import { Canvas, useThree } from "@react-three/fiber";
+import { CameraControls, Center, CameraControlsImpl, Stars } from "@react-three/drei";
 import { useState, useRef, useEffect } from "react";
 import { Link, replace, useLocation, useNavigate } from "react-router-dom";
 import * as THREE from "three";
@@ -7,17 +7,34 @@ import * as THREE from "three";
 import { useAppDispatch } from "../app/hooks";
 import { ImageSidePanel } from "./ImageSidePanel";
 import { GalleryImage } from "./GalleryImage";
-import { updateGalleryImages } from "@/features/userGalleries/galleriesSlice";
-import { BasicConfirm } from "./BasicConfirm";
+import { updateGalleryImages, updateGalleryBg } from "@/features/userGalleries/galleriesSlice";
 import UserLabel from "./UserLabel";
 import BackButton from "./BackButton";
 
 const { ACTION } = CameraControlsImpl;
 
+const SceneController = () => {
+  const { scene } = useThree()
+  
+  useEffect(() => {
+    // console.log(scene.background.setColorName('red'))
+  }, []);
+
+  return (
+    <>
+    </>
+  )
+}
+
 export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [images, setImages] = useState(gallery.images)
   const [currImgId, setCurrImgId] = useState(null)
   const [dragging, setDragging] = useState(0)
+
+  // gallery cosmetics
+  const [color, setColor] = useState(gallery.bgColor)
+  const [stars, setStars] = useState(gallery.bgEffects.stars)
+
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const from = useLocation().state?.from
@@ -85,7 +102,16 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       newImages[i].id = images[i].id
     }
     dispatch(updateGalleryImages({ galleryId: gallery.id, images: newImages }))
+    dispatch(updateGalleryBg({ galleryId: gallery.id, color: color }))
     navigate(`/galleries/${gallery.id}`, { replace: true, state: { from } })
+  }
+
+  function changeBgColor(newColor) {
+    setColor(newColor)
+  }
+
+  function toggleStars() {
+    setStars(!stars)
   }
 
   // ref for refs: https://mattclaffey.medium.com/adding-react-refs-to-an-array-of-items-96e9a12ab40c
@@ -128,29 +154,14 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         </div>
       </div>
       <div className="box" style={{ height: '100vh' }}>
-        {isEditing &&
-          <>
-            <div style={{ position: 'fixed', top: 0, right: 0, zIndex: 10 }}>
-              <div>
-              <BasicConfirm
-                title="Save"
-                body="Save changes made to gallery?"
-                disabled={false}
-                handleConfirm={saveGallery}
-              />
-              </div>
-              {/* <div>
-                <button className="btn btn-primary me-2">New image positions</button>
-              </div> */}
-            </div>
-          </>
-          }
         <Canvas orthographic camera={{ zoom: 10, position: [0, 0, 100] }}
-          style={{ background: '#272730' }}
+          style={{ background: color }}
           onPointerMissed={() => { setCurrImgId(null) }}
           onMouseMove={(e) => handleMouseMove(e)}
           onPointerUp={handleResizeEnd}
         >
+          {stars && <Stars radius={2} depth={50} count={500} factor={4} saturation={0} fade speed={1} />}
+          <SceneController />
           <Center>
             {renderedImages}
             <CameraControls
@@ -173,8 +184,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         </Canvas>
       </div>
         <div>
-          {currImgId && <ImageSidePanel imageId={currImgId} currentUser={currentUser}
-            isEditing={isEditing} handleRemove={handleRemove} />}
+          <ImageSidePanel imageId={currImgId} currentUser={currentUser} gallery={gallery} handleBgColor={changeBgColor}
+            isEditing={isEditing} handleRemove={handleRemove} handleSave={saveGallery} handleBgEffects={toggleStars}/>
           <div className="justify-end" style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10 }}>
             <button className="zoom-button" onClick={() => { cameraControlRef.current.zoom(1, true) }}>+</button>
             <button className="zoom-button" onClick={() => cameraControlRef.current.zoom(-1, true)}>-</button>

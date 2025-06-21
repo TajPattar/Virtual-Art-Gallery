@@ -249,6 +249,8 @@
         }
       ],
       "userLikes": [],
+      "bgColor": "#272730",
+      "bgEffects": {"stars": true},
       "images": [
         {
           "id": 1,
@@ -284,6 +286,8 @@
       "posterId": 2,
       "comments": [],
       "userLikes": [1],
+      "bgColor": "#e66465",
+      "bgEffects": {"stars": false},
       "images": [
         {
           "id": 1,

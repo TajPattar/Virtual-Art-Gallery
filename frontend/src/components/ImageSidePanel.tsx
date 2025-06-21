@@ -1,107 +1,76 @@
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import Tab from 'react-bootstrap/Tab';
+import Tabs from 'react-bootstrap/Tabs';
 
 import { useAppDispatch, useAppSelector } from '@/app/hooks'
-import { toggleImageLike } from '@/features/userImages/imagesslice'
-import { addCommentToImage, selectImageById } from '@/features/userImages/imagesslice'
+import {type Gallery} from '@/api/utils'
 
-import { BasicConfirm } from './BasicConfirm'
-import ImageDetail from './ImageDetail'
-import LikeButton from './LikeButton'
-import CommentsList from './CommentsList'
-import { useEffect, useState } from 'react'
+import { ImageDetailsTab } from './ImageDetailsTab';
+import { GalleryDetailsTab } from './GalleryDetailsTab';
+import { BackgroundDetailsTab } from './BackgroundDetailsTab';
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
-export const ImageSidePanel = ({ imageId, currentUser, isEditing, handleRemove }:
-    { imageId:number, currentUser:string, isEditing:boolean, handleRemove: () => void}) => {
-    const [visible, setVisible] = useState(true);
+export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, handleRemove, handleSave, handleBgColor, handleBgEffects }:
+    { imageId:number, currentUser:string, gallery:Gallery, isEditing:boolean, 
+        handleRemove: () => void, handleSave: () => void, handleBgColor: (newColor:string) => void, handleBgEffects: () => void }) => {
+    const [visible, setVisible] = useState(false);
+    const [key, setKey] = useState<string>('Image');
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
-    const location = useLocation()
-    const image = useAppSelector((state) => selectImageById(state, imageId));
-    const isAuthenticated = currentUser !== null;
 
     useEffect(() => {
-        if (!visible) {
+        if (!visible && imageId != null) {
+            setKey("Image")
             setVisible(true);
         }
-    }, [image]);
+        if (!imageId) {
+            setVisible(false);
+        }
+    }, [imageId]);
 
-    if (!image) {
-        return (<p>Image not found</p>)
-    }
-
-    const isOwner = (image && parseInt(currentUser) === image.posterId)
-
-    function handleGoToImage() {
-        // pass current location path so button in image details go back to gallery map
-        navigate(`/images/${imageId}`)
-
-        // if editing, make sure to save changes before navigating
-    }
-
-    function removeImage() {
-        // remove image from gallery here
-        handleRemove()
-    }
+    useEffect(() => {
+        if (key === "Close") {
+            setVisible(false);
+        }
+    }, [key])
 
     return(
-        <div className="sidenav" style={{ width: ((image && visible) ? '375px' : 0) }}>
-            {image &&
-                <div className="sidenavBody">
-                    <div style={{ textAlign: "right" }}>
-                        <button onClick={() => setVisible(false)}>
-                            &times;
-                        </button>
-                    </div>
-                    <img src={image.imageUrl} style={{width:'100%'}}/>
-                    <div className = "d-flex tw:p-1.5 justify-content-between">
-                        <LikeButton
-                            isAuthenticated={isAuthenticated}
-                            currentUser={currentUser}
-                            isOwner={isOwner}
-                            entityId={image.id}
-                            numberLikes={image.userLikes.length}
-                            onLike={(id, userId) => dispatch(toggleImageLike({ imageId: id, userId: userId }))}
-                            hasLiked={() => currentUser ? image.userLikes.includes(parseInt(currentUser)) : false}
-                        />
-                        {isOwner && isEditing &&
-                        <>
-                        <BasicConfirm
-                            title="Remove"
-                            body="Remove this image from the gallery?"
-                            disabled={false}
-                            handleConfirm = {removeImage}
-                        />
-                        <BasicConfirm
-                            title="Image Page"
-                            body="Go to image page? (Remember to save any changes made to your gallery first!)"
-                            disabled={false}
-                            handleConfirm = {handleGoToImage}
-                        />
-                        </>
-                        }
-                        {!isEditing &&
-                            <button onClick={handleGoToImage}>Image Page</button>
-                        }
-                    </div>
-                    <ImageDetail
-                        image={image}
-                        isAuthenticated={isAuthenticated}
-                        isImageOwner={isOwner}
-                        imageId={image.id + ""}
+        <div className="sidenav" style={{ width: (visible ? '375px' : 0) }}>
+            <Tabs
+                defaultActiveKey="profile"
+                className="mb-3"
+                activeKey={key}
+                onSelect={(k) => setKey(k!)}
+                fill
+            >
+                <Tab eventKey="Image" title="Image">
+                    <ImageDetailsTab 
+                    imageId = {imageId}
+                    currentUser={currentUser}
+                    isEditing={isEditing}
+                    handleRemove={handleRemove}
                     />
-                    {!isEditing &&
-                    <>
-                        <CommentsList
-                            isAuthenticated={isAuthenticated}
-                            currentUser={currentUser}
-                            comments={image.comments}
-                            entityId={image.id}
-                            onAddComment={(id, comment) => dispatch(addCommentToImage({ imageId: id, comment: comment }))}
-                        />
-                    </>}
-                </div>
-            }
+                </Tab>
+                <Tab eventKey="Gallery" title="Gallery">
+                    <GalleryDetailsTab 
+                        isEditing = {isEditing}
+                        handleSave = {handleSave}
+                        gallery = {gallery}
+                        currentUser={currentUser}
+                    />
+                </Tab>
+                <Tab eventKey="Background" title="Background">
+                    <BackgroundDetailsTab 
+                        isEditing={isEditing}
+                        handleBgColor = {handleBgColor}
+                        gallery={gallery}
+                        handleBgEffects = {handleBgEffects}
+                    />
+                </Tab>
+                <Tab eventKey="Close" title='&times;' className="text-danger">
+                </Tab>
+            </Tabs>
         </div>
     )
 }

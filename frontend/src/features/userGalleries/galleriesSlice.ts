@@ -36,6 +36,10 @@ const galleriesSlice = createSlice({
                 images: images,
                 comments: [],
                 userLikes: [],
+                bgColor: "#272730",
+                bgEffects: {
+                    stars: false
+                }
             }
 
             state.unshift(newGallery);
@@ -76,6 +80,13 @@ const galleriesSlice = createSlice({
                 gallery.images = images
             }
         },
+        updateGalleryBg: (state, action: PayloadAction<{ galleryId: number, color: string, }>) => {
+            const {galleryId, color} = action.payload
+            const gallery = state.find(g => g.id === galleryId)
+            if (gallery) {
+                gallery.bgColor = color
+            }
+        },
         removeFromGallery: (state, action: PayloadAction<{ galleryId: number, imageId: number }>) => {
             const {galleryId, imageId} = action.payload
             const gallery = state.find(g => g.id === galleryId)
@@ -88,7 +99,7 @@ const galleriesSlice = createSlice({
 
 // export the auto-generated action creator with the same name
 export const { createGallery, deleteGallery, addCommentToGallery, toggleGalleryLike, 
-    updateGallery, removeFromGallery, updateGalleryImages } = galleriesSlice.actions
+    updateGallery, removeFromGallery, updateGalleryImages, updateGalleryBg } = galleriesSlice.actions
 
 // export the reducer function for posts we just made
 export default galleriesSlice.reducer
