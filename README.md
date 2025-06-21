@@ -51,12 +51,14 @@ In this milestone, we added redux to our app and also focused on revising our fr
 
 - Changes to top navbar with better placement of buttons including logo and a profile dropdown
 - Image thumbnails have distinct borders to prevent images with similar color as the background to blend in
+- Added short description on the top of the platform gallery explaining what the gallery is showing
 - Added star icons for adding images to/removing from the platform gallery, showing tooltips when hovered. Also added a "share to platform gallery" button on the image details page.
 - Added a search feature for searching images, galleries, and users. Searching for images and description is based off of title, description, tags. Searching users is based on their username. Added a simple sort feature for most recent/likes.
 - Image and gallery thumbnails now show the title and a more detailed overlay that additionally displays description/tags when hovering
 - User profile tabs, various buttons and inputs have been stylized for better user experience (moving them off the corners of the screen), and made more consistent throughout the app
 - Added hover indication and updated rotate indicator in the gallery map for better user experience
 - Added minimum image dimensions when scaling in the gallery and captured image dimensions on upload
+- Upload page now shows a tooltip to show that image details can be edited on this page by clicking the image
 - Images/galleries/liked images/liked galleries are now correctly filtered and fetched per user
 - Creating a new gallery now correctly creates a new gallery with the selected images and redirects you to the new gallery page
 - Comments under gallery details page moved under to be consistent with image details page
