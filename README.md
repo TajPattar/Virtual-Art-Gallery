@@ -34,6 +34,7 @@ In this milestone, we added redux to our app and also focused on revising our fr
 - Deleting images and galleries
 - Uploading new images
 - Adding comments and toggling likes
+- Adding a new user by registering
 - Logging in as user 1/logging out 
 - Toggling whether an image is in the platform wide gallery
 - Creating a new empty gallery, or with selected images
@@ -57,6 +58,7 @@ In this milestone, we added redux to our app and also focused on revising our fr
 - Added hover indication and updated rotate indicator in the gallery map for better user experience
 - Added minimum image dimensions when scaling in the gallery and captured image dimensions on upload
 - Images/galleries/liked images/liked galleries are now correctly filtered and fetched per user
+- Creating a new gallery now correctly creates a new gallery with the selected images and redirects you to the new gallery page
 - Comments under gallery details page moved under to be consistent with image details page
 - Back button now works when going back to all images/galleries page from details page
 - Split view and edit mode for gallery map
