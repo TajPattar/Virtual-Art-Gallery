@@ -18,7 +18,7 @@ export interface Thumbnail {
 }
 
 export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }:
-                               { thumbnail: Thumbnail, selecting: boolean, handleSelect: (img: Thumbnail) => void, isGallery: boolean }) => {
+    { thumbnail: Thumbnail, selecting: boolean, handleSelect: (img: Thumbnail) => void, isGallery: boolean }) => {
     const [selected, setSelected] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
     const navigate = useNavigate();
@@ -113,10 +113,12 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
                 style={{ height: '18rem', objectFit: 'cover', width: '100%' }}
             />
 
-            {/* Always displayed part, so basically just title*/}
-            <div className='thumbnail-title position-absolute bottom-0 start-0 end-0 p-2'>
-                <p className="text-center m-0 text-white fw-semibold">{thumbnail.title}</p>
-            </div>
+            {/* Always displayed when selecting or not selecting and hovering, since hovering, the title is repeated information */}
+            {(selecting || (!selecting && !isHovered)) && (
+                <div className='thumbnail-title position-absolute bottom-0 start-0 end-0 p-2'>
+                    <p className="text-center m-0 text-white fw-semibold">{thumbnail.title}</p>
+                </div>
+            )}
 
             {/* The hover overlay portion, only active when not in selection mode */}
             {(!selecting && isHovered) && (
