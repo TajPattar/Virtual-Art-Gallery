@@ -13,7 +13,7 @@ function Register(): any {
     const navigate = useNavigate();
 
     // const [loggedIn, setLoggedIn] = useState(false);
-    
+
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
@@ -30,8 +30,8 @@ function Register(): any {
         // <Navigate to="/" />
         if (email && password && username) {
             if (isLoginSuccessful) {
-                dispatch(userAdded({email, username, password}))
-                dispatch(userLoggedIn({user: 1 + ""}));
+                dispatch(userAdded({ email, username, password }))
+                dispatch(userLoggedIn({ user: 1 + "" }));
                 if (debugModeOn) {
                     alert("Registration Successful - You are now logged in");
                 }
@@ -41,39 +41,37 @@ function Register(): any {
     };
 
     return (
-        <div style={{textAlign:'center'}}>
-            <h2>Register</h2>
-            <form className="Register" onSubmit={handleSubmit}>
-                <div style={{ marginBottom: "10px" }}>
-                    <label htmlFor="username" style={{ marginRight: "10px" }}>Username:</label>
-                    <input type="text" name="username" id="username" required />
+        <div className="text-center">
+            <h2 className="my-3">Register</h2>
+            <form className="Register mx-auto" style={{ maxWidth: "400px" }} onSubmit={handleSubmit}>
+                <div className="form-group row mb-3">
+                    <label htmlFor="username" className="col-4 col-form-label text-start px-5">Username:</label>
+                    <div className="col-8">
+                        <input type="text" name="username" id="username" required className="form-control" />
+                    </div>
                 </div>
-
-                <div style={{ marginBottom: "10px" }}>
-                    <label htmlFor="email" style={{ marginRight: "36px" }}>Email:</label>
-                    <input type="email" name="email" id="email" required />
+                <div className="form-group row mb-3">
+                    <label htmlFor="email" className="col-4 col-form-label text-start px-5">Email:</label>
+                    <div className="col-8">
+                        <input type="email" name="email" id="email" required className="form-control" />
+                    </div>
                 </div>
-
-                <div style={{ marginBottom: "10px" }}>
-                    <label htmlFor="password" style={{ marginRight: "10px" }}>Password:</label>
-                    <input type="password" name="password" id="password" required />
+                <div className="form-group row mb-3">
+                    <label htmlFor="password" className="col-4 col-form-label text-start px-5">Password:</label>
+                    <div className="col-8">
+                        <input type="password" name="password" id="password" required className="form-control" />
+                    </div>
                 </div>
-
-                <div>
+                <div className="mb-2">
                     <input
+                        className="btn btn-primary"
                         type="submit"
                         value="Register"
-                        style={{
-                            backgroundColor: "#a1eafb",
-                            cursor: "pointer",
-                            padding: "6px 12px",
-                            border: "1px solid #ccc"
-                        }}
                     />
                 </div>
 
                 <div>
-                    <p>Already have an account? <Link to="/login" style={{ color: "blue", textDecoration: "underline" }}>Login here</Link></p>
+                    <p>Already have an account? <Link to="/login">Login here</Link></p>
                 </div>
             </form>
         </div>

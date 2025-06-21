@@ -150,11 +150,11 @@ const EditGalleryDetailsPage: React.FC = () => {
                     </div>
                     <div className='d-flex justify-content-between'>
                         <div className="">
-                            <button className="btn btn-danger ms-2 btn-lg w-auto" onClick={handleCancel}>Cancel Changes</button>
+                            <button className="btn btn-danger ms-2 w-auto" onClick={handleCancel}>Cancel Changes</button>
                         </div>
                         <div>
                             <button
-                                className="btn btn-success btn-lg"
+                                className="btn btn-success"
                                 onClick={handleSave}
                             >
                                 Save Gallery Details

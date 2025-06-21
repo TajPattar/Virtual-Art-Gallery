@@ -6,7 +6,7 @@ import { AllGalleriesPage } from './features/userGalleries/AllGalleriesPage';
 import { NavBar } from './components/NavBar';
 import ImageDetailsPage from './features/userImages/ImageDetailsPage';
 import './App.css'
-import { UserProfile } from './features/users/UserProfile'
+import { UserAbout } from './features/users/UserAbout'
 import { ImageUpload } from './components/ImageUpload'
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './tailwind.css'
@@ -45,13 +45,12 @@ function App() {
         <Route path="/" element={<PlatformGalleryMapPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/EditGalleryDetailsPage" element={<EditGalleryDetailsPage />} />
         <Route path="/users/:userId/images" element={<AllImagesPage />} />
         <Route path="/users/:userId/galleries" element={<AllGalleriesPage />} />
         <Route path="/users/:userId/favorite-images" element={<AllFavouriteImagesPage />} />
         <Route path="/users/:userId/favorite-galleries" element={<AllFavouriteGalleriesPage />} />
         <Route path="/users/:userId/platform-images" element={<PlatformImagesPage />} />
-        <Route path="/users/:userId/profile" element={<UserProfile />} />
+        <Route path="/users/:userId/about" element={<UserAbout />} />
         <Route path="/upload" element={<ImageUpload />} />
         <Route path="/images/:imageId" element={<ImageDetailsPage />} />
         <Route path="/galleries/:galleryId" element={<GalleryDetailsPage />} />
@@ -60,7 +59,7 @@ function App() {
         <Route path="/galleries/:galleryId/map" element={<UserGalleryMapPage />} />
         <Route path="/galleries/:galleryId/map/edit" element={<EditGalleryMapPage />} />
         <Route path="*" element={<h3>Oops... Page not found.</h3>} />
-                <Route path="/search" element={<SearchPage />} />
+        <Route path="/search" element={<SearchPage />} />
       </Routes>
     </Router>
   )

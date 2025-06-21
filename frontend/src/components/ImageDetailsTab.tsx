@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { Button } from 'react-bootstrap'
 
 import { useAppDispatch, useAppSelector } from '@/app/hooks'
 import { toggleImageLike } from '@/features/userImages/imagesslice'
@@ -71,7 +72,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove 
                             onLike={(id, userId) => dispatch(toggleImageLike({ imageId: id, userId: userId }))}
                             hasLiked={() => currentUser ? image.userLikes.includes(parseInt(currentUser)) : false}
                         />
-                        <button onClick={handleGoToImage}>Image Page</button>
+                        <Button variant="primary" onClick={handleGoToImage}>Image Page</Button>
                         </>
                         }
                     </div>

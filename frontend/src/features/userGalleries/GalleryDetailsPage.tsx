@@ -23,12 +23,12 @@ function GalleryDetailsPage() {
 
     return (
         // Asked different AI's to show different proportions and adjusted accordingly, If thumbnail seems to big or dispraportionate can change
-        <div className="d-flex flex-column p-4" style={{boxSizing: 'border-box'}}>
-            <div className="row" style={{flex: '1 1 auto', marginBottom: '1rem'}}>
+        <div className="d-flex flex-column p-4" style={{ boxSizing: 'border-box' }}>
+            <div className="row" style={{ flex: '1 1 auto', marginBottom: '1rem' }}>
                 {/* Upper Left - Thumbnail */}
                 <div className="col-md-8 d-flex justify-content-center align-items-start">
                     <div className="border border-dark p-5 w-100 h-100 text-center"
-                         style={{display: 'flex', flexDirection: 'column'}}>
+                        style={{ display: 'flex', flexDirection: 'column' }}>
                         <img
                             src={gallery.image}
                             alt="Gallery Thumbnail"
@@ -47,11 +47,11 @@ function GalleryDetailsPage() {
                 {/* Right - User Info */}
                 <div className='col-md-4 d-flex flex-column justify-content-start'>
                     <div>
-                        <BackButton/>
+                        <BackButton />
                     </div>
                     <div className="d-flex flex-column justify-content-start pt-4">
                         <div className="d-flex align-items-center mb-3">
-                            <UserLabel userId={gallery.posterId}/>
+                            <UserLabel userId={gallery.posterId} />
                         </div>
                         <h2 className="mb-3">{gallery.name}</h2>
                         <p className="text-secondary mb-4 tw:whitespace-pre-wrap">
@@ -59,15 +59,17 @@ function GalleryDetailsPage() {
                         </p>
 
                         {/* likes */}
-                        <LikeButton
-                            isAuthenticated={isAuthenticated}
-                            currentUser={currentUser}
-                            isOwner={isGalleryOwner}
-                            entityId={gallery.id}
-                            numberLikes={gallery.userLikes.length}
-                            onLike={(id, userId) => dispatch(toggleGalleryLike({galleryId: id, userId: userId}))}
-                            hasLiked={() => currentUser ? gallery.userLikes.includes(parseInt(currentUser)) : false}
-                        />
+                        <div>
+                            <LikeButton
+                                isAuthenticated={isAuthenticated}
+                                currentUser={currentUser}
+                                isOwner={isGalleryOwner}
+                                entityId={gallery.id}
+                                numberLikes={gallery.userLikes.length}
+                                onLike={(id, userId) => dispatch(toggleGalleryLike({ galleryId: id, userId: userId }))}
+                                hasLiked={() => currentUser ? gallery.userLikes.includes(parseInt(currentUser)) : false}
+                            />
+                        </div>
                     </div>
                 </div>
             </div>
@@ -80,7 +82,7 @@ function GalleryDetailsPage() {
                         currentUser={currentUser}
                         comments={gallery.comments}
                         entityId={gallery.id}
-                        onAddComment={(id, comment) => dispatch(addCommentToGallery({galleryId: id, comment: comment}))}
+                        onAddComment={(id, comment) => dispatch(addCommentToGallery({ galleryId: id, comment: comment }))}
                     />
                 </div>
             </div>
@@ -88,22 +90,22 @@ function GalleryDetailsPage() {
             {/* Buttons */}
 
 
-            <div className="row mt-4 sticky-bottom bg-body-tertiary">
+            <div className="row mt-4 sticky-bottom bg-transparent tw:pointer-events-none">
 
-                <div className="col d-flex justify-content-between">
-                    <button className="btn btn-primary w-25"
-                            onClick={() => navigate(`/galleries/${galleryId}/map`, {state: {from}})}>Enter Gallery
+                <div className="col d-flex justify-content-between p-3">
+                    <button className="btn btn-primary w-25 tw:pointer-events-auto"
+                        onClick={() => navigate(`/galleries/${galleryId}/map`, { state: { from } })}>Enter Gallery
                     </button>
                     {isAuthenticated && isGalleryOwner &&
                         <>
                             <button
-                                className="btn btn-primary w-25"
-                                onClick={() => navigate(`/galleries/${galleryId}/map/edit`, {state: {from}})}>
+                                className="btn btn-primary w-25 tw:pointer-events-auto"
+                                onClick={() => navigate(`/galleries/${galleryId}/map/edit`, { state: { from } })}>
                                 Edit Gallery Map
                             </button>
                             <button
-                                className="btn btn-primary w-25"
-                                onClick={() => navigate(`/galleries/${galleryId}/edit`, {state: {from}})}>
+                                className="btn btn-primary w-25 tw:pointer-events-auto"
+                                onClick={() => navigate(`/galleries/${galleryId}/edit`, { state: { from } })}>
                                 Edit Gallery Details
                             </button>
                         </>
