@@ -1,6 +1,6 @@
 import { Canvas, useThree } from "@react-three/fiber";
 import { CameraControls, Center, CameraControlsImpl, Stars } from "@react-three/drei";
-import { useState, useRef, useImperativeHandle } from "react";
+import { useState, useRef, useImperativeHandle, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import * as THREE from "three";
 
@@ -13,24 +13,12 @@ import BackButton from "./BackButton";
 
 const { ACTION } = CameraControlsImpl;
 
-export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
-  const [images, setImages] = useState(gallery.images)
-  const [currImgId, setCurrImgId] = useState(null)
-  const [dragging, setDragging] = useState(0)
-
-  // gallery cosmetics
-  const [color, setColor] = useState(gallery.bgColor)
-  const [stars, setStars] = useState(gallery.bgEffects.stars)
-  const [rows, setRows] = useState(gallery.bgRepeatRows)
-  const [cols, setCols] = useState(gallery.bgRepeatColumns)
-  const [bgImg, setBgImg] = useState(gallery.bgImage)
-
-  const dispatch = useAppDispatch()
-  const navigate = useNavigate()
-  const from = useLocation().state?.from
-
-  const SceneController = ({ref}) => {
+  const SceneController = ({ref, bgImg, rows, cols}) => {
     const { scene } = useThree()
+    
+    useEffect(() => {
+      updateSceneBg(bgImg, rows, cols) 
+    }, []);
 
     function updateSceneBg(bgImg, rows, cols) {
       const texture = new THREE.TextureLoader().load( bgImg );
@@ -48,6 +36,22 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       </>
     )
   }
+
+export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
+  const [images, setImages] = useState(gallery.images)
+  const [currImgId, setCurrImgId] = useState(null)
+  const [dragging, setDragging] = useState(0)
+
+  // gallery cosmetics
+  const [color, setColor] = useState(gallery.bgColor)
+  const [stars, setStars] = useState(gallery.bgEffects.stars)
+  const [rows, setRows] = useState(gallery.bgRepeatRows)
+  const [cols, setCols] = useState(gallery.bgRepeatColumns)
+  const [bgImg, setBgImg] = useState(gallery.bgImage)
+
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+  const from = useLocation().state?.from
 
   const vector = new THREE.Vector3();
 
@@ -183,7 +187,11 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           onPointerUp={handleResizeEnd}
         >
           {stars && <Stars radius={1} depth={50} count={500} factor={1} saturation={0} fade speed={1} />}
-          <SceneController ref={sceneControlRef}/>
+          <SceneController ref={sceneControlRef}
+            bgImg={bgImg}
+            rows={rows}
+            cols={cols}
+          />
           <Center>
             {renderedImages}
             <CameraControls
