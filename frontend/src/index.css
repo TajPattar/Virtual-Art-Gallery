@@ -126,11 +126,17 @@ nav a {
   }
 
   */
-#offcanvasNavbar-expand-lg {
+.offcanvas-body {
   display: flex;
   justify-content: flex-end;
 }
 
+@media (max-width: 991px) {
+  .offcanvas-body {
+    display: flex;
+    justify-content: flex-start;
+  }
+}
 
 /* !important overrides any other styling  */
 .activeTab {
