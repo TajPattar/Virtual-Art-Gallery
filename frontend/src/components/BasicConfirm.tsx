@@ -14,7 +14,7 @@ export const BasicConfirm = ({ title, body, disabled, handleConfirm }:
 
     return (
         <>
-            <button className="btn btn-primary tw:pointer-events-auto tw:mx-1" onClick={() => { setShow(true) }} disabled={disabled}>{title}</button>
+            <button className="btn btn-primary tw:pointer-events-auto" onClick={() => { setShow(true) }} disabled={disabled}>{title}</button>
             <Modal show={show} onHide={handleClose}>
                 <Modal.Header closeButton>
                     <Modal.Title>{title}</Modal.Title>
