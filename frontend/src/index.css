@@ -111,7 +111,7 @@ nav a {
   }
 
   */
-#basic-navbar-nav {
+#offcanvasNavbar-expand-lg {
   display: flex;
   justify-content: flex-end;
 }
