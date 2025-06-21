@@ -34,7 +34,7 @@ export const ConfirmDelete = ({ numDeleting, handleDelete }: { numDeleting: numb
 
     return (
         <>
-            <button onClick={() => { setDeleting(true) }} disabled={numDeleting === 0} className="btn btn-danger btn-lg tw:pointer-events-auto">
+            <button onClick={() => { setDeleting(true) }} disabled={numDeleting === 0} className="btn btn-danger tw:pointer-events-auto">
                 Delete {(numDeleting > 0) ? `(${numDeleting})` : ""}
             </button>
             <Modal show={deleting} onHide={handleClose}>
@@ -46,13 +46,16 @@ export const ConfirmDelete = ({ numDeleting, handleDelete }: { numDeleting: numb
                     <Modal.Body>
                         Please type 'delete' in the text area below to confirm you want to delete {numDeleting > 0 ? numDeleting : 1} item(s).
                         <br></br>
-                        <div className="d-flex justify-content-center">
-                            <input
-                                type="text"
-                                id="searchFor"
-                                name="searchFor"
-                                defaultValue=""
-                            />
+                        <div className="row mt-3">
+                            <div className="col-8 offset-2">
+                                <input
+                                    className="form-control"
+                                    type="text"
+                                    id="searchFor"
+                                    name="searchFor"
+                                    defaultValue=""
+                                />
+                            </div>
                         </div>
                         <p className="text-center errMsg">{err}</p>
                     </Modal.Body>

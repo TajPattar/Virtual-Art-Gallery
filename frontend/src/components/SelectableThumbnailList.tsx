@@ -106,13 +106,13 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                         <div className="d-flex justify-content-between p-3">
                             {!isGalleryList &&
                                 <>
-                                    <button className="btn btn-primary btn-lg tw:pointer-events-auto" onClick={() => setSelecting(true)}>Select Images</button>
-                                    <button className="btn btn-primary btn-lg tw:pointer-events-auto" onClick={handleUpload}>Upload Images</button>
+                                    <button className="btn btn-primary tw:pointer-events-auto" onClick={() => setSelecting(true)}>Select Images</button>
+                                    <button className="btn btn-primary tw:pointer-events-auto" onClick={handleUpload}>Upload Images</button>
                                 </>
                             }
                             {isGalleryList &&
                                 <>
-                                    <button className="btn btn-primary btn-lg tw:pointer-events-auto" onClick={() => setSelecting(true)}>Select Galleries</button>
+                                    <button className="btn btn-primary tw:pointer-events-auto" onClick={() => setSelecting(true)}>Select Galleries</button>
                                     <BasicConfirm
                                         body={"Make a new empty gallery?"}
                                         title={"Create New Gallery"}
@@ -124,7 +124,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                         </div>}
                     {selecting &&
                         <div className="d-flex justify-content-between p-4">
-                            <button className="btn btn-primary btn-lg tw:pointer-events-auto" onClick={cancelSelecting}>Cancel</button>
+                            <button className="btn btn-primary tw:pointer-events-auto" onClick={cancelSelecting}>Cancel</button>
                             {!isGalleryList &&
                                 <>
                                     <BasicConfirm

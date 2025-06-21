@@ -47,7 +47,7 @@ function LikeButton({ isAuthenticated, currentUser, isOwner, numberLikes, entity
   }
 
   return (
-    <Button variant={getClass()} onClick={handleLike} className="m-auto">
+    <Button variant={getClass()} onClick={handleLike} className="">
       {getSvg()}
       <span className="p-2">Like</span>
       {numberLikes}
