@@ -2,7 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
 import type { RootState } from '@/app/store'
 
-import { type Comment, type Gallery, type GalleryImage } from '@/api/utils'
+import { type Comment, type Gallery, type GalleryImage, type GalleryEffects } from '@/api/utils'
 import db from '@/api/mockdb.json'
 
 // note that fields must be serializable
@@ -36,6 +36,13 @@ const galleriesSlice = createSlice({
                 images: images,
                 comments: [],
                 userLikes: [],
+                bgColor: "#272730",
+                bgEffects: {
+                    stars: false
+                },
+                bgImage: "",
+                bgRepeatRows: 1,
+                bgRepeatColumns: 1,
             }
 
             state.unshift(newGallery);
@@ -76,6 +83,17 @@ const galleriesSlice = createSlice({
                 gallery.images = images
             }
         },
+        updateGalleryBg: (state, action: PayloadAction<{ galleryId: number, color: string, bgEffects: GalleryEffects, bgTexture: string, bgRows: number, bgCols: number }>) => {
+            const {galleryId, color, bgEffects, bgTexture, bgRows, bgCols} = action.payload
+            const gallery = state.find(g => g.id === galleryId)
+            if (gallery) {
+                gallery.bgColor = color
+                gallery.bgEffects = bgEffects
+                gallery.bgImage = bgTexture
+                gallery.bgRepeatRows = bgRows
+                gallery.bgRepeatColumns = bgCols
+            }
+        },
         removeFromGallery: (state, action: PayloadAction<{ galleryId: number, imageId: number }>) => {
             const {galleryId, imageId} = action.payload
             const gallery = state.find(g => g.id === galleryId)
@@ -88,7 +106,7 @@ const galleriesSlice = createSlice({
 
 // export the auto-generated action creator with the same name
 export const { createGallery, deleteGallery, addCommentToGallery, toggleGalleryLike, 
-    updateGallery, removeFromGallery, updateGalleryImages } = galleriesSlice.actions
+    updateGallery, removeFromGallery, updateGalleryImages, updateGalleryBg } = galleriesSlice.actions
 
 // export the reducer function for posts we just made
 export default galleriesSlice.reducer

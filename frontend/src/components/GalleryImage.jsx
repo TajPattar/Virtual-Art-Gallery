@@ -19,9 +19,7 @@ const TransformBox = {
 function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
   const [hovered, setHovered] = useState(false);
 
-  // -11 is a magic number... bc box point pos = 10, so 10-11 = -1
-  // need to replace with proper constants
-  const linePoints = [[0, 0, -11], [0, -5, -11]]
+  const linePoints = [[0, 0, 0], [0, -5, 0]]
 
   const defaultControls = useThree(
     (state) => state.controls,
@@ -83,7 +81,7 @@ export const GalleryImage = ({ position, size, image, handleClick, ref,
   useEffect(() => {
     translateXY(imageRef, position[0], position[1])
     imageRef.current.rotation.z = rotation
-    imageRef.current.getWorldPosition(worldPosition)
+    // imageRef.current.getWorldPosition(worldPosition)
   }, []); // empty here will make it only run once (tho it runs twice in dev)
 
   const defaultControls = useThree(
@@ -277,7 +275,7 @@ export const GalleryImage = ({ position, size, image, handleClick, ref,
           style="nesw-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.TOP_RIGHT)}/>
           <BoxPoint ref={bottomLeftRef} pos={bottomLeft} visible={clicked && !mode} 
           style="nesw-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.BOTTOM_LEFT)}/>
-          <BoxPoint ref={rotateRef} pos={[0, size[0] / 2 + 5, 10]} visible={clicked && !mode} 
+          <BoxPoint ref={rotateRef} pos={[0, size[1] / 2 + 5, 10]} visible={clicked && !mode} 
           style="crosshair" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.ROTATE)}/>
         </>}
         </Image>
