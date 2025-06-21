@@ -7,30 +7,36 @@ import { selectUserById } from '@/features/users/usersslice'
 import { Link, useNavigate } from 'react-router-dom'
 import { userLoggedIn } from '@/features/auth/authslice'
 import { NavDropdown, Offcanvas } from 'react-bootstrap'
+import { useRef } from 'react'
 
 export const NavBar = () => {
+  const toggleRef = useRef<HTMLButtonElement>(null)
   const currentUser = useAppSelector(selectCurrentUsername)
   const dispatch = useAppDispatch()
   const user = useAppSelector(state => selectUserById(state, Number(currentUser)))
   const navigate = useNavigate()
 
+  const closeCanvas = () => {
+    toggleRef.current?.click()
+  }
+
   // ref: https://react-bootstrap.netlify.app/docs/components/navbar/
   return (
     <>
-      <Navbar expand="lg" bg="primary" data-bs-theme="dark">
+      <Navbar expand="lg" bg="primary" data-bs-theme="dark" collapseOnSelect>
         <Container>
-          <Navbar.Brand as={Link} to="/" style={{backgroundColor: "rgba(255,255,255,0)"}}>
+          <Navbar.Brand as={Link} to="/" style={{ backgroundColor: "rgba(255,255,255,0)" }}>
             Virtual Art Gallery
           </Navbar.Brand>
-          <Navbar.Toggle aria-controls="offcanvasNavbar-expand-lg" />
+          <Navbar.Toggle ref={toggleRef} aria-controls="offcanvasNavbar-expand-lg" />
           <Navbar.Offcanvas id="offcanvasNavbar-expand-lg">
             <Offcanvas.Header>
               <Offcanvas.Title>Virtual Art Gallery</Offcanvas.Title>
             </Offcanvas.Header>
             <Offcanvas.Body>
               <Nav>
-                <Nav.Link as={Link} to={`/`}>Platform Gallery</Nav.Link>
-                <Nav.Link as={Link} to="/search">
+                <Nav.Link as={Link} to={`/`} onClick={closeCanvas}>Platform Gallery</Nav.Link>
+                <Nav.Link as={Link} to="/search" onClick={closeCanvas}>
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="20"
@@ -55,12 +61,13 @@ export const NavBar = () => {
                       {` ${user.username}`}
                     </>
                   }>
-                    <NavDropdown.Item as={Link} to={`/users/${currentUser}/images`}>Profile</NavDropdown.Item>
-                    <NavDropdown.Item as={Link} to={`/upload`}>Upload Images</NavDropdown.Item>
+                    <NavDropdown.Item as={Link} to={`/users/${currentUser}/images`} onClick={closeCanvas}>Profile</NavDropdown.Item>
+                    <NavDropdown.Item as={Link} to={`/upload`} onClick={closeCanvas}>Upload Images</NavDropdown.Item>
                     <NavDropdown.Item
                       onClick={() => {
                         dispatch(userLoggedIn({ user: null }));
                         navigate('/login')
+                        closeCanvas()
                       }}
                     >
                       Logout
@@ -69,10 +76,10 @@ export const NavBar = () => {
                 }
                 {!user &&
                   <NavDropdown title="Login/Register">
-                    <NavDropdown.Item as={Link} to="/login">
+                    <NavDropdown.Item as={Link} to="/login" onClick={closeCanvas}>
                       Login
                     </NavDropdown.Item>
-                    <NavDropdown.Item as={Link} to="/register">
+                    <NavDropdown.Item as={Link} to="/register" onClick={closeCanvas}>
                       Register
                     </NavDropdown.Item>
                   </NavDropdown>
