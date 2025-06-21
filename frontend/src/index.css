@@ -3,15 +3,18 @@
   line-height: 1.5;
   font-weight: 400;
 
+
   color-scheme: light dark;
   color: rgba(255, 255, 255, 0.87);
   background-color: #242424;
+
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
 
 a {
   font-weight: 500;
@@ -22,6 +25,7 @@ a:hover {
   color: #535bf2;
 }
 
+
 body {
   margin: 0;
   display: flex;
@@ -29,6 +33,7 @@ body {
   min-width: 320px;
   min-height: 100vh;
 }
+
 
 h1 {
   font-size: 3.2em;
@@ -55,6 +60,7 @@ button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
 } */
 
+
 @media (prefers-color-scheme: light) {
   :root {
     color: #213547;
@@ -68,7 +74,9 @@ button:focus-visible {
   }
 }
 
+
 /* Navbar */
+
 
 nav {
   /* width: 100px; */
@@ -77,22 +85,27 @@ nav {
   background: var(--redux-color);
 }
 
+
 nav section {
   width: 100%;
 }
+
 
 nav section h1 {
   margin: 0.5rem 0;
 }
 
+
 section h2 {
   margin: 0.5rem 0;
 }
+
 
 nav section h1,
 nav section {
   color: white;
 }
+
 
 nav a {
   font-weight: 700;
@@ -104,10 +117,12 @@ nav a {
   align-items: center;
 }
 
+
 nav a:hover {
   color: white;
   background: #d19445;
 }
+
 
 /* !important overrides any other styling  */
 .activeTab {
@@ -116,34 +131,83 @@ nav a:hover {
 }
 
 
+
+
 /* --- Thumbnail Selection --- */
 /* https://www.w3schools.com/howto/tryit.asp?filename=tryhow_css_image_overlay_icon */
 
-.hidden {
+
+hidden {
   display:none;
 }
 
-.thumbnailTitle {
-  opacity: 0;
-  z-index: 1;
-  position: absolute;
-  width: 100%;
-  bottom: 0;
-  left: 0;
+
+.thumbnail-overlay-tag-clickable {
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out, transform 0.1s ease-in-out;
+  pointer-events: auto;
 }
 
-.thumbnailDiv {
-  max-height: 200;
-  padding: 0;
+.thumbnail-overlay-tag-clickable:hover {
+  background-color: #6b7280;
+  transform: translateY(-1px);
 }
 
-.thumbnailDiv:hover .thumbnailTitle {
-  opacity:1;
-  transition: .3s ease;
-  opacity: 0.5;
-}
 
-/* https://stackoverflow.com/questions/36851055/adding-an-outlined-heart-icon-to-symbolize-a-favorite-over-an-image-that-gets */
+/*.thumbnail-title {*/
+/*  position: absolute;*/
+/*  bottom: 0;*/
+/*  left: 0;*/
+/*  right: 0;*/
+/*  padding: 0.5rem;*/
+/*  background: rgba(0, 0, 0, 0.7);*/
+/*  color: white;*/
+/*  font-weight: 500;*/
+/*  text-align: center;*/
+/*  margin: 0;*/
+/*}*/
+
+
+/*.thumbnail-description {*/
+/*  overflow: hidden;*/
+/*  text-overflow: ellipsis;*/
+/*  display: -webkit-box;*/
+/*  -webkit-line-clamp: 3;*/
+/*  -webkit-box-orient: vertical;*/
+/*  font-size: 0.9rem;*/
+/*}*/
+
+
+/*.thumbnail-tags {*/
+/*  display: flex;*/
+/*  flex-wrap: wrap;*/
+/*  gap: 0.5rem;*/
+/*}*/
+
+
+/*.thumbnail-tags .badge {*/
+/*  background-color: #4b5563;*/
+/*  color: white;*/
+/*  padding: 0.25rem 0.5rem;*/
+/*  border-radius: 0.25rem;*/
+/*  font-size: 0.75rem;*/
+/*}*/
+
+
+/*.thumbnailDiv {*/
+/*  max-height: 200;*/
+/*  padding: 0;*/
+/*}*/
+
+
+/*.thumbnailDiv:hover .thumbnailTitle {*/
+/*  opacity:1;*/
+/*  transition: .3s ease;*/
+/*  opacity: 0.5;*/
+/*}*/
+
+
+/*!* https://stackoverflow.com/questions/36851055/adding-an-outlined-heart-icon-to-symbolize-a-favorite-over-an-image-that-gets *!*/
 .selectedThumbnail::before {
   position: absolute;
   content: url("data:image/svg+xml;charset=UTF-8, <svg xmlns='http://www.w3.org/2000/svg' margin='10' width='40' height='40' fill='white' class='bi bi-check-circle-fill' viewBox='0 0 16 16'><path d='M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z'/></svg>");
@@ -156,7 +220,9 @@ nav a:hover {
   opacity: 0.5;
   background-color: rgb(23, 72, 178);
   z-index: 2;
+  pointer-events: none;
 }
+
 
 .platformThumbnailUnselected::before {
   position: absolute;
@@ -166,10 +232,12 @@ nav a:hover {
   z-index: 2;
 }
 
+
 .platformThumbnailUnselected:hover:before {
   content: url("data:image/svg+xml;charset=UTF-8, <svg xmlns='http://www.w3.org/2000/svg' stroke-width='0.5' stroke='grey' width='30' height='30' fill='gold' class='bi bi-star-fill' viewBox='0 0 16 16'><path d='M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z'/></svg>");
   opacity:0.5
 }
+
 
 .platformThumbnailSelected::before {
   position: absolute;
@@ -179,15 +247,115 @@ nav a:hover {
   z-index: 2;
 }
 
+.thumbnail-title {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 0.75rem;
+  background: linear-gradient(
+          to top,
+          rgba(0, 0, 0, 0.8) 0%,
+          rgba(0, 0, 0, 0.7) 70%,
+          transparent 100%
+  );
+  color: white;
+  font-weight: 500;
+  text-align: center;
+  margin: 0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(2px);
+}
+
+
+
+
+.thumbnail-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  padding: 1rem;
+  background-color: rgba(0, 0, 0, 0.85);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  opacity: 0;
+  transition: opacity 0.2s ease-in-out;
+  pointer-events: none;
+}
+
+
+.thumbnailDiv:hover .thumbnail-overlay {
+  opacity: 1;
+}
+
+
+
+
+.thumbnail-overlay-title {
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem;
+}
+
+
+
+
+.thumbnail-overlay-description {
+  font-size: 0.9rem;
+  line-height: 1.4;
+  margin-bottom: 0.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+}
+
+
+
+
+.thumbnail-overlay-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: auto;
+}
+
+
+
+
+.thumbnail-overlay-tag {
+  background-color: #4b5563;
+  color: white;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.7rem;
+}
+
+
+
+
+.thumbnail-overlay-gallery {
+  justify-content: flex-start;
+}
+
+
+
+
 .errMsg {
   color: red
 }
+
 
 /* from https://stackoverflow.com/questions/1417934/how-to-prevent-scrollbar-from-repositioning-web-page */
 /* This prevents the scrollbar from shifting the positions of things by always having it on */
 html {
   overflow-y: scroll;
 }
+
 
 .profile-pic-small {
   object-fit: cover;
@@ -196,6 +364,7 @@ html {
   padding: 0.5rem;
 }
 
+
 .sideNavBar {
   /* position: sticky; */
   top: 0;
@@ -203,27 +372,30 @@ html {
   z-index: 3;
 }
 
+
 /* So that opening a modal won't change page size */
 /* https://stackoverflow.com/questions/18549790/bootstrap-modal-has-a-flaw  */
 body.modal-open,
 .modal-open .navbar-fixed-top,
 .modal-open .fixed-bottom
 {
-    margin-right: 0px;
-    padding-right: 0px !important;
+  margin-right: 0px;
+  padding-right: 0px !important;
 }
 .modal-open {
   padding-right: 0px !important;
 }
 .modal
 {
-    overflow-y: auto;
+  overflow-y: auto;
 }
+
 
 /* change mouse to grabby icon on canvas drag */
 canvas:active{
   cursor:grabbing;
 }
+
 
 /* side nav styles adapted from https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav */
 .sidenav {
@@ -239,10 +411,12 @@ canvas:active{
   /* padding-top: 60px; */
 }
 
+
 .sidenavBody {
   transition: 0.3s;
   padding-bottom: 1rem;
 }
+
 
 .sidenav .closebtn {
   position: absolute;
@@ -252,11 +426,12 @@ canvas:active{
   margin-left: 50px;
 }
 
+
 @media screen and (max-height: 450px) {
   .sidenav {padding-top: 15px;}
   .sidenav a {font-size: 18px;}
 }
 
+
 .zoom-button {
-  border-radius: 50%;
-}
+  border-radius: 50%;}

@@ -9,7 +9,8 @@ export const AllGalleriesPage = () => {
     const { userId } = useParams<{ userId: string }>();
     const galleries = useAppSelector(state => selectUserGalleries(state, Number(userId)))
     const thumbnails:Thumbnail[] = galleries.map(gallery => {
-        const thumbnail:Thumbnail = {id: gallery.id, title: gallery.name, imageUrl: gallery.image}
+        const thumbnail:Thumbnail = {id: gallery.id, title: gallery.name, imageUrl: gallery.image,
+            description: gallery.description}
         return thumbnail
     })
 

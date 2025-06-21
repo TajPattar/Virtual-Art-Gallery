@@ -19,8 +19,15 @@ export const AllFavouriteImagesPage = () => {
     }
 
     const images = useAppSelector(state => selectUserImagesLiked(state, Number(userId)))
+
     const thumbnails: Thumbnail[] = images.map(image => {
-        const thumbnail: Thumbnail = { id: image.id, title: image.title, imageUrl: image.imageUrl }
+        const thumbnail: Thumbnail = {
+            id: image.id,
+            title: image.title,
+            imageUrl: image.imageUrl,
+            description: image.description,
+            ...(image.tags ? { tags: image.tags } : {})
+        }
         return thumbnail
     })
 
