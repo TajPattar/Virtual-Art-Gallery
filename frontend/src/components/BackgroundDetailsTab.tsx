@@ -40,11 +40,14 @@ export const BackgroundDetailsTab = ({isEditing, gallery, handleBgColor, handleB
             </Form.Group>
             <Form.Group className="p-3" controlId="formFile">
                 <Form.Label>Background Image</Form.Label>
-                <Form.Control type="file" disabled={!isEditing} onChange={(e) => {
+                    <Form.Control type="file" disabled={!isEditing} onChange={(e) => {
                     e.preventDefault();
                     const imageUrl = URL.createObjectURL(e.target.files?.[0]);
                     handleBgImg(imageUrl)
                     }}/>
+                    <div className="py-2">
+                    <Button variant="primary" onClick={() => {handleBgImg("")}}>Remove Image</Button>
+                    </div>
             </Form.Group>
             <Form.Group className="p-3" controlId="formFile">
                 <Form.Label>Repeat Background Image Rows</Form.Label>
