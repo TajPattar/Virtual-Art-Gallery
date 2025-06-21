@@ -28,9 +28,9 @@ const usersSlice = createSlice({
       }
     },
 
-    userAdded: (state, action:PayloadAction<{email: string, username:string, password: string}>) => {
-      const { email, username, password } = action.payload
-      const user:User = {email: email, id: Math.floor(Math.random() * 1000), 
+    userAdded: (state, action:PayloadAction<{username:string, password: string}>) => {
+      const { username, password } = action.payload
+      const user:User = {id: Math.floor(Math.random() * 1000), 
         username:username, image: "/mockImage.png", bio:""}
       state.push(user)
     }
@@ -47,7 +47,4 @@ export default usersSlice.reducer
 // instead of manually changing duplicated code
 
 export const selectUserById = (state: RootState, userId: number) =>
-    state.users.find(user => user.id === userId) 
-
-export const selectUserByEmail = (state: RootState, email: string) =>
-    state.users.find(user => user.email === email) 
+    state.users.find(user => user.id === userId)
