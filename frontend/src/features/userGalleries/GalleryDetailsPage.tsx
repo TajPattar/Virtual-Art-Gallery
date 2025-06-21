@@ -27,7 +27,7 @@ function GalleryDetailsPage() {
                 <div className="row" style={{ flex: '1 1 auto', marginBottom: '1rem' }}>
                     {/* Upper Left - Thumbnail */}
                     <div className="col-md-8 d-flex justify-content-center align-items-start">
-                        <div className="border border-dark p-3 w-100 h-100 text-center"
+                        <div className="border border-dark p-3 w-100 h-100 text-center rounded"
                             style={{ display: 'flex', flexDirection: 'column' }}>
                             <img
                                 src={gallery.image}

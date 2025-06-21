@@ -98,7 +98,7 @@ const EditGalleryDetailsPage: React.FC = () => {
                 <div className="row" style={{ flex: '1 1 auto', marginBottom: '1rem' }}>
                     {/* Left: Thumbnail */}
                     <div className="col-md-8 d-flex flex-column align-items-center justify-content-start">
-                        <label htmlFor="thumbnailInput" className="w-100 h-100 text-center border border-dark p-3" style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column' }}>
+                        <label htmlFor="thumbnailInput" className="w-100 h-100 text-center border border-dark p-3 rounded" style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column' }}>
                             <img
                                 src={galleryDetails.thumbnail}
                                 alt="Gallery Thumbnail"
