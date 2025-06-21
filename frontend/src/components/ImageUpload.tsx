@@ -139,12 +139,12 @@ export const ImageUpload = () => {
     };
 
     return (
-        <div className="container flex-column min-vh-100">
+        <div className="container flex-column min-vh-100 mt-4">
             {/* Image Uploading Container */}
             <h2>Upload Images</h2>
             {/* Button to Upload Images */}
             <div className="row">
-                <div className="form-group mb-3">
+                <div className="form-group mb-4 mt-3">
                     <input type="file" accept="image/*" className="form-control" multiple onChange={handleImageUpload} />
                 </div>
 
@@ -177,7 +177,7 @@ export const ImageUpload = () => {
                     </div>
                 )}
 
-                <div className="mt-4">
+                <div className="mt-1 mb-5">
                     <button className="btn btn-primary" onClick={handleImageSaving} disabled={imageInfos.length === 0}>
                         Save Uploaded Images
                     </button>
