@@ -9,9 +9,9 @@ import { BasicConfirm } from "@/components/BasicConfirm"
 import { ThumbnailList } from "./ThumbnailList"
 import { selectUserById } from "../features/users/usersslice"
 import { deleteImage } from "../features/userImages/imagesslice"
-import { deleteGallery } from "../features/userGalleries/galleriesSlice"
+import { createGallery, deleteGallery, selectAllGalleries } from "../features/userGalleries/galleriesSlice"
 
-export const SelectableThumbnailList = ({isGalleryList, thumbnails}:{isGalleryList:boolean, thumbnails:Thumbnail[]}) => {
+export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalleryList: boolean, thumbnails: Thumbnail[] }) => {
     const [selecting, setSelecting] = useState(false)
     const [selectedImages, setSelectedImages] = useState<Thumbnail[]>([]);
     const { userId } = useParams()
@@ -20,12 +20,17 @@ export const SelectableThumbnailList = ({isGalleryList, thumbnails}:{isGalleryLi
     const navigate = useNavigate()
     const dispatch = useAppDispatch()
 
+    // TODO: replace later when set up backend
+    // note: get 0th, because using shift
+    const galleries = useAppSelector(selectAllGalleries)
+    const id = galleries[0].id + 1
+
     function cancelSelecting() {
         setSelecting(false)
         setSelectedImages([])
     }
 
-    const handleSelect = async(img:Thumbnail) => {
+    const handleSelect = async (img: Thumbnail) => {
         if (selecting) {
             const isSelected = selectedImages.find(i => i.id === img.id)
             if (isSelected) {
@@ -39,7 +44,7 @@ export const SelectableThumbnailList = ({isGalleryList, thumbnails}:{isGalleryLi
         }
     }
 
-    function handleDelete() {    
+    function handleDelete() {
         // should send request to backend to delete + refetch images here 
         cancelSelecting()
         if (!isGalleryList) {
@@ -61,10 +66,22 @@ export const SelectableThumbnailList = ({isGalleryList, thumbnails}:{isGalleryLi
     }
 
     function handleNewGallery() {
-        console.log("creating new gallery!")
-        console.log(selectedImages)
-        const newId = 2;
-        navigate(`/galleries/${newId}/map/edit`)
+        let offset = 0
+
+        // TODO: use image's native width/height
+        const galleryImages = selectedImages.map((img) => {
+            offset += 10
+            return {
+                id: img.id,
+                rotation: 0,
+                positionX: offset,
+                positionY: 0,
+                width: 10,
+                height: 10
+            }
+        })
+        dispatch(createGallery({ name: "untitled", image: "/UBCLOGO.jpg", posterId: Number(currentUser), description: "", images: galleryImages }))
+        navigate(`/galleries/${id}/map/edit`)
         // TODO: send new gallery request to backend, should return with a gallery id to navigate to
     }
 
@@ -79,50 +96,50 @@ export const SelectableThumbnailList = ({isGalleryList, thumbnails}:{isGalleryLi
     // ref for selecting: https://codesandbox.io/p/sandbox/react-multiple-select-images-y9vzx1?file=%2Fsrc%2FApp.js%3A25%2C48-25%2C75
     return (
         <>
-        <div className="container-fluid" style={{minHeight:'100vh'}}>
-            <ProfileTabs user={foundUser}/>
-            <ThumbnailList thumbnails={thumbnails} selecting={selecting} handleSelect={handleSelect} isGallery={isGalleryList} />
-        </div>
-                    {isProfileOwner &&
-            <div className="sticky-bottom bg-body-tertiary">
-                {!selecting && 
-                <div className="d-flex justify-content-between">
-                    {!isGalleryList && 
-                    <>
-                        <button onClick={() => setSelecting(true)}>Select Images</button>
-                        <button onClick={handleUpload}>Upload Images</button>
-                    </>
-                    }
-                    {isGalleryList && 
-                    <>
-                        <button onClick={() => setSelecting(true)}>Select Galleries</button>
-                                            <BasicConfirm 
-                        body={"Make a new empty gallery?"}
-                        title={"Create New Gallery"}
-                        disabled={false}
-                        handleConfirm={handleNewGallery}
-                    />
-                    </>
-                    }
-                </div>}
-                {selecting && 
-                <div className="d-flex justify-content-between">
-                    <button onClick={cancelSelecting}>Cancel</button>
-                    {!isGalleryList && 
-                    <>
-                    <BasicConfirm 
-                        body={"Make a new gallery" + 
-                            (selectedImages.length > 0? (" with " + selectedImages.length + " images") 
-                            : "") + "?"}
-                        title={"Create New Gallery"}
-                        disabled={selectedImages.length === 0}
-                        handleConfirm={handleNewGallery}
-                    />
-                    </>}
-                    <ConfirmDelete numDeleting={selectedImages.length} handleDelete={handleDelete} />
-                </div>}
+            <div className="container-fluid" style={{ minHeight: '100vh' }}>
+                <ProfileTabs user={foundUser} />
+                <ThumbnailList thumbnails={thumbnails} selecting={selecting} handleSelect={handleSelect} isGallery={isGalleryList} />
             </div>
+            {isProfileOwner &&
+                <div className="sticky-bottom bg-transparent tw:pointer-events-none">
+                    {!selecting &&
+                        <div className="d-flex justify-content-between p-3">
+                            {!isGalleryList &&
+                                <>
+                                    <button className="btn btn-primary tw:pointer-events-auto" onClick={() => setSelecting(true)}>Select Images</button>
+                                    <button className="btn btn-primary tw:pointer-events-auto" onClick={handleUpload}>Upload Images</button>
+                                </>
+                            }
+                            {isGalleryList &&
+                                <>
+                                    <button className="btn btn-primary tw:pointer-events-auto" onClick={() => setSelecting(true)}>Select Galleries</button>
+                                    <BasicConfirm
+                                        body={"Make a new empty gallery?"}
+                                        title={"Create New Gallery"}
+                                        disabled={false}
+                                        handleConfirm={handleNewGallery}
+                                    />
+                                </>
+                            }
+                        </div>}
+                    {selecting &&
+                        <div className="d-flex justify-content-between p-4">
+                            <button className="btn btn-primary tw:pointer-events-auto" onClick={cancelSelecting}>Cancel</button>
+                            {!isGalleryList &&
+                                <>
+                                    <BasicConfirm
+                                        body={"Make a new gallery" +
+                                            (selectedImages.length > 0 ? (" with " + selectedImages.length + " images")
+                                                : "") + "?"}
+                                        title={"Create New Gallery"}
+                                        disabled={selectedImages.length === 0}
+                                        handleConfirm={handleNewGallery}
+                                    />
+                                </>}
+                            <ConfirmDelete numDeleting={selectedImages.length} handleDelete={handleDelete} />
+                        </div>}
+                </div>
             }
-            </>
+        </>
     )
 }
