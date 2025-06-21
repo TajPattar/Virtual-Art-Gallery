@@ -5,6 +5,7 @@ import { ProfileTabs } from "@/components/ProfileTabs"
 import { useParams } from 'react-router-dom'
 import { ThumbnailList } from "../../components/ThumbnailList"
 import { selectUserById } from "../users/usersslice"
+import { Container } from "react-bootstrap"
 
 export const AllFavouriteImagesPage = () => {
     const { userId } = useParams()
@@ -18,8 +19,9 @@ export const AllFavouriteImagesPage = () => {
     }
 
     const images = useAppSelector(state => selectUserImagesLiked(state, Number(userId)))
-    const thumbnails:Thumbnail[] = images.map(image => {
-        const thumbnail:Thumbnail = {
+
+    const thumbnails: Thumbnail[] = images.map(image => {
+        const thumbnail: Thumbnail = {
             id: image.id,
             title: image.title,
             imageUrl: image.imageUrl,
@@ -30,9 +32,11 @@ export const AllFavouriteImagesPage = () => {
     })
 
     return (
-        <div className="container-fluid">
-            <ProfileTabs user={foundUser}/>
-            <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={()=>{}} isGallery={false}/>
-        </div>
+        <Container>
+            <div className="container-fluid">
+                <ProfileTabs user={foundUser} />
+                <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={() => { }} isGallery={false} />
+            </div>
+        </Container>
     )
 }

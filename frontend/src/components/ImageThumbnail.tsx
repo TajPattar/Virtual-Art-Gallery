@@ -119,7 +119,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
             </div>
 
             {/* The hover overlay portion, only active when not in selection mode */}
-            {(!selecting && isHovered && (thumbnail.description || (!isGallery && thumbnail.tags?.length))) && (
+            {(!selecting && isHovered) && (
                 <div
                     className={`thumbnail-overlay ${isGallery ? 'thumbnail-overlay-gallery' : ''}`}
                 >

@@ -32,7 +32,7 @@ function Login(): any {
         // <Navigate to="/" />
         if (email && password) {
             if (isLoginSuccessful) {
-                dispatch(userLoggedIn({user: 1 + ""}));
+                dispatch(userLoggedIn({ user: 1 + "" }));
                 if (debugModeOn) {
                     alert("Registration Successful - You are now logged in");
                 }
@@ -43,35 +43,30 @@ function Login(): any {
     };
 
     return (
-        <div style={{textAlign:'center'}}>
-            <h2>Login</h2>
-            <form className="Login" onSubmit={handleSubmit}>
-
-                <div style={{ marginBottom: "10px" }}>
-                    <label htmlFor="email" style={{ marginRight: "36px" }}>Email:</label>
-                    <input type="email" name="email" id="email" required />
+        <div className="text-center">
+            <h2 className="my-3">Login</h2>
+            <form className="Login mx-auto" style={{ maxWidth: "400px" }} onSubmit={handleSubmit}>
+                <div className="form-group row mb-3">
+                    <label htmlFor="email" className="col-4 col-form-label text-start px-5">Email:</label>
+                    <div className="col-8">
+                        <input type="email" name="email" id="email" required className="form-control" />
+                    </div>
                 </div>
-
-                <div style={{ marginBottom: "10px" }}>
-                    <label htmlFor="password" style={{ marginRight: "10px" }}>Password:</label>
-                    <input type="password" name="password" id="password" required />
+                <div className="form-group row mb-4">
+                    <label htmlFor="password" className="col-4 col-form-label text-start px-5">Password:</label>
+                    <div className="col-8">
+                        <input type="password" name="password" id="password" required className="form-control" />
+                    </div>
                 </div>
-
-                <div>
+                <div className="mb-2">
                     <input
+                        className="btn btn-primary"
                         type="submit"
                         value="Login"
-                        style={{
-                            backgroundColor: "#a1eafb",
-                            cursor: "pointer",
-                            padding: "6px 12px",
-                            border: "1px solid #ccc"
-                        }}
                     />
                 </div>
-
                 <div>
-                    <p>Don't have an account? <Link to="/register" style={{ color: "blue", textDecoration: "underline" }}>Register here</Link></p>
+                    <p>Don't have an account? <Link to="/register">Register here</Link></p>
                 </div>
             </form>
         </div>

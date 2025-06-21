@@ -40,8 +40,8 @@ h1 {
   line-height: 1.1;
 }
 
-
-button {
+/* these buttons are part of initial setup, either use bootstrap/tailwind/your own css */
+/* button {
   border-radius: 8px;
   border: 1px solid transparent;
   padding: 0.6em 1.2em;
@@ -58,7 +58,7 @@ button:hover {
 button:focus,
 button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
-}
+} */
 
 
 @media (prefers-color-scheme: light) {
