@@ -175,9 +175,13 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         <div>
           {currImgId && <ImageSidePanel imageId={currImgId} currentUser={currentUser}
             isEditing={isEditing} handleRemove={handleRemove} />}
-          <div className="justify-end" style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10 }}>
-            <button className="zoom-button" onClick={() => { cameraControlRef.current.zoom(1, true) }}>+</button>
-            <button className="zoom-button" onClick={() => cameraControlRef.current.zoom(-1, true)}>-</button>
+          <div className="justify-end m-3" style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10 }}>
+            <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-3" onClick={() => { cameraControlRef.current.zoom(1, true) }}>
+              <span className="tw:text-2xl tw:-translate-y-0.5">+</span>
+            </button>
+            <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full" onClick={() => cameraControlRef.current.zoom(-1, true)}>
+              <span className="tw:text-2xl tw:-translate-y-0.5">-</span>
+            </button>
           </div>
         </div>
     </>

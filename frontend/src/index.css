@@ -438,5 +438,11 @@ canvas:active{
 }
 
 
-.zoom-button {
-  border-radius: 50%;}
+.btn-circle {
+  display: inline-flex;
+  height: 2.5rem;
+  width: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+}
