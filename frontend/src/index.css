@@ -437,12 +437,3 @@ canvas:active{
   .sidenav a {font-size: 18px;}
 }
 
-
-.btn-circle {
-  display: inline-flex;
-  height: 2.5rem;
-  width: 2.5rem;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9999px;
-}
