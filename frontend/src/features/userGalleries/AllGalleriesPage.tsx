@@ -3,6 +3,7 @@ import { SelectableThumbnailList } from "../../components/SelectableThumbnailLis
 import { useAppSelector } from "@/app/hooks"
 import { selectUserGalleries } from "./galleriesSlice"
 import { useParams } from 'react-router-dom'
+import { Container } from "react-bootstrap"
 
 export const AllGalleriesPage = () => {
     const { userId } = useParams<{ userId: string }>();
@@ -13,8 +14,8 @@ export const AllGalleriesPage = () => {
     })
 
     return (
-        <div>
+        <Container>
             <SelectableThumbnailList isGalleryList={true} thumbnails={thumbnails} />
-        </div>
+        </Container>
     )
 }

@@ -198,7 +198,7 @@ function SearchPage() {
 
   return (
     <Container>
-      <div className="col col-md-7 mx-auto p-3">
+      <div className="col col-md-9 mx-auto p-3">
         <InputGroup>
           <DropdownButton
             variant="secondary"

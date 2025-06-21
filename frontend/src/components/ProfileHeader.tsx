@@ -6,7 +6,7 @@ import { Container } from "react-bootstrap"
 import { Link, useParams } from "react-router-dom"
 
 function ProfileHeader() {
-  // TODO: maybe move the editing to another page
+  // maybe move the editing to another page?
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const { userId } = useParams()
   const dispatch = useAppDispatch()
@@ -63,8 +63,8 @@ function ProfileHeader() {
   };
 
   return (
-    <Container>
-      <div className='jumbotron tw:flex tw:flex-col tw:bg-green-500 tw:m-2 tw:px-4 tw:md:m-10 tw:md:px-10'>
+    <Container className="tw:mt-10">
+      <div className='jumbotron tw:flex tw:flex-col tw:m-2 tw:px-4 tw:md:m-10 tw:md:px-10'>
         <div className="tw:flex tw:flex-row tw:items-start">
           {/* <img src={user.image} className='rounded-circle profile-pic-small img-fluid' /> */}
           <div className="tw:flex tw:flex-col tw:flex-none tw:items-center tw:space-y-2">

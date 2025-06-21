@@ -6,33 +6,41 @@ import { type User } from '@/api/utils'
 import { Link } from 'react-router-dom'
 import ProfileHeader from './ProfileHeader'
 
+const tabs = [
+  { label: "Images", to: "/images" },
+  { label: "Galleries", to: "/galleries" },
+  { label: "Liked Images", to: "/favorite-images" },
+  { label: "Liked Galleries", to: "/favorite-galleries" },
+  { label: "Platform Gallery Images", to: "/platform-images" },
+  { label: "About", to: "/about" },
+]
+
 export const ProfileTabs = ({ user }: { user: User }) => {
-  const page = useLocation().pathname
+  const { pathname } = useLocation()
   const userPage = `/users/${user.id}`
 
   function isActive(pageName: string) {
-    if (pageName === page) {
-      return "activeTab"
-    }
-    return ""
+    return pageName === pathname
   }
 
   // ref: https://react-bootstrap.netlify.app/docs/components/navbar/
   return (
     <>
       <ProfileHeader />
-      <Navbar className="tw:bg-red-500">
-        <Container className="tw:bg-yellow-500">
-          <Nav>
-            <Link to={userPage + "/images"} className={isActive(userPage + "/images")}>Images</Link>
-            <Link to={userPage + "/galleries"} className={isActive(userPage + "/galleries")}>Galleries</Link>
-            <Link to={userPage + "/favorite-images"} className={isActive(userPage + "/favorite-images")}>Liked Images</Link>
-            <Link to={userPage + "/favorite-galleries"} className={isActive(userPage + "/favorite-galleries")}>Liked Galleries</Link>
-            <Link to={userPage + "/platform-images"} className={isActive(userPage + "/platform-images")}>Images in Platform Gallery</Link>
-            <Link to={userPage + "/about"} className={isActive(userPage + "/about")}>About</Link>
-          </Nav>
-        </Container>
-      </Navbar>
+      <Container className="tw:mt-10">
+        <div className="jumbotron tw:flex tw:flex-col  tw:m-1 tw:px-1 tw:md:m-10 tw:md:px-10 tw:border-t tw:border-gray-300">
+          <div className='tw:flex tw:justify-center tw:space-x-3 tw:md:space-x-10'>
+            {tabs.map((tab, index) => (
+              <Link key={index} to={userPage + tab.to} className={`
+                tw:no-underline tw:py-2 tw:text-center tw:border-t-2
+                ${isActive(userPage + tab.to) ? "tw:border-black tw:text-black" : "tw:border-transparent tw:text-gray-500"}
+                `}>
+                {tab.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </Container>
     </>
   )
 }
