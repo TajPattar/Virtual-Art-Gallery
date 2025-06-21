@@ -118,7 +118,7 @@ function ProfileHeader() {
                   <div className='tw:line-clamp-4 tw:whitespace-pre-wrap'>
                     {user.bio}
                   </div>
-                  <Link to={`/users/${user.id}/about`}>View more info</Link>
+                  <Link to={`/users/${user.id}/about`}>View more in about</Link>
                 </>
               ) : (
                 <div>

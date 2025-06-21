@@ -24,7 +24,7 @@ export const UserAbout = () => {
                     <div className='mx-0 mx-md-5'>
                         <div className="mx-5">
                             <h4 className='text-decoration-underline'>Biography</h4>
-                            <h5 className='body-text tw:whitespace-pre-wrap'>{user.bio}</h5>
+                            <p className='body-text tw:whitespace-pre-wrap'>{user.bio}</p>
                         </div>
                     </div>
                 </div>
