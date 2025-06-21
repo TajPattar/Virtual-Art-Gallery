@@ -18,6 +18,11 @@ const SceneController = () => {
   
   useEffect(() => {
     // console.log(scene.background.setColorName('red'))
+    const texture = new THREE.TextureLoader().load( "/mockImage.png" );
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set( 1, 1 ); // num rows, num columns
+    scene.background = texture
   }, []);
 
   return (

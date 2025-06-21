@@ -54,4 +54,7 @@ export interface Gallery {
   images: GalleryImage[]
   bgColor: string;
   bgEffects: GalleryEffects
+  bgImage: string;
+  bgRepeatRows: number;
+  bgRepeatColumns: number;
 };

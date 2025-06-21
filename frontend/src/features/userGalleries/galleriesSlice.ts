@@ -39,7 +39,10 @@ const galleriesSlice = createSlice({
                 bgColor: "#272730",
                 bgEffects: {
                     stars: false
-                }
+                },
+                bgImage: "",
+                bgRepeatRows: 1,
+                bgRepeatColumns: 1,
             }
 
             state.unshift(newGallery);

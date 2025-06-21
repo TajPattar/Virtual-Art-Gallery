@@ -251,6 +251,9 @@
       "userLikes": [],
       "bgColor": "#272730",
       "bgEffects": {"stars": true},
+      "bgImage": "",
+      "bgRepeatRows": 1,
+      "bgRepeatColumns": 1,
       "images": [
         {
           "id": 1,
@@ -287,6 +290,9 @@
       "comments": [],
       "userLikes": [1],
       "bgColor": "#e66465",
+      "bgImage": "",
+      "bgRepeatRows": 1,
+      "bgRepeatColumns": 1,
       "bgEffects": {"stars": false},
       "images": [
         {
