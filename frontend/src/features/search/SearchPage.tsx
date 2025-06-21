@@ -50,6 +50,8 @@ function SearchPage() {
     // TODO: REFACTOR
     const query = searchParams.get("query") || "";
     const keywords = tokenize(query)
+    
+    if (query) setSearchText(query)
 
     if (isUrlCategory(SearchCategory.IMAGES)) {
       // TODO: REFACTOR
