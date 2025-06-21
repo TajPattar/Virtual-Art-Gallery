@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/app/hooks";
 import { userLoggedIn } from "./authslice";
 import { Link, useNavigate } from "react-router-dom";
-import { selectUserByEmail, userAdded } from "../users/usersslice";
+import { userAdded } from "../users/usersslice";
 
 const debugModeOn = true;
 
@@ -20,7 +20,6 @@ function Register(): any {
         const form = e.currentTarget;
         const formData = new FormData(form)
         const username = formData.get("username")?.toString();
-        const email = formData.get("email")?.toString();
         const password = formData.get("password")?.toString();
 
         // TODO: API call to backend
@@ -28,9 +27,9 @@ function Register(): any {
 
         // TODO: Redirect to Logged in page
         // <Navigate to="/" />
-        if (email && password && username) {
+        if (password && username) {
             if (isLoginSuccessful) {
-                dispatch(userAdded({ email, username, password }))
+                dispatch(userAdded({ username, password }))
                 dispatch(userLoggedIn({ user: 1 + "" }));
                 if (debugModeOn) {
                     alert("Registration Successful - You are now logged in");
@@ -48,12 +47,6 @@ function Register(): any {
                     <label htmlFor="username" className="col-4 col-form-label text-start px-5">Username:</label>
                     <div className="col-8">
                         <input type="text" name="username" id="username" required className="form-control" />
-                    </div>
-                </div>
-                <div className="form-group row mb-3">
-                    <label htmlFor="email" className="col-4 col-form-label text-start px-5">Email:</label>
-                    <div className="col-8">
-                        <input type="email" name="email" id="email" required className="form-control" />
                     </div>
                 </div>
                 <div className="form-group row mb-3">

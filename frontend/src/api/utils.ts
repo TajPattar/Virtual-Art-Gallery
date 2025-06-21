@@ -27,7 +27,6 @@ export interface User {
   username: string;
   image: string;
   bio: string;
-  email: string;
 };
 
 export interface GalleryImage {
