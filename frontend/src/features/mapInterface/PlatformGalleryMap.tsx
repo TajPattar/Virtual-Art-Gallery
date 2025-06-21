@@ -26,14 +26,19 @@ export const PlatformGalleryMapPage = () => {
         })
     })
     const gallery = {
-          id: 0,
-          name: "Platform-Wide Gallery",
-          image: "",
-          posterId: -1,
-          description: "",
-          comments: [],
-          userLikes: [],
-          images: galleryImages
+        id: 0,
+        name: "Platform-Wide Gallery",
+        image: "",
+        posterId: -1,
+        description: "",
+        comments: [],
+        userLikes: [],
+        images: galleryImages,
+        bgColor: "#272730",
+        bgEffects: {"stars": false},
+        bgImage: "",
+        bgRepeatRows: 1,
+        bgRepeatColumns: 1,
     }
 
     function scrollToCanvas() {

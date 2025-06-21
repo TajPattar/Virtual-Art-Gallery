@@ -11,9 +11,10 @@ import { GalleryDetailsTab } from './GalleryDetailsTab';
 import { BackgroundDetailsTab } from './BackgroundDetailsTab';
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
-export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, handleRemove, handleSave, handleBgColor, handleBgEffects }:
+export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, handleRemove, handleSave, handleBgColor, handleBgEffects, handleBgImg, handleNumRows, handleNumCols }:
     { imageId:number, currentUser:string, gallery:Gallery, isEditing:boolean, 
-        handleRemove: () => void, handleSave: () => void, handleBgColor: (newColor:string) => void, handleBgEffects: () => void }) => {
+        handleRemove: () => void, handleSave: () => void, handleBgColor: (newColor:string) => void, handleBgEffects: () => void,
+        handleBgImg: (img:string) => void, handleNumRows: (rows:number) => void, handleNumCols: (rows:number) => void }) => {
     const [visible, setVisible] = useState(false);
     const [key, setKey] = useState<string>('Image');
     const dispatch = useAppDispatch();
@@ -38,7 +39,7 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, handl
     return(
         <div className="sidenav" style={{ width: (visible ? '375px' : 0) }}>
             <Tabs
-                defaultActiveKey="profile"
+                defaultActiveKey="Image"
                 className="mb-3"
                 activeKey={key}
                 onSelect={(k) => setKey(k!)}
@@ -52,7 +53,7 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, handl
                     handleRemove={handleRemove}
                     />
                 </Tab>
-                <Tab eventKey="Gallery" title="Gallery">
+                <Tab eventKey="Gallery" title="Gallery" disabled={gallery.id === 0}>
                     <GalleryDetailsTab 
                         isEditing = {isEditing}
                         handleSave = {handleSave}
@@ -60,12 +61,15 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, handl
                         currentUser={currentUser}
                     />
                 </Tab>
-                <Tab eventKey="Background" title="Background">
+                <Tab eventKey="Background" title="Background" disabled={gallery.id === 0}>
                     <BackgroundDetailsTab 
                         isEditing={isEditing}
                         handleBgColor = {handleBgColor}
                         gallery={gallery}
                         handleBgEffects = {handleBgEffects}
+                        handleBgImg={handleBgImg}
+                        handleNumCols={handleNumCols}
+                        handleNumRows={handleNumRows}
                     />
                 </Tab>
                 <Tab eventKey="Close" title='&times;' className="text-danger">

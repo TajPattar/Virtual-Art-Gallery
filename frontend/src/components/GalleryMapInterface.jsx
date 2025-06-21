@@ -13,24 +13,6 @@ import BackButton from "./BackButton";
 
 const { ACTION } = CameraControlsImpl;
 
-const SceneController = () => {
-  const { scene } = useThree()
-  
-  useEffect(() => {
-    // console.log(scene.background.setColorName('red'))
-    const texture = new THREE.TextureLoader().load( "/mockImage.png" );
-    texture.wrapS = THREE.RepeatWrapping;
-    texture.wrapT = THREE.RepeatWrapping;
-    texture.repeat.set( 1, 1 ); // num rows, num columns
-    scene.background = texture
-  }, []);
-
-  return (
-    <>
-    </>
-  )
-}
-
 export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [images, setImages] = useState(gallery.images)
   const [currImgId, setCurrImgId] = useState(null)
@@ -39,14 +21,30 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   // gallery cosmetics
   const [color, setColor] = useState(gallery.bgColor)
   const [stars, setStars] = useState(gallery.bgEffects.stars)
+  const [rows, setRows] = useState(gallery.bgRepeatRows)
+  const [cols, setCols] = useState(gallery.bgRepeatColumns)
+  const [bgImg, setBgImg] = useState(gallery.bgImage)
 
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const from = useLocation().state?.from
 
-  useEffect(() => {
-    console.log(images);
-  }, [images])
+  const SceneController = () => {
+    const { scene } = useThree()
+    
+    useEffect(() => {
+      const texture = new THREE.TextureLoader().load( bgImg );
+      texture.wrapS = THREE.RepeatWrapping;
+      texture.wrapT = THREE.RepeatWrapping;
+      texture.repeat.set( rows, cols ); // num rows, num columns
+      scene.background = texture
+    }, [bgImg, rows, cols]);
+
+    return (
+      <>
+      </>
+    )
+  }
 
   const vector = new THREE.Vector3();
 
@@ -107,7 +105,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       newImages[i].id = images[i].id
     }
     dispatch(updateGalleryImages({ galleryId: gallery.id, images: newImages }))
-    dispatch(updateGalleryBg({ galleryId: gallery.id, color: color }))
+    dispatch(updateGalleryBg({ galleryId: gallery.id, color: color, bgEffects: {stars: stars}, bgTexture: bgImg, bgRows: rows, bgCols: cols }))
     navigate(`/galleries/${gallery.id}`, { replace: true, state: { from } })
   }
 
@@ -117,6 +115,18 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
 
   function toggleStars() {
     setStars(!stars)
+  }
+
+  function changeBgImg(img) {
+    setBgImg(img)
+  }
+
+  function changeNumRows(rows) {
+    setRows(rows)
+  }
+
+  function changeNumCols(cols) {
+    setCols(cols)
   }
 
   // ref for refs: https://mattclaffey.medium.com/adding-react-refs-to-an-array-of-items-96e9a12ab40c
@@ -190,7 +200,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       </div>
         <div>
           <ImageSidePanel imageId={currImgId} currentUser={currentUser} gallery={gallery} handleBgColor={changeBgColor}
-            isEditing={isEditing} handleRemove={handleRemove} handleSave={saveGallery} handleBgEffects={toggleStars}/>
+            isEditing={isEditing} handleRemove={handleRemove} handleSave={saveGallery} handleBgEffects={toggleStars}
+            handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols}/>
           <div className="justify-end" style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10 }}>
             <button className="zoom-button" onClick={() => { cameraControlRef.current.zoom(1, true) }}>+</button>
             <button className="zoom-button" onClick={() => cameraControlRef.current.zoom(-1, true)}>-</button>

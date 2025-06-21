@@ -2,7 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
 import type { RootState } from '@/app/store'
 
-import { type Comment, type Gallery, type GalleryImage } from '@/api/utils'
+import { type Comment, type Gallery, type GalleryImage, type GalleryEffects } from '@/api/utils'
 import db from '@/api/mockdb.json'
 
 // note that fields must be serializable
@@ -83,11 +83,15 @@ const galleriesSlice = createSlice({
                 gallery.images = images
             }
         },
-        updateGalleryBg: (state, action: PayloadAction<{ galleryId: number, color: string, }>) => {
-            const {galleryId, color} = action.payload
+        updateGalleryBg: (state, action: PayloadAction<{ galleryId: number, color: string, bgEffects: GalleryEffects, bgTexture: string, bgRows: number, bgCols: number }>) => {
+            const {galleryId, color, bgEffects, bgTexture, bgRows, bgCols} = action.payload
             const gallery = state.find(g => g.id === galleryId)
             if (gallery) {
                 gallery.bgColor = color
+                gallery.bgEffects = bgEffects
+                gallery.bgImage = bgTexture
+                gallery.bgRepeatRows = bgRows
+                gallery.bgRepeatColumns = bgCols
             }
         },
         removeFromGallery: (state, action: PayloadAction<{ galleryId: number, imageId: number }>) => {
