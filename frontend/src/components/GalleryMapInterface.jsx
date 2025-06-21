@@ -205,16 +205,11 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
             isEditing={isEditing} handleRemove={handleRemove} handleSave={saveGallery} handleBgEffects={toggleStars}
             handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols}/>
           <div className="justify-end" style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10 }}>
-            <button className="zoom-button" onClick={() => cameraControlRef.current.zoom(-1, true)}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-dash" viewBox="0 0 16 16">
-                <path d="M4 8a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 4 8"/>
-              </svg>
+            <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full" onClick={() => cameraControlRef.current.zoom(-1, true)}>
+              <span className="tw:text-2xl tw:-translate-y-0.5">-</span>
             </button>
-            &nbsp;
-            <button className="zoom-button" onClick={() => { cameraControlRef.current.zoom(1, true) }}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus" viewBox="0 0 16 16">
-                <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
-              </svg>
+           <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-3" onClick={() => { cameraControlRef.current.zoom(1, true) }}>
+              <span className="tw:text-2xl tw:-translate-y-0.5">+</span>
             </button>
           </div>
         </div>
