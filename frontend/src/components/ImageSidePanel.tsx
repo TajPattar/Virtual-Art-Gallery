@@ -49,7 +49,7 @@ export const ImageSidePanel = ({ imageId, currentUser, isEditing, handleRemove }
             {image &&
                 <div className="sidenavBody">
                     <div style={{ textAlign: "right" }}>
-                        <button onClick={() => setVisible(false)}>
+                        <button onClick={() => setVisible(false)} className="btn btn-primary">
                             &times;
                         </button>
                     </div>
@@ -71,7 +71,7 @@ export const ImageSidePanel = ({ imageId, currentUser, isEditing, handleRemove }
                             disabled={false}
                             handleConfirm = {removeImage}
                         />}
-                        <button onClick={handleGoToImage}>Image Page</button>
+                        <button onClick={handleGoToImage} className="btn btn-primary">Image Page</button>
                     </div>
                     <ImageDetail
                         image={image}

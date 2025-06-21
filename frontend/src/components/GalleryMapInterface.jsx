@@ -120,25 +120,31 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   return (
     <>
       <div className="">
-        <div className="" style={{position:'absolute', zIndex:1}}>
-          <h1 className="text-light">{gallery.name}</h1>
-          <h4>
-            {/* fix later */}
-            {gallery.id !== 0 && <UserLabel userId={gallery.posterId} />}
-          </h4>
+        <div className="d-flex px-3" style={{position:'absolute', zIndex:1}}>
           {gallery.id !== 0 &&<BackButton />}
-        </div>
-        <div className="">
-          {currentUser && currentUser.posterId === gallery.posterId && (
-            <button className="btn btn-primary me-2">New image positions</button>
-          )}
-          {/* {gallery.id !== 0 && <Link to={`/users/${gallery.posterId}/galleries`} className="btn btn-secondary m-auto">
-            Back to galleries
-          </Link>} */}
-          
+          <h1 className="text-light">{gallery.name}</h1>
+          &nbsp; &nbsp;
+          {gallery.id !== 0 && <UserLabel userId={gallery.posterId} />}
         </div>
       </div>
       <div className="box" style={{ height: '100vh' }}>
+        {isEditing &&
+          <>
+            <div style={{ position: 'fixed', top: 0, right: 0, zIndex: 10 }}>
+              <div>
+              <BasicConfirm
+                title="Save"
+                body="Save changes made to gallery?"
+                disabled={false}
+                handleConfirm={saveGallery}
+              />
+              </div>
+              {/* <div>
+                <button className="btn btn-primary me-2">New image positions</button>
+              </div> */}
+            </div>
+          </>
+          }
         <Canvas orthographic camera={{ zoom: 10, position: [0, 0, 100] }}
           style={{ background: '#272730' }}
           onPointerMissed={() => { setCurrImgId(null) }}
@@ -165,25 +171,15 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
             />
           </Center>
         </Canvas>
+      </div>
         <div>
           {currImgId && <ImageSidePanel imageId={currImgId} currentUser={currentUser}
             isEditing={isEditing} handleRemove={handleRemove} />}
-          {isEditing &&
-            <div style={{ position: 'absolute', top: 0, right: 0, zIndex: 10 }}>
-              <BasicConfirm
-                title="Save"
-                body="Save changes made to gallery?"
-                disabled={false}
-                handleConfirm={saveGallery}
-              />
-            </div>
-          }
-          <div className="justify-end" style={{ position: 'absolute', bottom: 0, right: 0, zIndex: 10 }}>
+          <div className="justify-end" style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10 }}>
             <button className="zoom-button" onClick={() => { cameraControlRef.current.zoom(1, true) }}>+</button>
             <button className="zoom-button" onClick={() => cameraControlRef.current.zoom(-1, true)}>-</button>
           </div>
         </div>
-      </div>
     </>
   );
 }

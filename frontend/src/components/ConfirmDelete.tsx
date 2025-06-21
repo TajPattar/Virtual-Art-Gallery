@@ -10,7 +10,7 @@ interface ConfirmDeleteFormElements extends HTMLFormElement {
 }
 
 // for deleting a single item in single image/gallery page, enter "-1" as numDeleting
-export const ConfirmDelete = ({numDeleting, handleDelete}:{numDeleting:number, handleDelete:()=>void}) => {
+export const ConfirmDelete = ({ numDeleting, handleDelete }: { numDeleting: number, handleDelete: () => void }) => {
     const [deleting, setDeleting] = useState(false)
     const [err, setErr] = useState("")
 
@@ -34,38 +34,41 @@ export const ConfirmDelete = ({numDeleting, handleDelete}:{numDeleting:number, h
 
     return (
         <>
-            <button onClick={() => {setDeleting(true)}} disabled={numDeleting===0}>
-                Delete {(numDeleting > 0)? `(${numDeleting})` : ""}
+            <button onClick={() => { setDeleting(true) }} disabled={numDeleting === 0} className="btn btn-danger tw:pointer-events-auto">
+                Delete {(numDeleting > 0) ? `(${numDeleting})` : ""}
             </button>
             <Modal show={deleting} onHide={handleClose}>
-            <Modal.Header closeButton>
-                <Modal.Title>Confirm Delete</Modal.Title>
-            </Modal.Header>
+                <Modal.Header closeButton>
+                    <Modal.Title>Confirm Delete</Modal.Title>
+                </Modal.Header>
 
-            <form onSubmit={handleConfirmDelete}>
-            <Modal.Body>
-                Please type 'delete' in the text area below to confirm you want to delete {numDeleting > 0? numDeleting : 1} item(s).
-                <br></br>
-                <div className="d-flex justify-content-center">
-                    <input
-                        type="text"
-                        id="searchFor"
-                        name="searchFor"
-                        defaultValue=""
-                    />
-                </div>
-                <p className="text-center errMsg">{err}</p>
-            </Modal.Body>
+                <form onSubmit={handleConfirmDelete}>
+                    <Modal.Body>
+                        Please type 'delete' in the text area below to confirm you want to delete {numDeleting > 0 ? numDeleting : 1} item(s).
+                        <br></br>
+                        <div className="row mt-3">
+                            <div className="col-8 offset-2">
+                                <input
+                                    className="form-control"
+                                    type="text"
+                                    id="searchFor"
+                                    name="searchFor"
+                                    defaultValue=""
+                                />
+                            </div>
+                        </div>
+                        <p className="text-center errMsg">{err}</p>
+                    </Modal.Body>
 
-            <Modal.Footer>
-                <Button variant="secondary" onClick={handleClose}>
-                    Close
-                </Button>
-                <Button variant="primary" type="submit">
-                    Confirm
-                </Button>
-            </Modal.Footer>
-            </form>
+                    <Modal.Footer>
+                        <Button variant="secondary" onClick={handleClose}>
+                            Close
+                        </Button>
+                        <Button variant="primary" type="submit">
+                            Confirm
+                        </Button>
+                    </Modal.Footer>
+                </form>
             </Modal>
         </>
     )
