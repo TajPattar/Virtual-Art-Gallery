@@ -156,8 +156,13 @@ export const ImageUpload = () => {
                                 <div key={index} className="col-xs-12 col-sm-6 col-md-4 col-lg-3 mb-4 position-relative">
                                     <div className="card thumbnailDiv p-0">
                                         <h5 className="card-title">{info.title}</h5>
-                                        <img src={info.imagePreview} className="card-img" alt={`Preview ${index}`}
-                                            style={{ height: '18rem', objectFit: 'cover' }} onClick={() => handleImageClick(index)} />
+                                        <img src={info.imagePreview}
+                                            className="card-img"
+                                            alt={`Preview ${index}`}
+                                            style={{ height: '18rem', objectFit: 'cover' }}
+                                            onClick={() => handleImageClick(index)}
+                                            data-toggle="tooltip"
+                                            title="Click to Edit" />
                                         {info.description && (
                                             <p className="card-text text-truncate">{info.description}</p>
                                         )}
