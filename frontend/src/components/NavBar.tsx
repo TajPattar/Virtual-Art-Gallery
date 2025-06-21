@@ -23,7 +23,7 @@ export const NavBar = () => {
   // ref: https://react-bootstrap.netlify.app/docs/components/navbar/
   return (
     <>
-      <Navbar expand="lg" bg="primary" data-bs-theme="dark" collapseOnSelect>
+      <Navbar expand="lg" bg="primary" data-bs-theme="dark">
         <Container>
           <Navbar.Brand as={Link} to="/" style={{ backgroundColor: "rgba(255,255,255,0)" }}>
             Virtual Art Gallery
