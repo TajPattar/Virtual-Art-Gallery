@@ -29,14 +29,17 @@ docker compose down --volumes
 In this milestone, we added redux to our app and also focused on revising our frontend based on cross play feedback.
 
 ### Redux Features:
-- edits made to image and gallery details
-- changes to a user's bio and profile picture
-- deleting images and galleries
-- uploading new images
-- comments and likes
-- logging in as user 1/logging out
-- toggling whether an image is in platform wide gallery
-- removing images from a gallery
+- Edits made to image details (image title, description, and tags) and gallery details (gallery title, thumbnail and description)
+- Changes to a user's bio and profile picture
+- Deleting images and galleries
+- Uploading new images
+- Adding comments and toggling likes
+- Logging in as user 1/logging out 
+- Toggling whether an image is in the platform wide gallery
+- Creating a new empty gallery, or with selected images
+- Removing images from a gallery
+- Changes made to gallery map background, such as background colour, effects, image and image repeat settings
+- Changes made to image positions, rotation and scale within a gallery
 
 ### Project Requirements:
 - We used our mock data json from M1 as the default state for our reducers. We used Redux's selector and dispatch functions to fetch and modify this state locally. These will later be stored in the database.
@@ -47,21 +50,20 @@ In this milestone, we added redux to our app and also focused on revising our fr
 
 - Changes to top navbar with better placement of buttons including logo and a profile dropdown
 - Image thumbnails have distinct borders to prevent images with similar color as the background to blend in
-- Added tooltips when hovering over a star (add to platform gallery)
+- Added star icons for adding images to/removing from the platform gallery, showing tooltips when hovered. Also added a "share to platform gallery" button on the image details page.
 - Added a search feature for searching images, galleries, and users. Searching for images and description is based off of title, description, tags. Searching users is based on their username. Added a simple sort feature for most recent/likes.
-- Image and gallery thumbnails now show the title and a more detailed overlay when hovering
-- User profile tabs and various buttons, inputs have been stylized for better user experience (moving them off the corners of the screen), and made more consistent throughout the app
+- Image and gallery thumbnails now show the title and a more detailed overlay that additionally displays description/tags when hovering
+- User profile tabs, various buttons and inputs have been stylized for better user experience (moving them off the corners of the screen), and made more consistent throughout the app
 - Added hover indication and updated rotate indicator in the gallery map for better user experience
-- Added minimum image dimensions for scaling and captured image dimensions on upload
-- Images/galleries/likes are now filtered and fetched per user
-- Added star indicators to add images to platform wide gallery
-- Added button to save selected images
+- Added minimum image dimensions when scaling in the gallery and captured image dimensions on upload
+- Images/galleries/liked images/liked galleries are now correctly filtered and fetched per user
 - Comments under gallery details page moved under to be consistent with image details page
 - Back button now works when going back to all images/galleries page from details page
-- Added ability to remove image from gallery in the map
-- Fixed scaling for rotated image to be less clunky
 - Split view and edit mode for gallery map
-
+- Added ability to remove image from gallery in the map
+- Added image scaling and rotation in gallery map, ensured scaling works correctly on rotated images
+- Added gallery background edit options for gallery map background, such as background colour, effects, image and image repeat settings
+- Can now save changes made to gallery map while editing
 
 ## Milestone 1 - Front end release
 In this milestone, we set up the front end of our web app. 
