@@ -57,13 +57,17 @@ export const GalleryDetailsTab = ({ isEditing, gallery, currentUser, handleSave 
                     hasLiked={() => currentUser ? gallery.userLikes.includes(parseInt(currentUser)) : false}
                 />}
             {/* fix this formatting later, ideally looks like image details tabs */}
-            <div className="d-flex align-items-center mb-3">
-                <UserLabel userId={gallery.posterId} />
+            <div className="p-3">
+                <div>
+                    <UserLabel userId={gallery.posterId} />
+                </div>
+                <div>
+                    <h2 className="mb-3">{gallery.name}</h2>
+                    <p className="text-secondary mb-4 tw:whitespace-pre-wrap">
+                        {gallery.description}
+                    </p>
+                </div>
             </div>
-            <h2 className="mb-3">{gallery.name}</h2>
-            <p className="text-secondary mb-4 tw:whitespace-pre-wrap">
-                {gallery.description}
-            </p>
             {!isEditing &&
                 <CommentsList
                     isAuthenticated={isAuthenticated}
