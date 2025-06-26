@@ -6,6 +6,7 @@
 
 import app from '../app.js';
 import mongoose from 'mongoose'
+import { seed } from '../seed.js';
 
 /**
  * Get port from environment and store in Express.
@@ -13,6 +14,7 @@ import mongoose from 'mongoose'
 
 var port = parseInt(process.env.PORT || '5000'); // TODO: docker env
 const MONGO_URI = "mongodb://mongodb:27017/virtualartgallery" // TODO: docker env
+// const MONGO_URI = "mongodb://localhost:27017/virtualartgallery" // this is running with local db
 app.set('port', port);
 
 /**
@@ -23,8 +25,8 @@ mongoose.connect(MONGO_URI)
 const db = mongoose.connection
 db.on('error', error => console.error(error))
 db.once('open', async () => {
-  // await seed()
   console.log("Connected to database")
+  await seed()
 })
 
 /**

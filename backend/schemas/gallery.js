@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { commentSchema } from "./comment";
+import { commentSchema } from "./comment.js";
 const { model } = mongoose;
 
 const galleryImageSchema = new mongoose.Schema({
@@ -25,7 +25,7 @@ const gallerySchema = new mongoose.Schema({
   },
   description: { type: String },
   comments: [commentSchema],
-  userLikes: [Number], // TODO: store user ref? then have a likedGalleries array in user schema that references galleries (many-to-many)?
+  userLikes: [{ type: mongoose.Schema.Types.ObjectId, required: true, ref: 'User' }], // TODO: store user ref? then have a likedGalleries array in user schema that references galleries (many-to-many)?
   images: [galleryImageSchema],
   backgroundEffects: {
     stars: { type: Boolean, default: false },
