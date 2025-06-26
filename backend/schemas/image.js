@@ -1,0 +1,22 @@
+import mongoose from "mongoose";
+import { commentSchema } from "./comment";
+const { model } = mongoose;
+
+const imageSchema = new mongoose.Schema({
+  posterId: {
+    type: mongoose.Schema.Types.ObjectId,
+    required: true,
+    ref: 'User'
+  },
+  imageUrl: { type: String, required: true },
+  title: { type: String, required: true },
+  description: { type: String, required: true },
+  tags: [String], // TODO: tag schema?
+  comments: [commentSchema],
+  userLikes: [Number], // TODO: store user ref? then have a likedImages array in user schema that references images (many-to-many)?
+  width: { type: Number, required: true, min: 0 },
+  height: { type: Number, required: true, min: 0 },
+  inPlatformGallery: Boolean
+});
+
+export const Image = model("Image", imageSchema);

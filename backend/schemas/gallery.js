@@ -1,0 +1,40 @@
+import mongoose from "mongoose";
+import { commentSchema } from "./comment";
+const { model } = mongoose;
+
+const galleryImageSchema = new mongoose.Schema({
+  imageId: {
+    type: mongoose.Schema.Types.ObjectId,
+    required: true,
+    ref: 'Image'
+  },
+  rotation: { type: Number, required: true },
+  positionX: { type: Number, required: true },
+  positionY: { type: Number, required: true },
+  width: { type: Number, required: true, min: 0 },
+  height: { type: Number, required: true, min: 0 }
+}, { _id: false });
+
+const gallerySchema = new mongoose.Schema({
+  imageUrl: { type: String, required: true },
+  name: { type: String, required: true },
+  posterId: {
+    type: mongoose.Schema.Types.ObjectId,
+    required: true,
+    ref: 'User'
+  },
+  description: { type: String },
+  comments: [commentSchema],
+  userLikes: [Number], // TODO: store user ref? then have a likedGalleries array in user schema that references galleries (many-to-many)?
+  images: [galleryImageSchema],
+  backgroundEffects: {
+    stars: { type: Boolean, default: false },
+    effect2: { type: Boolean, default: false }
+  },
+  backgroundColor: { type: String, default: "#272730" },
+  backgroundImage: { type: String, default: "" },
+  backgroundImageCols: { type: Number, min: 1, default: 1 },
+  backgroundImageRows: { type: Number, min: 1, default: 1 },
+});
+
+export const Gallery = model("Gallery", gallerySchema);
