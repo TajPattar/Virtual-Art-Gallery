@@ -42,26 +42,34 @@ async function createUser(index, userData) {
 async function createImage(index, imageData) {
     // replace userID in posterId/commentId with user ref
     imageData.posterId = users[imageData.posterId - 1]
-    imageData.comments = await mapComments(imageData.comments)
+    imageData.comments = await populateComments(imageData.comments)
+    imageData.userLikes = await populateLikes(imageData.userLikes)
     const image = new Image(imageData)
     await image.save();
     images[index] = image
 }
 
-async function mapComments(comments) {
+async function populateComments(comments) {
     return await Promise.all(comments.map(async comment => ({
         userId: users[comment.userId - 1],
         comment: comment.comment
     })))
 }
 
+async function populateLikes(likes) {
+    return await Promise.all(likes.map(async user => (
+        users[user - 1]
+    )))
+}
+
 async function createGallery(index, galleryData) {
     // replace userIds/imageIds with proper references
-    galleryData.comments = await mapComments(galleryData.comments)
+    galleryData.comments = await populateComments(galleryData.comments)
     galleryData.posterId = users[galleryData.posterId - 1]
     galleryData.images = await Promise.all(galleryData.images.map(async image => ({
         ...image, imageId: images[image.id - 1]
     })))
+    galleryData.userLikes = await populateLikes(galleryData.userLikes)
     const gallery = new Gallery({...galleryData, imageUrl: galleryData.image}) // small naming inconsistency
     await gallery.save();
     galleries[index] = gallery
