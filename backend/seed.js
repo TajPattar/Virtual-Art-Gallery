@@ -1,6 +1,82 @@
-import { User } from "./schemas/user";
-import { Gallery } from "./schemas/gallery";
-import { Image } from "./schemas/image";
+import { User } from "./schemas/user.js";
+import { Gallery } from "./schemas/gallery.js";
+import { Image } from "./schemas/image.js";
+import db from "./data/mockdb.json" with { type: "json" };
 
-// TODO: Seed from backend/data/mockdb.json
-// TODO: once done, uncomment "await seed()" in db.once in backend/bin/www. remember to import seed function
+const users = []
+const galleries = []
+const images = []
+
+export async function seed() {
+    // populate db if it doesn't already exist
+    const usersPopulated = await User.exists()
+    const galleriesPopulated = await Gallery.exists()
+    const imagePopulated = await Image.exists()
+
+    if (!usersPopulated) {
+        await populateUsers();
+    }
+
+    if (!imagePopulated) {
+        await populateImages();
+    }
+
+    if (!galleriesPopulated) {
+        await populateGalleries();
+    }
+}
+
+async function populateUsers() {
+    console.log("populating users")
+    await Promise.all(db.users.map(async (user, index) => {
+        await createUser(index, user)
+    })); 
+}
+
+async function createUser(index, userData) {
+    const user = new User(userData);
+    await user.save();
+    users[index] = user;
+}
+
+async function createImage(index, imageData) {
+    // replace userID in posterId/commentId with user ref
+    imageData.posterId = users[imageData.posterId - 1]
+    imageData.comments = await mapComments(imageData.comments)
+    const image = new Image(imageData)
+    await image.save();
+    images[index] = image
+}
+
+async function mapComments(comments) {
+    return await Promise.all(comments.map(async comment => ({
+        userId: users[comment.userId - 1],
+        comment: comment.comment
+    })))
+}
+
+async function createGallery(index, galleryData) {
+    // replace userIds/imageIds with proper references
+    galleryData.comments = await mapComments(galleryData.comments)
+    galleryData.posterId = users[galleryData.posterId - 1]
+    galleryData.images = await Promise.all(galleryData.images.map(async image => ({
+        ...image, imageId: images[image.id - 1]
+    })))
+    const gallery = new Gallery({...galleryData, imageUrl: galleryData.image}) // small naming inconsistency
+    await gallery.save();
+    galleries[index] = gallery
+}
+
+async function populateGalleries() {
+    console.log("populating galleries")
+    await Promise.all(db.galleries.map(async (gallery, index) => {
+        await createGallery(index, gallery)
+    })); 
+}
+
+async function populateImages() {
+    console.log("populating images")
+    await Promise.all(db.images.map(async (image, index) => {
+        await createImage(index, image)
+    })); 
+}

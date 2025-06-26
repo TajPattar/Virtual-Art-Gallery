@@ -13,7 +13,7 @@ const userSchema = new mongoose.Schema({
   },
   bio: {
     type: String,
-    unqiue: false,
+    unique: false,
     default: ""
   }
 });
