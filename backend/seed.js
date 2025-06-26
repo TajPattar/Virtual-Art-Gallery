@@ -8,20 +8,14 @@ const galleries = []
 const images = []
 
 export async function seed() {
-    // populate db if it doesn't already exist
     const usersPopulated = await User.exists()
     const galleriesPopulated = await Gallery.exists()
     const imagePopulated = await Image.exists()
 
-    if (!usersPopulated) {
+    // populate db if it doesn't already exist; these should be populated all at once
+    if (!usersPopulated && !imagePopulated && !galleriesPopulated) {
         await populateUsers();
-    }
-
-    if (!imagePopulated) {
         await populateImages();
-    }
-
-    if (!galleriesPopulated) {
         await populateGalleries();
     }
 }
@@ -33,6 +27,20 @@ async function populateUsers() {
     })); 
 }
 
+async function populateImages() {
+    console.log("populating images")
+    await Promise.all(db.images.map(async (image, index) => {
+        await createImage(index, image)
+    })); 
+}
+
+async function populateGalleries() {
+    console.log("populating galleries")
+    await Promise.all(db.galleries.map(async (gallery, index) => {
+        await createGallery(index, gallery)
+    })); 
+}
+
 async function createUser(index, userData) {
     const user = new User(userData);
     await user.save();
@@ -40,7 +48,6 @@ async function createUser(index, userData) {
 }
 
 async function createImage(index, imageData) {
-    // replace userID in posterId/commentId with user ref
     imageData.posterId = users[imageData.posterId - 1]
     imageData.comments = await populateComments(imageData.comments)
     imageData.userLikes = await populateLikes(imageData.userLikes)
@@ -63,7 +70,6 @@ async function populateLikes(likes) {
 }
 
 async function createGallery(index, galleryData) {
-    // replace userIds/imageIds with proper references
     galleryData.comments = await populateComments(galleryData.comments)
     galleryData.posterId = users[galleryData.posterId - 1]
     galleryData.images = await Promise.all(galleryData.images.map(async image => ({
@@ -73,18 +79,4 @@ async function createGallery(index, galleryData) {
     const gallery = new Gallery({...galleryData, imageUrl: galleryData.image}) // small naming inconsistency
     await gallery.save();
     galleries[index] = gallery
-}
-
-async function populateGalleries() {
-    console.log("populating galleries")
-    await Promise.all(db.galleries.map(async (gallery, index) => {
-        await createGallery(index, gallery)
-    })); 
-}
-
-async function populateImages() {
-    console.log("populating images")
-    await Promise.all(db.images.map(async (image, index) => {
-        await createImage(index, image)
-    })); 
 }
