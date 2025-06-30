@@ -30,6 +30,12 @@ services:
     ports:
       - 27017:27017
     command: --quiet
+  ml_django:
+    build:
+      context: ./ml
+      dockerfile: ./Dockerfile
+    ports:
+     - "8000:8000"
 
 volumes:
   data-volume:
