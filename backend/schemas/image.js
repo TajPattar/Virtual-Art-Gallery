@@ -8,7 +8,7 @@ const imageSchema = new mongoose.Schema({
     required: true,
     ref: 'User'
   },
-  imageUrl: { type: String, required: true },
+  imageUrl: { type: String, required: true, default:  "/default.jpg" },
   title: { type: String, required: true },
   description: { type: String, required: true },
   tags: [String], // TODO: tag schema?
