@@ -57,27 +57,40 @@ router.get("/:imageId", async (req, res, next) => {
 });
 
 // update image details
+// all fields can be optional, only provided ones are updated
 router.patch("/:imageId", async (req, res, next) => {
   try {
-    const { title, description, tags } = req.body
+    const { title, description, tags, userId, toggleLike, togglePlatformGallery } = req.body
+
+    // TODO: check if user is authenticated, use middleware
+    const user = await User.exists({ _id: userId })
+    if (!user) {
+      return next(createHttpError(404, `Cannot find user with id: ${userId}`))
+    }
+
+    const image = await Image.findById(req.params.imageId)
+    if (!image) {
+      return next(createHttpError(404, `Cannot find image with id: ${req.params.imageId}`))
+    }
 
     // TODO: validate req body types (use express-validator? - https://github.com/express-validator/express-validator)
+    if (title) image.title = title
+    if (description) image.description = description
+    if (tags) image.tags = tags
 
-    if (!title || !description || !title.trim() || !description.trim()) {
-      return next(createHttpError(400, "Image title and description are all required."))
+    if (toggleLike) {
+      const likedIndex = image.userLikes.findIndex(id => id.toString() === user._id)
+      if (likedIndex !== -1) {
+        image.userLikes.push(user._id)
+      } else {
+        image.splice(likedIndex, 1)
+      }
     }
 
-    // new returns updated doc
-    const updatedImage = await Image.findByIdAndUpdate(req.params.imageId,
-      { title, description, tags },
-      { new: true, runValidators: true }
-    )
+    if (togglePlatformGallery) image.inPlatformGallery = !image.inPlatformGallery
 
-    if (!updatedImage) {
-      return next(createHttpError(404, `Cannot find and update image with id: ${req.params.imageId}`))
-    }
-
-    res.status(200).json(updatedImage)
+    await image.save()
+    res.status(200).json(image)
   } catch (err) {
     next(createHttpError(500, err.message))
   }
@@ -155,44 +168,6 @@ router.delete("/:imageId/comments/:commentId", async (req, res, next) => {
 
     // TODO: respond with deleted comment id?
     res.sendStatus(204)
-  } catch (err) {
-    next(createHttpError(500, err.message))
-  }
-})
-
-// toggle likes for authenticated user on this specific image post
-router.patch("/:imageId/likes", async (req, res, next) => {
-  try {
-    // TODO: check if user is authenticated, use middleware
-    const { userId } = req.body
-    const image = await Image.findById(req.params.imageId)
-    if (!image) {
-      return next(createHttpError(404, `Cannot find image with id: ${req.params.imageId}`))
-    }
-
-    const user = await User.exists({ _id: userId })
-    if (!user) {
-      return next(createHttpError(404, `Cannot find user with id: ${userId}`))
-    }
-
-    let toggledLike
-    const likedIndex = image.userLikes.findIndex(id => id.toString() === user._id)
-    if (likedIndex !== -1) {
-      image.userLikes.push(user._id)
-      toggledLike = true
-    } else {
-      image.splice(likedIndex, 1)
-      toggledLike = false
-    }
-
-    await image.save()
-
-    res.status(200).json({
-      userId,
-      imageId: image._id,
-      toggledLike,
-      likesCount: image.userLikes.length
-    })
   } catch (err) {
     next(createHttpError(500, err.message))
   }
