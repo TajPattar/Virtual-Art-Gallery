@@ -8,7 +8,7 @@ const imageSchema = new mongoose.Schema({
     required: true,
     ref: 'User'
   },
-  imageUrl: { type: String, required: true, default:  "/default.jpg" },
+  imageUrl: { type: String, required: true, default: "/default.jpg" },
   title: { type: String, required: true },
   description: { type: String, required: true },
   tags: [String], // TODO: tag schema?
@@ -16,7 +16,7 @@ const imageSchema = new mongoose.Schema({
   userLikes: [{ type: mongoose.Schema.Types.ObjectId, required: true, ref: 'User' }], // TODO: store user ref? then have a likedImages array in user schema that references images (many-to-many)?
   width: { type: Number, required: true, min: 0 },
   height: { type: Number, required: true, min: 0 },
-  inPlatformGallery: Boolean
+  inPlatformGallery: { type: Boolean, default: false }
 });
 
 export const Image = model("Image", imageSchema);

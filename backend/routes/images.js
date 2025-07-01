@@ -2,9 +2,40 @@ import { Router } from 'express';
 import { Image } from '../schemas/image.js';
 import createHttpError from 'http-errors';
 import { Gallery } from '../schemas/gallery.js';
+import { User } from '../schemas/user.js';
 var router = Router();
 
 // endpoint for /images
+
+export const queryImages = async (req, res, next) => {
+  try {
+    // we can handle search and filter here as well, just add to the filter obj
+    const filter = {}
+    const userId = req.query.userId
+    if (userId) filter.posterId = userId
+
+    // export interface Thumbnail {
+    //     title: string;
+    //     imageUrl: string;
+    //     id: number;
+    //     description?: string;
+    //     tags?: string[];
+    // }
+    const images = await Image.find(filter)
+      .populate("posterId")
+      .select(["posterId", "imageUrl", "title", "description", "tags", "inPlatformGallery"])
+      .lean()
+
+    res.status(200).json(images)
+  } catch (err) {
+    next(createHttpError(500, err.message))
+  }
+}
+
+// grab all the images
+// note: this should never be called
+// Instead if you need all images from a specific user, call /api/users/:userId/images
+router.get("/", queryImages)
 
 // image details
 router.get("/:imageId", async (req, res, next) => {
@@ -66,8 +97,102 @@ router.delete("/:imageId", async (req, res, next) => {
       { $pull: { images: { imageId: deletedImage._id } } }
     )
 
-    // respond with deleted image id?
+    // TODO: respond with deleted image id?
     res.sendStatus(204)
+  } catch (err) {
+    next(createHttpError(500, err.message))
+  }
+})
+
+router.post("/:imageId/comments", async (req, res, next) => {
+  try {
+    // TODO: check if user is authenticated, use middleware
+    const { userId, comment } = req.body
+    const image = await Image.findById(req.params.imageId)
+    if (!image) {
+      return next(createHttpError(404, `Cannot find image with id: ${req.params.imageId}`))
+    }
+
+    if (!userId || !comment || !comment.trim() || !userId.trim()) {
+      return next(createHttpError(400, "userId and comment are all required."))
+    }
+
+    const user = await User.findById(userId)
+      .select(["username", "image"])
+      .lean()
+    if (!user) {
+      return next(createHttpError(404, `Cannot find user with id: ${userId}`))
+    }
+
+    // TODO: probably add a date attribute to image schema to sort comments by most recent
+    image.comments.unshift({ userId, comment })
+    await image.save()
+
+    res.status(201).json({
+      _id: image.comments[0]._id,
+      userId: user,
+      comment: comment
+    })
+  } catch (err) {
+    next(createHttpError(500, err.message))
+  }
+})
+
+// Note: removed "{ _id: false }" from comment schema in order to delete a comment
+// otherwise we will need to delete a comment based on exact text matches
+router.delete("/:imageId/comments/:commentId", async (req, res, next) => {
+  try {
+    // TODO: check if user is authenticated, use middleware
+    const image = await Image.findById(req.params.imageId)
+    if (!image) {
+      return next(createHttpError(404, `Cannot find image with id: ${req.params.imageId}`))
+    }
+
+    // TODO: check if image.posterId equals authenticated user
+
+    image.comments.pull(req.params.commentId)
+    await image.save()
+
+    // TODO: respond with deleted comment id?
+    res.sendStatus(204)
+  } catch (err) {
+    next(createHttpError(500, err.message))
+  }
+})
+
+// toggle likes for authenticated user on this specific image post
+router.patch("/:imageId/likes", async (req, res, next) => {
+  try {
+    // TODO: check if user is authenticated, use middleware
+    const { userId } = req.body
+    const image = await Image.findById(req.params.imageId)
+    if (!image) {
+      return next(createHttpError(404, `Cannot find image with id: ${req.params.imageId}`))
+    }
+
+    const user = await User.exists({ _id: userId })
+    if (!user) {
+      return next(createHttpError(404, `Cannot find user with id: ${userId}`))
+    }
+
+    let toggledLike
+    const likedIndex = image.userLikes.findIndex(id => id.toString() === user._id)
+    if (likedIndex !== -1) {
+      image.userLikes.push(user._id)
+      toggledLike = true
+    } else {
+      image.splice(likedIndex, 1)
+      toggledLike = false
+    }
+
+    await image.save()
+
+    res.status(200).json({
+      userId,
+      imageId: image._id,
+      toggledLike,
+      likesCount: image.userLikes.length
+    })
   } catch (err) {
     next(createHttpError(500, err.message))
   }
