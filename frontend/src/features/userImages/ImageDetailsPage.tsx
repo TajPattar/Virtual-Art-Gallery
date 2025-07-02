@@ -11,6 +11,8 @@ import LikeButton from "@/components/LikeButton";
 import { StarButton } from "@/components/StarButton";
 import BackButton from "@/components/BackButton";
 import { useGetImageDetailByIdQuery } from "./imagesApi";
+import Loading from "@/components/Loading";
+import Error from "@/components/Error";
 
 /*
 Individual image page
@@ -38,16 +40,23 @@ function ImageDetailsPage() {
   console.log("error: ", error);
   console.log("isLoading: ", isLoading);
 
-  if (!image || !imageId) return <p>Image does not exist.</p>
+  if (isLoading) return <Loading />
+  if (error) return <Error error={error} />
+  if (!data) return "NULL DATA"
 
-  const isAuthenticated = currentUser !== null
-  const isImageOwner = currentUser === image.posterId.toString() // posterId is number, currentUser is string? -> username?
+  // if (!image || !imageId) return <p>Image does not exist.</p>
+
+  // const isAuthenticated = currentUser !== null
+  // const isImageOwner = currentUser === image.posterId.toString() // posterId is number, currentUser is string? -> username?
+
+  const isAuthenticated = true
+  const isImageOwner = true
 
   const handleDelete = () => {
-    if (!isAuthenticated || !isImageOwner) return
+    // if (!isAuthenticated || !isImageOwner) return
 
-    dispatch(deleteImage(parseInt(imageId)))
-    navigate("/")
+    // dispatch(deleteImage(parseInt(imageId)))
+    // navigate("/")
   }
 
   return (
@@ -55,7 +64,7 @@ function ImageDetailsPage() {
       <BackButton />
       <Row>
         <div className="d-flex justify-content-center">
-          <img src={image.imageUrl} className="tw:w-full tw:md:w-90" />
+          <img src={data.imageUrl} className="tw:w-full tw:md:w-90" />
         </div>
         <div className="d-flex justify-content-between my-2">
           <div>
@@ -63,16 +72,16 @@ function ImageDetailsPage() {
               isAuthenticated={isAuthenticated}
               currentUser={currentUser}
               isOwner={isImageOwner}
-              entityId={image.id}
-              numberLikes={image.userLikes.length}
+              entityId={data._id}
+              numberLikes={data.userLikes.length}
               onLike={(id, userId) => dispatch(toggleImageLike({ imageId: id, userId: userId }))}
-              hasLiked={() => currentUser ? image.userLikes.includes(parseInt(currentUser)) : false}
+              hasLiked={() => currentUser ? data.userLikes.includes(currentUser) : false}
             />
             &nbsp;
             {isImageOwner &&
               <StarButton
-                isStarred={image.inPlatformGallery}
-                onStar={() => dispatch(toggleInPlatformGallery(image.id))}
+                isStarred={data.inPlatformGallery}
+                onStar={() => dispatch(toggleInPlatformGallery(data._id))}
               />
             }
           </div>
@@ -83,15 +92,15 @@ function ImageDetailsPage() {
           }
         </div>
 
-        <ImageDetail image={image} isAuthenticated={isAuthenticated} isImageOwner={isImageOwner} imageId={imageId} />
+        {/* <ImageDetail image={data} isAuthenticated={isAuthenticated} isImageOwner={isImageOwner} imageId={imageId} /> */}
 
-        <CommentsList
+        {/* <CommentsList
           isAuthenticated={isAuthenticated}
           currentUser={currentUser}
-          comments={image.comments}
-          entityId={image.id}
+          comments={data.comments}
+          entityId={data._id}
           onAddComment={(id, comment) => dispatch(addCommentToImage({ imageId: id, comment: comment }))}
-        />
+        /> */}
 
       </Row>
     </Container>

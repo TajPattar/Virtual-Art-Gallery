@@ -1,5 +1,5 @@
-import { Button, Card, CardSubtitle, CardText, FloatingLabel, Form, Image, Stack } from "react-bootstrap";
-import { Comment, Image as imageObj } from "@/api/utils";
+import { Button, Card, FloatingLabel, Form } from "react-bootstrap";
+import { Comment } from "@/api/utils";
 import CommentCard from "./CommentCard";
 import { useState } from "react";
 

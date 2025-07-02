@@ -2,7 +2,7 @@ import { Image as imageObj } from "@/api/utils";
 import { useAppDispatch } from "@/app/hooks";
 import { updateImageDetails } from "@/features/userImages/imagesslice";
 import { useEffect, useState } from "react";
-import { Button, Card, Stack, Form, Image, Badge, CloseButton, InputGroup } from "react-bootstrap";
+import { Button, Card, Stack, Form, Badge, CloseButton, InputGroup } from "react-bootstrap";
 import UserLabel from "./UserLabel";
 import TagList from "./TagList";
 

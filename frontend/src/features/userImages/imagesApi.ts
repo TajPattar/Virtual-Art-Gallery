@@ -3,6 +3,7 @@
 
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import type { Image } from './imagesTypes'
+import { toStaticUrl } from '@/api/urls'
 
 export const ImagesApi = createApi({
   reducerPath: 'ImagesApi',
@@ -10,6 +11,11 @@ export const ImagesApi = createApi({
   endpoints: (build) => ({
     getImageDetailById: build.query<Image, string>({
       query: (id) => `/images/${id}`,
+      transformResponse: (response: Image): Image => ({
+        // https://dev.to/lada496/rtk-query-how-to-modify-query-responses-with-transformresponse-4ikj
+        ...response,
+        imageUrl: toStaticUrl(response.imageUrl)
+      })
     }),
   }),
 })
