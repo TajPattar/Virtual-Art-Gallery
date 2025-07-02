@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { queryImages } from './images';
+import { queryImages } from './images.js';
 var router = Router();
 
 router.get('/', function(req, res, next) {

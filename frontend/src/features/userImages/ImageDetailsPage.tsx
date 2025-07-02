@@ -10,6 +10,7 @@ import { ConfirmDelete } from "../../components/ConfirmDelete";
 import LikeButton from "@/components/LikeButton";
 import { StarButton } from "@/components/StarButton";
 import BackButton from "@/components/BackButton";
+import { useGetImageDetailByIdQuery } from "./imagesApi";
 
 /*
 Individual image page
@@ -28,6 +29,14 @@ function ImageDetailsPage() {
   const image = useAppSelector((state: RootState) => imageId ? selectImageById(state, parseInt(imageId)) : undefined)
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
+
+  if (!imageId) return "imageId not provided"
+
+  const { data, error, isLoading } = useGetImageDetailByIdQuery(imageId)
+
+  console.log("data: ", data);
+  console.log("error: ", error);
+  console.log("isLoading: ", isLoading);
 
   if (!image || !imageId) return <p>Image does not exist.</p>
 
@@ -62,8 +71,8 @@ function ImageDetailsPage() {
             &nbsp;
             {isImageOwner &&
               <StarButton
-                isStarred = {image.inPlatformGallery}
-                onStar = {() => dispatch(toggleInPlatformGallery(image.id))}
+                isStarred={image.inPlatformGallery}
+                onStar={() => dispatch(toggleInPlatformGallery(image.id))}
               />
             }
           </div>

@@ -1,0 +1,17 @@
+// https://subhranil2605.medium.com/mastering-cache-management-with-providestags-in-redux-toolkit-query-rtk-query-c9deec36b550
+// https://redux-toolkit.js.org/rtk-query/overview
+
+import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
+import type { Image } from './imagesTypes'
+
+export const ImagesApi = createApi({
+  reducerPath: 'ImagesApi',
+  baseQuery: fetchBaseQuery({ baseUrl: 'http://localhost:5000/api' }), // TODO: docker env
+  endpoints: (build) => ({
+    getImageDetailById: build.query<Image, string>({
+      query: (id) => `/images/${id}`,
+    }),
+  }),
+})
+
+export const { useGetImageDetailByIdQuery } = ImagesApi

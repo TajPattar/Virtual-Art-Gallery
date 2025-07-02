@@ -3,6 +3,8 @@ import { Image } from '../schemas/image.js';
 import createHttpError from 'http-errors';
 import { Gallery } from '../schemas/gallery.js';
 import { User } from '../schemas/user.js';
+import { isObjectIdOrHexString } from 'mongoose';
+
 var router = Router();
 
 // endpoint for /images
@@ -40,6 +42,10 @@ router.get("/", queryImages)
 // image details
 router.get("/:imageId", async (req, res, next) => {
   try {
+    if (!isObjectIdOrHexString(req.params.imageId)) {
+      return next(createHttpError(404, `Invalid image id: ${req.params.imageId}`))
+    }
+
     const image = await Image
       .findById(req.params.imageId)
       .populate("posterId")
@@ -62,6 +68,10 @@ router.patch("/:imageId", async (req, res, next) => {
   try {
     const { title, description, tags, userId, toggleLike, togglePlatformGallery } = req.body
 
+    if (!isObjectIdOrHexString(req.params.imageId) || !isObjectIdOrHexString(userId)) {
+      return next(createHttpError(404, `Invalid id`))
+    }
+
     // TODO: check if user is authenticated, use middleware
     const user = await User.exists({ _id: userId })
     if (!user) {
@@ -73,13 +83,14 @@ router.patch("/:imageId", async (req, res, next) => {
       return next(createHttpError(404, `Cannot find image with id: ${req.params.imageId}`))
     }
 
-    // TODO: validate req body types (use express-validator? - https://github.com/express-validator/express-validator)
+    // TODO: validate req body types - e.g. title must be string
+    // (use express-validator? - https://github.com/express-validator/express-validator)
     if (title) image.title = title
     if (description) image.description = description
     if (tags) image.tags = tags
 
     if (toggleLike) {
-      const likedIndex = image.userLikes.findIndex(id => id.toString() === user._id)
+      const likedIndex = image.userLikes.findIndex(id => id.equals(user._id))
       if (likedIndex !== -1) {
         image.userLikes.push(user._id)
       } else {
@@ -99,6 +110,10 @@ router.patch("/:imageId", async (req, res, next) => {
 router.delete("/:imageId", async (req, res, next) => {
   // TODO: make this atomic with transactions - delete image and gallery should happen at same time to prevent errors
   try {
+    if (!isObjectIdOrHexString(req.params.imageId)) {
+      return next(createHttpError(404, `Invalid image id: ${req.params.imageId}`))
+    }
+
     const deletedImage = await Image.findByIdAndDelete(req.params.imageId)
 
     if (!deletedImage) {
@@ -121,6 +136,11 @@ router.post("/:imageId/comments", async (req, res, next) => {
   try {
     // TODO: check if user is authenticated, use middleware
     const { userId, comment } = req.body
+
+    if (!isObjectIdOrHexString(req.params.imageId) || !isObjectIdOrHexString(userId)) {
+      return next(createHttpError(404, `Invalid id`))
+    }
+
     const image = await Image.findById(req.params.imageId)
     if (!image) {
       return next(createHttpError(404, `Cannot find image with id: ${req.params.imageId}`))
@@ -155,6 +175,10 @@ router.post("/:imageId/comments", async (req, res, next) => {
 // otherwise we will need to delete a comment based on exact text matches
 router.delete("/:imageId/comments/:commentId", async (req, res, next) => {
   try {
+    if (!isObjectIdOrHexString(req.params.imageId)) {
+      return next(createHttpError(404, `Invalid image id: ${req.params.imageId}`))
+    }
+
     // TODO: check if user is authenticated, use middleware
     const image = await Image.findById(req.params.imageId)
     if (!image) {
