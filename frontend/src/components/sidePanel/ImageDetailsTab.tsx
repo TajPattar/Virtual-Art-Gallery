@@ -5,22 +5,22 @@ import { useAppDispatch, useAppSelector } from '@/app/hooks'
 import { toggleImageLike } from '@/features/userImages/imagesslice'
 import { addCommentToImage, selectImageById } from '@/features/userImages/imagesslice'
 
-import { BasicConfirm } from './BasicConfirm'
-import ImageDetail from './ImageDetail'
-import LikeButton from './LikeButton'
-import CommentsList from './CommentsList'
+import { BasicConfirm } from '../BasicConfirm'
+import ImageDetail from '../ImageDetail'
+import LikeButton from '../LikeButton'
+import CommentsList from '../CommentsList'
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
-export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove }:
-    { imageId:number, currentUser:string, isEditing:boolean, handleRemove: () => void}) => {
-    // const [visible, setVisible] = useState(true);
+export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove, handleNextImage }:
+    { imageId:number, currentUser:string, isEditing:boolean, handleRemove: () => void, handleNextImage: (index:number) => void}) => {
+
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const image = useAppSelector((state) => selectImageById(state, imageId));
     const isAuthenticated = currentUser !== null;
 
     if (!image) {
-        return (<p>No image selected. Click on an image to check out image details!</p>)
+        return (<div className="p-3"><p>No image selected. Click on an image to check out image details!</p></div>)
     }
 
     const isOwner = (image && parseInt(currentUser) === image.posterId)
@@ -40,10 +40,24 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove 
     return(
         <div>
             {image &&
-                <div className="sidenavBody">
-                    <div style={{ textAlign: "right" }}>
+                <div className="p-0">
+                    <div className='d-flex align-items-center'>
+                        <div style={{position: 'relative', left:0}}>
+                            <Button onClick={() => handleNextImage(-1)}>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-arrow-left" viewBox="0 0 16 16">
+                                    <path fillRule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
+                                </svg>
+                            </Button>
+                        </div>
+                        <img src={image.imageUrl} style={{width:'100%'}}/>
+                        <div style={{position: 'relative', right:0}}>
+                            <Button onClick={() => handleNextImage(1)}>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-arrow-right" viewBox="0 0 16 16">
+                                    <path fillRule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/>
+                                </svg>
+                            </Button>
+                        </div>
                     </div>
-                    <img src={image.imageUrl} style={{width:'100%'}}/>
                     <div className = "d-flex tw:p-1.5 justify-content-between">
                         {isOwner && isEditing &&
                         <>

@@ -21,7 +21,6 @@ export interface Comment {
   comment: string;
 };
 
-// TODO: Need to double check types here
 export interface User {
   id: number;
   username: string;
@@ -56,4 +55,6 @@ export interface Gallery {
   bgImage: string;
   bgRepeatRows: number;
   bgRepeatColumns: number;
+  lightingColor: string;
+  lightingIntensity: number;
 };

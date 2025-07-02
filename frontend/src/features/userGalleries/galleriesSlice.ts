@@ -43,6 +43,8 @@ const galleriesSlice = createSlice({
                 bgImage: "",
                 bgRepeatRows: 1,
                 bgRepeatColumns: 1,
+                lightingColor: "#ffffff",
+                lightingIntensity: 2.75,
             }
 
             state.unshift(newGallery);
@@ -83,8 +85,9 @@ const galleriesSlice = createSlice({
                 gallery.images = images
             }
         },
-        updateGalleryBg: (state, action: PayloadAction<{ galleryId: number, color: string, bgEffects: GalleryEffects, bgTexture: string, bgRows: number, bgCols: number }>) => {
-            const {galleryId, color, bgEffects, bgTexture, bgRows, bgCols} = action.payload
+        updateGalleryBg: (state, action: PayloadAction<{ galleryId: number, color: string, bgEffects: GalleryEffects, bgTexture: string, 
+            bgRows: number, bgCols: number, lightingColor: string, lightingIntensity: number }>) => {
+            const {galleryId, color, bgEffects, bgTexture, bgRows, bgCols, lightingColor, lightingIntensity} = action.payload
             const gallery = state.find(g => g.id === galleryId)
             if (gallery) {
                 gallery.bgColor = color
@@ -92,6 +95,8 @@ const galleriesSlice = createSlice({
                 gallery.bgImage = bgTexture
                 gallery.bgRepeatRows = bgRows
                 gallery.bgRepeatColumns = bgCols
+                gallery.lightingColor = lightingColor
+                gallery.lightingIntensity = lightingIntensity
             }
         },
         removeFromGallery: (state, action: PayloadAction<{ galleryId: number, imageId: number }>) => {

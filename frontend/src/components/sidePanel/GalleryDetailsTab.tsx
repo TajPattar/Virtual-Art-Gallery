@@ -2,13 +2,13 @@ import { type Gallery } from '@/api/utils'
 import { useAppDispatch } from '@/app/hooks'
 import { addCommentToGallery, toggleGalleryLike } from '@/features/userGalleries/galleriesSlice';
 
-import { BasicConfirm } from "./BasicConfirm";
-import LikeButton from './LikeButton';
-import UserLabel from './UserLabel';
-import CommentsList from './CommentsList';
+import { BasicConfirm } from "../BasicConfirm";
+import LikeButton from '../LikeButton';
+import UserLabel from '../UserLabel';
+import CommentsList from '../CommentsList';
 
-export const GalleryDetailsTab = ({ isEditing, gallery, currentUser, handleSave }:
-    { isEditing: boolean, gallery: Gallery, currentUser: string, handleSave: () => void }) => {
+export const GalleryDetailsTab = ({ isEditing, gallery, currentUser }:
+    { isEditing: boolean, gallery: Gallery, currentUser: string}) => {
 
     const isAuthenticated = currentUser !== null;
     const isOwner = (gallery && parseInt(currentUser) === gallery.posterId)
