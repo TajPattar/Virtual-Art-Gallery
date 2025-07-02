@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "test": "mocha --timeout 20000 --reporter mochawesome"
+    "test": "mocha --timeout 5000 --reporter mochawesome"
   },
   "type": "module",
   "devDependencies": {
