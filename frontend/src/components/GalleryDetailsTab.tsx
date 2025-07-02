@@ -1,6 +1,6 @@
 import { type Gallery } from '@/api/utils'
 import { useAppDispatch } from '@/app/hooks'
-import { addCommentToGallery, selectGalleryById, toggleGalleryLike } from '@/features/userGalleries/galleriesSlice';
+import { addCommentToGallery, toggleGalleryLike } from '@/features/userGalleries/galleriesSlice';
 
 import { BasicConfirm } from "./BasicConfirm";
 import LikeButton from './LikeButton';
@@ -13,7 +13,6 @@ export const GalleryDetailsTab = ({ isEditing, gallery, currentUser, handleSave 
     const isAuthenticated = currentUser !== null;
     const isOwner = (gallery && parseInt(currentUser) === gallery.posterId)
     const dispatch = useAppDispatch()
-
 
     return (
         <>
@@ -28,14 +27,6 @@ export const GalleryDetailsTab = ({ isEditing, gallery, currentUser, handleSave 
             </div>
             {isEditing &&
                 <div className="d-flex p-1 justify-content-between">
-                    <div className="p-1">
-                        <BasicConfirm
-                            title="Save & Exit"
-                            body="Save changes made to gallery? You will be sent back to the Gallery Details Page afterwards."
-                            disabled={false}
-                            handleConfirm={handleSave}
-                        />
-                    </div>
                     <div className="p-1">
                         <BasicConfirm
                             title="New Image Positions"

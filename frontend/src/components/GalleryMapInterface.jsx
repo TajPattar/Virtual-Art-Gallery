@@ -10,6 +10,7 @@ import { GalleryImage } from "./GalleryImage";
 import { updateGalleryImages, updateGalleryBg } from "@/features/userGalleries/galleriesSlice";
 import UserLabel from "./UserLabel";
 import BackButton from "./BackButton";
+import { BasicConfirm } from "./BasicConfirm";
 
 const { ACTION } = CameraControlsImpl;
 
@@ -94,11 +95,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   // doesn't actually remove from gallery
   // changes only applied on save
   function handleRemove() {
-    let newImages = []
-    for (let i = 0; i < images.length; i++) {
-      newImages.push(imageRefs.current[i].getImageDetails())
-      newImages[i].id = images[i].id
-    }
+    let newImages = images.slice()
     newImages.splice(images.findIndex(img => img.id === currImgId), 1)
     setImages([...newImages])
     console.log(images)
@@ -178,6 +175,16 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           &nbsp; &nbsp;
           {gallery.id !== 0 && <UserLabel userId={gallery.posterId} />}
         </div>
+        { isEditing &&
+        <div className="p-3" style={{position:'absolute', zIndex:1, right:0}}>
+            <BasicConfirm
+                title="Save & Exit"
+                body="Save changes made to gallery? You will be sent back to the Gallery Details Page afterwards."
+                disabled={false}
+                handleConfirm={saveGallery}
+            />
+        </div>
+        } 
       </div>
       <div className="box" style={{ height: '100vh' }}>
         <Canvas orthographic camera={{ zoom: 10, position: [0, 0, 100] }}
@@ -193,6 +200,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
             cols={cols}
           />
           <Center>
+            <ambientLight intensity={2.75} color="white"/>
             {renderedImages}
             <CameraControls
               makeDefault
