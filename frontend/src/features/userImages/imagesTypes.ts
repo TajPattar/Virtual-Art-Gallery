@@ -1,7 +1,7 @@
 // TODO: update or use utils.ts
 
 export interface User {
-  _id: number;
+  _id: string;
   username: string;
   image: string;
   bio: string
@@ -14,7 +14,7 @@ export interface Comment {
 }
 
 export interface Image {
-  _id: number;
+  _id: string;
   posterId: User | string;
   imageUrl: string;
   title: string;
@@ -27,6 +27,17 @@ export interface Image {
   inPlatformGallery: boolean
 }
 
+export const isUser = (user: unknown): user is User => {
+  if (typeof user !== "object" || user === null) return false
+  if (!("_id" in user) || !("username" in user) || !("image" in user) || !("bio" in user)) return false
+  const candidateUser = user as User
+  return (
+    typeof candidateUser._id === "string" && 
+    typeof candidateUser.username === "string" && 
+    typeof candidateUser.image === "string" && 
+    typeof candidateUser.bio === "string" 
+  )
+}
 
 /*
 const imageSchema = new mongoose.Schema({

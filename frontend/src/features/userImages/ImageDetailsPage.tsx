@@ -92,7 +92,7 @@ function ImageDetailsPage() {
           }
         </div>
 
-        {/* <ImageDetail image={data} isAuthenticated={isAuthenticated} isImageOwner={isImageOwner} imageId={imageId} /> */}
+        <ImageDetail image={data} isAuthenticated={isAuthenticated} isImageOwner={isImageOwner} imageId={imageId} />
 
         {/* <CommentsList
           isAuthenticated={isAuthenticated}

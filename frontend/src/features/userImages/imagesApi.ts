@@ -4,10 +4,11 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import type { Image } from './imagesTypes'
 import { toStaticUrl } from '@/api/urls'
+import { SERVER_URL } from '@/api/dockerenv'
 
 export const ImagesApi = createApi({
   reducerPath: 'ImagesApi',
-  baseQuery: fetchBaseQuery({ baseUrl: 'http://localhost:5000/api' }), // TODO: docker env
+  baseQuery: fetchBaseQuery({ baseUrl: SERVER_URL }), // TODO: docker env
   endpoints: (build) => ({
     getImageDetailById: build.query<Image, string>({
       query: (id) => `/images/${id}`,

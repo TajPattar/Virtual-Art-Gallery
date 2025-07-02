@@ -1,13 +1,13 @@
-import { Image as imageObj } from "@/api/utils";
 import { useAppDispatch } from "@/app/hooks";
 import { updateImageDetails } from "@/features/userImages/imagesslice";
 import { useEffect, useState } from "react";
 import { Button, Card, Stack, Form, Badge, CloseButton, InputGroup } from "react-bootstrap";
 import UserLabel from "./UserLabel";
 import TagList from "./TagList";
+import { type Image } from "@/features/userImages/imagesTypes";
 
 function ImageDetail({ image, isAuthenticated, isImageOwner, imageId }:
-  { image: imageObj, isAuthenticated: boolean, isImageOwner: boolean, imageId: string }
+  { image: Image, isAuthenticated: boolean, isImageOwner: boolean, imageId: string }
 ) {
   const [isEditing, setIsEditing] = useState(false)
   const [title, setTitle] = useState("")
