@@ -7,8 +7,10 @@ import { isObjectIdOrHexString } from 'mongoose';
 
 var router = Router();
 
-router.get('/', function (req, res, next) {
-  res.json({ message: "Example user route" });
+router.get('/', async function (req, res, next) {
+  // res.json({ message: "Example user route" });
+  const users = await User.find().exec(); // just put this here for now to show calling api from tests works
+  return res.send(users)
 });
 
 // get user information
