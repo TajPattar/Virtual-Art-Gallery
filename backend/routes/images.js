@@ -9,20 +9,17 @@ var router = Router();
 
 // endpoint for /images
 
+// query group of images
 export const queryImages = async (req, res, next) => {
   try {
-    // we can handle search and filter here as well, just add to the filter obj
     const filter = {}
     const userId = req.params.userId
-    if (userId) filter.posterId = userId
+    const userIdFavourites = req.params.userIdFavourites
+    const inPlatformGallery = req.params.inPlatformGallery
+    if (userIdFavourites) filter.userLikes = { $in: [userId] };
+    else if (userId) filter.posterId = userId;
+    if (inPlatformGallery) filter.inPlatformGallery = true;
 
-    // export interface Thumbnail {
-    //     title: string;
-    //     imageUrl: string;
-    //     id: number;
-    //     description?: string;
-    //     tags?: string[];
-    // }
     const images = await Image.find(filter)
       .populate("posterId")
       .select(["posterId", "imageUrl", "title", "description", "tags", "inPlatformGallery"])
@@ -35,8 +32,7 @@ export const queryImages = async (req, res, next) => {
 }
 
 // grab all the images
-// note: this should never be called
-// Instead if you need all images from a specific user, call /api/users/:userId/images
+// if you need all images from a specific user, call /api/users/:userId/images
 router.get("/", queryImages)
 
 // image details
@@ -204,5 +200,40 @@ router.delete("/:imageId/comments/:commentId", async (req, res, next) => {
     next(createHttpError(500, err.message))
   }
 })
+
+// add images
+router.post('/upload', async (req, res, next) => {
+  try {
+    // TODO: save actual images to backend
+    const { posterId, imageUrl, title, description, tags, width, height } = req.body;
+    if (!posterId || !imageUrl || !title || !description || !tags || !width || !height) {
+      return next(createHttpError(400, 'Missing required fields'));
+    }
+    if (!isObjectIdOrHexString(posterId)) {
+      return next(createHttpError(404, `Invalid user id`));
+    }
+    const userExists = await User.findById(posterId);
+    if (!userExists) {
+      return next(createHttpError(404, 'User not found.'));
+    }
+    const newImage = new Image({
+      posterId,
+      imageUrl,
+      title,
+      description,
+      tags,
+      comments: [],
+      userLikes: [],
+      width,
+      height,
+      inPlatformGallery: false
+    });
+    const savedImage = await newImage.save();
+
+    res.status(200).json(savedImage);
+  } catch (err) {
+    return next(createHttpError(500, err.message));
+  }
+});
 
 export default router;
