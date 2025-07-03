@@ -37,10 +37,13 @@ router.get("/", queryImages)
 // add images
 router.post('/upload', async (req, res, next) => {
   try {
+    // TODO: save actual images to backend
     const { posterId, imageUrl, title, description, tags, width, height } = req.body;
-    console.log(req.body);
     if (!posterId || !imageUrl || !title || !description || !tags || !width || !height) {
       return next(createHttpError(400, 'Missing required fields'));
+    }
+    if (!isObjectIdOrHexString(posterId)) {
+      return next(createHttpError(404, `Invalid user id`));
     }
     const userExists = await User.findById(posterId);
     if (!userExists) {

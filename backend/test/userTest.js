@@ -10,6 +10,8 @@ makeSuite('Test Users', function () {
   let id;
   const invalidUserId = 'invalid-id';
   const nonExistentUserId = '111111111111111111111111';
+  const newBio = 'changing bio';
+  const newImage = "/mockImage2.png"
 
   before(async () => {
     // get id via getting all users for now
