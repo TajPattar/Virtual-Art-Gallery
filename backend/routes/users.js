@@ -7,7 +7,7 @@ router.get('/', function(req, res, next) {
 });
 
 router.get("/:userId/images", (req, res, next) => {
-  req.query.userId = req.params.userId
+  req.params.userId = req.params.userId
   return queryImages(req, res, next)
 })
 

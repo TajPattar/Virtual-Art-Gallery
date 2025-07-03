@@ -1,6 +1,6 @@
-import { Comment } from "@/api/utils";
 import { Card, CardSubtitle, CardText } from "react-bootstrap";
 import UserLabel from "./UserLabel";
+import { Comment } from "@/features/userImages/imagesTypes";
 
 function CommentCard({ commentObj }: { commentObj: Comment }) {
   return (

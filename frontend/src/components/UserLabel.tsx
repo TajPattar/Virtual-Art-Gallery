@@ -8,7 +8,7 @@ function UserLabel({ userId }: { userId: User | string }) {
   if (!isUser(userId)) {
     return (
       <div>
-        You should fetch the User in parent component
+        You should fetch and populate the User in parent component
       </div>
     )
   }

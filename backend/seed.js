@@ -24,21 +24,21 @@ async function populateUsers() {
     console.log("populating users")
     await Promise.all(db.users.map(async (user, index) => {
         await createUser(index, user)
-    })); 
+    }));
 }
 
 async function populateImages() {
     console.log("populating images")
     await Promise.all(db.images.map(async (image, index) => {
         await createImage(index, image)
-    })); 
+    }));
 }
 
 async function populateGalleries() {
     console.log("populating galleries")
     await Promise.all(db.galleries.map(async (gallery, index) => {
         await createGallery(index, gallery)
-    })); 
+    }));
 }
 
 async function createUser(index, userData) {
@@ -76,7 +76,7 @@ async function createGallery(index, galleryData) {
         ...image, imageId: images[image.id - 1]
     })))
     galleryData.userLikes = await populateLikes(galleryData.userLikes)
-    const gallery = new Gallery({...galleryData, imageUrl: galleryData.image}) // small naming inconsistency
+    const gallery = new Gallery({ ...galleryData, imageUrl: galleryData.image }) // small naming inconsistency
     await gallery.save();
     galleries[index] = gallery
 }

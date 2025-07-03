@@ -13,7 +13,7 @@ export const queryImages = async (req, res, next) => {
   try {
     // we can handle search and filter here as well, just add to the filter obj
     const filter = {}
-    const userId = req.query.userId
+    const userId = req.params.userId
     if (userId) filter.posterId = userId
 
     // export interface Thumbnail {
@@ -91,10 +91,10 @@ router.patch("/:imageId", async (req, res, next) => {
 
     if (toggleLike) {
       const likedIndex = image.userLikes.findIndex(id => id.equals(user._id))
-      if (likedIndex !== -1) {
+      if (likedIndex === -1) {
         image.userLikes.push(user._id)
       } else {
-        image.splice(likedIndex, 1)
+        image.userLikes.splice(likedIndex, 1)
       }
     }
 
@@ -177,6 +177,14 @@ router.delete("/:imageId/comments/:commentId", async (req, res, next) => {
   try {
     if (!isObjectIdOrHexString(req.params.imageId)) {
       return next(createHttpError(404, `Invalid image id: ${req.params.imageId}`))
+    }
+
+    const { userId } = req.body
+    if (!userId || !userId.trim()) {
+      return next(createHttpError(400, "userId required."))
+    }
+    if (!User.exists(userId)) {
+      return next(createHttpError(404, `Cannot find user with id: ${userId}`))
     }
 
     // TODO: check if user is authenticated, use middleware
