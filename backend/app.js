@@ -7,7 +7,7 @@ import cors from 'cors'
 
 import indexRouter from './routes/index.js';
 import usersRouter from './routes/users.js';
-import galleriesRouter from './routes/galleries.js';
+import imagesRouter from './routes/images.js';
 
 var app = express();
 const apiRouter = express.Router()
@@ -22,7 +22,7 @@ app.use('/api/static', express.static(path.resolve('public')));
 // Note: apiRouter.use('/example', exampleRouter); you can access these routes via /api/example
 apiRouter.use('/', indexRouter);
 apiRouter.use('/users', usersRouter);
-apiRouter.use('/galleries', galleriesRouter);
+apiRouter.use('/images', imagesRouter);
 
 app.use("/api", apiRouter)
 
@@ -38,7 +38,7 @@ app.use(function(err, req, res, next) {
   res.locals.error = req.app.get('env') === 'development' ? err : {};
 
   // render the error page
-  res.status(err.status || 500);
+  res.status(err.status || 500).json({ message: err.message });;
   res.render('error');
 });
 
