@@ -1,0 +1,127 @@
+import { useState, useRef, useEffect } from "react";
+import { Form, Modal } from "react-bootstrap";
+import { Button } from "react-bootstrap";
+
+interface position {
+    x: number,
+    y: number
+}
+
+// ref for fetching offsetX/y: https://stackoverflow.com/questions/31519758/reacts-mouseevent-doesnt-have-offsetx-offsety
+// ref for drawing canvas: https://github.com/mrdoob/three.js/blob/master/examples/webgl_materials_texture_canvas.html 
+// additional ref for brush sizes (notice how we need to use context.begin to separate strokes): https://codepen.io/javascriptacademy-stash/pen/porpeoJ 
+export const DrawingPane = ({hideDrawingPane, saveDrawingImage} : {hideDrawingPane: () => void, saveDrawingImage: () => void}) => {
+    const [painting, setPainting] = useState(false)
+    const [drawingStartPos, setDrawingStartPos] = useState<position>({x: 0, y:0})
+    const [color, setColor] = useState('#000000')
+    const [usingEraser, setUsingEraser] = useState(false)
+    const [size, setSize] = useState(10)
+
+    const canvasRef = useRef<HTMLCanvasElement>(null)
+
+    useEffect(() => {
+        if (canvasRef.current) {
+            canvasRef.current.width =  window.innerWidth * 0.8
+            canvasRef.current.height = window.innerHeight * 0.8
+            const drawContext = canvasRef.current.getContext("2d");
+            if (drawContext) {
+                drawContext.clearRect( 0, 0, canvasRef.current.width, canvasRef.current.height );
+            }
+        }
+    }, [canvasRef]);
+
+    function draw(x:number, y:number) {
+        const drawContext = canvasRef.current?.getContext("2d");
+        if (drawContext) {
+            drawContext.moveTo(drawingStartPos.x, drawingStartPos.y);
+            // ref for erasing: https://stackoverflow.com/questions/3328906/erasing-in-html5-canvas
+            if (usingEraser) {
+                drawContext.globalCompositeOperation = "destination-out";
+                drawContext.strokeStyle = "rgba(0,0,0,1)";
+            } else {
+                drawContext.globalCompositeOperation = "source-over"; // hardcode for now, since we only have 2 modes
+                drawContext.strokeStyle = color;
+            }
+            drawContext.lineWidth = size
+            drawContext.lineCap = 'round';
+            drawContext.lineTo(x, y);
+            drawContext.stroke();
+        }
+        // reset drawing start position to current position.
+        setDrawingStartPos({x: x, y: y})
+    }
+
+    // to do: need to send this to the backend for processing
+    // ref for saving image: https://stackoverflow.com/questions/923885/capture-html-canvas-as-gif-jpg-png-pdf 
+    function handleSaveImage() {
+        const img = canvasRef.current?.toDataURL('image/png')
+        console.log(img)
+        saveDrawingImage()
+    }
+
+    return(
+        <>
+        <Modal.Body>
+        <div className='d-flex'>
+            <div className="p-3">
+                <Form.Group className="py-3">
+                    <Form.Label>Tools</Form.Label>
+                    <div className="d-flex">
+                        <div className="p-3">
+                            <Button disabled={!usingEraser} onClick={() => setUsingEraser(false)}>Pen</Button>
+                        </div>
+                        <div className="p-3">
+                            <Button disabled={usingEraser} onClick={() => setUsingEraser(true)}>Eraser</Button>
+                        </div>
+                    </div>
+                </Form.Group>
+                <Form.Group className="py-3">
+                    <Form.Label>Size</Form.Label>
+                    <Form.Range min="1" max="250" step="1" defaultValue={10} onChange={(e) => 
+                        setSize(Number(e.target.value))}/>
+                    <p>{size}</p>
+                </Form.Group>
+                <Form.Group className="py-3">
+                    <Form.Label>Colour</Form.Label>
+                    <div className="d-flex">
+                        <div className="p-2">
+                            <Form.Control type="color" defaultValue={color} id="color" onChange={(e) => setColor(e.target.value)}/>
+                        </div>
+                    </div>
+                </Form.Group>
+            </div>
+            <div className="bg-light">
+                <canvas
+                    ref={canvasRef}
+                    onPointerDown={(e) => {
+                        setPainting(true);
+                        setDrawingStartPos({x: e.nativeEvent.offsetX, y: e.nativeEvent.offsetY});
+                    }}
+                    onPointerUp={() => {
+                        setPainting(false)
+                        const drawContext = canvasRef.current?.getContext("2d");
+                        drawContext?.stroke()
+                        drawContext?.beginPath()
+                    }}
+                    onPointerLeave={() => setPainting(false)}
+                    onPointerMove={(e) => {
+                        if ( painting ) {
+                            draw(e.nativeEvent.offsetX, e.nativeEvent.offsetY);
+                        }
+                    }}
+                >
+                </canvas>
+            </div>
+        </div>
+        </Modal.Body>
+        <Modal.Footer>
+            <Button variant="secondary" onClick={hideDrawingPane}>
+                Cancel
+            </Button>
+            <Button variant="primary" onClick={handleSaveImage}>
+                Confirm
+            </Button>
+        </Modal.Footer>
+        </>
+    )
+}
