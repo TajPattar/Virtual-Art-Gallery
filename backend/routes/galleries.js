@@ -6,7 +6,7 @@ import mongoose from 'mongoose';
 
 var router = Router();
 
-// TODO: still need to do authentication parts such as when deleting a comment only orginal poster can do it
+
 
 // Creating a gallery
 router.post('/', async (req, res, next) => {
@@ -69,6 +69,24 @@ router.get('/:galleryId', async (req, res, next) => {
 // !!! This can also handle updating gallery image and background
 router.patch('/:galleryId', async (req, res, next) => {
     try {
+
+        // AUTH
+        const { userId } = req.body;
+        if (!userId) {
+            return next(createHttpError(401, "A userId must be provided to update."));
+        }
+
+        const gallery = await Gallery.findById(req.params.galleryId);
+        if (!gallery) {
+            return next(createHttpError(404, `Gallery with id ${req.params.galleryId} not found.`));
+        }
+
+        // AUTH
+        if (gallery.posterId.toString() !== userId) {
+            return next(createHttpError(403, "Forbidden: You do not have permission to edit this gallery."));
+        }
+
+
         const updatedGallery = await Gallery.findByIdAndUpdate(
             req.params.galleryId,
             req.body,
@@ -88,12 +106,24 @@ router.patch('/:galleryId', async (req, res, next) => {
 //  Deleting a gallery
 router.delete('/:galleryId', async (req, res, next) => {
     try {
-        const deletedGallery = await Gallery.findByIdAndDelete(req.params.galleryId);
+        // AUTH
 
-        if (!deletedGallery) {
+        const { userId } = req.body;
+        if (!userId) {
+            return next(createHttpError(401, "A userId must be provided to delete."));
+        }
+
+        const gallery = await Gallery.findById(req.params.galleryId);
+        if (!gallery) {
             return next(createHttpError(404, `Gallery with id ${req.params.galleryId} not found.`));
         }
 
+        // AUTH
+        if (gallery.posterId.toString() !== userId) {
+            return next(createHttpError(403, "Forbidden: You do not have permission to delete this gallery."));
+        }
+
+        await Gallery.findByIdAndDelete(req.params.galleryId);
         res.sendStatus(204);
     } catch (err) {
         next(createHttpError(500, err.message));
@@ -131,6 +161,12 @@ router.post('/:galleryId/comments', async (req, res, next) => {
 router.delete('/:galleryId/comments/:commentId', async (req, res, next) => {
     try {
         const { galleryId, commentId } = req.params;
+       // AUTH
+        const { userId } = req.body;
+
+        if (!userId) {
+            return next(createHttpError(401, "A userId must be provided to delete this comment."));
+        }
 
         const gallery = await Gallery.findById(galleryId);
         if (!gallery) {
@@ -140,6 +176,10 @@ router.delete('/:galleryId/comments/:commentId', async (req, res, next) => {
         const comment = gallery.comments.id(commentId);
         if (!comment) {
             return next(createHttpError(404, `Comment not found.`));
+        }
+
+        if (comment.userId.toString() !== userId) {
+            return next(createHttpError(403, "Forbidden: You can only delete your own comments."));
         }
 
         gallery.comments.pull(commentId);
@@ -182,6 +222,31 @@ router.post('/:galleryId/like', async (req, res, next) => {
         }
 
         res.status(200).json({ userLikes: updatedGallery.userLikes });
+    } catch (err) {
+        next(createHttpError(500, err.message));
+    }
+});
+
+// Getting all tags from the images within a gallery
+router.get('/:galleryId/tags', async (req, res, next) => {
+    try {
+        const gallery = await Gallery.findById(req.params.galleryId)
+            .populate({
+                path: 'images.imageId',
+                select: 'tags'
+            });
+
+        if (!gallery) {
+            return next(createHttpError(404, `Gallery with id ${req.params.galleryId} not found.`));
+        }
+
+
+        const allTags = gallery.images.flatMap(image => image.imageId ? image.imageId.tags : []);
+
+        // Added this just in case there is overlapping tags, shouldnt be
+        const uniqueTags = [...new Set(allTags)];
+
+        res.status(200).json(uniqueTags);
     } catch (err) {
         next(createHttpError(500, err.message));
     }

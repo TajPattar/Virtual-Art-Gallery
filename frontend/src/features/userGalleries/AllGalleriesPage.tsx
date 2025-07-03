@@ -5,18 +5,45 @@ import { selectUserGalleries } from "./galleriesSlice"
 import { useParams } from 'react-router-dom'
 import { Container } from "react-bootstrap"
 
+import { useGetGalleriesQuery } from "./galleriesAPI"
+
+// https://redux-toolkit.js.org/rtk-query/usage/queries
+
+
 export const AllGalleriesPage = () => {
     const { userId } = useParams<{ userId: string }>();
-    const galleries = useAppSelector(state => selectUserGalleries(state, Number(userId)))
-    const thumbnails:Thumbnail[] = galleries.map(gallery => {
-        const thumbnail:Thumbnail = {id: gallery.id, title: gallery.name, imageUrl: gallery.image,
-            description: gallery.description}
-        return thumbnail
-    })
+
+    const {
+        data: allGalleries = [],
+        isLoading,
+        isSuccess,
+        isError,
+    } = useGetGalleriesQuery();
+
+    let content;
+
+    if (isLoading) {
+        content = <p>Loading galleries...</p>;
+    }
+    else if (isError) {
+        content = <p>Error loading galleries.</p>;
+    }
+    else if (isSuccess) {
+        const userGalleries = allGalleries.filter(gallery => gallery.posterId === userId);
+
+        const thumbnails: Thumbnail[] = userGalleries.map(gallery => ({
+            id: gallery._id,
+            title: gallery.name,
+            imageUrl: gallery.image,
+            description: gallery.description
+        }));
+
+        content = <SelectableThumbnailList isGalleryList={true} thumbnails={thumbnails} />;
+    }
 
     return (
         <Container>
-            <SelectableThumbnailList isGalleryList={true} thumbnails={thumbnails} />
+            {content}
         </Container>
     )
 }

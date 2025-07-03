@@ -4,10 +4,29 @@ import { selectCurrentUsername } from '../auth/authslice';
 import { selectGalleryById } from '../userGalleries/galleriesSlice';
 import { GalleryMapInterface } from "../../components/GalleryMapInterface"
 
+import { useGetGalleryByIdQuery } from '../userGalleries/galleriesAPI';
+
 export const EditGalleryMapPage = () => {
     const currUser = useAppSelector(selectCurrentUsername)
     const { galleryId } = useParams()
-    const gallery = useAppSelector(state => selectGalleryById(state, Number(galleryId)))
+
+    const {
+        data: gallery,
+        isLoading,
+        isError
+    } = useGetGalleryByIdQuery(galleryId!, {
+        skip: !galleryId,
+    });
+
+    if (isLoading) {
+        return <p>Loading Gallery Editor...</p>;
+    }
+
+
+    if (isError) {
+        return <p>Error loading gallery for editing.</p>;
+    }
+
 
     if (!gallery) {
         return(<p>Gallery does not exist</p>)

@@ -4,12 +4,14 @@ import { useState, useRef, useImperativeHandle, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import * as THREE from "three";
 
-import { useAppDispatch } from "../app/hooks";
+//import { useAppDispatch } from "../app/hooks";
 import { ImageSidePanel } from "./ImageSidePanel";
 import { GalleryImage } from "./GalleryImage";
-import { updateGalleryImages, updateGalleryBg } from "@/features/userGalleries/galleriesSlice";
+//import { updateGalleryImages, updateGalleryBg } from "@/features/userGalleries/galleriesSlice";
 import UserLabel from "./UserLabel";
 import BackButton from "./BackButton";
+
+import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galleriesAPI";
 
 const { ACTION } = CameraControlsImpl;
 
@@ -49,7 +51,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [cols, setCols] = useState(gallery.bgRepeatColumns)
   const [bgImg, setBgImg] = useState(gallery.bgImage)
 
-  const dispatch = useAppDispatch()
+  const [updateGallery, { isLoading: isSaving }] = useUpdateGalleryDetailsMutation();
+
+ // const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const from = useLocation().state?.from
 
@@ -105,7 +109,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     setCurrImgId(null)
   }
 
-  function saveGallery() {
+/*  function saveGallery() {
     let newImages = []
     for (let i = 0; i < images.length; i++) {
       newImages.push(imageRefs.current[i].getImageDetails())
@@ -114,6 +118,33 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     dispatch(updateGalleryImages({ galleryId: gallery.id, images: newImages }))
     dispatch(updateGalleryBg({ galleryId: gallery.id, color: color, bgEffects: {stars: stars}, bgTexture: bgImg, bgRows: rows, bgCols: cols }))
     navigate(`/galleries/${gallery.id}`, { replace: true, state: { from } })
+  }*/
+
+  async function saveGallery() {
+    let newImages = [];
+    for (let i = 0; i < images.length; i++) {
+      newImages.push(images[i]);
+    }
+
+
+    const galleryChanges = {
+      images: newImages,
+      backgroundColor: color,
+      bgEffects: { stars: stars },
+      backgroundImage: bgImg,
+      bgRepeatRows: rows,
+      bgRepeatColumns: cols
+    };
+
+    try {
+
+      await updateGallery({ galleryId: gallery._id, changes: galleryChanges }).unwrap();
+
+
+      navigate(`/galleries/${gallery._id}`, { replace: true, state: { from } });
+    } catch (err) {
+      console.error("Failed to save gallery changes:", err);
+    }
   }
 
   function changeBgColor(newColor) {

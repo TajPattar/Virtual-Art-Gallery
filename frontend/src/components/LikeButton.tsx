@@ -5,9 +5,10 @@ function LikeButton({ isAuthenticated, currentUser, isOwner, numberLikes, entity
     isAuthenticated: boolean,
     currentUser: string | null,
     isOwner: boolean,
-    entityId: number,
+    entityId: string,
     numberLikes: number,
-    onLike: (entityId: number, userId: number) => void,
+   // onLike: (entityId: string, userId: string) => void, //I think this can just be => void since parent component knows id??
+    onLike: () => void
     hasLiked: () => boolean
   }
 ) {
@@ -16,7 +17,8 @@ function LikeButton({ isAuthenticated, currentUser, isOwner, numberLikes, entity
     if (!isAuthenticated || !currentUser || isOwner) return
 
     // entityId is of Comment.id or Gallery.id
-    onLike(entityId, parseInt(currentUser))
+    // onLike(entityId, parseInt(currentUser))
+    onLike();
   }
 
   const getSvg = () => {
