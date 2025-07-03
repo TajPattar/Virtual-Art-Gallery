@@ -13,70 +13,92 @@ router.get('/', async function (req, res, next) {
   return res.send(users)
 });
 
+// check if user is valid
+async function validateUser(userId) {
+  if (!isObjectIdOrHexString(userId)) {
+    throw createHttpError(404, `Invalid user id: ${userId}`);
+  }
+  const user = await User.findById(userId);
+  if (!user) {
+    throw createHttpError(404, `Cannot find user with id: ${userId}`);
+  }
+  return user;
+}
+
 // get user information
 router.get("/:userId", async (req, res, next) => {
   try {
-    const userId = req.params.userId
-    if (!isObjectIdOrHexString(userId)) {
-      return next(createHttpError(404, `Invalid user id: ${userId}`))
-    }
-    const user = await User.findById(userId)
-    if (!user) {
-      return next(createHttpError(404, `Cannot find user with id: ${userId}`))
-    }
+    const user = await validateUser(req.params.userId);
     res.status(200).json(user);
   } catch (err) {
-    return next(createHttpError(500, err.message));
+    return next(err);
   }
 })
 
 // get user's images
 router.get("/:userId/images", async (req, res, next) => {
-  return queryImages(req, res, next)
+  try {
+    await validateUser(req.params.userId);
+    return queryImages(req, res, next)
+  } catch (err) {
+    return next(err);
+  }
 })
 
 // get user's galleries
 router.get("/:userId/galleries", async (req, res, next) => {
-  return queryGalleries(req, res, next)
+  try {
+    await validateUser(req.params.userId);
+    return queryGalleries(req, res, next)
+  } catch (err) {
+    return next(err);
+  }
 })
 
 // get user's favorited images
 router.get("/:userId/favorite-images", async (req, res, next) => {
-  req.params.userIdFavourites = true;
-  return queryImages(req, res, next)
+  try {
+    await validateUser(req.params.userId);
+    req.params.userIdFavourites = true;
+    return queryImages(req, res, next)
+  } catch (err) {
+    return next(err);
+  }
 })
 
 // get user's favorited galleries
 router.get("/:userId/favorite-galleries", async (req, res, next) => {
-  req.params.userIdFavourites = true;
-  return queryGalleries(req, res, next)
+  try {
+    await validateUser(req.params.userId);
+    req.params.userIdFavourites = true;
+    return queryGalleries(req, res, next)
+  } catch (err) {
+    return next(err);
+  }
 })
-
 
 // get user's platform gallery images
 router.get("/:userId/platform-images", async (req, res, next) => {
-  req.params.inPlatformGallery = true;
-  return queryImages(req, res, next)
+  try {
+    await validateUser(req.params.userId);
+    req.params.inPlatformGallery = true;
+    return queryImages(req, res, next)
+  } catch (err) {
+    return next(err);
+  }
 })
 
 // update user info
 router.patch("/:userId", async (req, res, next) => {
   try {
     const { bio, image } = req.body;
-    const userId = req.params.userId;
-    if (!isObjectIdOrHexString(userId)) {
-      return next(createHttpError(404, `Invalid image id: ${userId}`));
-    }
-    const user = await User.findById(userId);
-    if (!user) {
-      return next(createHttpError(404, `Cannot find user with id: ${userId}`));
-    }
+    const user = await validateUser(req.params.userId);
     if (bio) user.bio = bio;
     if (image) user.image = image;
     await user.save();
     res.status(200).json(user);
   } catch (err) {
-    return next(createHttpError(500, err.message));
+    return next(err);
   }
 })
 
