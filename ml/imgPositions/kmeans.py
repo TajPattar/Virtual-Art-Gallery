@@ -19,17 +19,13 @@ from sklearn import decomposition
 import numpy as np
 import kagglehub
 
-def kmeans():
+def kmeans(refImage, inputImages):
     model, _, preprocess = open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k')
     model.eval()  # model in train mode by default, impacts some models with BatchNorm or stochastic depth active
-    tokenizer = open_clip.get_tokenizer('ViT-B-32')
 
     imagesNames = []
     images = []
     imageFeatures = []
-    probs = []
-    # tagList = ["green", "purple", "yellow", "blue", "orange"]
-    # tags = tokenizer(tagList)
 
     # load in images
     # dataset from: https://www.kaggle.com/datasets/ikarus777/best-artworks-of-all-time?resource=download
@@ -62,17 +58,11 @@ def kmeans():
 
     # perform kmeans
     with torch.no_grad(), torch.autocast("cuda"):
-        # text_features = model.encode_text(tags)
-        # text_features /= text_features.norm(dim=-1, keepdim=True)
-
         for img in images:
             temp = model.encode_image(img)
             temp /= temp.norm(dim=-1, keepdim=True)
             imageFeatures.append(temp[0])
-            # probs.append((100.0 * temp @ text_features.T).softmax(dim=-1))
-        # text_probs = (100.0 * image_features @ text_features.T).softmax(dim=-1)
 
-    # print("Label probs:", text_probs) 
     X = np.array(imageFeatures)
 
     X_embedded = manifold.TSNE(n_components=2, learning_rate='auto',
