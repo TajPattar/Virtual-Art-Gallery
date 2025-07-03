@@ -1,7 +1,6 @@
 import { useAppSelector } from "@/app/hooks"
 import { selectUserImages } from "@/features/userImages/imagesslice"
-import { Thumbnail } from "../ImageThumbnail"
-import { ThumbnailList } from "../ThumbnailList"
+import { ImageThumbnail, Thumbnail } from "../ImageThumbnail"
 
 export const UploadPane = ({currentUser} : {currentUser:string}) => {
     const images = useAppSelector(state => selectUserImages(state, Number(currentUser)))
@@ -16,10 +15,19 @@ export const UploadPane = ({currentUser} : {currentUser:string}) => {
         }
         return thumbnail
     })
+
+    const renderedImages = thumbnails.map((thumbnail, index) => {
+        
+        return (
+            <div className="col-sm-8" key={`${thumbnail.id}-${index}`}>
+                <ImageThumbnail thumbnail={thumbnail} selecting={false} handleSelect={() => {}} isGallery={false}/>
+            </div>
+        )
+    })
     
     return(
-        <div className="p-3 d-flex justify-content-center">
-            <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={() => {}} isGallery={false} />
+        <div className="p-3 row justify-content-center">
+            {renderedImages}
         </div>
     )
 }

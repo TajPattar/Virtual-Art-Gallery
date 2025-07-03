@@ -10,6 +10,8 @@ import { ImageDetailsTab } from './ImageDetailsTab';
 import { GalleryDetailsTab } from './GalleryDetailsTab';
 import { BackgroundDetailsTab } from './BackgroundDetailsTab';
 import { UploadPane } from './UploadPane';
+import { ImageEffectsPane } from './ImageEffects';
+import { PositionPane } from './PositionPane';
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visible, handlePanelVisible, handleRemove, handleBgColor, 
@@ -31,29 +33,41 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
         <div className="sidenav" style={{ width: (visible ? '30vw' : 0) }}>
             <Tab.Container defaultActiveKey="Image" activeKey={key} onSelect={(k) => setKey(k!)}>
                 <div className='d-flex' style={{height:'100%'}}>
-                    <Col className='bg-light'>
-                        <Nav variant="pills" className="flex-column">
-                            <Nav.Item>
-                                <Nav.Link eventKey="Image">Image</Nav.Link>
-                            </Nav.Item>
-                            <Nav.Item>
-                                <Nav.Link eventKey="ImageEffects">Image Effects</Nav.Link>
-                            </Nav.Item>
-                            <Nav.Item>
-                                <Nav.Link eventKey="Gallery">Gallery</Nav.Link>
-                            </Nav.Item>
-                            <Nav.Item>
-                                <Nav.Link eventKey="Background">Background</Nav.Link>
-                            </Nav.Item>
-                            <Nav.Item>
-                                <Nav.Link eventKey="Upload">Upload</Nav.Link>
-                            </Nav.Item>
-                        </Nav>
-                    </Col>
-                    <Col className='flex-fill'>
+                    <div className='flex-shrink-1'>
+                        <Col className='bg-light'>
+                            <Nav variant="pills" className="flex-column">
+                                <Nav.Item>
+                                    <Nav.Link eventKey="Image">Image</Nav.Link>
+                                </Nav.Item>
+                                {gallery.id !== 0 &&
+                                    <>
+                                        <Nav.Item>
+                                            <Nav.Link eventKey="Image Effects">Image<br></br>Effects</Nav.Link>
+                                        </Nav.Item>
+                                        <Nav.Item>
+                                            <Nav.Link eventKey="Gallery">Gallery</Nav.Link>
+                                        </Nav.Item>
+                                        <Nav.Item>
+                                            <Nav.Link eventKey="Background">Background</Nav.Link>
+                                        </Nav.Item>
+                                        <Nav.Item>
+                                            <Nav.Link eventKey="Add Images">Add Images</Nav.Link>
+                                        </Nav.Item>
+                                        {isEditing &&
+                                            <Nav.Item>
+                                                <Nav.Link eventKey="Position Images">Position<br></br>Images</Nav.Link>
+                                            </Nav.Item>
+                                        }
+                                    </>
+                                }
+                            </Nav>
+                        </Col>
+                    </div>
+                    <Col className='flex-grow'>
                     <Tab.Content>
-                        <div className='d-flex justify-content-end'>
-                            <Button variant="danger" onClick={() => handlePanelVisible()}>
+                        <div className='d-flex justify-content-between'>
+                            <h3 className='px-3'>{key}</h3>
+                            <Button variant="danger" onClick={() => handlePanelVisible()} style={{position:'absolute', right:0, zIndex:1}}>
                                 &times;
                             </Button>
                         </div>
@@ -66,8 +80,8 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                                 handleNextImage={handleNextImage}
                             />
                         </Tab.Pane>
-                        <Tab.Pane eventKey="ImageEffects">
-                            Second tab content
+                        <Tab.Pane eventKey="Image Effects">
+                            <ImageEffectsPane />
                         </Tab.Pane>
                         <Tab.Pane eventKey="Gallery">
                             <GalleryDetailsTab 
@@ -88,10 +102,13 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                                 handleLighting={handleLighting}
                             />
                         </Tab.Pane>
-                        <Tab.Pane eventKey="Upload">
+                        <Tab.Pane eventKey="Add Images">
                             <UploadPane 
                                 currentUser={currentUser}
                             />
+                        </Tab.Pane>
+                        <Tab.Pane eventKey="Position Images">
+                            <PositionPane />
                         </Tab.Pane>
                     </Tab.Content>
                     </Col>

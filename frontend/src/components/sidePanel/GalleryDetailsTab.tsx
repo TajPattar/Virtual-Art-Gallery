@@ -25,18 +25,6 @@ export const GalleryDetailsTab = ({ isEditing, gallery, currentUser }:
                     />
                 }
             </div>
-            {isEditing &&
-                <div className="d-flex p-1 justify-content-between">
-                    <div className="p-1">
-                        <BasicConfirm
-                            title="New Image Positions"
-                            body="Generate new image positions using ML? WARNING: This will change all your current image positions!"
-                            disabled={false}
-                            handleConfirm={() => { }}
-                        />
-                    </div>
-                </div>
-            }
             {!isEditing &&
                 <LikeButton
                     isAuthenticated={isAuthenticated}
