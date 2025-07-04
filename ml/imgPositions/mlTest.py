@@ -3,32 +3,28 @@
 import math
 import torch
 from PIL import Image
-import glob, os
+import glob
 import open_clip
 from sklearn import manifold
 from sklearn import decomposition
 import numpy as np
 import kagglehub
 
-# dataset from: https://www.kaggle.com/datasets/ikarus777/best-artworks-of-all-time?resource=download
-path = kagglehub.dataset_download("ikarus777/best-artworks-of-all-time")
-
 def computePositions(inputImages):
     model, _, preprocess = open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k')
     model.eval()  # model in train mode by default, impacts some models with BatchNorm or stochastic depth active
 
-    imagesNames = []
     images = []
     imageFeatures = []
+    maxImageSize = 0
 
-    counter = 0
-    # for file in glob.glob('../Images/Mosaic-Images/*'):
-    for file in glob.glob(path + '/images/images/Vincent_van_Gogh/*'):
-        images.append(preprocess(Image.open(file)).unsqueeze(0))
-        imagesNames.append(file)
-        counter += 1
-        if (counter == 500):
-            break
+    for img in inputImages:
+        openedImg = Image.open(img)
+        if (openedImg.width // 20 > maxImageSize):
+            maxImageSize = openedImg.width // 20
+        if (openedImg.height // 20 > maxImageSize):
+            maxImageSize = openedImg.height // 20
+        images.append(preprocess(openedImg).unsqueeze(0))
 
     with torch.no_grad(), torch.autocast("cuda"):
         for img in images:
@@ -38,9 +34,13 @@ def computePositions(inputImages):
 
     X = np.array(imageFeatures)
 
+    # skip this for now
+    # pca = decomposition.PCA(n_components=3)
+    # X_PCA = pca.fit(X)
+
     X_embedded = manifold.TSNE(n_components=2, learning_rate='auto',
-                    init='random', perplexity=50).fit_transform(X)
-    
+                    init='random', perplexity=(len(inputImages) / 2)).fit_transform(X)
+
     max_X = max(X_embedded[:, 0])
     min_X = min(X_embedded[:, 0])
     max_Y = max(X_embedded[:, 1])
@@ -49,20 +49,38 @@ def computePositions(inputImages):
     width = abs(max_X) + abs(min_X)
     height = abs(max_Y) + abs(min_Y)
     
-    canvas = Image.new('RGB', (5000, 5000))
+    targetWidth = math.floor(10 * len(inputImages))
+    targetHeight = math.floor(10 * len(inputImages))
+    
+    canvas = Image.new('RGB', (targetWidth + targetWidth // 2, targetHeight + targetHeight // 2))
 
     x, y = X_embedded.shape
-
 
     # this method uses TSNE as absolute positioning of image
     # can also consider "relative" positioning of images in a grid
     # note that TSNE returns negative values, which would be clipped in image canvas
     # but this won't be a problem for our app
     for i in range(x):
-        x, y = math.floor((X_embedded[i][0] + abs(min_X)) / width * 5000), math.floor((X_embedded[i][1] + abs(min_Y)) / height * 5000) 
-        im = Image.open(imagesNames[i])
-        im = im.resize((100, 100))
+        x, y = math.floor((X_embedded[i][0] + abs(min_X)) / width * targetWidth), math.floor((X_embedded[i][1] + abs(min_Y)) / height * targetHeight) 
+        # x, y = math.floor((X_embedded[i][0] + abs(min_X)) / width), math.floor((X_embedded[i][1] + abs(min_Y)) / height) 
+        im = Image.open(inputImages[i])
+        # im = im.resize([im.width // 20, im.height // 20])
+        im = im.resize([10, 10])
         canvas.paste(im, (x,y)) 
-    canvas.save('./export_withoutPCA.png')
+    canvas.save('../Images/Exports/export_withoutPCA_250.png')
 
-# computePositions("a")
+
+# dataset from: https://www.kaggle.com/datasets/ikarus777/best-artworks-of-all-time?resource=download
+path = kagglehub.dataset_download("ikarus777/best-artworks-of-all-time")
+
+imgUrls = []
+maxCount = 250
+counter = 0
+
+for file in glob.glob(path + '/images/images/Vincent_van_Gogh/*'):
+    imgUrls.append(file)
+    counter += 1
+    if (counter == maxCount):
+        break
+
+computePositions(imgUrls)
