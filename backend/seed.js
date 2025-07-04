@@ -17,6 +17,9 @@ export async function seed() {
         await populateUsers();
         await populateImages();
         await populateGalleries();
+        console.log("Finished seeding.")
+    } else {
+        console.log("Tables already exist, no seeding needs to be done.")
     }
 }
 
@@ -48,10 +51,11 @@ async function createUser(index, userData) {
 }
 
 async function createImage(index, imageData) {
-    imageData.posterId = users[imageData.posterId - 1]
-    imageData.comments = await populateComments(imageData.comments)
-    imageData.userLikes = await populateLikes(imageData.userLikes)
-    const image = new Image(imageData)
+    const imageDataCopy = {... imageData}
+    imageDataCopy.posterId = users[imageData.posterId - 1]
+    imageDataCopy.comments = await populateComments(imageData.comments)
+    imageDataCopy.userLikes = await populateLikes(imageData.userLikes)
+    const image = new Image(imageDataCopy)
     await image.save();
     images[index] = image
 }
@@ -70,13 +74,14 @@ async function populateLikes(likes) {
 }
 
 async function createGallery(index, galleryData) {
-    galleryData.comments = await populateComments(galleryData.comments)
-    galleryData.posterId = users[galleryData.posterId - 1]
-    galleryData.images = await Promise.all(galleryData.images.map(async image => ({
+    const galleryDataCopy = {... galleryData}
+    galleryDataCopy.comments = await populateComments(galleryData.comments)
+    galleryDataCopy.posterId = users[galleryData.posterId - 1]
+    galleryDataCopy.images = await Promise.all(galleryData.images.map(async image => ({
         ...image, imageId: images[image.id - 1]
     })))
-    galleryData.userLikes = await populateLikes(galleryData.userLikes)
-    const gallery = new Gallery({...galleryData, imageUrl: galleryData.image}) // small naming inconsistency
+    galleryDataCopy.userLikes = await populateLikes(galleryData.userLikes)
+    const gallery = new Gallery({...galleryDataCopy, imageUrl: galleryData.image}) // small naming inconsistency
     await gallery.save();
     galleries[index] = gallery
 }

@@ -7,6 +7,7 @@ import cors from 'cors'
 
 import indexRouter from './routes/index.js';
 import usersRouter from './routes/users.js';
+import imagesRouter from './routes/images.js';
 
 var app = express();
 const apiRouter = express.Router()
@@ -21,8 +22,12 @@ app.use('/api/static', express.static(path.resolve('public')));
 // Note: apiRouter.use('/example', exampleRouter); you can access these routes via /api/example
 apiRouter.use('/', indexRouter);
 apiRouter.use('/users', usersRouter);
+apiRouter.use('/images', imagesRouter);
 
 app.use("/api", apiRouter)
+
+// go to /api/test/mochawesome.html, only works after running "npm test" otherwise you will get "API route not found."
+app.use('/api/test', express.static(path.resolve('mochawesome-report')))
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
@@ -31,13 +36,9 @@ app.use(function(req, res, next) {
 
 // error handler
 app.use(function(err, req, res, next) {
-  // set locals, only providing error in development
-  res.locals.message = err.message;
-  res.locals.error = req.app.get('env') === 'development' ? err : {};
-
-  // render the error page
-  res.status(err.status || 500);
-  res.render('error');
+  res.status(err.status || 500).json({
+    message: err.message, // TODO: do not show message on prod
+  })
 });
 
 export default app;
