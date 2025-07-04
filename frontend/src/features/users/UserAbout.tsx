@@ -1,20 +1,19 @@
-import { useAppSelector } from '@/app/hooks'
 import { ProfileTabs } from "@/components/ProfileTabs"
 import { useParams } from 'react-router-dom'
-import { selectUserById } from './usersslice'
 import { Container } from 'react-bootstrap'
 import { useGetUserDetailsByIdQuery } from './usersApi'
+import Loading from "@/components/Loading"
+import Error from "@/components/Error"
 
 export const UserAbout = () => {
     const { userId } = useParams()
     if (!userId) return "userId not provided"
     // check if user info exists
     const { data, error, isLoading } = useGetUserDetailsByIdQuery(userId);
-    if (isLoading) return;
-    if (error) return;
-    if (!data) return "NULL DATA";
+    if (isLoading) return <Loading />
+    if (error) return <Error error={error} />
+    if (!data) return "NULL DATA"
 
-    console.log(data);
     // editing moved to /src/components/ProfileHeader.tsx
 
     return (

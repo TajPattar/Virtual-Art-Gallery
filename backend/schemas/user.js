@@ -10,6 +10,7 @@ const userSchema = new mongoose.Schema({
   },
   image: {
     type: String,
+    default: "/default.jpg"
   },
   bio: {
     type: String,

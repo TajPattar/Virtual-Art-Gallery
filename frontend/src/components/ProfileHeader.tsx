@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import { Container } from "react-bootstrap"
 import { Link, useParams } from "react-router-dom"
 import { useGetUserDetailsByIdQuery, useUpdateUserDetailsMutation } from "@/features/users/usersApi";
+import Loading from "@/components/Loading"
+import Error from "@/components/Error"
 
 function ProfileHeader() {
   const [isEditingProfile, setIsEditingProfile] = useState(false);
@@ -14,9 +16,9 @@ function ProfileHeader() {
   if (!userId) return "userId not provided"
   const isProfileOwner = currentUser === userId;
   const { data, error, isLoading } = useGetUserDetailsByIdQuery(userId);
-  if (isLoading) return;
-  if (error) return;
-  if (!data) return "NULL DATA";
+  if (isLoading) return <Loading />
+  if (error) return <Error error={error} />
+  if (!data) return "NULL DATA"
 
   const [updateUser] = useUpdateUserDetailsMutation()
 
@@ -44,7 +46,7 @@ function ProfileHeader() {
   const handleSaveChanges = () => {
     setIsEditingProfile(false);
     if (previewImage) setProfileImage(previewImage);
-    updateUser({ userId: userId, changes: {bio: previewBio, ...(previewImage && { image: previewImage }) }})
+    updateUser({ userId: userId, changes: { bio: previewBio, ...(previewImage && { image: previewImage }) } })
     setPreviewImage(null);
     setBio(previewBio);
   };

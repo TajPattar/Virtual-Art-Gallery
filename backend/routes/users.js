@@ -1,4 +1,5 @@
 import { Router } from 'express';
+
 import createHttpError from 'http-errors';
 import { User } from '../schemas/user.js';
 import { Gallery } from '../schemas/gallery.js';
@@ -12,6 +13,7 @@ router.get('/', async function (req, res, next) {
   const users = await User.find(); // just put this here for now to show calling api from tests works
   return res.send(users)
 });
+
 
 // check if user is valid
 async function validateUser(userId) {
