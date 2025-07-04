@@ -1,62 +1,47 @@
-# 1: identify the different number of groups in the reference image (diff colour = diff group)
-
-# 2: block out different regions in the ref image (again by colour, ignore anything where alpha = 0) => read pixel by pixel?
-
-# 3: perform k-means -> group small photos into k groups
-
-# 4: for each group, fill regions with images 
-# Q: what is fill order? top left to bottom right?
-# Q: how big should images be? how are group pixels split?
-
 from sklearn.cluster import KMeans
 import numpy as np
 import torch
 from PIL import Image
-import glob, os
+import glob
 import open_clip
-from sklearn import manifold
-from sklearn import decomposition
 import numpy as np
 import kagglehub
+import math
 
-def kmeans(refImage, inputImages):
+def kmeans(refImageUrl, inputImages):
     model, _, preprocess = open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k')
     model.eval()  # model in train mode by default, impacts some models with BatchNorm or stochastic depth active
 
-    imagesNames = []
+    # --- 1: identify the different number of groups in the reference image (diff colour = diff group)
+    refImage = Image.open(refImageUrl)
+    refImage = refImage.convert('RGB')
+
+    # preprocess image - simplify to 3 different colours + white bg for now
+    refImage = refImage.quantize(4, dither=Image.Dither.NONE)
+    
+    # grab colour freq and the simplified palette
+    colors = refImage.getcolors()
+    palette = refImage.palette.colors
+    numGroups = len(colors) - 1
+
+    # count how many colors in img we need to fill -- i.e. exclude any pixels that are white
+    totalColorCount = sum(c[0] for c in colors if palette[(255, 255, 255)] != c[1]) 
+
+    # resize until input size < required pixels to colour (as first step approximation) 
+    targetPixels = len(inputImages)
+    reduceFactor =  math.sqrt(targetPixels / totalColorCount)
+    targetWidth = math.floor(refImage.width * reduceFactor)
+    targetHeight = math.floor(refImage.height * reduceFactor)
+    refImage = refImage.resize([targetWidth, targetHeight], Image.Resampling.LANCZOS)
+
+    # --- 2: perform k-means -> group small photos into k groups
+    # read in input images
     images = []
+    for img in inputImages:
+        images.append(preprocess(Image.open(img)).unsqueeze(0))
+
+    # encode each image
     imageFeatures = []
-
-    # load in images
-    # dataset from: https://www.kaggle.com/datasets/ikarus777/best-artworks-of-all-time?resource=download
-    # path = kagglehub.dataset_download("ikarus777/best-artworks-of-all-time")
-
-    # path = kagglehub.dataset_download("anshtanwar/pets-facial-expression-dataset")
-
-    path = kagglehub.dataset_download("aseemdandgaval/23-pet-breeds-image-classification")
-
-    counter = 0
-    # for file in glob.glob('../Images/Mosaic-Images/*'):
-    # for file in glob.glob(path + '/images/images/Vincent_van_Gogh/*'):
-    # for file in glob.glob(path + '/happy/*'):
-    # for file in glob.glob(path + '/Pet_Breeds/abyssinian/*'):
-    #     images.append(preprocess(Image.open(file)).unsqueeze(0))
-    #     imagesNames.append(file)
-    #     counter += 1
-    #     if (counter == 1500 // 3):
-    #         break
-
-    for folder in glob.glob(path + '/Pet_Breeds/*'):
-        if (counter == 3000):
-            break
-        for file in glob.glob(folder + '/*'):
-            images.append(preprocess(Image.open(file)).unsqueeze(0))
-            imagesNames.append(file)
-            counter += 1
-            if (counter == 3000):
-                break
-
-    # perform kmeans
     with torch.no_grad(), torch.autocast("cuda"):
         for img in images:
             temp = model.encode_image(img)
@@ -65,84 +50,78 @@ def kmeans(refImage, inputImages):
 
     X = np.array(imageFeatures)
 
-    X_embedded = manifold.TSNE(n_components=2, learning_rate='auto',
-                    init='random', perplexity=50).fit_transform(X)
+    # group images using kmeans
+    # performing TSNE/PCA probably unecessary
+    kmeans = KMeans(n_clusters=numGroups, random_state=0, n_init="auto").fit(X)
 
-    kmeans = KMeans(n_clusters=3, random_state=0, n_init="auto").fit(X_embedded)
+    # --- 3: assign color groups to kmeans groups
+    # naively assign colours by kmeans group by pixels/images available (via sorting)
+    # in the future, should dynamically adjust resolution of those regions to match kmean groups somehow?
 
-    # sort each image into a different array for easy retrieval (bad)
-    red = []
-    blue = []
-    green = []
+    kmeans_groups_ranked = []
+    for i in range(numGroups):
+        kmeans_groups_ranked.append([])
 
     for i in range(len(kmeans.labels_)):
-        if kmeans.labels_[i] == 0:
-            red.append(i)
-        elif kmeans.labels_[i] == 1:
-            blue.append(i)
-        else:
-            green.append(i)
+        label = kmeans.labels_[i]
+        kmeans_groups_ranked[label].append(i)
 
-    # 2: block out different regions in the ref image (again by colour, ignore anything where alpha = 0) => read pixel by pixel?
-    def load_image(source : str) -> np.ndarray:
-        ''' Opens an image from specified source and returns a numpy array with image rgb data
-        '''
-        with Image.open(source) as im:
-            im_arr = np.asarray(im)
-        return im_arr
+    # ref: https://www.geeksforgeeks.org/python/sort-in-python/
+    kmeans_groups_ranked = sorted(kmeans_groups_ranked, key=len)
+    colors_ranked = sorted([c for c in colors if palette[(255, 255, 255)] != c[1]], key=lambda x: x[0])
 
-    ref_img_arr = load_image('../example3_spaced.png')
-    ref_img = Image.fromarray(ref_img_arr)
+    # reorder kmeans based on group size -> color
+    new_kmeans_groups = []
+    for c in [c for c in colors if palette[(255, 255, 255)] != c[1]]:
+        new_kmeans_groups.append(kmeans_groups_ranked[colors_ranked.index(c)])
 
-    width = ref_img_arr.shape[0]
-    height = ref_img_arr.shape[1]
+    kmeans_groups_ranked = new_kmeans_groups
 
-    target_res = (50, 50)
+    groupCounters = []
+    for i in range(len(colors) -1):
+        groupCounters.append(0)
 
-    mos_template = ref_img_arr[::(height//target_res[0]),::(width//target_res[1])]
-
+    # --- 4: calculate actual input image positions and dimensions (?)
+    # important note: since we applied quantization and it's an RGB image, the resulting image is now P formatted!
+    # i.e. the array will be numbers corresponding to colours in palette
+    ref_img_arr = np.asarray(refImage)
     canvas = Image.new('RGB', (7000, 7000))
 
-    nextRed = 0
-    nextBlue = 0
-    nextGreen = 0
-    for i in range(target_res[0]):
-        for j in range(target_res[1]):
-            square = mos_template[i][j]
-            # very naive colour identifier for now
-            if square[3] > 255//2: # if alpha is 0, we ignore this square
-                # print(square)
-                if square[0] >= square[1] and square[0] >= square[2]:
-                    # print("red")
-                    if nextRed >= len(red):
-                        print("out of red")
-                        continue
-                    x, y = j * 100, i * 100 # remember organized by rows -> cols, so need to flip here
-                    im = Image.open(imagesNames[red[nextRed]])
-                    im = im.resize((100, 100))
-                    canvas.paste(im, (x,y)) 
-                    nextRed += 1
-                elif square[1] >= square[0] and square[1] >= square[2]:
-                    # print("green")
-                    if nextGreen >= len(green):
-                        print("out of green")
-                        continue
-                    x, y = j * 100, i * 100 # remember organized by rows -> cols, so need to flip here
-                    im = Image.open(imagesNames[green[nextGreen]])
-                    im = im.resize((100, 100))
-                    canvas.paste(im, (x,y)) 
-                    nextGreen += 1
-                else:
-                    # print("blue")
-                    if nextBlue >= len(blue):
-                        print("out of blue")
-                        continue
-                    x, y = j * 100, i * 100 # remember organized by rows -> cols, so need to flip here
-                    im = Image.open(imagesNames[blue[nextBlue]])
-                    im = im.resize((100, 100))
-                    canvas.paste(im, (x,y)) 
-                    nextBlue += 1
-                
-    canvas.save('../Images/Exports/kmeans_pet_50resflower_spaced.png')
-
+    for i in range(refImage.height):
+        for j in range(refImage.width):
+            square = ref_img_arr[i][j]
+            if square != palette[(255, 255, 255)]: # if square is white, ignore. Otherwise, we place an image over it
+                # adjust square index, since we removed white
+                if square > palette[(255, 255, 255)]:
+                    square = square - 1
+                if groupCounters[square] >= len(kmeans_groups_ranked[square]):
+                    print("Ran out of colour: " + str(square))
+                    continue
+                x, y = j * 100, i * 100 # remember organized by rows -> cols, so need to flip here
+                im = Image.open(inputImages[kmeans_groups_ranked[square][groupCounters[square]]])
+                im = im.resize((100, 100))
+                canvas.paste(im, (x,y)) 
+                groupCounters[square] += 1
+    
+    canvas.save('../Images/Exports/kmeans_pet_bee_1000.png')
+    print(groupCounters)
     return
+
+imgUrls = []
+
+# load in images
+path = kagglehub.dataset_download("aseemdandgaval/23-pet-breeds-image-classification")
+
+counter = 0
+maxCount = 1000
+
+for folder in glob.glob(path + '/Pet_Breeds/*'):
+    if (counter >= maxCount):
+        break
+    for file in glob.glob(folder + '/*'):
+        imgUrls.append(file)
+        counter += 1
+        if (counter >= maxCount):
+            break
+
+kmeans('../bee2.png', imgUrls)
