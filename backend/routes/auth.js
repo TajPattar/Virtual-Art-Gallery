@@ -37,11 +37,13 @@ const saltRounds = 10;
 // // grab all the images
 // router.get("/", queryImages)
 
+
 router.get('/auth/protectedroutetest', async (req, res, next) => {
     // verify JWT
-    if (verifyJwt(req.body)) {
+    // https://stackoverflow.com/questions/24000580/how-does-req-headers-authorization-get-set
+    if (verifyJwt(req.headers.authorization)) {
         // continue with process
-        return next(createHttpError(200, 'Token valid.'));
+        res.status(200).json("");
     } else {
         // token invalid
         return next(createHttpError(401, 'Token invalid - Username or password is incorrect.'));
@@ -86,10 +88,8 @@ router.post('/auth/login', async (req, res, next) => { // the json web token isn
                 // Reference: https://www.npmjs.com/package/jsonwebtoken
                 // Reference: https://medium.com/@maison.moa/using-jwt-json-web-tokens-to-authorize-users-and-protect-api-routes-3e04a1453c3e
                 var token = jwt.sign({ userId: user._id, user: username}, `${process.env.JWT_SECRET}`, {expiresIn: '1h'});
-                return next(createHttpError(200, token));
+                res.status(200).json(token);
             } else {
-                // response is OutgoingMessage object that server response http request
-                // return response.json({success: false, message: 'passwords do not match'});
                 return next(createHttpError(401, 'Username or password is incorrect'));
             }
         });
@@ -114,17 +114,6 @@ router.post('/auth/register', async (req, res, next) => {
       return next(createHttpError(409, 'Username taken. Please choose another username.'));
     }
 
-    // // Reference: https://medium.com/@arunchaitanya/salting-and-hashing-passwords-with-bcrypt-js-a-comprehensive-guide-f5e31de3c40c
-    // const salt = await bcrypt.genSalt(10);
-    // const hashedAndSaltedPassword = await bcrypt.hash(password, salt);
-
-    // Reference: https://www.npmjs.com/package/bcrypt
-    // const hashedAndSaltedPassword = "";
-    // bcrypt.hash(password, saltRounds, function(err, hash) {
-    //     hashedAndSaltedPassword = 
-        
-    // });
-
     // Reference: https://stackoverflow.com/a/48800914
     const hashedAndSaltedPassword = await bcrypt.hash(password, saltRounds)
 
@@ -135,32 +124,24 @@ router.post('/auth/register', async (req, res, next) => {
     });
     const savedUser = await newUser.save();
 
-    res.status(200).json("Created user with username " + username); // todo: return jwt token
+    // Reference: https://stackoverflow.com/a/40077486
+    bcrypt.compare(req.body.password, user.password, function(err, res) {
+        if (err){
+            // handle error
+            return next(createHttpError(500, 'Server error'));
+        }
+        if (res) {
+            // Send JWT
 
-    // // TODO: save actual images to backend
-    // const { posterId, imageUrl, title, description, tags, width, height } = req.body;
-    // if (!posterId || !imageUrl || !title || !description || !tags || !width || !height) {
-    //   return next(createHttpError(400, 'Missing required fields'));
-    // }
-    // if (!isObjectIdOrHexString(posterId)) {
-    //   return next(createHttpError(404, `Invalid user id`));
-    // }
-    
-    // const newImage = new Image({
-    //   posterId,
-    //   imageUrl,
-    //   title,
-    //   description,
-    //   tags,
-    //   comments: [],
-    //   userLikes: [],
-    //   width,
-    //   height,
-    //   inPlatformGallery: false
-    // });
-    // const savedImage = await newImage.save();
+            // Reference: https://www.npmjs.com/package/jsonwebtoken
+            // Reference: https://medium.com/@maison.moa/using-jwt-json-web-tokens-to-authorize-users-and-protect-api-routes-3e04a1453c3e
+            var token = jwt.sign({ userId: user._id, user: username}, `${process.env.JWT_SECRET}`, {expiresIn: '1h'});
+            res.status(201).json(token);
+        } else {
+            return next(createHttpError(401, 'Username or password is incorrect'));
+        }
+    });
 
-    // res.status(200).json(savedImage);
   } catch (err) {
     return next(createHttpError(500, err.message));
   }

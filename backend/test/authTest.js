@@ -29,39 +29,39 @@ makeSuite('Test Auth', function () {
   it("Create account with username user1000 and password user1000password", async function () {
     const response = await request(app).post(`/api/auth/register`).send({ username: "user1000", password: "user1000password" });
     expect(response.status).to.equal(201); // 201 - created
-    expect(response.body).to.be.an('array').and.have.lengthOf(5); // TODO
+    expect(response.body).to.be.a('string');
   });
 
   it("Login to an account with correct password", async function () {
     const response = await request(app).post(`/api/auth/login`).send({ username: "user1000", password: "user1000password" }); // login should be POST - reference: https://www.reddit.com/r/webdev/comments/14g96dz/whats_the_usual_way_to_login_to_a_website_eg_post/
     expect(response.status).to.equal(200);
-    expect(response.body).to.have.property('message').and.include(`Invalid user id: ${invalidUserId}`); // TODO
+    expect(response.body).to.be.a('string');
   });
 
   it('Login to an account with wrong password', async function () {
     const response = (await request(app).post(`/api/auth/login`)).send({ username: "user1000", password: "user1000password" }); // login should be POST - reference: https://www.reddit.com/r/webdev/comments/14g96dz/whats_the_usual_way_to_login_to_a_website_eg_post/
     expect(response.status).to.equal(401); // 401 = unauthorized
-    expect(response.body).to.have.property('message').and.include(`Invalid user id: ${invalidUserId}`); // TODO
+    expect(response.body).to.have.property('message').and.include(`Username or password is incorrect`);
   });
 
   it('Create account with empty username should be rejected', async function () {
     const response = (await request(app).get(`/api/auth/login`)).send({ username: "", password: "pass"});
     expect(response.status).to.equal(400); // 400 = bad request
-    expect(response.body).to.have.property('message').and.include(`Cannot find user with id: ${nonExistentUserId}`);
+    expect(response.body).to.have.property('message').and.include(`Username or password is incorrect`);
   });
 
   it('Create account with empty password should be rejected', async function () {
     const response = (await request(app).get(`/api/auth/login`)).send({ username: "user1001", password: ""});
     expect(response.status).to.equal(400); // 400 = bad request
-    expect(response.body).to.have.property('message').and.include(`Cannot find user with id: ${nonExistentUserId}`);
+    expect(response.body).to.have.property('message').and.include(`Missing required fields`);
   });
 
   it('Create account with repeat username should be rejected', async function () {
     const response = (await request(app).get(`/api/auth/login`)).send({ username: "user1001", password: "user10001pass"});
     expect(response.status).to.equal(201);
-    expect(response.body).to.have.property('message').and.include(`Cannot find user with id: ${nonExistentUserId}`);
+    expect(response.body).to.be.a('string');
     const response2 = (await request(app).get(`/api/auth/login`)).send({ username: "user1001", password: "user10001pass2"});
     expect(response.status).to.equal(409); // 409 = Conflict - reference: https://stackoverflow.com/a/9270432
-    expect(response.body).to.have.property('message').and.include(`Cannot find user with id: ${nonExistentUserId}`);
+    expect(response.body).to.have.property('message').and.include(`Username taken. Please choose another username.`);
   });
 });
