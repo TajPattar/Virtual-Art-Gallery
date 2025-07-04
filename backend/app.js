@@ -8,7 +8,7 @@ import cors from 'cors'
 import indexRouter from './routes/index.js';
 import usersRouter from './routes/users.js';
 import imagesRouter from './routes/images.js';
-
+import authRouter from './routes/auth.js';
 var app = express();
 const apiRouter = express.Router()
 
@@ -23,6 +23,7 @@ app.use('/api/static', express.static(path.resolve('public')));
 apiRouter.use('/', indexRouter);
 apiRouter.use('/users', usersRouter);
 apiRouter.use('/images', imagesRouter);
+apiRouter.use('/auth', authRouter);
 
 app.use("/api", apiRouter)
 

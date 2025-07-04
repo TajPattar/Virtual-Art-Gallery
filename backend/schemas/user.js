@@ -22,9 +22,9 @@ const userSchema = new mongoose.Schema({
 export const User = model("User", userSchema);
 
 const userPasswordSchema = new mongoose.Schema({
-  user: {type: mongoose.Types.ObjectId, ref: "User"},
+  user: {type: mongoose.Types.ObjectId, ref: "User", required: true},
   password: {
-    type: String,
+    type: String, required: true,
   }
 })
 
