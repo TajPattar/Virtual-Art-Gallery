@@ -25,7 +25,9 @@ export const DrawingPane = ({hideDrawingPane, saveDrawingImage} : {hideDrawingPa
             canvasRef.current.height = window.innerHeight * 0.8
             const drawContext = canvasRef.current.getContext("2d");
             if (drawContext) {
-                drawContext.clearRect( 0, 0, canvasRef.current.width, canvasRef.current.height );
+                // drawContext.clearRect( 0, 0, canvasRef.current.width, canvasRef.current.height );
+                drawContext.fillStyle = '#FFFFFF';
+				drawContext.fillRect( 0, 0, canvasRef.current.width, canvasRef.current.height );
             }
         }
     }, [canvasRef]);
@@ -36,10 +38,11 @@ export const DrawingPane = ({hideDrawingPane, saveDrawingImage} : {hideDrawingPa
             drawContext.moveTo(drawingStartPos.x, drawingStartPos.y);
             // ref for erasing: https://stackoverflow.com/questions/3328906/erasing-in-html5-canvas
             if (usingEraser) {
-                drawContext.globalCompositeOperation = "destination-out";
-                drawContext.strokeStyle = "rgba(0,0,0,1)";
+                // drawContext.globalCompositeOperation = "destination-out";
+                // drawContext.strokeStyle = "rgba(0,0,0,1)";
+                drawContext.strokeStyle = '#ffffff';
             } else {
-                drawContext.globalCompositeOperation = "source-over"; // hardcode for now, since we only have 2 modes
+                // drawContext.globalCompositeOperation = "source-over"; // hardcode for now, since we only have 2 modes
                 drawContext.strokeStyle = color;
             }
             drawContext.lineWidth = size
