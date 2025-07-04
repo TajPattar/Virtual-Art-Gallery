@@ -2,43 +2,42 @@ from sklearn.cluster import KMeans
 import numpy as np
 import torch
 from PIL import Image
-import glob
 import open_clip
 import numpy as np
-import kagglehub
 import math
+import urllib.request
+from imgPositions.models import OutImage
 
+# TODO: fix problem where ref image is somehow very noisy + low quality?? -> leds to incorrect colour assumptions
+# TEMP FIX: read reference images in "PNG", somehow leads to much better quality
 def computePositionsKmeans(refImageUrl, inputImages):
     model, _, preprocess = open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k')
     model.eval()  # model in train mode by default, impacts some models with BatchNorm or stochastic depth active
 
     # --- 1: identify the different number of groups in the reference image (diff colour = diff group)
-    refImage = Image.open(refImageUrl)
+    with urllib.request.urlopen(refImageUrl.get('refImage')) as url:
+        refImage = Image.open(url)
+
     refImage = refImage.convert('RGB')
 
     # preprocess image - simplify to 3 different colours + white bg for now
     refImage = refImage.quantize(4, dither=Image.Dither.NONE)
-    
+
     # grab colour freq and the simplified palette
     colors = refImage.getcolors()
     palette = refImage.palette.colors
     numGroups = len(colors) - 1
 
-    # count how many colors in img we need to fill -- i.e. exclude any pixels that are white
-    totalColorCount = sum(c[0] for c in colors if palette[(255, 255, 255)] != c[1]) 
-
-    # resize until input size < required pixels to colour (as first step approximation) 
-    targetPixels = len(inputImages)
-    reduceFactor =  math.sqrt(targetPixels / totalColorCount)
-    targetWidth = math.floor(refImage.width * reduceFactor)
-    targetHeight = math.floor(refImage.height * reduceFactor)
-    refImage = refImage.resize([targetWidth, targetHeight], Image.Resampling.LANCZOS)
+    print(colors)
+    print(numGroups)
 
     # --- 2: perform k-means -> group small photos into k groups
     # read in input images
     images = []
     for img in inputImages:
-        images.append(preprocess(Image.open(img)).unsqueeze(0))
+        with urllib.request.urlopen(img.get('imageUrl')) as url:
+            openedImg = Image.open(url)
+            images.append(preprocess(openedImg).unsqueeze(0))
 
     # encode each image
     imageFeatures = []
@@ -77,6 +76,17 @@ def computePositionsKmeans(refImageUrl, inputImages):
 
     kmeans_groups_ranked = new_kmeans_groups
 
+    # very naive approximation to fill as many pixels as possible
+    # results in some images not being used
+    reduceFactors = []
+    for i in range(len(kmeans_groups_ranked)):
+        reduceFactors.append(math.sqrt(len(kmeans_groups_ranked[i]) / [c for c in colors if palette[(255, 255, 255)] != c[1]][i][0]))
+
+    reduceFactor = min(reduceFactors)
+    targetWidth = math.ceil(refImage.width * reduceFactor)
+    targetHeight = math.ceil(refImage.height * reduceFactor)
+    refImage = refImage.resize([targetWidth, targetHeight], Image.Resampling.LANCZOS)
+
     groupCounters = []
     for i in range(len(colors) -1):
         groupCounters.append(0)
@@ -85,8 +95,6 @@ def computePositionsKmeans(refImageUrl, inputImages):
     # important note: since we applied quantization and it's an RGB image, the resulting image is now P formatted!
     # i.e. the array will be numbers corresponding to colours in palette
     ref_img_arr = np.asarray(refImage)
-    # canvas = Image.new('RGB', (7000, 7000))
-
     outputPositions = []
 
     for i in range(refImage.height):
@@ -99,32 +107,9 @@ def computePositionsKmeans(refImageUrl, inputImages):
                 if groupCounters[square] >= len(kmeans_groups_ranked[square]):
                     print("Ran out of colour: " + str(square))
                     continue
-                x, y = j * 100, i * 100 # remember organized by rows -> cols, so need to flip here
-                outputPositions.append((x,y))
-                # im = Image.open(inputImages[kmeans_groups_ranked[square][groupCounters[square]]])
-                # im = im.resize((100, 100))
-                # canvas.paste(im, (x,y)) 
+                x, y = j * inputImages[i]['height'], i * inputImages[i]['width'] # remember organized by rows -> cols, so need to flip here
+                outputPositions.append(OutImage(inputImages[i]['imageId'], inputImages[i]['width'], inputImages[i]['height'], x, y))
                 groupCounters[square] += 1
-    
-    # canvas.save('../Images/Exports/kmeans_pet_bee_1000.png')
-    # print(groupCounters)
+    # refImage.convert('RGB').save("./ref.png")
+
     return outputPositions
-
-# imgUrls = []
-
-# # load in images
-# path = kagglehub.dataset_download("aseemdandgaval/23-pet-breeds-image-classification")
-
-# counter = 0
-# maxCount = 1000
-
-# for folder in glob.glob(path + '/Pet_Breeds/*'):
-#     if (counter >= maxCount):
-#         break
-#     for file in glob.glob(folder + '/*'):
-#         imgUrls.append(file)
-#         counter += 1
-#         if (counter >= maxCount):
-#             break
-
-# computePositionsKmeans('../bee2.png', imgUrls)

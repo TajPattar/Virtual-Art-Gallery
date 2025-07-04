@@ -21,10 +21,10 @@ def computePositionsTheme(inputImages):
     for img in inputImages:
         with urllib.request.urlopen(img['imageUrl']) as url:
             openedImg = Image.open(url)
-            if (openedImg.width // 20 > maxImageSize):
-                maxImageSize = openedImg.width // 20
-            if (openedImg.height // 20 > maxImageSize):
-                maxImageSize = openedImg.height // 20
+            if (openedImg.width > maxImageSize):
+                maxImageSize = openedImg.width
+            if (openedImg.height > maxImageSize):
+                maxImageSize = openedImg.height
             images.append(preprocess(openedImg).unsqueeze(0))
 
     with torch.no_grad(), torch.autocast("cuda"):
@@ -52,8 +52,6 @@ def computePositionsTheme(inputImages):
     
     targetWidth = math.floor(10 * len(inputImages))
     targetHeight = math.floor(10 * len(inputImages))
-    
-    # canvas = Image.new('RGB', (targetWidth + targetWidth // 2, targetHeight + targetHeight // 2))
 
     x, y = X_embedded.shape
 
@@ -66,26 +64,4 @@ def computePositionsTheme(inputImages):
     for i in range(x):
         x, y = math.floor((X_embedded[i][0] + abs(min_X)) / width * targetWidth), math.floor((X_embedded[i][1] + abs(min_Y)) / height * targetHeight) 
         outputPositions.append(OutImage(inputImages[i]['imageId'], inputImages[i]['width'], inputImages[i]['height'], x, y))
-        # x, y = math.floor((X_embedded[i][0] + abs(min_X)) / width), math.floor((X_embedded[i][1] + abs(min_Y)) / height) 
-        # im = Image.open(inputImages[i])
-        # im = im.resize([im.width // 20, im.height // 20])
-        # im = im.resize([10, 10])
-        # canvas.paste(im, (x,y)) 
-    # canvas.save('../Images/Exports/export_withoutPCA_250.png')
     return outputPositions
-
-
-# dataset from: https://www.kaggle.com/datasets/ikarus777/best-artworks-of-all-time?resource=download
-# path = kagglehub.dataset_download("ikarus777/best-artworks-of-all-time")
-
-# imgUrls = []
-# maxCount = 250
-# counter = 0
-
-# for file in glob.glob(path + '/images/images/Vincent_van_Gogh/*'):
-#     imgUrls.append(file)
-#     counter += 1
-#     if (counter == maxCount):
-#         break
-
-# computePositionsTheme(imgUrls)

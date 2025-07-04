@@ -15,6 +15,6 @@ class InputImageSerializer(serializers.Serializer):
     height = serializers.IntegerField()
 
 class RefImageSerializer(serializers.Serializer):
-    imageUrl = serializers.CharField(max_length=100)
+    refImage = serializers.CharField(max_length=100)
 
 
