@@ -99,8 +99,8 @@ makeSuite('Test Galleries API', function () {
 
             expect(res.status).to.equal(201);
             expect(res.body).to.have.property('comment', 'This is a new test comment');
-            expect(res.body.userId).to.have.property('username', 'username1');
-        });
+            expect(res.body.userId).to.equal(userId);
+        })
     });
 
     describe('DELETE /api/galleries/:galleryId/comments/:commentId', () => {

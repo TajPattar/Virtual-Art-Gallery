@@ -170,7 +170,7 @@ router.post('/:galleryId/comments', async (req, res, next) => {
 
 
         const addedComment = gallery.comments[gallery.comments.length - 1];
-        await addedComment.populate({ path: 'userId', select: 'username image' });
+        // await addedComment.populate({ path: 'userId', select: 'username image' });
 
         res.status(201).json(addedComment);
     } catch (err) {
