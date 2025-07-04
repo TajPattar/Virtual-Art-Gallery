@@ -16,6 +16,10 @@ export const galleriesApi = createApi({
 
         getGalleries: builder.query<Gallery[], void>({
             query: () => 'galleries',
+            transformResponse: (response: Gallery[]): Gallery[] => response.map(gallery => ({
+            ...gallery,
+            imageUrl: toStaticUrl(gallery.imageUrl)
+            })),
             providesTags: (result) =>
                 result
                     ? [...result.map(({ _id }) => ({ type: 'Gallery' as const, id: _id })), { type: 'Gallery', id: 'LIST' }]
@@ -24,6 +28,10 @@ export const galleriesApi = createApi({
 
         getGalleryById: builder.query<Gallery, string>({
             query: (id) => `galleries/${id}`,
+            transformResponse: (response: Gallery): Gallery => ({
+            ...response,
+            imageUrl: toStaticUrl(response.imageUrl)
+            }),
             providesTags: (result, error, id) => [{ type: 'Gallery', id }],
         }),
 
@@ -37,6 +45,10 @@ export const galleriesApi = createApi({
 
         getGalleriesByUserId: builder.query<Gallery[], string>({
             query: (userId) => `users/${userId}/galleries`, // This calls the correct, efficient API endpoint
+            transformResponse: (response: Gallery[]): Gallery[] => response.map(gallery => ({
+            ...gallery,
+            imageUrl: toStaticUrl(gallery.imageUrl)
+            })),
             providesTags: (result, error, userId) => [{ type: 'Gallery', id: `LIST-FOR-${userId}` }],
         }),
         
@@ -45,7 +57,7 @@ export const galleriesApi = createApi({
             query: (userId) => `/users/${userId}/favorite-galleries`,
             transformResponse: (response: Gallery[]): Gallery[] => response.map(gallery => ({
             ...gallery,
-            image: toStaticUrl(gallery.image)
+            imageUrl: toStaticUrl(gallery.imageUrl)
             })),
             providesTags: (result, error, userId) => [{ type: 'Gallery', id: `LIST-FOR-${userId}` }],
         }),

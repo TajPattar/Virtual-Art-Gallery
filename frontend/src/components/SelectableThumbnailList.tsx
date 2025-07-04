@@ -134,7 +134,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
 
             const newGallery = await createNewGallery({
                 name: "Untitled",
-                image: "/UBCLOGO.jpg",
+                imageUrl: "/UBCLOGO.jpg",
                 posterId: currentUser,
                 description: "",
                 images: galleryImages

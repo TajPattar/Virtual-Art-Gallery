@@ -21,9 +21,9 @@ export const GalleryDetailsTab = ({ isEditing, gallery, currentUser, handleSave,
     return (
         <>
             <div>
-                {gallery.image &&
+                {gallery.imageUrl &&
                     <img
-                        src={gallery.image}
+                        src={gallery.imageUrl}
                         alt="Gallery Thumbnail"
                         className="img-fluid"
                     />
