@@ -9,7 +9,7 @@ import { useAppSelector, useAppDispatch } from "@/app/hooks";
 import { useLoginMutation } from "./authApi";
 
 const debugModeOn = false;
-const API_BASE_URL = (import.meta as any).env.VITE_API_BASE_URL || "http://localhost:3000";
+const API_BASE_URL = (import.meta as any).env.VITE_API_BASE_URL || "http://localhost:5001";
 
 
 function Login(): any {
@@ -18,48 +18,35 @@ function Login(): any {
 
     // const [loggedIn, setLoggedIn] = useState(false);
 
+    // Hook
+    const [loginMutation, { data, error, isLoading }] = useLoginMutation(); // where "data" = AuthResponse (if API call successful), "error" = error info if API call fails, "isLoading" = is request in progress?
+
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         const form = e.currentTarget;
         const formData = new FormData(form)
         const username = formData.get("username")?.toString();
-        const password = formData.get("password");
+        const password = formData.get("password")?.toString();
 
-        // API call to backend
-        const [loginMutation, { data, error, isLoading }] = useLoginMutation(); // where "data" = AuthResponse (if API call successful), "error" = error info if API call fails, "isLoading" = is request in progress?
-
-        // if (error) {
-        //     alert("Username or password is incorret")
-        // }
-
-        // const isLoginSuccessful = false;
-        // if (userId != "401") {
-        //     isLoginSuccessful = true;
-        // }
-
-
-        // TODO: Redirect to Logged in page
-        // <Navigate to="/" />
         if (username && password) {
             try {
-            // call the API
-            const response = await loginMutation({ username, password }).unwrap();
+                // call the API
+                const response = await loginMutation({ username, password }).unwrap();
 
-            const { token } = response; // response is of type AuthResponse
+                const { token, user } = response; // response is of type AuthResponse
 
-            dispatch(userLoggedIn({
-                user: {
-                    _id: "6862ed415ecf3fced61df50e",
-                    username: username
+                dispatch(userLoggedIn({
+                    user: user,
+                    token: token
+                }))
 
-                },
-                token: token
-            }))
-        } catch (err) {
-            console.error('Login failed', err);
-            alert("Username or password is incorrect");
-        }
+                alert("You are now logged in.");
+                navigate(`/users/${user._id}/images`);
+            } catch (err) {
+                console.error('Login failed', err);
+                alert("Username or password is incorrect");
+            }
         }
 
     };

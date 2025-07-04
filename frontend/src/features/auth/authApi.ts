@@ -1,7 +1,7 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import { toStaticUrl } from '@/api/urls'
 import { SERVER_URL } from '@/api/dockerenv'
-import { User } from '@/api/utils'
+import { User } from './authslice'
 
 // Define the response types for your auth endpoints
 interface AuthResponse {
@@ -21,7 +21,7 @@ export const AuthApi = createApi({
 
     register: build.mutation<AuthResponse, AuthRequest>({
         query: ({username, password}) => ({
-            url: `/auth/register`,
+            url: `/api/auth/register`,
             method: "POST",
             body: { username, password },
         }),
@@ -29,7 +29,7 @@ export const AuthApi = createApi({
 
     login: build.mutation<AuthResponse, AuthRequest>({
         query: ({username, password}) => ({
-            url: `/auth/login`,
+            url: `/api/auth/login`,
             method: "POST",
             body: { username, password },
         }),

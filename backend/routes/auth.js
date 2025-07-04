@@ -14,31 +14,8 @@ const saltRounds = 10;
 
 // https://embed17.medium.com/protect-your-express-js-routes-a-simple-authentication-middleware-tutoria-cd720ef19cb3
 router.get('/protectedroutetest', authMiddleware, (req, res) => { // auth-part2
-    // verify JWT
-    // https://stackoverflow.com/questions/24000580/how-does-req-headers-authorization-get-set
     res.status(200).json("Your token is valid.");
-    // if (verifyJwt(req.headers.authorization)) {
-    //     // continue with process
-    //     res.status(200).json("");
-    // } else {
-    //     // token invalid
-    //     return next(createHttpError(401, 'Token invalid - Username or password is incorrect.'));
-    // }
 })
-
-
-// Reference: https://www.geeksforgeeks.org/json-web-token-jwt/
-// Reference: https://www.npmjs.com/package/jsonwebtoken#jwtverifytoken-secretorpublickey-options-callback
-// function verifyJwt(token) {
-//     try {
-//         var decoded = jwt.verify(token, `${process.env.JWT_SECRET}`);
-//       } catch(err) {
-//         // token invalid
-//         return false
-//     }
-//     // token valid
-//     return true;
-// }
 
 // Login to an account
 router.post('/login', async (req, res, next) => { // the json web token isn't sent here right? this needs to return a jwt token
@@ -68,34 +45,25 @@ router.post('/login', async (req, res, next) => { // the json web token isn't se
         console.log("user.password (in db)" + userPassword.password);
 
         // // Reference: https://stackoverflow.com/a/40077486
-        // bcrypt.compare(req.body.password, user.password, function(err, res) {
-        //     if (err){
-        //         // handle error
-        //         return next(createHttpError(500, 'Server error'));
-        //     }
-        //     if (res) {
-        //         // Send JWT
-
-        //         // Reference: https://www.npmjs.com/package/jsonwebtoken
-        //         // Reference: https://medium.com/@maison.moa/using-jwt-json-web-tokens-to-authorize-users-and-protect-api-routes-3e04a1453c3e
-        //         var token = jwt.sign({ userId: user._id, user: username}, `${process.env.JWT_SECRET}`, {expiresIn: '1h'});
-        //         res.status(200).json(token);
-        //     } else {
-        //         return next(createHttpError(401, 'Username or password is incorrect'));
-        //     }
-        // });
-        // return next(createHttpError(500, 'Server error'));
         const same = await bcrypt.compare(req.body.password, userPassword.password);
         if (!same) return next(createHttpError(401, '!same - Username or password is incorrect'));
         var token = jwt.sign({ userId: user._id, user: username}, `secret-key-will-be-changed`, {expiresIn: '1h'});
         console.log("/auth/login issued this token: " + token);
-        res.status(200).json({token: token});
+        res.status(200).json({
+            token: token,
+            user: {
+                _id: user._id,
+                username: user.username,
+                image: user.image || null,
+                bio: user.bio || null
+            }
+        });
 
     } catch (err) {
         return next(createHttpError(500, err.message));
     }
 
-})
+});
 
 // Create account
 router.post('/register', async (req, res, next) => {
@@ -138,7 +106,15 @@ router.post('/register', async (req, res, next) => {
     console.log("register: User saved:", user);
     console.log("register: UserPassword saved:", userPassword);
 
-    res.status(201).json({token: token});
+    res.status(201).json({
+        token: token,
+        user: {
+            _id: user._id,
+            username: user.username,
+            image: user.image || null,
+            bio: user.bio || null
+        }
+    });
 
   } catch (err) {
     return next(createHttpError(500, err.message));

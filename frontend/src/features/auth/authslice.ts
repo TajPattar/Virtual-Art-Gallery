@@ -1,7 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
 import type { RootState } from '@/app/store'
-import { User } from '@/api/utils'
 
 // Define the user interface based on your User schema
 export interface User {
@@ -75,6 +74,7 @@ export const selectCurrentUsername = (state: RootState) => state.auth.user?.user
 export const selectCurrentUserId = (state: RootState) => state.auth.user?._id
 export const selectAuthToken = (state: RootState) => state.auth.token
 export const selectIsAuthenticated = (state: RootState) => state.auth.isAuthenticated
+export const selectAllUsers = (state: RootState) => state.users
 
 export const selectUserForAPI = (state: RootState) => ({
     user: state.auth.user,

@@ -4,6 +4,8 @@ import imageReducer from '@/features/userImages/imagesslice'
 import userReducer from '@/features/users/usersslice'
 import galleriesReducer from '@/features/userGalleries/galleriesSlice'
 import { ImagesApi } from '@/features/userImages/imagesApi'
+import { AuthApi } from '@/features/auth/authApi'
+import { setupListeners } from '@reduxjs/toolkit/query'
 
 export const store = configureStore({
   // Pass in the root reducer setup as the `reducer` argument
@@ -12,10 +14,11 @@ export const store = configureStore({
     images: imageReducer,
     users: userReducer,
     galleries: galleriesReducer,
-    [ImagesApi.reducerPath]: ImagesApi.reducer
+    [ImagesApi.reducerPath]: ImagesApi.reducer,
+    [AuthApi.reducerPath]: AuthApi.reducer
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(ImagesApi.middleware),
+    getDefaultMiddleware().concat(ImagesApi.middleware).concat(AuthApi.middleware),
 })
 
 // --- keep track of types, so export these too --- //
