@@ -6,8 +6,10 @@ import React, { useState } from "react";
 import { userLoggedIn } from "./authslice";
 import { Link, useNavigate } from "react-router-dom";
 import { useAppSelector, useAppDispatch } from "@/app/hooks";
+import { useLoginMutation } from "./authApi";
 
 const debugModeOn = false;
+const API_BASE_URL = (import.meta as any).env.VITE_API_BASE_URL || "http://localhost:3000";
 
 
 function Login(): any {
@@ -24,8 +26,13 @@ function Login(): any {
         const username = formData.get("username")?.toString();
         const password = formData.get("password");
 
-        // TODO: API call to backend
-        const isLoginSuccessful = true;
+        // API call to backend
+        const [token, {data}] = useLoginMutation(); // destructuring
+
+        if (error) {
+            alert("Username or password is incorret")
+        }
+
 
         // TODO: Redirect to Logged in page
         // <Navigate to="/" />
@@ -35,7 +42,7 @@ function Login(): any {
                 if (debugModeOn) {
                     alert("Registration Successful - You are now logged in");
                 }
-                navigate(`/users/1/images`); // TODO: change to homepage.
+                navigate(`/users//images`); // TODO: change to homepage.
             }
         }
 
