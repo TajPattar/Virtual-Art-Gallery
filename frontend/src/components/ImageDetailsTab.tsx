@@ -1,9 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { Button } from 'react-bootstrap'
 
-import { useAppDispatch, useAppSelector } from '@/app/hooks'
-import { toggleImageLike } from '@/features/userImages/imagesslice'
-import { addCommentToImage, selectImageById } from '@/features/userImages/imagesslice'
+import { useAppDispatch } from '@/app/hooks'
 
 import { BasicConfirm } from './BasicConfirm'
 import ImageDetail from './ImageDetail'
@@ -11,7 +9,7 @@ import LikeButton from './LikeButton'
 import CommentsList from './CommentsList'
 import Loading from './Loading'
 import Error from './Error'
-import { useGetImageDetailByIdQuery, useToggleImageLikeMutation, useUpdateImageByIdMutation } from '@/features/userImages/imagesApi'
+import { useAddCommentToImageMutation, useGetImageDetailByIdQuery, useToggleImageLikeMutation, useUpdateImageByIdMutation } from '@/features/userImages/imagesApi'
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove }:
@@ -23,6 +21,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove 
 
     const [updateImage] = useUpdateImageByIdMutation()
     const [toggleLike] = useToggleImageLikeMutation()
+    const [addComment] = useAddCommentToImageMutation()
     const { data, error, isLoading } = useGetImageDetailByIdQuery(imageId)
     const image = data
 
@@ -56,6 +55,11 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove 
     const handleLike = () => {
         if (!isAuthenticated || !currentUser || isOwner) return
         toggleLike({ userId: currentUser, imageId })
+    }
+
+    const handleAddComment = (id: string, comment: { userId: string, comment: string }) => {
+        if (!isAuthenticated || !currentUser) return
+        addComment({ imageId: id, userId: comment.userId, comment: comment.comment })
     }
 
     return (
@@ -110,8 +114,8 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove 
                                 isAuthenticated={isAuthenticated}
                                 currentUser={currentUser}
                                 comments={image.comments}
-                                entityId={image.id}
-                                onAddComment={(id, comment) => dispatch(addCommentToImage({ imageId: id, comment: comment }))}
+                                entityId={image._id}
+                                onAddComment={handleAddComment}
                             />
                         </>}
                 </div>
