@@ -7,12 +7,15 @@ function BackButton() {
 
   const handleBack = () => {
     const hasPreviousPage = window.history.state?.idx
+    // console.log("hasPreviousPage: ", hasPreviousPage);
 
-    if (!hasPreviousPage) navigate("/")
+    if (!hasPreviousPage) return navigate("/")
 
     if (location.state?.from) {
+      // console.log("location.state.from: ", location.state.from);
       navigate(location.state.from)
     } else {
+      // console.log("location.state.from: null");
       navigate(-1);
     }
   }

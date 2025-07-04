@@ -12,7 +12,7 @@ import { BackgroundDetailsTab } from './BackgroundDetailsTab';
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, handleRemove, handleSave, handleBgColor, handleBgEffects, handleBgImg, handleNumRows, handleNumCols }:
-    { imageId:number, currentUser:string, gallery:Gallery, isEditing:boolean, 
+    { imageId:string | null, currentUser:string | null , gallery:Gallery, isEditing:boolean,
         handleRemove: () => void, handleSave: () => void, handleBgColor: (newColor:string) => void, handleBgEffects: () => void,
         handleBgImg: (img:string) => void, handleNumRows: (rows:number) => void, handleNumCols: (rows:number) => void }) => {
     const [visible, setVisible] = useState(false);
@@ -36,6 +36,8 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, handl
         }
     }, [key])
 
+    const isRealGallery = gallery && gallery._id;
+
     return(
         <div className="sidenav" style={{ width: (visible ? '375px' : 0) }}>
             <Tabs
@@ -53,7 +55,7 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, handl
                     handleRemove={handleRemove}
                     />
                 </Tab>
-                <Tab eventKey="Gallery" title="Gallery" disabled={gallery.id === 0}>
+                <Tab eventKey="Gallery" title="Gallery" disabled={!isRealGallery}>
                     <GalleryDetailsTab 
                         isEditing = {isEditing}
                         handleSave = {handleSave}
@@ -61,7 +63,7 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, handl
                         currentUser={currentUser}
                     />
                 </Tab>
-                <Tab eventKey="Background" title="Background" disabled={gallery.id === 0}>
+                <Tab eventKey="Background" title="Background" disabled={!isRealGallery}>
                     <BackgroundDetailsTab 
                         isEditing={isEditing}
                         handleBgColor = {handleBgColor}

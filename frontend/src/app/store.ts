@@ -4,6 +4,9 @@ import imageReducer from '@/features/userImages/imagesslice'
 import userReducer from '@/features/users/usersslice'
 import galleriesReducer from '@/features/userGalleries/galleriesSlice'
 import { SearchApi } from '@/features/search/searchApi'
+import { UsersApi } from '@/features/users/usersApi'
+import { ImagesApi } from '@/features/userImages/imagesApi'
+import { galleriesApi } from '@/features/userGalleries/galleriesAPI';
 
 export const store = configureStore({
   // Pass in the root reducer setup as the `reducer` argument
@@ -12,10 +15,16 @@ export const store = configureStore({
     images: imageReducer,
     users: userReducer,
     galleries: galleriesReducer,
-    [SearchApi.reducerPath]: SearchApi.reducer
+    [SearchApi.reducerPath]: SearchApi.reducer,
+    [UsersApi.reducerPath]: UsersApi.reducer,
+    [ImagesApi.reducerPath]: ImagesApi.reducer,
+    [galleriesApi.reducerPath]: galleriesApi.reducer,
   },
-  middleware: (getDefaultMiddleware) =>
+  middleware: (getDefaultMiddleware) => 
     getDefaultMiddleware()
+      .concat(UsersApi.middleware)
+      .concat(ImagesApi.middleware)
+      .concat(galleriesApi.middleware)
       .concat(SearchApi.middleware)
 })
 
