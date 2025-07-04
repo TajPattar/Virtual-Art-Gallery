@@ -27,6 +27,8 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
     const [isHovered, setIsHovered] = useState(false);
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
+    // item needs to be updated once Image API is complete
+    const item = useAppSelector((state) => !isGallery ? selectImageById(state, thumbnail.id) : selectGalleryById(state, thumbnail.id));
     const currentUser = useAppSelector(selectCurrentUsername);
     const location = useLocation();
     const [toggleInPlatformGallery] = useToggleImageInPlatformGalleryMutation()
@@ -53,6 +55,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
         }
     }
 
+    // This needs to be updated once image api is done
     function handleStarClick() {
         if (!isOwner || !currentUser) return
         toggleInPlatformGallery({ userId: currentUser, imageId: thumbnail.id })

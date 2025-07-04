@@ -8,6 +8,7 @@ import cors from 'cors'
 import indexRouter from './routes/index.js';
 import usersRouter from './routes/users.js';
 import imagesRouter from './routes/images.js';
+import galleriesRouter from './routes/galleries.js';
 
 var app = express();
 const apiRouter = express.Router()
@@ -25,6 +26,7 @@ app.use('/api/test', express.static(path.resolve('mochawesome-report')))
 apiRouter.use('/', indexRouter);
 apiRouter.use('/users', usersRouter);
 apiRouter.use('/images', imagesRouter);
+apiRouter.use('/galleries', galleriesRouter);
 
 app.use("/api", apiRouter)
 

@@ -38,7 +38,7 @@ const imagesSlice = createSlice({
                 height: height,
                 inPlatformGallery: false
             }
-            
+
             state.unshift(newImage);
         },
         addCommentToImage: (state, action: PayloadAction<{ imageId: number, comment: Comment }>) => {
@@ -90,7 +90,7 @@ const imagesSlice = createSlice({
             const id = action.payload
             const image = state.find(i => i.id === id)
             if (image) {
-                image.inPlatformGallery = !image.inPlatformGallery 
+                image.inPlatformGallery = !image.inPlatformGallery
             }
         },
     },
@@ -108,19 +108,19 @@ export default imagesSlice.reducer
 export const selectAllImages = (state: RootState) => state.images
 
 export const selectUserImages = (state: RootState, id: number) => {
-  return state.images.filter((image) => image.posterId === id);
+    return state.images.filter((image) => image.posterId === id);
 }
 
 export const selectUserImagesLiked = (state: RootState, id: number) => {
-  return state.images.filter(image => image.userLikes.includes(id));
+    return state.images.filter(image => image.userLikes.includes(id));
 }
 
 export const selectUserImagesInPlatform = (state: RootState, id: number) => {
-  return state.images.filter(image => image.posterId == id && image.inPlatformGallery);
+    return state.images.filter(image => image.posterId == id && image.inPlatformGallery);
 }
 
 export const selectAllImagesInPlatform = (state: RootState) => {
-  return state.images.filter(image => image.inPlatformGallery);
+    return state.images.filter(image => image.inPlatformGallery);
 }
 
 export const selectImageById = (state: RootState, imageId: number) =>

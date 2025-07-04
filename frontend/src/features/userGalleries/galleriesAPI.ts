@@ -1,0 +1,123 @@
+import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { Gallery, Comment } from '@/api/utils';
+import { toStaticUrl } from '@/api/urls';
+import { SERVER_URL } from '@/api/dockerenv'
+
+
+// https://www.youtube.com/watch?v=sKJU5_3Vx0A
+
+
+export const galleriesApi = createApi({
+    reducerPath: 'galleriesApi',
+    baseQuery: fetchBaseQuery({ baseUrl: SERVER_URL }),
+    tagTypes: ['Gallery'],
+
+    endpoints: (builder) => ({
+
+        getGalleries: builder.query<Gallery[], void>({
+            query: () => 'galleries',
+            providesTags: (result) =>
+                result
+                    ? [...result.map(({ _id }) => ({ type: 'Gallery' as const, id: _id })), { type: 'Gallery', id: 'LIST' }]
+                    : [{ type: 'Gallery', id: 'LIST' }],
+        }),
+
+        getGalleryById: builder.query<Gallery, string>({
+            query: (id) => `galleries/${id}`,
+            providesTags: (result, error, id) => [{ type: 'Gallery', id }],
+        }),
+
+
+
+        // get all tags from a gallery's images
+        getGalleryTags: builder.query<string[], string>({
+            query: (galleryId) => `galleries/${galleryId}/tags`,
+            providesTags: (result, error, galleryId) => [{ type: 'Gallery', id: galleryId }],
+        }),
+
+        getGalleriesByUserId: builder.query<Gallery[], string>({
+            query: (userId) => `users/${userId}/galleries`, // This calls the correct, efficient API endpoint
+            providesTags: (result, error, userId) => [{ type: 'Gallery', id: `LIST-FOR-${userId}` }],
+        }),
+        
+        
+        getFavoriteGalleriesByUserId: builder.query<Gallery[], string>({
+            query: (userId) => `/users/${userId}/favorite-galleries`,
+            transformResponse: (response: Gallery[]): Gallery[] => response.map(gallery => ({
+            ...gallery,
+            image: toStaticUrl(gallery.image)
+            })),
+            providesTags: (result, error, userId) => [{ type: 'Gallery', id: `LIST-FOR-${userId}` }],
+        }),
+
+
+        createNewGallery: builder.mutation<Gallery, Partial<Gallery>>({
+            query: (newGallery) => ({
+                url: 'galleries',
+                method: 'POST',
+                body: newGallery,
+            }),
+            invalidatesTags: [{ type: 'Gallery', id: 'LIST' }],
+        }),
+
+        updateGalleryDetails: builder.mutation<Gallery, { galleryId: string; changes: Partial<Gallery> }>({
+            query: ({ galleryId, changes }) => ({
+                url: `galleries/${galleryId}`,
+                method: 'PATCH',
+                body: changes,
+            }),
+            invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }],
+        }),
+
+        deleteGallery: builder.mutation<void, { galleryId: string; userId: string }>({
+            query: ({ galleryId, userId }) => ({
+                url: `galleries/${galleryId}`,
+                method: 'DELETE',
+                body: { userId }
+            }),
+            invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }],
+        }),
+
+        addCommentToGallery: builder.mutation<Comment, { galleryId: string; comment: Partial<Comment> }>({
+            query: ({ galleryId, comment }) => ({
+                url: `galleries/${galleryId}/comments`,
+                method: 'POST',
+                body: comment,
+            }),
+            invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }],
+        }),
+
+        deleteComment: builder.mutation<void, { galleryId: string; commentId: string; userId: string }>({
+            query: ({ galleryId, commentId, userId }) => ({
+                url: `galleries/${galleryId}/comments/${commentId}`,
+                method: 'DELETE',
+                body: { userId }
+            }),
+            invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }],
+        }),
+
+        toggleGalleryLike: builder.mutation<void, { galleryId: string; userId: string }>({
+            query: ({ galleryId, userId }) => ({
+                url: `galleries/${galleryId}/like`,
+                method: 'POST',
+                body: { userId },
+            }),
+            invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }],
+        }),
+    }),
+});
+
+
+export const {
+    useGetGalleriesQuery,
+    useGetGalleryByIdQuery,
+    useGetGalleriesByUserIdQuery,
+    useGetFavoriteGalleriesByUserIdQuery,
+    useGetGalleryTagsQuery,
+    useCreateNewGalleryMutation,
+    useUpdateGalleryDetailsMutation,
+    useDeleteGalleryMutation,
+    useAddCommentToGalleryMutation,
+    useDeleteCommentMutation,
+    useToggleGalleryLikeMutation
+} = galleriesApi;

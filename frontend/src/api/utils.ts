@@ -1,12 +1,12 @@
 export interface Image {
-  id: number;
-  posterId: number;
+  _id: string;
+  posterId: string;
   imageUrl: string;
   title: string;
   description: string;
   tags: string[];
   comments: Comment[];
-  userLikes: number[];
+  userLikes: string[];
   width: number;
   height: number;
   inPlatformGallery: boolean;
@@ -17,20 +17,21 @@ export interface Images {
 };
 
 export interface Comment {
-  userId: number;
+  _id: string;
+  userId: string;
   comment: string;
 };
 
 // TODO: Need to double check types here
 export interface User {
-  id: number;
+  _id: string;
   username: string;
   image: string;
   bio: string;
 };
 
 export interface GalleryImage {
-  id: number,
+  imageId: string,
   rotation: number,
   positionX: number,
   positionY: number,
@@ -43,13 +44,13 @@ export interface GalleryEffects {
 }
 
 export interface Gallery {
-  id: number;
+  _id: string;
   name: string;
   image: string;
-  posterId: number;
+  posterId: string;
   description: string;
   comments: Comment[];
-  userLikes: number[];
+  userLikes: string[];
   images: GalleryImage[]
   bgColor: string;
   bgEffects: GalleryEffects
