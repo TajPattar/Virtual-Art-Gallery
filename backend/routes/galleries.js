@@ -35,9 +35,30 @@ router.post('/', async (req, res, next) => {
 });
 
 //  Getting info of all galleries
-router.get('/', async (req, res, next) => {
+/*router.get('/', async (req, res, next) => {
     try {
         const galleries = await Gallery.find({}).populate('posterId', 'username image');
+        res.status(200).json(galleries);
+    } catch (err) {
+        next(createHttpError(500, err.message));
+    }
+});*/
+router.get('/', async (req, res, next) => {
+    try {
+        const filter = {};
+        const userId = req.params.userId;
+
+
+        if (req.originalUrl.includes('favorite-galleries')) {
+
+            filter.userLikes = { $in: [userId] };
+        }
+        else if (userId) {
+
+            filter.posterId = userId;
+        }
+
+        const galleries = await Gallery.find(filter).populate('posterId', 'username image');
         res.status(200).json(galleries);
     } catch (err) {
         next(createHttpError(500, err.message));

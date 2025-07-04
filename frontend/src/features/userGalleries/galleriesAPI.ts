@@ -32,6 +32,11 @@ export const galleriesApi = createApi({
             providesTags: (result, error, galleryId) => [{ type: 'Gallery', id: galleryId }],
         }),
 
+        getGalleriesByUserId: builder.query<Gallery[], string>({
+            query: (userId) => `users/${userId}/galleries`, // This calls the correct, efficient API endpoint
+            providesTags: (result, error, userId) => [{ type: 'Gallery', id: `LIST-FOR-${userId}` }],
+        }),
+
 
         createNewGallery: builder.mutation<Gallery, Partial<Gallery>>({
             query: (newGallery) => ({
@@ -93,6 +98,7 @@ export const galleriesApi = createApi({
 export const {
     useGetGalleriesQuery,
     useGetGalleryByIdQuery,
+    useGetGalleriesByUserIdQuery,
     useGetGalleryTagsQuery,
     useCreateNewGalleryMutation,
     useUpdateGalleryDetailsMutation,
