@@ -17,7 +17,7 @@ const tabs = [
 
 export const ProfileTabs = ({ user }: { user: User }) => {
   const { pathname } = useLocation()
-  const userPage = `/users/${user.id}`
+  const userPage = `/users/${user._id}`
 
   function isActive(pageName: string) {
     return pageName === pathname

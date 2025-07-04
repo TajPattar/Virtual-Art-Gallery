@@ -9,7 +9,7 @@ function LikeButton({ isAuthenticated, currentUser, isOwner, numberLikes, entity
     isOwner: boolean,
     entityId: string,
     numberLikes: number,
-    onLike: () => void,
+    onLike: () => void
     hasLiked: () => boolean
   }
 ) {

@@ -107,6 +107,10 @@ export const selectCurrentUsername = (state: RootState) => state.auth.user?.user
 export const selectCurrentUserId = (state: RootState) => state.auth.user?._id
 export const selectAuthToken = (state: RootState) => state.auth.token
 export const selectIsAuthenticated = (state: RootState) => state.auth.isAuthenticated
+
+export const selectUserById = (state: RootState, userId: string) =>
+    state.users.find(user => user._id === userId)
+
 export const selectAllUsers = (state: RootState) => state.users
 
 export const selectUserForAPI = (state: RootState) => ({

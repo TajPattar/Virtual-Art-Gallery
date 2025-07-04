@@ -74,7 +74,7 @@ router.patch("/:imageId", async (req, res, next) => {
       return next(createHttpError(404, `Cannot find user with id: ${userId}`))
     }
 
-    const image = await Image.findById(req.params.imageId)
+    const image = await Image.findById(req.params.imageId).populate("posterId")
     if (!image) {
       return next(createHttpError(404, `Cannot find image with id: ${req.params.imageId}`))
     }
@@ -171,8 +171,8 @@ router.post("/:imageId/comments", async (req, res, next) => {
 // otherwise we will need to delete a comment based on exact text matches
 router.delete("/:imageId/comments/:commentId", async (req, res, next) => {
   try {
-    if (!isObjectIdOrHexString(req.params.imageId)) {
-      return next(createHttpError(404, `Invalid image id: ${req.params.imageId}`))
+    if (!isObjectIdOrHexString(req.params.imageId) || !isObjectIdOrHexString(req.params.commentId)) {
+      return next(createHttpError(404, `Invalid id`))
     }
 
     const { userId } = req.body
@@ -209,7 +209,7 @@ router.post('/upload', async (req, res, next) => {
     if (!posterId || !imageUrl || !title || !description || !tags || !width || !height) {
       return next(createHttpError(400, 'Missing required fields'));
     }
-    if (!isObjectIdOrHexString(posterId)) {
+    if (typeof posterId === 'string' && !isObjectIdOrHexString(posterId)) {
       return next(createHttpError(404, `Invalid user id`));
     }
     const userExists = await User.findById(posterId);
@@ -217,7 +217,7 @@ router.post('/upload', async (req, res, next) => {
       return next(createHttpError(404, 'User not found.'));
     }
     const newImage = new Image({
-      posterId,
+      posterId: userExists,
       imageUrl,
       title,
       description,
@@ -232,6 +232,7 @@ router.post('/upload', async (req, res, next) => {
 
     res.status(200).json(savedImage);
   } catch (err) {
+    console.log(err.message)
     return next(createHttpError(500, err.message));
   }
 });

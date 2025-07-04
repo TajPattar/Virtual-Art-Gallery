@@ -31,6 +31,28 @@ export const ImagesApi = createApi({
         ...(result?.map((image) => ({ type: "Image" as const, id: image._id })) || [])
       ]
     }),
+    getFavoriteImagesByUserId: build.query<Image[], string>({
+        query: (userId) => `/users/${userId}/favorite-images`,
+        transformResponse: (response: Image[]): Image[] => response.map(image => ({
+        ...image,
+        imageUrl: toStaticUrl(image.imageUrl)
+        })),
+        providesTags: (result) => [
+        { type: "Image", id: "LIST" },
+        ...(result?.map((image) => ({ type: "Image" as const, id: image._id })) || [])
+        ]
+    }),
+    getPlatformGalleryImagesByUserId: build.query<Image[], string>({
+        query: (userId) => `/users/${userId}/platform-images`,
+        transformResponse: (response: Image[]): Image[] => response.map(image => ({
+        ...image,
+        imageUrl: toStaticUrl(image.imageUrl)
+        })),
+        providesTags: (result) => [
+        { type: "Image", id: "LIST" },
+        ...(result?.map((image) => ({ type: "Image" as const, id: image._id })) || [])
+        ]
+    }),
     deleteImageById: build.mutation<void, { imageId: string }>({
       query: ({ imageId }) => ({
         url: `/images/${imageId}`,
@@ -85,6 +107,8 @@ export const ImagesApi = createApi({
 export const {
   useGetImageDetailByIdQuery,
   useGetImagesByUserIdQuery,
+  useGetFavoriteImagesByUserIdQuery,
+  useGetPlatformGalleryImagesByUserIdQuery,
   useUpdateImageByIdMutation,
   useToggleImageLikeMutation,
   useToggleImageInPlatformGalleryMutation,

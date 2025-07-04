@@ -9,6 +9,8 @@ import indexRouter from './routes/index.js';
 import usersRouter from './routes/users.js';
 import imagesRouter from './routes/images.js';
 import authRouter from './routes/auth.js';
+import galleriesRouter from './routes/galleries.js';
+
 var app = express();
 const apiRouter = express.Router()
 
@@ -17,6 +19,8 @@ app.use(cors())
 app.use(express.json());
 app.use(cookieParser());
 app.use('/api/static', express.static(path.resolve('public')));
+// go to /api/test/mochawesome.html, only works after running "npm test" otherwise you will get "API route not found."
+app.use('/api/test', express.static(path.resolve('mochawesome-report')))
 
 // IMPORTANT: define your routes here!
 // Note: apiRouter.use('/example', exampleRouter); you can access these routes via /api/example
@@ -24,6 +28,7 @@ apiRouter.use('/', indexRouter);
 apiRouter.use('/users', usersRouter);
 apiRouter.use('/images', imagesRouter);
 apiRouter.use('/auth', authRouter);
+apiRouter.use('/galleries', galleriesRouter);
 
 app.use("/api", apiRouter)
 
