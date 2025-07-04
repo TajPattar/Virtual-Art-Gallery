@@ -74,7 +74,7 @@ router.patch("/:imageId", async (req, res, next) => {
       return next(createHttpError(404, `Cannot find user with id: ${userId}`))
     }
 
-    const image = await Image.findById(req.params.imageId)
+    const image = await Image.findById(req.params.imageId).populate("posterId")
     if (!image) {
       return next(createHttpError(404, `Cannot find image with id: ${req.params.imageId}`))
     }
@@ -171,8 +171,8 @@ router.post("/:imageId/comments", async (req, res, next) => {
 // otherwise we will need to delete a comment based on exact text matches
 router.delete("/:imageId/comments/:commentId", async (req, res, next) => {
   try {
-    if (!isObjectIdOrHexString(req.params.imageId)) {
-      return next(createHttpError(404, `Invalid image id: ${req.params.imageId}`))
+    if (!isObjectIdOrHexString(req.params.imageId) || !isObjectIdOrHexString(req.params.commentId)) {
+      return next(createHttpError(404, `Invalid id`))
     }
 
     const { userId } = req.body
