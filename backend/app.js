@@ -11,10 +11,10 @@ import searchRouter from './routes/search.js';
 import imagesRouter from './routes/images.js';
 
 var app = express();
-const apiRouter = express.Router()
+const apiRouter = express.Router();
 
 app.use(logger('dev'));
-app.use(cors())
+app.use(cors());
 app.use(express.json());
 app.use(cookieParser());
 app.use('/api/static', express.static(path.resolve('public')));
@@ -40,7 +40,7 @@ app.use(function(err, req, res, next) {
   res.locals.error = req.app.get('env') === 'development' ? err : {};
 
   // render the error page
-  res.status(err.status || 500).json({ message: err.message });;
+  res.status(err.status || 500).json({ message: err.message });
   res.render('error');
 });
 
