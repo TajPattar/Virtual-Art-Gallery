@@ -7,7 +7,7 @@ const expect = chai.expect;
 
 makeSuite('Test Users', function () {
 
-    let id;
+    let user;
     let payload;
 
     before(async () => {
@@ -16,12 +16,11 @@ makeSuite('Test Users', function () {
         const res = await request(app).get(`/api/users/`);
         expect(res.status).to.equal(200);
 
-        const foundUser = res.body.find(user => user.username === 'username1');
-        expect(foundUser).to.exist;
+        user = res.body.find(user => user.username === 'username1');
+        expect(user).to.exist;
 
-        id = foundUser._id;
         payload = {
-            posterId: id,
+            posterId: user,
             imageUrl: '/mockImage2',
             title: 'Test Image',
             description: 'test description',
@@ -42,7 +41,7 @@ makeSuite('Test Users', function () {
             description: "test description",
             imageUrl: "/mockImage2",
             inPlatformGallery: false,
-            posterId: id,
+            posterId: user,
             tags: ["test", "upload"],
             title: "Test Image",
             userLikes: [],
@@ -56,6 +55,10 @@ makeSuite('Test Users', function () {
         // const response = await request(app).get(`/api/images/${id}`)
         // expect(response.status).to.equal(200);
         // expect(response.body).to.deep.equal(payload);
+
+        const response = await request(app).get(`/api/users/${user._id}/images`)
+        expect(response.status).to.equal(200);
+        expect(response.body).to.be.an('array').and.have.lengthOf(6);
     });
 
     it("nonexistent user upload", async function () {

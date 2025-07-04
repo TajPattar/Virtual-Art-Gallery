@@ -42,7 +42,7 @@ router.post('/upload', async (req, res, next) => {
     if (!posterId || !imageUrl || !title || !description || !tags || !width || !height) {
       return next(createHttpError(400, 'Missing required fields'));
     }
-    if (!isObjectIdOrHexString(posterId)) {
+    if (typeof posterId === 'string' && !isObjectIdOrHexString(posterId)) {
       return next(createHttpError(404, `Invalid user id`));
     }
     const userExists = await User.findById(posterId);
@@ -50,7 +50,7 @@ router.post('/upload', async (req, res, next) => {
       return next(createHttpError(404, 'User not found.'));
     }
     const newImage = new Image({
-      posterId,
+      posterId: userExists,
       imageUrl,
       title,
       description,
@@ -65,6 +65,7 @@ router.post('/upload', async (req, res, next) => {
 
     res.status(200).json(savedImage);
   } catch (err) {
+    console.log(err.message)
     return next(createHttpError(500, err.message));
   }
 });
