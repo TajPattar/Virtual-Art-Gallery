@@ -1,5 +1,4 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
-
 import type { RootState } from '@/app/store'
 
 // Define the user interface based on your User schema
@@ -16,42 +15,76 @@ export interface AuthState {
     token: string | null
     isAuthenticated: boolean
 }
-  
-// Initial state
-const initialState: AuthState = {
-    user: null,
-    token: null,
-    isAuthenticated: false
+
+// Helper functions for localStorage
+const saveAuthToStorage = (user: User, token: string) => {
+    try {
+        localStorage.setItem('auth', JSON.stringify({ user, token }))
+    } catch (error) {
+        console.error('Failed to save auth to localStorage:', error)
+    }
 }
 
+const loadAuthFromStorage = (): { user: User; token: string } | null => {
+    try {
+        const stored = localStorage.getItem('auth')
+        if (stored) {
+            return JSON.parse(stored)
+        }
+    } catch (error) {
+        console.error('Failed to load auth from localStorage:', error)
+    }
+    return null
+}
+
+const clearAuthFromStorage = () => {
+    try {
+        localStorage.removeItem('auth')
+    } catch (error) {
+        console.error('Failed to clear auth from localStorage:', error)
+    }
+}
+
+// Load initial state from localStorage if available
+const storedAuth = loadAuthFromStorage()
+const initialState: AuthState = storedAuth
+    ? {
+        user: storedAuth.user,
+        token: storedAuth.token,
+        isAuthenticated: true
+    }
+    : {
+        user: null,
+        token: null,
+        isAuthenticated: false
+    }
+
 // create the slice and pass in the initial state
-// REMINDER: because createSlice uses Immer
-// we can safely 'mutate' things here
-// because Immer makes it so it's acutally immutable
-// don't do this outside!
 const authSlice = createSlice({
     name: 'auth',
     initialState,
     reducers: {
-        userLoggedIn(state, action: PayloadAction<{ user: User; token: string }>) { // login (action for when user logs in)
+        userLoggedIn(state, action: PayloadAction<{ user: User; token: string }>) {
             state.user = action.payload.user
             state.token = action.payload.token
             state.isAuthenticated = true
+            // Save to localStorage
+            saveAuthToStorage(action.payload.user, action.payload.token)
         },
-        userLoggedOut(state) { //logout (action for when user logs out)
+        userLoggedOut(state) {
             state.user = null
             state.token = null
             state.isAuthenticated = false
+            // Clear from localStorage
+            clearAuthFromStorage()
         },
-
-        // Action to update user profile (after editing profile)
         userProfileUpdated(state, action: PayloadAction<User>) {
-            if (state.user) {
-            state.user = { ...state.user, ...action.payload }
+            if (state.user && state.token) {
+                state.user = { ...state.user, ...action.payload }
+                // Update localStorage with new user data
+                saveAuthToStorage(state.user, state.token)
             }
         },
-        
-        // Action to set auth state from stored token (for app initialization)
         setAuthFromStorage(state, action: PayloadAction<{ user: User; token: string }>) {
             state.user = action.payload.user
             state.token = action.payload.token
