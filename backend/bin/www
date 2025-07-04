@@ -13,8 +13,8 @@ import { seed } from '../seed.js';
  */
 
 var port = parseInt(process.env.PORT || '5000'); // TODO: docker env
-const MONGO_URI = "mongodb://mongodb:27017/virtualartgallery" // TODO: docker env
-// const MONGO_URI = "mongodb://localhost:27017/virtualartgallery" // this is running with local db
+// const MONGO_URI = "mongodb://mongodb:27017/virtualartgallery" // TODO: docker env
+const MONGO_URI = "mongodb://localhost:27017/virtualartgallery" // this is running with local db
 app.set('port', port);
 
 /**

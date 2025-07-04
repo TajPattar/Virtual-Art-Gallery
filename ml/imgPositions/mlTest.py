@@ -3,12 +3,12 @@
 import math
 import torch
 from PIL import Image
-import glob
 import open_clip
 from sklearn import manifold
 from sklearn import decomposition
 import numpy as np
-import kagglehub
+import urllib.request
+from imgPositions.models import OutImage
 
 def computePositionsTheme(inputImages):
     model, _, preprocess = open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k')
@@ -19,12 +19,13 @@ def computePositionsTheme(inputImages):
     maxImageSize = 0
 
     for img in inputImages:
-        openedImg = Image.open(img)
-        if (openedImg.width // 20 > maxImageSize):
-            maxImageSize = openedImg.width // 20
-        if (openedImg.height // 20 > maxImageSize):
-            maxImageSize = openedImg.height // 20
-        images.append(preprocess(openedImg).unsqueeze(0))
+        with urllib.request.urlopen(img['imageUrl']) as url:
+            openedImg = Image.open(url)
+            if (openedImg.width // 20 > maxImageSize):
+                maxImageSize = openedImg.width // 20
+            if (openedImg.height // 20 > maxImageSize):
+                maxImageSize = openedImg.height // 20
+            images.append(preprocess(openedImg).unsqueeze(0))
 
     with torch.no_grad(), torch.autocast("cuda"):
         for img in images:
@@ -52,9 +53,11 @@ def computePositionsTheme(inputImages):
     targetWidth = math.floor(10 * len(inputImages))
     targetHeight = math.floor(10 * len(inputImages))
     
-    canvas = Image.new('RGB', (targetWidth + targetWidth // 2, targetHeight + targetHeight // 2))
+    # canvas = Image.new('RGB', (targetWidth + targetWidth // 2, targetHeight + targetHeight // 2))
 
     x, y = X_embedded.shape
+
+    outputPositions = []
 
     # this method uses TSNE as absolute positioning of image
     # can also consider "relative" positioning of images in a grid
@@ -62,25 +65,27 @@ def computePositionsTheme(inputImages):
     # but this won't be a problem for our app
     for i in range(x):
         x, y = math.floor((X_embedded[i][0] + abs(min_X)) / width * targetWidth), math.floor((X_embedded[i][1] + abs(min_Y)) / height * targetHeight) 
+        outputPositions.append(OutImage(inputImages[i]['imageId'], inputImages[i]['width'], inputImages[i]['height'], x, y))
         # x, y = math.floor((X_embedded[i][0] + abs(min_X)) / width), math.floor((X_embedded[i][1] + abs(min_Y)) / height) 
-        im = Image.open(inputImages[i])
+        # im = Image.open(inputImages[i])
         # im = im.resize([im.width // 20, im.height // 20])
-        im = im.resize([10, 10])
-        canvas.paste(im, (x,y)) 
-    canvas.save('../Images/Exports/export_withoutPCA_250.png')
+        # im = im.resize([10, 10])
+        # canvas.paste(im, (x,y)) 
+    # canvas.save('../Images/Exports/export_withoutPCA_250.png')
+    return outputPositions
 
 
 # dataset from: https://www.kaggle.com/datasets/ikarus777/best-artworks-of-all-time?resource=download
-path = kagglehub.dataset_download("ikarus777/best-artworks-of-all-time")
+# path = kagglehub.dataset_download("ikarus777/best-artworks-of-all-time")
 
-imgUrls = []
-maxCount = 250
-counter = 0
+# imgUrls = []
+# maxCount = 250
+# counter = 0
 
-for file in glob.glob(path + '/images/images/Vincent_van_Gogh/*'):
-    imgUrls.append(file)
-    counter += 1
-    if (counter == maxCount):
-        break
+# for file in glob.glob(path + '/images/images/Vincent_van_Gogh/*'):
+#     imgUrls.append(file)
+#     counter += 1
+#     if (counter == maxCount):
+#         break
 
-computePositionsTheme(imgUrls)
+# computePositionsTheme(imgUrls)

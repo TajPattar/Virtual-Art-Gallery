@@ -85,7 +85,9 @@ def computePositionsKmeans(refImageUrl, inputImages):
     # important note: since we applied quantization and it's an RGB image, the resulting image is now P formatted!
     # i.e. the array will be numbers corresponding to colours in palette
     ref_img_arr = np.asarray(refImage)
-    canvas = Image.new('RGB', (7000, 7000))
+    # canvas = Image.new('RGB', (7000, 7000))
+
+    outputPositions = []
 
     for i in range(refImage.height):
         for j in range(refImage.width):
@@ -98,30 +100,31 @@ def computePositionsKmeans(refImageUrl, inputImages):
                     print("Ran out of colour: " + str(square))
                     continue
                 x, y = j * 100, i * 100 # remember organized by rows -> cols, so need to flip here
-                im = Image.open(inputImages[kmeans_groups_ranked[square][groupCounters[square]]])
-                im = im.resize((100, 100))
-                canvas.paste(im, (x,y)) 
+                outputPositions.append((x,y))
+                # im = Image.open(inputImages[kmeans_groups_ranked[square][groupCounters[square]]])
+                # im = im.resize((100, 100))
+                # canvas.paste(im, (x,y)) 
                 groupCounters[square] += 1
     
-    canvas.save('../Images/Exports/kmeans_pet_bee_1000.png')
-    print(groupCounters)
-    return
+    # canvas.save('../Images/Exports/kmeans_pet_bee_1000.png')
+    # print(groupCounters)
+    return outputPositions
 
-imgUrls = []
+# imgUrls = []
 
-# load in images
-path = kagglehub.dataset_download("aseemdandgaval/23-pet-breeds-image-classification")
+# # load in images
+# path = kagglehub.dataset_download("aseemdandgaval/23-pet-breeds-image-classification")
 
-counter = 0
-maxCount = 1000
+# counter = 0
+# maxCount = 1000
 
-for folder in glob.glob(path + '/Pet_Breeds/*'):
-    if (counter >= maxCount):
-        break
-    for file in glob.glob(folder + '/*'):
-        imgUrls.append(file)
-        counter += 1
-        if (counter >= maxCount):
-            break
+# for folder in glob.glob(path + '/Pet_Breeds/*'):
+#     if (counter >= maxCount):
+#         break
+#     for file in glob.glob(folder + '/*'):
+#         imgUrls.append(file)
+#         counter += 1
+#         if (counter >= maxCount):
+#             break
 
-computePositionsKmeans('../bee2.png', imgUrls)
+# computePositionsKmeans('../bee2.png', imgUrls)

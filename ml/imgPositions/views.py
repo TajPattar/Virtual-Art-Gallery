@@ -4,8 +4,7 @@ from django.shortcuts import render
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from rest_framework.parsers import JSONParser
-from imgPositions.models import ImagePosition
-from imgPositions.serializers import InputImageSerializer
+from imgPositions.serializers import InputImageSerializer, RefImageSerializer, OutputImageSerializer
 from imgPositions.mlTest import computePositionsTheme
 from imgPositions.kmeans import computePositionsKmeans
 
@@ -20,9 +19,12 @@ def imagePositions_theme(request):
         data = JSONParser().parse(request)
         serializer = InputImageSerializer(data=data, many=True)
         if serializer.is_valid():
+            print(serializer.data)
             result = computePositionsTheme(serializer.data)
-            return JsonResponse(result, status=200)
-        return JsonResponse(serializer.errors, status=400)
+            serializedResults = OutputImageSerializer(result, many=True)
+            print(serializedResults.data)
+            return JsonResponse(serializedResults.data, status=200, safe=False)
+        return JsonResponse(serializer.errors, status=400, safe=False)
 
 # expected input: refImage: img Url, images: [{img id, img url, img width, img height}]
 # expected output: galleryImages: [{img id, img width, img height, img x, img y, rotation=0}]
