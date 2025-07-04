@@ -40,7 +40,7 @@ function App() {
         <button onClick={() => dispatch(userLoggedIn({ user: "2" }))} className='m-2'>Switch to user 2</button>
         <button onClick={() => dispatch(userLoggedIn({ user: null }))} className='m-2'>Switch to user null</button>
       </div> */}
-      <NavBar />
+      {<NavBar />}
       <Routes>
         <Route path="/" element={<PlatformGalleryMapPage />} />
         <Route path="/login" element={<Login />} />

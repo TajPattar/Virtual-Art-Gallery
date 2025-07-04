@@ -5,21 +5,29 @@ import Button from 'react-bootstrap/Button';
 
 import {type Gallery} from '@/api/utils'
 
-export const BackgroundDetailsTab = ({isEditing, gallery, handleBgColor, handleBgEffects, handleBgImg, handleNumRows, handleNumCols} : 
+export const BackgroundDetailsTab = ({isEditing, gallery, handleBgColor, handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleLighting} : 
     {isEditing:boolean, gallery:Gallery, handleBgColor: (newColor:string) => void, handleBgEffects: () => void,
-        handleBgImg: (img:string) => void, handleNumRows: (rows:number) => void, handleNumCols: (rows:number) => void
+        handleBgImg: (img:string) => void, handleNumRows: (rows:number) => void, handleNumCols: (rows:number) => void,
+        handleLighting: (color:string, intensity:number) => void
      }) => {
     const [color, setColor] = useState(gallery.bgColor)
     const [rows, setRows] = useState(gallery.bgRepeatRows)
     const [cols, setCols] = useState(gallery.bgRepeatColumns)
+    const [lightingColor, setLightingColor] = useState(gallery.lightingColor)
+    const [lightingIntensity, setLightingIntensity] = useState(gallery.lightingIntensity)
+
+    const changeBackgroundImage = (e: React.ChangeEvent<HTMLInputElement>) => {
+        e.preventDefault();
+        const file = e.target.files?.[0];
+        if (file) {
+            const imageUrl = URL.createObjectURL(file);
+            handleBgImg(imageUrl)
+        }
+    }
 
     // might be nice to show settings w/o letting others edit?
     return (
         <>
-        {/* <div>
-            <input type="color" id="color" name="color" defaultValue="#e66465" disabled={!isEditing} onChange={(e) => {handleBgColor(e.target.value)}}/>
-            <label htmlFor="color">Background Colour</label>
-        </div> */}
         <Form className="">
             <Form.Group className="p-3">
                 <Form.Label>Background Colour</Form.Label>
@@ -29,10 +37,30 @@ export const BackgroundDetailsTab = ({isEditing, gallery, handleBgColor, handleB
                     </div>
                     <div className="p-2">
                         <Button variant="primary" onClick={() => handleBgColor(color)} disabled={!isEditing}>
-                            Change Colour
+                            Apply Colour
                         </Button>
                     </div>
                 </div>
+            </Form.Group>
+            <Form.Group className="p-3">
+                <Form.Label>Gallery Lighting Colour</Form.Label>
+                <div className="d-flex">
+                    <div className="p-2">
+                        <Form.Control type="color" defaultValue={lightingColor} id="color" disabled={!isEditing} onChange={(e) => setLightingColor(e.target.value)}/>
+                    </div>
+                    <div className="p-2">
+                        <Button variant="primary" onClick={(e) => handleLighting(lightingColor, lightingIntensity)} disabled={!isEditing}>
+                            Apply Lighting Colour
+                        </Button>
+                    </div>
+                </div>
+            </Form.Group>
+            <Form.Group className="p-3">
+                <Form.Label>Gallery Lighting Intensity</Form.Label>
+                <Form.Range min="0" max="10" step="0.05" disabled={!isEditing} defaultValue={lightingIntensity} onChange={(e) => {
+                    setLightingIntensity(Number(e.target.value))
+                    handleLighting(lightingColor, Number(e.target.value))}}/>
+                <p>Intensity: {lightingIntensity}</p>
             </Form.Group>
             <Form.Group className="p-3">
                 <Form.Label>Background Effects</Form.Label>
@@ -40,13 +68,11 @@ export const BackgroundDetailsTab = ({isEditing, gallery, handleBgColor, handleB
             </Form.Group>
             <Form.Group className="p-3" controlId="formFile">
                 <Form.Label>Background Image</Form.Label>
-                    <Form.Control type="file" disabled={!isEditing} onChange={(e) => {
-                    e.preventDefault();
-                    const imageUrl = URL.createObjectURL(e.target.files?.[0]);
-                    handleBgImg(imageUrl)
-                    }}/>
+                    <Form.Control type="file" disabled={!isEditing} onChange={changeBackgroundImage}/>
                     <div className="py-2">
-                    <Button variant="primary" disabled={!isEditing} onClick={() => {handleBgImg("")}}>Remove Image</Button>
+                        <Button variant="primary" disabled={!isEditing} onClick={() => {handleBgImg("")}}>
+                            Remove Image
+                        </Button>
                     </div>
             </Form.Group>
             <Form.Group className="p-3" controlId="formFile">

@@ -89,6 +89,10 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
             onMouseLeave={() => setIsHovered(false)}
             onClick={handleImageClick}
             style={{ cursor: 'pointer' }}
+            onDragStart={(e) => {
+                e.dataTransfer.setData('text/plain', thumbnail.id + "")
+            }}
+            draggable="true"
         >
             {!selecting && !isGallery && isOwner &&
                 // overlay trigger is what controls tooltip on star hover

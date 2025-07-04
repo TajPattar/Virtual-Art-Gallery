@@ -447,3 +447,23 @@ canvas:active{
 .zoom-button {
   border-radius: 50%;
 }
+
+/* ref: https://stackoverflow.com/questions/50146726/make-a-navbar-hidden-until-mouse-hover */
+.hiddenNav-container {
+  margin-top: 1.8vh
+}
+
+.hiddenNav {
+  transform: translateY(-100%);
+  position:absolute;
+  width:100%;
+  z-index: 10;
+}
+
+.hiddenNav-container:hover {
+  margin-top: 0
+}
+
+.hiddenNav-container:hover .hiddenNav {
+  transform: translateY(0);
+}

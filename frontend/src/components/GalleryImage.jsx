@@ -1,5 +1,5 @@
-import { useThree } from "@react-three/fiber";
-import { DragControls, Image, useCursor, Line } from "@react-three/drei";
+import { useThree, useLoader } from "@react-three/fiber";
+import { DragControls, useCursor, Line } from "@react-three/drei";
 import { useState, useRef, useImperativeHandle, useEffect } from "react";
 import * as THREE from "three"
 
@@ -72,6 +72,14 @@ export const GalleryImage = ({ position, size, image, handleClick, ref,
   const [dragStartVertices, setDragStartVertices] = useState(null)
   const imageObj = useAppSelector(state => selectImageById(state, image))
 
+  if (!imageObj) {
+    console.log("image id " + image + " is not valid")
+    return(
+      <>
+      </>
+    )
+  }
+
   // set once and reuse
   const worldPosition = new THREE.Vector3();
 
@@ -79,9 +87,9 @@ export const GalleryImage = ({ position, size, image, handleClick, ref,
   // this is because I want to keep (local) position = 0
   // so that box scales well with it
   useEffect(() => {
-    translateXY(imageRef, position[0], position[1])
+    imageRef.current.getWorldPosition(worldPosition)
+    translateXY(imageRef, position[0] - worldPosition.x, position[1] - worldPosition.y)
     imageRef.current.rotation.z = rotation
-    // imageRef.current.getWorldPosition(worldPosition)
   }, []); // empty here will make it only run once (tho it runs twice in dev)
 
   const defaultControls = useThree(
@@ -102,12 +110,12 @@ export const GalleryImage = ({ position, size, image, handleClick, ref,
     const height = Math.abs(vertices[0+1] - vertices[9+1])
     imageRef.current.getWorldPosition(worldPosition)
     return {
-            id: 0,
-            positionX: worldPosition.x,
-            positionY: worldPosition.y,
-            width: width,
-            height: height,
-            rotation: imageRef.current.rotation.z
+      id: 0,
+      positionX: worldPosition.x,
+      positionY: worldPosition.y,
+      width: width,
+      height: height,
+      rotation: imageRef.current.rotation.z
     }
   }
 
@@ -137,14 +145,13 @@ export const GalleryImage = ({ position, size, image, handleClick, ref,
 
         // update highlight border size
         borderRef.current.scale.set(width/size[0], height/size[1])
+        console.log("resizing")
         translateXY(imageRef, xDiff, yDiff)
 
         // recenter vertices, so point of rotation is in center
         imageRef.current.geometry.center();
-
-        // need to update bounding sphere as well for collision detection
-        // okay to make it bigger, so use max rather than pythagorus to keep things simple
-        imageRef.current.geometry.boundingSphere.radius = Math.max(width, height)
+        
+        // collision sphere auto-updated already
 
         // note: don't use the "box3 around object" method! it is inaccurate and screws up raycasting!!
         // maybe forming a box around -> sets as bounding box, interfere with pre-existing sphere somehow?
@@ -244,20 +251,24 @@ export const GalleryImage = ({ position, size, image, handleClick, ref,
   const points = [bottomLeft,bottomRight, topRight,topLeft,bottomLeft]
   // const linePoints = [[0, size[0] / 2 + 5, -1], [0, size[0] / 2, -1]]
 
+  const img = useLoader(THREE.TextureLoader, imageObj.imageUrl);
+  img.colorSpace = THREE.SRGBColorSpace;
+
   // drag controls: to not let it interfere with camera controls, set camera controls to default!
   // also interesting property of stacking images if dragging one on top of another (?)
-  // pivot controls: look interesting for 3d stuff, also has built in rotation
   return (
     <>
       <DragControls autoTransform={!mode && isEditing}>
-        <Image url={imageObj.imageUrl}  position={[0,0,0]}
+        <mesh position={[0,0,0]}
           onClick={handleImageClick}
           onPointerMissed={(e) => e.type === 'click' && (setClicked(false))}
           onPointerOver={(e) => (e.stopPropagation(), setHovered(true))}
           onPointerOut={(e) => setHovered(false)}
           ref={imageRef}
         >
+          {/* <directionalLight position={[0, 1, 1]} color="yellow" target={imageRef.current} intensity={2} /> */}
           <planeGeometry args={size} />
+          <meshStandardMaterial map={img} toneMapped={false}/>
           <Line
             ref={borderRef}
             points={points}
@@ -278,7 +289,7 @@ export const GalleryImage = ({ position, size, image, handleClick, ref,
           <BoxPoint ref={rotateRef} pos={[0, size[1] / 2 + 5, 10]} visible={clicked && !mode} 
           style="crosshair" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.ROTATE)}/>
         </>}
-        </Image>
+        </mesh>
       </DragControls>
     </>
   );

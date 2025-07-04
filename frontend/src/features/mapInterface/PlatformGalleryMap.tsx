@@ -17,7 +17,7 @@ export const PlatformGalleryMapPage = () => {
     const galleryImages = images.map((img) => {
         pos += 10
         return({
-            id: img.id,
+            id: img._id,
             rotation: 0,
             positionX: pos,
             positionY: 0,
@@ -39,6 +39,8 @@ export const PlatformGalleryMapPage = () => {
         bgImage: "",
         bgRepeatRows: 1,
         bgRepeatColumns: 1,
+        lightingColor: "#ffffff",
+        lightingIntensity: 2.75
     }
 
     function scrollToCanvas() {

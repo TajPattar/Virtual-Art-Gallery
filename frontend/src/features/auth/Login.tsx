@@ -36,7 +36,7 @@ function Login(): any {
                 if (debugModeOn) {
                     alert("Registration Successful - You are now logged in");
                 }
-                navigate(`/users/1/images`); // TODO: change to homepage.
+                navigate(`/users/6862ed415ecf3fced61df50e/images`); // TODO: change to homepage.
             }
         }
 
