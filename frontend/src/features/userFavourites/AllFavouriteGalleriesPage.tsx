@@ -9,6 +9,7 @@ import Loading from "@/components/Loading"
 import Error from "@/components/Error"
 import { isUser } from "../userImages/imagesTypes"
 import { useGetUserDetailsByIdQuery } from "../users/usersApi"
+import { useGetFavoriteGalleriesByUserIdQuery } from "../userGalleries/galleriesAPI"
 
 export const AllFavouriteGalleriesPage = () => {
 
@@ -23,12 +24,20 @@ export const AllFavouriteGalleriesPage = () => {
     if (isUserDetailsLoading) return <Loading />;
     if (userDetailsError) return <Error error={userDetailsError} />;
     if (!userDetailsData) return "NULL DATA";
+    
+    const { data, error, isLoading } = useGetFavoriteGalleriesByUserIdQuery(userId);
 
-    const galleries = useAppSelector(state => selectUserGalleriesLiked(state, Number(userId)))
-    const thumbnails: Thumbnail[] = galleries.map(gallery => {
+    if (isLoading) return <Loading />
+    if (error) return <Error error={error} />
+    if (!data) return "NULL DATA"
+    
+    const thumbnails: Thumbnail[] = data.map(gallery => {
         const thumbnail: Thumbnail = {
-            id: gallery.id, title: gallery.name, imageUrl: gallery.image,
-            description: gallery.description
+            posterId: isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId,
+            id: gallery._id,
+            title: gallery.name,
+            imageUrl: gallery.imageUrl,
+            description: gallery.description,
         }
         return thumbnail
     })

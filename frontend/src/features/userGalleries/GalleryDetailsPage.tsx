@@ -4,22 +4,76 @@ import CommentsList from '@/components/CommentsList';
 import LikeButton from '@/components/LikeButton';
 import UserLabel from '@/components/UserLabel';
 import { selectCurrentUsername } from '@/features/auth/authslice';
-import { addCommentToGallery, selectGalleryById, toggleGalleryLike } from '@/features/userGalleries/galleriesSlice';
 import { Button, Container } from 'react-bootstrap';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
+
+
+import {
+    useGetGalleryByIdQuery,
+    useToggleGalleryLikeMutation,
+    useAddCommentToGalleryMutation,
+    useDeleteGalleryMutation,
+} from './galleriesAPI';
+
+import { useEffect } from 'react';
+
 
 function GalleryDetailsPage() {
     const navigate = useNavigate();
     const { galleryId } = useParams()
     const currentUser = useAppSelector(selectCurrentUsername)
-    const gallery = useAppSelector(state => selectGalleryById(state, Number(galleryId)))
-    const dispatch = useAppDispatch()
-    const from = useLocation().state?.from
+    const location = useLocation();
+    const from = location.state?.from;
 
-    if (!gallery || !galleryId) return <h3>Gallery does not exist.</h3>
+    const {
+        data: gallery,
+        isLoading,
+        isError,
+        error
+    } = useGetGalleryByIdQuery(galleryId!, {
+        skip: !galleryId,
+    });
 
-    const isAuthenticated = currentUser !== null
-    const isGalleryOwner = currentUser === gallery.posterId.toString() // posterId is number, currentUser is string? -> username?
+    const [toggleLike] = useToggleGalleryLikeMutation();
+    const [addComment] = useAddCommentToGalleryMutation();
+    const [deleteGallery, { isLoading: isDeleting }] = useDeleteGalleryMutation();
+
+
+
+
+
+    if (isLoading) return <Container><p>Loading Gallery...</p></Container>;
+    if (isError) return <Container><p>Error loading gallery: {JSON.stringify(error)}</p></Container>;
+    if (!gallery) return <Container><p>Gallery not found.</p></Container>;
+
+    const isAuthenticated = currentUser !== null;
+    const isGalleryOwner = isAuthenticated && currentUser === gallery.posterId;
+
+
+    const handleDelete = async () => {
+        if (!isGalleryOwner || !currentUser || !galleryId) return;
+        try {
+
+            await deleteGallery({ galleryId, userId: currentUser }).unwrap();
+            navigate(`/users/${gallery.posterId}/galleries`); // Navigate away after successful delete
+        } catch (err) {
+            console.error('Failed to delete the gallery: ', err);
+
+        }
+    };
+
+    const handleLike = () => {
+        if (!isAuthenticated || !currentUser || !galleryId) return;
+
+        toggleLike({ galleryId, userId: currentUser });
+    };
+
+    const handleAddComment = (id: string, comment: { userId: string, comment: string }) => {
+        if (!isAuthenticated) return;
+
+        addComment({ galleryId: id, comment });
+    };
+
 
     return (
         <Container>
@@ -30,7 +84,7 @@ function GalleryDetailsPage() {
                         <div className="border border-dark p-3 w-100 h-100 text-center rounded"
                             style={{ display: 'flex', flexDirection: 'column' }}>
                             <img
-                                src={gallery.image}
+                                src={gallery.imageUrl}
                                 alt="Gallery Thumbnail"
                                 className="img-fluid"
                                 style={{
@@ -64,10 +118,10 @@ function GalleryDetailsPage() {
                                     isAuthenticated={isAuthenticated}
                                     currentUser={currentUser}
                                     isOwner={isGalleryOwner}
-                                    entityId={gallery.id}
+                                    entityId={gallery._id}
                                     numberLikes={gallery.userLikes.length}
-                                    onLike={(id, userId) => dispatch(toggleGalleryLike({ galleryId: id, userId: userId }))}
-                                    hasLiked={() => currentUser ? gallery.userLikes.includes(parseInt(currentUser)) : false}
+                                    onLike={handleLike}
+                                    hasLiked={() => currentUser ? gallery.userLikes.includes(currentUser) : false}
                                 />
                             </div>
                         </div>
@@ -81,8 +135,8 @@ function GalleryDetailsPage() {
                             isAuthenticated={isAuthenticated}
                             currentUser={currentUser}
                             comments={gallery.comments}
-                            entityId={gallery.id}
-                            onAddComment={(id, comment) => dispatch(addCommentToGallery({ galleryId: id, comment: comment }))}
+                            entityId={gallery._id}
+                            onAddComment={handleAddComment}
                         />
                     </div>
                 </div>

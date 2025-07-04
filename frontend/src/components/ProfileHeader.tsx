@@ -24,9 +24,9 @@ function ProfileHeader() {
 
   const [previewBio, setPreviewBio] = useState(data.bio);
   const [bio, setBio] = useState(data.bio);
-  const [profileImage, setProfileImage] = useState(data.image);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const [newFile, setFile] = useState<File | null>(null);
 
   const handleBioChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
     setPreviewBio(event.target.value);
@@ -41,14 +41,21 @@ function ProfileHeader() {
       };
       reader.readAsDataURL(file);
     }
+    setFile(file);
   }
 
   const handleSaveChanges = (previewBio: string, previewImage: string | null) => {
+    
+    const formData = new FormData();
+    formData.append("bio", previewBio);
     setIsEditingProfile(false);
-    if (previewImage) setProfileImage(previewImage);
-    updateUser({ userId: userId, changes: { bio: previewBio, ...(previewImage && { image: previewImage }) } })
-    setPreviewImage(null);
+    if (previewImage && newFile) {
+      formData.append("image", newFile);
+      setPreviewImage(null);
+    }
+    updateUser({ userId: userId, changes: formData })
     setBio(previewBio);
+    setFile(null)
   };
 
   const handleCancelChanges = () => {
@@ -63,7 +70,7 @@ function ProfileHeader() {
         <div className="tw:flex tw:flex-row tw:items-start">
           {/* <img src={user.image} className='rounded-circle profile-pic-small img-fluid' /> */}
           <div className="tw:flex tw:flex-col tw:flex-none tw:items-center tw:space-y-2">
-            {(!isProfileOwner && isEditingProfile) ?
+            {(isProfileOwner && isEditingProfile) ?
               <>
                 <div className="tw:relative tw:inline-block">
                   <img src={previewImage || data.image} onClick={() => fileInputRef.current?.click()}
@@ -101,7 +108,7 @@ function ProfileHeader() {
               <h1 className='tw:mr-5'>
                 {data.username}
               </h1>
-              {!isProfileOwner && !isEditingProfile &&
+              {isProfileOwner && !isEditingProfile &&
                 <div>
                   <button className='btn btn-primary btn-sm' onClick={() => setIsEditingProfile(true)}>Edit Profile</button>
                 </div>
@@ -124,7 +131,7 @@ function ProfileHeader() {
           </div>
         </div>
         <div className="tw:flex tw:flex-row tw:items-center tw:justify-end">
-          {!isProfileOwner && isEditingProfile &&
+          {isProfileOwner && isEditingProfile &&
             <div className="bg-yellow-500">
               <button className="btn btn-secondary mt-2 ml-2" onClick={handleCancelChanges}> Cancel </button>
               &nbsp;

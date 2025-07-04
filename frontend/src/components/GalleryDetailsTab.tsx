@@ -1,26 +1,29 @@
 import { type Gallery } from '@/api/utils'
 import { useAppDispatch } from '@/app/hooks'
-import { addCommentToGallery, selectGalleryById, toggleGalleryLike } from '@/features/userGalleries/galleriesSlice';
+// import { addCommentToGallery, selectGalleryById, toggleGalleryLike } from '@/features/userGalleries/galleriesSlice';
 
 import { BasicConfirm } from "./BasicConfirm";
 import LikeButton from './LikeButton';
 import UserLabel from './UserLabel';
 import CommentsList from './CommentsList';
 
-export const GalleryDetailsTab = ({ isEditing, gallery, currentUser, handleSave }:
-    { isEditing: boolean, gallery: Gallery, currentUser: string, handleSave: () => void }) => {
+export const GalleryDetailsTab = ({ isEditing, gallery, currentUser, handleSave,  handleLike,
+                                      handleAddComment }:
+    { isEditing: boolean, gallery: Gallery, currentUser: string, handleSave: () => void,
+        handleLike: () => void,
+        handleAddComment: (entityId: string, comment: { userId: string, comment: string }) => void  }) => {
 
     const isAuthenticated = currentUser !== null;
-    const isOwner = (gallery && parseInt(currentUser) === gallery.posterId)
-    const dispatch = useAppDispatch()
+    const isOwner = (gallery && currentUser === gallery.posterId)
+   // const dispatch = useAppDispatch()
 
 
     return (
         <>
             <div>
-                {gallery.image &&
+                {gallery.imageUrl &&
                     <img
-                        src={gallery.image}
+                        src={gallery.imageUrl}
                         alt="Gallery Thumbnail"
                         className="img-fluid"
                     />
@@ -51,10 +54,11 @@ export const GalleryDetailsTab = ({ isEditing, gallery, currentUser, handleSave 
                     isAuthenticated={isAuthenticated}
                     currentUser={currentUser}
                     isOwner={isOwner}
-                    entityId={gallery.id}
+                    entityId={gallery._id}
                     numberLikes={gallery.userLikes.length}
-                    onLike={(id, userId) => dispatch(toggleGalleryLike({ galleryId: id, userId: userId }))}
-                    hasLiked={() => currentUser ? gallery.userLikes.includes(parseInt(currentUser)) : false}
+                   // onLike={(id, userId) => dispatch(toggleGalleryLike({ galleryId: id, userId: userId }))}
+                    onLike={handleLike}
+                    hasLiked={() => currentUser ? gallery.userLikes.includes(currentUser) : false}
                 />}
             {/* fix this formatting later, ideally looks like image details tabs */}
             <div className="p-3">
@@ -73,8 +77,9 @@ export const GalleryDetailsTab = ({ isEditing, gallery, currentUser, handleSave 
                     isAuthenticated={isAuthenticated}
                     currentUser={currentUser}
                     comments={gallery.comments}
-                    entityId={gallery.id}
-                    onAddComment={(id, comment) => dispatch(addCommentToGallery({ galleryId: id, comment: comment }))}
+                    entityId={gallery._id}
+                   // onAddComment={(id, comment) => dispatch(addCommentToGallery({ galleryId: id, comment: comment }))}
+                    onAddComment={handleAddComment}
                 />
             }
         </>

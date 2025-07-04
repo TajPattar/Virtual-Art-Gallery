@@ -88,7 +88,7 @@ function SearchPage() {
       if (query.trim() === "") {
         setThumbnails([...galleries] // cannot modify the original, need to make a copy
           .sort((a, b) => isUrlFilter(FilterBy.MOST_LIKES) ? b.userLikes.length - a.userLikes.length : 0)
-          .map(gallery => ({ id: gallery.id, title: gallery.name, imageUrl: gallery.image,  description: gallery.description, }))
+          .map(gallery => ({ id: gallery.id, title: gallery.name, imageUrl: gallery.imageUrl,  description: gallery.description, }))
         )
         return
       }
@@ -106,7 +106,7 @@ function SearchPage() {
           isUrlFilter(FilterBy.MOST_LIKES) ?
             b.userLikes.length - a.userLikes.length : 0 // since default is most recent, we do not need to handle that
         )
-        .map(gallery => ({ id: gallery.id, title: gallery.name, imageUrl: gallery.image, description: gallery.description, }))
+        .map(gallery => ({ id: gallery.id, title: gallery.name, imageUrl: gallery.imageUrl, description: gallery.description, }))
 
       setThumbnails(result)
     } else if (isUrlCategory(SearchCategory.USERS)) {
