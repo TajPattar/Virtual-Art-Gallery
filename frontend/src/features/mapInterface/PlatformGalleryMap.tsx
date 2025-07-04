@@ -39,6 +39,8 @@ export const PlatformGalleryMapPage = () => {
         bgImage: "",
         bgRepeatRows: 1,
         bgRepeatColumns: 1,
+        lightingColor: "#ffffff",
+        lightingIntensity: 2.75
     }
 
     function scrollToCanvas() {

@@ -72,6 +72,14 @@ export const GalleryImage = ({ position, size, image, handleClick, ref,
   const [dragStartVertices, setDragStartVertices] = useState(null)
   const imageObj = useAppSelector(state => selectImageById(state, image))
 
+  if (!imageObj) {
+    console.log("image id " + image + " is not valid")
+    return(
+      <>
+      </>
+    )
+  }
+
   // set once and reuse
   const worldPosition = new THREE.Vector3();
 
@@ -79,7 +87,8 @@ export const GalleryImage = ({ position, size, image, handleClick, ref,
   // this is because I want to keep (local) position = 0
   // so that box scales well with it
   useEffect(() => {
-    translateXY(imageRef, position[0], position[1])
+    imageRef.current.getWorldPosition(worldPosition)
+    translateXY(imageRef, position[0] - worldPosition.x, position[1] - worldPosition.y)
     imageRef.current.rotation.z = rotation
   }, []); // empty here will make it only run once (tho it runs twice in dev)
 
@@ -259,9 +268,9 @@ export const GalleryImage = ({ position, size, image, handleClick, ref,
           onPointerOut={(e) => setHovered(false)}
           ref={imageRef}
         >
-          <directionalLight position={[0, 1, 1]} color="yellow" target={imageRef.current} intensity={2} />
+          {/* <directionalLight position={[0, 1, 1]} color="yellow" target={imageRef.current} intensity={2} /> */}
           <planeGeometry args={size} />
-          <meshStandardMaterial map={img} />
+          <meshStandardMaterial map={img} toneMapped={false}/>
           <Line
             ref={borderRef}
             points={points}

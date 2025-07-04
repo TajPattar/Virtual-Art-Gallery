@@ -2,13 +2,13 @@ import { type Gallery } from '@/api/utils'
 import { useAppDispatch } from '@/app/hooks'
 import { addCommentToGallery, toggleGalleryLike } from '@/features/userGalleries/galleriesSlice';
 
-import { BasicConfirm } from "./BasicConfirm";
-import LikeButton from './LikeButton';
-import UserLabel from './UserLabel';
-import CommentsList from './CommentsList';
+import { BasicConfirm } from "../BasicConfirm";
+import LikeButton from '../LikeButton';
+import UserLabel from '../UserLabel';
+import CommentsList from '../CommentsList';
 
-export const GalleryDetailsTab = ({ isEditing, gallery, currentUser, handleSave }:
-    { isEditing: boolean, gallery: Gallery, currentUser: string, handleSave: () => void }) => {
+export const GalleryDetailsTab = ({ isEditing, gallery, currentUser }:
+    { isEditing: boolean, gallery: Gallery, currentUser: string}) => {
 
     const isAuthenticated = currentUser !== null;
     const isOwner = (gallery && parseInt(currentUser) === gallery.posterId)
@@ -25,18 +25,6 @@ export const GalleryDetailsTab = ({ isEditing, gallery, currentUser, handleSave 
                     />
                 }
             </div>
-            {isEditing &&
-                <div className="d-flex p-1 justify-content-between">
-                    <div className="p-1">
-                        <BasicConfirm
-                            title="New Image Positions"
-                            body="Generate new image positions using ML? WARNING: This will change all your current image positions!"
-                            disabled={false}
-                            handleConfirm={() => { }}
-                        />
-                    </div>
-                </div>
-            }
             {!isEditing &&
                 <LikeButton
                     isAuthenticated={isAuthenticated}

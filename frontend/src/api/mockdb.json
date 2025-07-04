@@ -248,6 +248,8 @@
       "bgImage": "",
       "bgRepeatRows": 1,
       "bgRepeatColumns": 1,
+      "lightingColor": "#ffffff",
+      "lightingIntensity": 2.75,
       "images": [
         {
           "id": 1,
@@ -288,6 +290,8 @@
       "bgRepeatRows": 1,
       "bgRepeatColumns": 1,
       "bgEffects": {"stars": false},
+      "lightingColor": "#ffffff",
+      "lightingIntensity": 2.75,
       "images": [
         {
           "id": 1,
