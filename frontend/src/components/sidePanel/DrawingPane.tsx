@@ -16,6 +16,7 @@ export const DrawingPane = ({hideDrawingPane, saveDrawingImage} : {hideDrawingPa
     const [color, setColor] = useState('#000000')
     const [usingEraser, setUsingEraser] = useState(false)
     const [size, setSize] = useState(10)
+    const [uploadedDrawing, setUploadedDrawing] = useState("")
 
     const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -31,6 +32,21 @@ export const DrawingPane = ({hideDrawingPane, saveDrawingImage} : {hideDrawingPa
             }
         }
     }, [canvasRef]);
+
+    useEffect(() => {
+        if (canvasRef.current && uploadedDrawing) {
+            console.log("drawing!")
+            const drawContext = canvasRef.current.getContext("2d");
+            if (drawContext) {
+                const img = new Image(); // Create new img element
+                const ratio = Math.min(canvasRef.current.width / img.width, canvasRef.current.height / img.height)  
+                img.src = uploadedDrawing
+                  img.onload = () => {
+                    drawContext.drawImage(img, 0,0); 
+                };
+            }
+        }
+    }, [uploadedDrawing]);
 
     function draw(x:number, y:number) {
         const drawContext = canvasRef.current?.getContext("2d");
@@ -62,6 +78,15 @@ export const DrawingPane = ({hideDrawingPane, saveDrawingImage} : {hideDrawingPa
         saveDrawingImage()
     }
 
+    const uploadDrawing = (e: React.ChangeEvent<HTMLInputElement>) => {
+        e.preventDefault();
+        const file = e.target.files?.[0];
+        if (file) {
+            const imageUrl = URL.createObjectURL(file);
+            setUploadedDrawing(imageUrl)
+        }
+    }
+
     return(
         <>
         <Modal.Body>
@@ -91,6 +116,10 @@ export const DrawingPane = ({hideDrawingPane, saveDrawingImage} : {hideDrawingPa
                             <Form.Control type="color" defaultValue={color} id="color" onChange={(e) => setColor(e.target.value)}/>
                         </div>
                     </div>
+                </Form.Group>
+                <Form.Group className="py-3">
+                    <Form.Label>Upload Image</Form.Label>
+                    <Form.Control type="file" onChange={uploadDrawing}/>
                 </Form.Group>
             </div>
             <div className="bg-light">

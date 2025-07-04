@@ -30,7 +30,7 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
 
     // ref: https://react-bootstrap.netlify.app/docs/components/tabs/#custom-tab-layout
     return(
-        <div className="sidenav" style={{ width: (visible ? '30vw' : 0) }}>
+        <div className="sidenav" style={{ width: (visible ? '40%' : 0) }}>
             <Tab.Container defaultActiveKey="Image" activeKey={key} onSelect={(k) => setKey(k!)}>
                 <div className='d-flex' style={{height:'100%'}}>
                     <div className='flex-shrink-1'>
