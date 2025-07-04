@@ -17,6 +17,9 @@ export async function seed() {
         await populateUsers();
         await populateImages();
         await populateGalleries();
+        console.log("Finished seeding.")
+    } else {
+        console.log("Tables already exist, no seeding needs to be done.")
     }
 }
 
