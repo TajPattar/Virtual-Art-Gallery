@@ -26,7 +26,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
     if (error) return <Error error={error} />
     if (!data) return "NULL DATA"
 
-    if (!image) {
+    if (!image || !imageId) {
         return (<div className="p-3"><p>No image selected. Click on an image to check out image details!</p></div>)
     }
 
