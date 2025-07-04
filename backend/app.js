@@ -28,6 +28,9 @@ apiRouter.use('/images', imagesRouter);
 
 app.use("/api", apiRouter)
 
+// go to /api/test/mochawesome.html, only works after running "npm test" otherwise you will get "API route not found."
+app.use('/api/test', express.static(path.resolve('mochawesome-report')))
+
 // catch 404 and forward to error handler
 app.use((req, res, next) => {
   // console.error(err)
