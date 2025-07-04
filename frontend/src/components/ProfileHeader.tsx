@@ -1,27 +1,28 @@
-import { useAppDispatch, useAppSelector } from "@/app/hooks";
+import { useAppSelector } from "@/app/hooks";
 import { selectCurrentUsername } from "@/features/auth/authslice";
 import { useRef, useState } from "react";
-import { selectUserById, updateUserProfile } from "@/features/users/usersslice"
 import { Container } from "react-bootstrap"
 import { Link, useParams } from "react-router-dom"
+import { useGetUserDetailsByIdQuery, useUpdateUserDetailsMutation } from "@/features/users/usersApi";
 
 function ProfileHeader() {
-  // maybe move the editing to another page?
   const [isEditingProfile, setIsEditingProfile] = useState(false);
-  const { userId } = useParams()
-  const dispatch = useAppDispatch()
-  const currentUser = useAppSelector(selectCurrentUsername)
-  const isProfileOwner = currentUser === userId
+  const currentUser = useAppSelector(selectCurrentUsername);
 
   // check if user info exists
-  const user = useAppSelector((state) => selectUserById(state, Number(userId)))
-  if (!user) {
-    return <p>User {userId} not found</p>
-  }
+  const { userId } = useParams()
+  if (!userId) return "userId not provided"
+  const isProfileOwner = currentUser === userId;
+  const { data, error, isLoading } = useGetUserDetailsByIdQuery(userId);
+  if (isLoading) return;
+  if (error) return;
+  if (!data) return "NULL DATA";
 
-  const [previewBio, setPreviewBio] = useState(user.bio);
-  const [bio, setBio] = useState(user.bio);
-  const [profileImage, setProfileImage] = useState(user.image);
+  const [updateUser] = useUpdateUserDetailsMutation()
+
+  const [previewBio, setPreviewBio] = useState(data.bio);
+  const [bio, setBio] = useState(data.bio);
+  const [profileImage, setProfileImage] = useState(data.image);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -43,17 +44,9 @@ function ProfileHeader() {
   const handleSaveChanges = () => {
     setIsEditingProfile(false);
     if (previewImage) setProfileImage(previewImage);
-
-    dispatch(updateUserProfile({
-      userId: Number(userId),
-      bio: previewBio,
-      image: previewImage || profileImage,
-    }));
-
+    updateUser({ userId: userId, changes: {bio: previewBio, ...(previewImage && { image: previewImage }) }})
     setPreviewImage(null);
     setBio(previewBio);
-
-    // TODO: save changes on backend
   };
 
   const handleCancelChanges = () => {
@@ -68,10 +61,10 @@ function ProfileHeader() {
         <div className="tw:flex tw:flex-row tw:items-start">
           {/* <img src={user.image} className='rounded-circle profile-pic-small img-fluid' /> */}
           <div className="tw:flex tw:flex-col tw:flex-none tw:items-center tw:space-y-2">
-            {(isProfileOwner && isEditingProfile) ?
+            {(!isProfileOwner && isEditingProfile) ?
               <>
                 <div className="tw:relative tw:inline-block">
-                  <img src={previewImage || user.image} onClick={() => fileInputRef.current?.click()}
+                  <img src={previewImage || data.image} onClick={() => fileInputRef.current?.click()}
                     className='tw:rounded-full tw:object-cover tw:aspect-square tw:max-w-full tw:md:w-36 tw:md:h-36 tw:w-20 tw:h-20 m-2 tw:hover:brightness-50 tw:transition tw:peer tw:hover:cursor-pointer tw:border' />
                   <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" className="
                   bi bi-upload tw:mr-2
@@ -97,16 +90,16 @@ function ProfileHeader() {
                 </button>
               </>
               :
-              <img src={previewImage || user.image} className='tw:rounded-full tw:object-cover tw:aspect-square tw:max-w-full tw:md:w-36 tw:md:h-36 tw:w-20 tw:h-20 m-2 tw:border' />
+              <img src={previewImage || data.image} className='tw:rounded-full tw:object-cover tw:aspect-square tw:max-w-full tw:md:w-36 tw:md:h-36 tw:w-20 tw:h-20 m-2 tw:border' />
             }
           </div>
 
           <div className='tw:ml-10 tw:flex-1'>
             <div className='tw:flex tw:items-start tw:flex-col tw:sm:items-center tw:sm:flex-row'>
               <h1 className='tw:mr-5'>
-                {user.username}
+                {data.username}
               </h1>
-              {isProfileOwner && !isEditingProfile &&
+              {!isProfileOwner && !isEditingProfile &&
                 <div>
                   <button className='btn btn-primary btn-sm' onClick={() => setIsEditingProfile(true)}>Edit Profile</button>
                 </div>
@@ -116,9 +109,9 @@ function ProfileHeader() {
               {!isEditingProfile ? (
                 <>
                   <div className='tw:line-clamp-4 tw:whitespace-pre-wrap'>
-                    {user.bio}
+                    {data.bio}
                   </div>
-                  <Link to={`/users/${user.id}/about`}>View more in about</Link>
+                  <Link to={`/users/${data._id}/about`}>View more in about</Link>
                 </>
               ) : (
                 <div>
@@ -129,7 +122,7 @@ function ProfileHeader() {
           </div>
         </div>
         <div className="tw:flex tw:flex-row tw:items-center tw:justify-end">
-          {isProfileOwner && isEditingProfile &&
+          {!isProfileOwner && isEditingProfile &&
             <div className="bg-yellow-500">
               <button className="btn btn-secondary mt-2 ml-2" onClick={handleCancelChanges}> Cancel </button>
               &nbsp;
