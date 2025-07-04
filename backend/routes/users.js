@@ -4,6 +4,8 @@ import { User } from '../schemas/user.js';
 import { Gallery } from '../schemas/gallery.js';
 import { isObjectIdOrHexString } from 'mongoose';
 import { queryImages } from './images.js';
+import multer from "multer";
+
 
 var router = Router();
 
@@ -88,13 +90,33 @@ router.get("/:userId/platform-images", async (req, res, next) => {
   }
 })
 
+// const storage = multer.diskStorage({
+//     destination: (req, file, callBack) => {
+//         callBack(null, 'public')
+//     },
+//     filename: (req, file, callBack) => {
+//         callBack(null, `${file.originalname}`)
+//     }
+// })
+
+// let upload = multer({ dest: 'public/' })
+
 // update user info
 router.patch("/:userId", async (req, res, next) => {
   try {
     const { bio, image } = req.body;
     const user = await validateUser(req.params.userId);
     if (bio) user.bio = bio;
+    
+    // if (!file) {
+    //   const error = new Error('No File')
+    //   error.httpStatusCode = 400
+    //   return next(error)
+    // }
     if (image) user.image = image;
+    // if (req.file) {
+    //   user.image = `/uploads/${req.file.filename}`; 
+    // }
     await user.save();
     res.status(200).json(user);
   } catch (err) {

@@ -31,7 +31,8 @@ function Login(): any {
         // <Navigate to="/" />
         if (username && password) {
             if (isLoginSuccessful) {
-                dispatch(userLoggedIn({ user: 1 + "" }));
+                // dispatch(userLoggedIn({ user: 1 + "" }));
+                dispatch(userLoggedIn({ user: "6862ed415ecf3fced61df50e" }));
                 if (debugModeOn) {
                     alert("Registration Successful - You are now logged in");
                 }

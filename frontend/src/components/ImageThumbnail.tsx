@@ -8,13 +8,17 @@ import { useAppSelector, useAppDispatch } from '@/app/hooks';
 import { selectCurrentUsername } from '@/features/auth/authslice';
 import { selectImageById, toggleInPlatformGallery } from '@/features/userImages/imagesslice';
 import { selectGalleryById } from '@/features/userGalleries/galleriesSlice';
+import { useToggleImageInPlatformGalleryMutation } from '@/features/userImages/imagesApi';
+import { isUser } from '@/features/userImages/imagesTypes';
 
 export interface Thumbnail {
+    posterId: string;
     title: string;
     imageUrl: string;
-    id: number;
+    id: string;
     description?: string;
     tags?: string[];
+    inPlatformGallery?: boolean;
 }
 
 export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }:
@@ -23,9 +27,9 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
     const [isHovered, setIsHovered] = useState(false);
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
-    const item = useAppSelector((state) => !isGallery ? selectImageById(state, thumbnail.id) : selectGalleryById(state, thumbnail.id));
     const currentUser = useAppSelector(selectCurrentUsername);
     const location = useLocation();
+    const [toggleInPlatformGallery] = useToggleImageInPlatformGalleryMutation()
 
     useEffect(() => {
         if (!selecting) {
@@ -33,12 +37,8 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
         }
     }, [selecting]);
 
-    if (!item) {
-        return <p>Could not load item</p>;
-    }
-
-    const isOwner = currentUser === item.posterId.toString();
-    const isStarred = isGallery ? false : (item as Image).inPlatformGallery;
+    const isOwner = (isUser(currentUser) ? currentUser._id : currentUser) === thumbnail.posterId;
+    const isStarred = isGallery ? false : thumbnail.inPlatformGallery;
 
     function handleImageClick() {
         if (selecting) {
@@ -54,7 +54,8 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
     }
 
     function handleStarClick() {
-        dispatch(toggleInPlatformGallery(thumbnail.id));
+        if (!isOwner || !currentUser) return
+        toggleInPlatformGallery({ userId: currentUser, imageId: thumbnail.id })
     }
 
     function handleTagClick(tag: string, event: React.MouseEvent) {

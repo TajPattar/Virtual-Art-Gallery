@@ -27,21 +27,21 @@ async function populateUsers() {
     console.log("populating users")
     await Promise.all(db.users.map(async (user, index) => {
         await createUser(index, user)
-    })); 
+    }));
 }
 
 async function populateImages() {
     console.log("populating images")
     await Promise.all(db.images.map(async (image, index) => {
         await createImage(index, image)
-    })); 
+    }));
 }
 
 async function populateGalleries() {
     console.log("populating galleries")
     await Promise.all(db.galleries.map(async (gallery, index) => {
         await createGallery(index, gallery)
-    })); 
+    }));
 }
 
 async function createUser(index, userData) {
@@ -51,7 +51,7 @@ async function createUser(index, userData) {
 }
 
 async function createImage(index, imageData) {
-    const imageDataCopy = {... imageData}
+    const imageDataCopy = { ...imageData }
     imageDataCopy.posterId = users[imageData.posterId - 1]
     imageDataCopy.comments = await populateComments(imageData.comments)
     imageDataCopy.userLikes = await populateLikes(imageData.userLikes)
@@ -74,14 +74,15 @@ async function populateLikes(likes) {
 }
 
 async function createGallery(index, galleryData) {
-    const galleryDataCopy = {... galleryData}
+    const galleryDataCopy = { ...galleryData }
     galleryDataCopy.comments = await populateComments(galleryData.comments)
     galleryDataCopy.posterId = users[galleryData.posterId - 1]
     galleryDataCopy.images = await Promise.all(galleryData.images.map(async image => ({
         ...image, imageId: images[image.id - 1]
     })))
+
     galleryDataCopy.userLikes = await populateLikes(galleryData.userLikes)
-    const gallery = new Gallery({...galleryDataCopy, imageUrl: galleryData.image}) // small naming inconsistency
+    const gallery = new Gallery({ ...galleryDataCopy, imageUrl: galleryData.image }) // small naming inconsistency
     await gallery.save();
     galleries[index] = gallery
 }

@@ -17,6 +17,8 @@ app.use(cors())
 app.use(express.json());
 app.use(cookieParser());
 app.use('/api/static', express.static(path.resolve('public')));
+// go to /api/test/mochawesome.html, only works after running "npm test" otherwise you will get "API route not found."
+app.use('/api/test', express.static(path.resolve('mochawesome-report')))
 
 // IMPORTANT: define your routes here!
 // Note: apiRouter.use('/example', exampleRouter); you can access these routes via /api/example
@@ -30,12 +32,13 @@ app.use("/api", apiRouter)
 app.use('/api/test', express.static(path.resolve('mochawesome-report')))
 
 // catch 404 and forward to error handler
-app.use(function(req, res, next) {
-  next(createError(404));
+app.use((req, res, next) => {
+  // console.error(err)
+  next(createError(404, "API route not found."));
 });
 
 // error handler
-app.use(function(err, req, res, next) {
+app.use((err, req, res, next) => {
   res.status(err.status || 500).json({
     message: err.message, // TODO: do not show message on prod
   })
