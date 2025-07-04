@@ -110,6 +110,5 @@ def computePositionsKmeans(refImageUrl, inputImages):
                 x, y = j * inputImages[i]['height'], i * inputImages[i]['width'] # remember organized by rows -> cols, so need to flip here
                 outputPositions.append(OutImage(inputImages[i]['imageId'], inputImages[i]['width'], inputImages[i]['height'], x, y))
                 groupCounters[square] += 1
-    # refImage.convert('RGB').save("./ref.png")
 
     return outputPositions
