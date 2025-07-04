@@ -2,5 +2,6 @@ from django.urls import path
 from imgPositions import views
 
 urlpatterns = [
-    path('imgPositions/', views.imagePositions_list)
+    path('imgPositionsTheme/', views.imagePositions_theme),
+    path('imgPositionsKmeans/', views.imagePositions_kmeans)
 ]

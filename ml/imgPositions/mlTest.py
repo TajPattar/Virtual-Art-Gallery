@@ -10,7 +10,7 @@ from sklearn import decomposition
 import numpy as np
 import kagglehub
 
-def computePositions(inputImages):
+def computePositionsTheme(inputImages):
     model, _, preprocess = open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k')
     model.eval()  # model in train mode by default, impacts some models with BatchNorm or stochastic depth active
 
@@ -83,4 +83,4 @@ for file in glob.glob(path + '/images/images/Vincent_van_Gogh/*'):
     if (counter == maxCount):
         break
 
-computePositions(imgUrls)
+computePositionsTheme(imgUrls)
