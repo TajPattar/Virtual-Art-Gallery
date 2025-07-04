@@ -3,9 +3,11 @@ import { InputGroup, DropdownButton, Dropdown, Form, Button, Container } from "r
 import { useSearchParams } from "react-router-dom"
 import { Thumbnail } from "@/components/ImageThumbnail"
 import { ThumbnailList } from "@/components/ThumbnailList"
-import { User, Image, Gallery } from "@/api/utils"
 import UserThumbnailList from "./UserThumbnailList"
 import { useSearchQuery } from "./searchApi"
+import Loading from "@/components/Loading"
+import Error from "@/components/Error"
+import { Gallery, Image, isUser, User } from "../userImages/imagesTypes"
 
 /*
 why should we use query strings? -> when we click back button, search is restored
@@ -45,18 +47,36 @@ function SearchPage() {
   console.log(error)
   console.log(isLoading)
 
-  // TODO: error and loading component
-  if (isLoading) return <Container><p>Loading...</p></Container>;
-  if (error) return <Container><p>Error: {JSON.stringify(error)}</p></Container>;
-  if (!data) return <Container><p>Not found.</p></Container>;
+  if (isLoading) return <Loading />
+  if (error) return <Error error={error} />
+  if (!data) return "NULL DATA"
 
-  // TODO: updated thumbnail types
-  let thumbnails
-  let userThumbnails
-  if (data.category === Category.IMAGES || data.category === Category.GALLERY) {
-    thumbnails = data.results
+  // TODO: REFACTOR
+  let thumbnails: Thumbnail[] = []
+  let userThumbnails: User[] = []
+  if (data.category === Category.IMAGES) {
+    thumbnails = (data.results as Image[]).map(image => {
+      const thumbnail: Thumbnail = {
+        posterId: isUser(image.posterId) ? image.posterId._id : image.posterId,
+        id: image._id,
+        title: image.title,
+        imageUrl: image.imageUrl,
+        description: image.description,
+        ...(image.tags ? { tags: image.tags } : {}),
+        inPlatformGallery: image.inPlatformGallery,
+      }
+      return thumbnail
+    })
+  } else if (data.category === Category.GALLERY) {
+    thumbnails = (data.results as Gallery[]).map(gallery => ({
+      posterId: isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId,
+      id: gallery._id,
+      title: gallery.name,
+      imageUrl: gallery.imageUrl,
+      description: gallery.description
+    }));
   } else {
-    userThumbnails = data.results
+    userThumbnails = data.results as User[]
   }
 
   const handleSearchClick = () => {
@@ -106,11 +126,13 @@ function SearchPage() {
 
     const isUserCategory = isUrlCategory(Category.USERS);
     const isImageCategory = isUrlCategory(Category.IMAGES) || isUrlCategory(Category.GALLERY);
-    const results = isUserCategory ? userThumbnails
-      : isImageCategory ? thumbnails
-        : null
+    const hasResults = isUserCategory
+      ? userThumbnails.length > 0
+      : isImageCategory
+        ? thumbnails.length > 0
+        : true
 
-    if (!results && results.length === 0 && searchParams.get("query") === searchText) {
+    if (!hasResults && searchParams.get("query") === searchText) {
       return (
         <h3 className="text-center m-4">
           Your search for “{searchText}” didn't return any results.
