@@ -273,6 +273,26 @@ router.get('/:galleryId/tags', async (req, res, next) => {
     }
 });
 
+// query group of galleries
+export const queryGalleries = async (req, res, next) => {
+  try {
+    const filter = {}
+    const userId = req.params.userId
+    const userIdFavourites = req.params.userIdFavourites
+    if (userIdFavourites) filter.userLikes = { $in: [userId] };
+    else if (userId) filter.posterId = userId;
+
+    const galleries = await Gallery.find(filter)
+      .populate("posterId")
+      .select(["posterId", "imageUrl", "title", "description"])
+      .lean()
+
+    res.status(200).json(galleries);
+  } catch (err) {
+    next(createHttpError(500, err.message))
+  }
+}
+
 
 
 export default router;

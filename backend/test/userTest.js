@@ -109,7 +109,7 @@ makeSuite('Test Users', function () {
     expect(response.body).to.deep.equal({
       _id: id,
       username: 'username1',
-      image: '/mockImage2.png',
+      image: '/mockImage.png',
       bio: newBio,
       "__v": 0
     });
