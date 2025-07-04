@@ -43,7 +43,7 @@ function ProfileHeader() {
     }
   }
 
-  const handleSaveChanges = () => {
+  const handleSaveChanges = (previewBio: string, previewImage: string | null) => {
     setIsEditingProfile(false);
     if (previewImage) setProfileImage(previewImage);
     updateUser({ userId: userId, changes: { bio: previewBio, ...(previewImage && { image: previewImage }) } })
@@ -128,7 +128,7 @@ function ProfileHeader() {
             <div className="bg-yellow-500">
               <button className="btn btn-secondary mt-2 ml-2" onClick={handleCancelChanges}> Cancel </button>
               &nbsp;
-              <button className="btn btn-success mt-2" onClick={handleSaveChanges}> Save Changes </button>
+              <button className="btn btn-success mt-2" onClick={() => handleSaveChanges(previewBio, previewImage)}> Save Changes </button>
             </div>
           }
         </div>

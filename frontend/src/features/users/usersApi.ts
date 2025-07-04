@@ -11,6 +11,10 @@ export const UsersApi = createApi({
     endpoints: (builder) => ({
         getUserDetailsById: builder.query<User, string>({
             query: (id) => `users/${id}`,
+            transformResponse: (response: User): User => ({
+            ...response,
+            image: toStaticUrl(response.image)
+            }),
             providesTags: (result, error, id) => [{ type: 'User', id }],
         }),
         // TODO: get galleries and favourite galleries
