@@ -31,17 +31,18 @@ export const AllFavouriteGalleriesPage = () => {
     if (error) return <Error error={error} />
     if (!data) return "NULL DATA"
     
+    console.log(data);
     const thumbnails: Thumbnail[] = data.map(gallery => {
         const thumbnail: Thumbnail = {
             posterId: isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId,
             id: gallery._id,
             title: gallery.name,
-            imageUrl: gallery.image,
+            imageUrl: gallery.imageUrl,
             description: gallery.description,
         }
         return thumbnail
     })
-    
+
     return (
         <Container>
             <div className="container-fluid">

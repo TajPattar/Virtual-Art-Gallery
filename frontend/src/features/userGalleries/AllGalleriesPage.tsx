@@ -34,7 +34,7 @@ export const AllGalleriesPage = () => {
             posterId: isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId,
             id: gallery._id,
             title: gallery.name,
-            imageUrl: gallery.image,
+            imageUrl: gallery.imageUrl,
             description: gallery.description
         }));
 

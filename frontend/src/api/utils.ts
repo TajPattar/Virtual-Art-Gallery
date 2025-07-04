@@ -46,7 +46,7 @@ export interface GalleryEffects {
 export interface Gallery {
   _id: string;
   name: string;
-  image: string;
+  imageUrl: string;
   posterId: string;
   description: string;
   comments: Comment[];

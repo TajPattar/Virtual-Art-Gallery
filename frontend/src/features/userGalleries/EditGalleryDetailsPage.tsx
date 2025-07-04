@@ -36,7 +36,7 @@ const EditGalleryDetailsPage: React.FC = () => {
         if (gallery) {
             setTitle(gallery.name);
             setDescription(gallery.description || '');
-            setThumbnail(gallery.image || '');
+            setThumbnail(gallery.imageUrl || '');
         }
     }, [gallery]);
 

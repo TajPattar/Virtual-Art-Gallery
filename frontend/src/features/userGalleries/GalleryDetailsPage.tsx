@@ -84,7 +84,7 @@ function GalleryDetailsPage() {
                         <div className="border border-dark p-3 w-100 h-100 text-center rounded"
                             style={{ display: 'flex', flexDirection: 'column' }}>
                             <img
-                                src={gallery.image}
+                                src={gallery.imageUrl}
                                 alt="Gallery Thumbnail"
                                 className="img-fluid"
                                 style={{
