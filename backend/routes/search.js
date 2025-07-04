@@ -1,33 +1,43 @@
 import { Router } from "express";
-import { Gallery } from "../schemas/gallery";
-import { Image } from "../schemas/image";
-import { User } from "../schemas/user";
+import { Gallery } from "../schemas/gallery.js";
+import { Image } from "../schemas/image.js";
+import { User } from "../schemas/user.js";
 
 var router = Router();
 
 function buildRegex(searchTerm) {
+  if (!searchTerm) {
+    return new RegExp("");
+  }
+
   let regexParts = searchTerm.split(" ").map(word => `(${word})`);
   return new RegExp(regexParts.join("|"), "i");
 }
 
-router.post("/search", async function (req, res) {
+router.post("/", async function (req, res) {
+  if (req.body === null || req.body === undefined) {
+    return res.status(400).send({ "message": "Missing request body." });
+  }
+
   const searchTerm = req.body.searchTerm;
   const searchCategory = req.body.searchCategory;
 
   // Validate parameters
+  console.log("validate parameters");
   if (searchCategory === null || searchTerm === undefined) {
     return res.status(400).send({ "message": "Missing search category." });
-  } else if (!(searchCategory instanceof string)) {
+  } else if (typeof searchCategory !== "string" && !(searchCategory instanceof String)) {
     return res.status(400).send({
       "message": "Incorrect type for search category; must be a string."
     });
-  } else if (!(searchTerm instanceof string)) {
+  } else if (typeof searchTerm !== "string" && !(searchTerm instanceof String)) {
     return res.status(400).send({
       "message": "Incorrect type for search term; must be a string."
     });
   }
 
   try {
+    console.log("prepare to search images, galleries, or users");
     const searchRegex = buildRegex(searchTerm);
     let result = [];
 
@@ -64,7 +74,7 @@ router.post("/search", async function (req, res) {
 
     return res.send(result);
   } catch (error) {
-    return res.status(500).send({ "message": `Search ${error}` });
+    return res.status(500).send({ "message": `Search error occurred - ${error}` });
   }
 });
 

@@ -2,11 +2,12 @@ import createError from 'http-errors';
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import logger from 'morgan';
-import path from 'path'
-import cors from 'cors'
+import path from 'path';
+import cors from 'cors';
 
 import indexRouter from './routes/index.js';
 import usersRouter from './routes/users.js';
+import searchRouter from './routes/search.js';
 
 var app = express();
 const apiRouter = express.Router()
@@ -21,8 +22,9 @@ app.use('/api/static', express.static(path.resolve('public')));
 // Note: apiRouter.use('/example', exampleRouter); you can access these routes via /api/example
 apiRouter.use('/', indexRouter);
 apiRouter.use('/users', usersRouter);
+apiRouter.use('/search', searchRouter);
 
-app.use("/api", apiRouter)
+app.use("/api", apiRouter);
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
