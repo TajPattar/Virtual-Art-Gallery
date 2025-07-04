@@ -1,14 +1,11 @@
-import { useAppSelector } from "@/app/hooks"
 import { Fragment, useEffect, useState } from "react"
 import { InputGroup, DropdownButton, Dropdown, Form, Button, Container } from "react-bootstrap"
 import { useSearchParams } from "react-router-dom"
-import { selectAllImages } from "../userImages/imagesslice"
 import { Thumbnail } from "@/components/ImageThumbnail"
 import { ThumbnailList } from "@/components/ThumbnailList"
-import { selectAllGalleries } from "../userGalleries/galleriesSlice"
-import { selectAllUsers } from "../auth/authslice"
 import { User, Image, Gallery } from "@/api/utils"
 import UserThumbnailList from "./UserThumbnailList"
+import { useSearchQuery } from "./searchApi"
 
 /*
 why should we use query strings? -> when we click back button, search is restored
@@ -17,203 +14,57 @@ https://medium.com/@bobjunior542/how-to-use-usesearchparams-in-react-router-6-fo
 https://dev.to/vikram-boominathan/search-params-and-use-location-5b7h
 */
 
-enum SearchCategory {
-  IMAGES = "Images",
-  GALLERY = "Galleries",
-  USERS = "Users"
+const Category = {
+  IMAGES: "Image",
+  GALLERY: "Gallery",
+  USERS: "User"
 }
 
-enum FilterBy {
-  MOST_RECENT = "Most Recent",
-  MOST_LIKES = "Most Likes"
+// we don't have a date field to track most recent
+const Filter = {
+  DEFAULT: "Default",
+  MOST_LIKES: "Most Likes"
 }
 
 function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams()
 
-  const initialCategory = searchParams.get("category") as SearchCategory || SearchCategory.IMAGES
-  const initialFilter = searchParams.get("filterBy") as FilterBy || FilterBy.MOST_RECENT
+  const initialCategory = searchParams.get("category") || Category.IMAGES
+  const initialFilter = searchParams.get("filter") || Filter.DEFAULT
   const initialQuery = searchParams.get("query") || ""
 
   const [category, setCategory] = useState(initialCategory)
-  const [filterBy, setFilterBy] = useState(initialFilter)
+  const [filter, setFilter] = useState(initialFilter)
   const [searchText, setSearchText] = useState(initialQuery)
-  const [thumbnails, setThumbnails] = useState<Thumbnail[]>([])
-  const [userThumbnails, setUserThumbnails] = useState<User[]>([]) // this is different because user does not have a thumbnail
+  // const [thumbnails, setThumbnails] = useState<Thumbnail[]>([])
+  // const [userThumbnails, setUserThumbnails] = useState<User[]>([]) // this is different because user does not have a thumbnail
 
-  // this will be replaced by server filtering, so the client is not grabbing everything
-  const images = useAppSelector(selectAllImages)
-  const galleries = useAppSelector(selectAllGalleries)
-  const users = useAppSelector(selectAllUsers)
+  const { data, error, isLoading } = useSearchQuery({ query: initialQuery, category: initialCategory, filter: initialFilter })
 
-  useEffect(() => {
-    // TODO: REFACTOR
-    const query = searchParams.get("query") || "";
-    const category = searchParams.get("category") as SearchCategory || SearchCategory.IMAGES;
-    // const keywords = tokenize(query);
+  console.log(data)
+  console.log(error)
+  console.log(isLoading)
 
-    if (query) {
-      setSearchText(query);
-    }
+  // TODO: error and loading component
+  if (isLoading) return <Container><p>Loading...</p></Container>;
+  if (error) return <Container><p>Error: {JSON.stringify(error)}</p></Container>;
+  if (!data) return <Container><p>Not found.</p></Container>;
 
-    fetch("/api/search", {
-      method: "POST",
-      mode: "cors",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        "searchTerm": query,
-        "searchCategory": category
-      })
-    }).then(async response => {
-      const data = await response.json();
-
-      if (!data.ok) {
-        throw new Error(data.message || data);
-      }
-
-      let result;
-
-      // TODO: Interfaces for parameter types?
-      switch (category) {
-        case SearchCategory.IMAGES:
-          const indexedImages = data.map((image: Image) => ({
-            ...image,
-            toBeSearchedText: [
-              image.title, image.description, ...image.tags
-            ].join().toLowerCase()
-          }))
-          result = indexedImages.sort((a: { userLikes: string | any[] }, b: { userLikes: string | any[] }) =>
-                     isUrlFilter(FilterBy.MOST_LIKES) ?
-                     b.userLikes.length - a.userLikes.length : 0 // since default is most recent, we do not need to handle that
-                   )
-                   .map((image: { id: any; title: any; imageUrl: any; description: any; tags: any }) => (
-                     { id: image.id, title: image.title, imageUrl: image.imageUrl, description: image.description, tags: image.tags }
-                   ))
-          setThumbnails(result);
-          break;
-        case SearchCategory.GALLERY:
-          const indexedGalleries = data.map((gallery: Gallery) => ({
-            ...gallery,
-            toBeSearchedText: [
-              gallery.name, gallery.description
-            ].join().toLowerCase()
-          }))
-          result = indexedGalleries.sort((a: { userLikes: string | any[] }, b: { userLikes: string | any[] }) =>
-                     isUrlFilter(FilterBy.MOST_LIKES) ?
-                       b.userLikes.length - a.userLikes.length : 0 // since default is most recent, we do not need to handle that
-                     )
-                     .map((gallery: { id: any; name: any; image: any; description: any }) => ({ id: gallery.id, title: gallery.name, imageUrl: gallery.image, description: gallery.description, }))
-
-          setThumbnails(result)
-          break;
-        case SearchCategory.USERS:
-          const indexedUsers = data.map((user: User) => ({
-            ...user,
-            toBeSearchedText: user.username.toLowerCase()
-          }));
-          setUserThumbnails(indexedUsers);
-          break;
-        default:
-          throw new Error("Invalid category.");
-      }
-    }).catch(error => {
-      // TODO: display error in the UI
-      console.error(error);
-    });
-
-    // if (isUrlCategory(SearchCategory.IMAGES)) {
-    //   // TODO: REFACTOR
-    //   // maybe we can simplify this
-    //   if (query.trim() === "") {
-    //     setThumbnails([...images] // cannot modify the original, need to make a copy
-    //       .sort((a, b) => isUrlFilter(FilterBy.MOST_LIKES) ? b.userLikes.length - a.userLikes.length : 0)
-    //       .map(image => ({ id: image.id, title: image.title, imageUrl: image.imageUrl, description: image.description,
-    //         tags: image.tags}))
-    //     )
-    //     return
-    //   }
-
-    //   const indexedImages = images.map(image => ({
-    //     ...image,
-    //     toBeSearchedText: [
-    //       image.title, image.description, ...image.tags
-    //     ].join().toLowerCase()
-    //   }))
-
-    //   const result = indexedImages
-    //     .filter(image => keywords.some(keyword => image.toBeSearchedText.includes(keyword)))
-    //     .sort((a, b) =>
-    //       isUrlFilter(FilterBy.MOST_LIKES) ?
-    //         b.userLikes.length - a.userLikes.length : 0 // since default is most recent, we do not need to handle that
-    //     )
-    //     .map(image => ({ id: image.id, title: image.title, imageUrl: image.imageUrl, description: image.description,
-    //       tags: image.tags }))
-
-    //   setThumbnails(result)
-    // } else if (isUrlCategory(SearchCategory.GALLERY)) {
-    //   // TODO: REFACTOR
-    //   // maybe we can simplify this
-    //   if (query.trim() === "") {
-    //     setThumbnails([...galleries] // cannot modify the original, need to make a copy
-    //       .sort((a, b) => isUrlFilter(FilterBy.MOST_LIKES) ? b.userLikes.length - a.userLikes.length : 0)
-    //       .map(gallery => ({ id: gallery.id, title: gallery.name, imageUrl: gallery.image,  description: gallery.description, }))
-    //     )
-    //     return
-    //   }
-
-    //   const indexedGalleries = galleries.map(gallery => ({
-    //     ...gallery,
-    //     toBeSearchedText: [
-    //       gallery.name, gallery.description
-    //     ].join().toLowerCase()
-    //   }))
-
-    //   const result = indexedGalleries
-    //     .filter(gallery => keywords.some(keyword => gallery.toBeSearchedText.includes(keyword)))
-    //     .sort((a, b) =>
-    //       isUrlFilter(FilterBy.MOST_LIKES) ?
-    //         b.userLikes.length - a.userLikes.length : 0 // since default is most recent, we do not need to handle that
-    //     )
-    //     .map(gallery => ({ id: gallery.id, title: gallery.name, imageUrl: gallery.image, description: gallery.description, }))
-
-    //   setThumbnails(result)
-    // } else if (isUrlCategory(SearchCategory.USERS)) {
-    //   if (query.trim() === "") {
-    //     setUserThumbnails(users)
-    //     return
-    //   }
-
-    //   const indexedUsers = users.map(user => ({
-    //     ...user,
-    //     toBeSearchedText: user.username.toLowerCase()
-    //   }))
-    //   const filteredUsers = indexedUsers.filter(user =>
-    //     keywords.some(keyword => user.toBeSearchedText.includes(keyword))
-    //   )
-    //   setUserThumbnails(filteredUsers)
-    // } else {
-    //   // category does not exist
-    //   setThumbnails([])
-    //   setUserThumbnails([])
-    // }
-  }, [searchParams])
+  // TODO: updated thumbnail types
+  let thumbnails
+  let userThumbnails
+  if (data.category === Category.IMAGES || data.category === Category.GALLERY) {
+    thumbnails = data.results
+  } else {
+    userThumbnails = data.results
+  }
 
   const handleSearchClick = () => {
     setSearchParams({
       query: searchText,
       category: category,
-      filterBy: filterBy
+      filter: filter
     })
-  }
-
-  const tokenize = (input: string) => {
-    return input
-      .toLowerCase()
-      .trim()
-      .split(/[,\s]+/)
-      .filter((token: string) => token.length > 0)
   }
 
   const handleSearchFieldKeyDown = (event: any) => {
@@ -223,23 +74,23 @@ function SearchPage() {
     }
   }
 
-  const isUrlCategory = (urlCategory: SearchCategory): boolean => {
+  const isUrlCategory = (urlCategory: string): boolean => {
     return searchParams.get("category") === urlCategory
   }
 
-  const isUrlFilter = (urlFilter: FilterBy): boolean => {
-    return searchParams.get("filterBy") === urlFilter
+  const isUrlFilter = (urlFilter: string): boolean => {
+    return searchParams.get("filter") === urlFilter
   }
 
   const renderThumbnails = () => {
     if (searchParams.size !== 0) {
-      if (isUrlCategory(SearchCategory.IMAGES) || isUrlCategory(SearchCategory.GALLERY)) {
+      if (isUrlCategory(Category.IMAGES) || isUrlCategory(Category.GALLERY)) {
         return (
           <div>
-            <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={() => { }} isGallery={isUrlCategory(SearchCategory.GALLERY)} />
+            <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={() => { }} isGallery={isUrlCategory(Category.GALLERY)} />
           </div>
         )
-      } else if (isUrlCategory(SearchCategory.USERS)) {
+      } else if (isUrlCategory(Category.USERS)) {
         return (
           <UserThumbnailList userThumbnails={userThumbnails} />
         )
@@ -253,13 +104,13 @@ function SearchPage() {
   const renderNotFound = () => {
     if (searchParams.size === 0) return
 
-    const isUserCategory = isUrlCategory(SearchCategory.USERS);
-    const isImageCategory = isUrlCategory(SearchCategory.IMAGES) || isUrlCategory(SearchCategory.GALLERY);
+    const isUserCategory = isUrlCategory(Category.USERS);
+    const isImageCategory = isUrlCategory(Category.IMAGES) || isUrlCategory(Category.GALLERY);
     const results = isUserCategory ? userThumbnails
       : isImageCategory ? thumbnails
         : null
 
-    if (results !== null && results.length === 0 && searchParams.get("query") === searchText) {
+    if (!results && results.length === 0 && searchParams.get("query") === searchText) {
       return (
         <h3 className="text-center m-4">
           Your search for “{searchText}” didn't return any results.
@@ -279,12 +130,12 @@ function SearchPage() {
             title={category}
           >
             {
-              (Object.keys(SearchCategory) as Array<keyof typeof SearchCategory>).map(categoryKey => (
+              (Object.keys(Category) as Array<keyof typeof Category>).map(categoryKey => (
                 <Dropdown.Item
                   key={categoryKey}
-                  onClick={() => setCategory(SearchCategory[categoryKey])}
+                  onClick={() => setCategory(Category[categoryKey])}
                 >
-                  {SearchCategory[categoryKey]}
+                  {Category[categoryKey]}
                 </Dropdown.Item>
               ))
             }
@@ -298,21 +149,21 @@ function SearchPage() {
         </InputGroup>
       </div>
       {/* https://getbootstrap.com/docs/5.0/components/button-group/ */}
-      {category !== SearchCategory.USERS &&
+      {category !== Category.USERS &&
         <div className="text-center mb-3">
           <span className="me-2">Sort by:</span>
           <div className="btn-group btn-group-sm" role="group">
-            {(Object.keys(FilterBy) as Array<keyof typeof FilterBy>).map(filterKey => (
+            {(Object.keys(Filter) as Array<keyof typeof Filter>).map(filterKey => (
               <Fragment key={filterKey}>
                 <input
                   type="radio"
                   className="btn-check"
                   id={filterKey}
-                  checked={filterBy === FilterBy[filterKey]}
-                  onChange={() => setFilterBy(FilterBy[filterKey])}
+                  checked={filter === Filter[filterKey]}
+                  onChange={() => setFilter(Filter[filterKey])}
                 />
                 <label className="btn btn-outline-primary" htmlFor={filterKey}>
-                  {FilterBy[filterKey]}
+                  {Filter[filterKey]}
                 </label>
               </Fragment>
             ))}
