@@ -18,7 +18,7 @@ function Login(): any {
 
     // const [loggedIn, setLoggedIn] = useState(false);
 
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         const form = e.currentTarget;
@@ -27,24 +27,39 @@ function Login(): any {
         const password = formData.get("password");
 
         // API call to backend
-        const [token, {data}] = useLoginMutation(); // destructuring
+        const [loginMutation, { data, error, isLoading }] = useLoginMutation(); // where "data" = AuthResponse (if API call successful), "error" = error info if API call fails, "isLoading" = is request in progress?
 
-        if (error) {
-            alert("Username or password is incorret")
-        }
+        // if (error) {
+        //     alert("Username or password is incorret")
+        // }
+
+        // const isLoginSuccessful = false;
+        // if (userId != "401") {
+        //     isLoginSuccessful = true;
+        // }
 
 
         // TODO: Redirect to Logged in page
         // <Navigate to="/" />
         if (username && password) {
-            if (isLoginSuccessful) {
-                // dispatch(userLoggedIn({ user: 1 + "" }));
-                dispatch(userLoggedIn({ user: "6862ed415ecf3fced61df50e" }));
-                if (debugModeOn) {
-                    alert("Registration Successful - You are now logged in");
-                }
-                navigate(`/users//images`); // TODO: change to homepage.
-            }
+            try {
+            // call the API
+            const response = await loginMutation({ username, password }).unwrap();
+
+            const { token } = response; // response is of type AuthResponse
+
+            dispatch(userLoggedIn({
+                user: {
+                    _id: "6862ed415ecf3fced61df50e",
+                    username: username
+
+                },
+                token: token
+            }))
+        } catch (err) {
+            console.error('Login failed', err);
+            alert("Username or password is incorrect");
+        }
         }
 
     };

@@ -3,13 +3,27 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 import type { RootState } from '@/app/store'
 import { User } from '@/api/utils'
 
-export interface Auth {
-    user: string | null
+// Define the user interface based on your User schema
+export interface User {
+    _id: string
+    username: string
+    image?: string
+    bio?: string
 }
-
-// is user id a string or number??
-// should other user info be loaded too?
-const initialState: Auth = { user: null }
+  
+// Auth state interface
+export interface AuthState {
+    user: User | null
+    token: string | null
+    isAuthenticated: boolean
+}
+  
+// Initial state
+const initialState: AuthState = {
+    user: null,
+    token: null,
+    isAuthenticated: false
+}
 
 // create the slice and pass in the initial state
 // REMINDER: because createSlice uses Immer
@@ -20,24 +34,50 @@ const authSlice = createSlice({
     name: 'auth',
     initialState,
     reducers: {
-        userLoggedIn(state, action: PayloadAction<Auth>) {
+        userLoggedIn(state, action: PayloadAction<{ user: User; token: string }>) { // login (action for when user logs in)
             state.user = action.payload.user
+            state.token = action.payload.token
+            state.isAuthenticated = true
         },
-        userLoggedOut(state) {
+        userLoggedOut(state) { //logout (action for when user logs out)
             state.user = null
+            state.token = null
+            state.isAuthenticated = false
+        },
+
+        // Action to update user profile (after editing profile)
+        userProfileUpdated(state, action: PayloadAction<User>) {
+            if (state.user) {
+            state.user = { ...state.user, ...action.payload }
+            }
+        },
+        
+        // Action to set auth state from stored token (for app initialization)
+        setAuthFromStorage(state, action: PayloadAction<{ user: User; token: string }>) {
+            state.user = action.payload.user
+            state.token = action.payload.token
+            state.isAuthenticated = true
         }
     },
 })
 
-// export the auto-generated action creator with the same name
-export const { userLoggedIn, userLoggedOut } = authSlice.actions
-
-// export the reducer function for posts we just made
+export const { 
+    userLoggedIn, 
+    userLoggedOut, 
+    userProfileUpdated,
+    setAuthFromStorage 
+} = authSlice.actions
+  
 export default authSlice.reducer
 
-export const selectCurrentUsername = (state: RootState) => state.auth.user
+export const selectCurrentUser = (state: RootState) => state.auth.user
+export const selectCurrentUsername = (state: RootState) => state.auth.user?.username
+export const selectCurrentUserId = (state: RootState) => state.auth.user?._id
+export const selectAuthToken = (state: RootState) => state.auth.token
+export const selectIsAuthenticated = (state: RootState) => state.auth.isAuthenticated
 
-export const selectUserById = (state: RootState, userId: number) =>
-    state.users.find(user => user.id === userId)
-
-export const selectAllUsers = (state: RootState) => state.users
+export const selectUserForAPI = (state: RootState) => ({
+    user: state.auth.user,
+    token: state.auth.token,
+    isAuthenticated: state.auth.isAuthenticated
+})
