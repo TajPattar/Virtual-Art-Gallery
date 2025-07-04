@@ -5,10 +5,10 @@
       "posterId": 1,
       "imageUrl": "/mockImage.jpg",
       "title": "title",
-      "description": "description",
+      "description": "Mock image",
       "tags": [
-        "tag1",
-        "tag2"
+        "mock",
+        "image"
       ],
       "comments": [
         {
@@ -29,10 +29,16 @@
       "id": 7,
       "posterId": 1,
       "imageUrl": "/mockImage.jpg",
-      "title": "title2",
-      "description": "description2",
+      "title": "quick brown fox",
+      "description": "A quick brown fox jumping over a lazy dog (well, is it?)",
       "tags": [
-        "tag1"
+        "quick brown fox",
+        "brown fox",
+        "quick fox",
+        "fox",
+        "lazy dog",
+        "dog",
+        "jump"
       ],
       "comments": [
         {
@@ -69,10 +75,16 @@
       "id": 5,
       "posterId": 1,
       "imageUrl": "/mockImage2.png",
-      "title": "title4",
-      "description": "description2",
+      "title": "The dog and the fox doing opposites",
+      "description": "A lazy dog jumping over a quick brown fox (?)",
       "tags": [
-        "tag1"
+        "quick brown fox",
+        "brown fox",
+        "quick fox",
+        "fox",
+        "lazy dog",
+        "dog",
+        "jump"
       ],
       "comments": [
         {
@@ -114,10 +126,12 @@
       "id": 3,
       "posterId": 2,
       "imageUrl": "/mockImage.png",
-      "title": "title2",
-      "description": "description2",
+      "title": "Don't use Docker unless you really have to",
+      "description": "Docker caused Alex to lose at least 10% on A3",
       "tags": [
-        "tag1"
+        "docker",
+        "A3",
+        "Alex"
       ],
       "comments": [
         {
@@ -134,10 +148,12 @@
       "id": 2,
       "posterId": 1,
       "imageUrl": "/mockImage.png",
-      "title": "title3",
-      "description": "description2",
+      "title": "Debugging is made unnecessarily difficult with how hard it is to look up solutions to common problems",
+      "description": "Why is it so hard to find something related to a common programming error?",
       "tags": [
-        "tag1"
+        "debug",
+        "programming",
+        "error"
       ],
       "comments": [
         {
@@ -277,7 +293,7 @@
     },
     {
       "image": "/UBCLOGO.jpg",
-      "name": "name2",
+      "name": "name2 222",
       "id": 1,
       "description": "222 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec n",
       "posterId": 2,

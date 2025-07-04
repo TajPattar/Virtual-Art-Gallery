@@ -7,7 +7,7 @@ import { Thumbnail } from "@/components/ImageThumbnail"
 import { ThumbnailList } from "@/components/ThumbnailList"
 import { selectAllGalleries } from "../userGalleries/galleriesSlice"
 import { selectAllUsers } from "../auth/authslice"
-import { User } from "@/api/utils"
+import { User, Image, Gallery } from "@/api/utils"
 import UserThumbnailList from "./UserThumbnailList"
 
 /*
@@ -49,85 +49,155 @@ function SearchPage() {
   useEffect(() => {
     // TODO: REFACTOR
     const query = searchParams.get("query") || "";
-    const keywords = tokenize(query)
-    
-    if (query) setSearchText(query)
+    const category = searchParams.get("category") as SearchCategory || SearchCategory.IMAGES;
+    // const keywords = tokenize(query);
 
-    if (isUrlCategory(SearchCategory.IMAGES)) {
-      // TODO: REFACTOR
-      // maybe we can simplify this
-      if (query.trim() === "") {
-        setThumbnails([...images] // cannot modify the original, need to make a copy
-          .sort((a, b) => isUrlFilter(FilterBy.MOST_LIKES) ? b.userLikes.length - a.userLikes.length : 0)
-          .map(image => ({ id: image.id, title: image.title, imageUrl: image.imageUrl, description: image.description,
-            tags: image.tags}))
-        )
-        return
-      }
-
-      const indexedImages = images.map(image => ({
-        ...image,
-        toBeSearchedText: [
-          image.title, image.description, ...image.tags
-        ].join().toLowerCase()
-      }))
-
-      const result = indexedImages
-        .filter(image => keywords.some(keyword => image.toBeSearchedText.includes(keyword)))
-        .sort((a, b) =>
-          isUrlFilter(FilterBy.MOST_LIKES) ?
-            b.userLikes.length - a.userLikes.length : 0 // since default is most recent, we do not need to handle that
-        )
-        .map(image => ({ id: image.id, title: image.title, imageUrl: image.imageUrl, description: image.description,
-          tags: image.tags }))
-
-      setThumbnails(result)
-    } else if (isUrlCategory(SearchCategory.GALLERY)) {
-      // TODO: REFACTOR
-      // maybe we can simplify this
-      if (query.trim() === "") {
-        setThumbnails([...galleries] // cannot modify the original, need to make a copy
-          .sort((a, b) => isUrlFilter(FilterBy.MOST_LIKES) ? b.userLikes.length - a.userLikes.length : 0)
-          .map(gallery => ({ id: gallery.id, title: gallery.name, imageUrl: gallery.image,  description: gallery.description, }))
-        )
-        return
-      }
-
-      const indexedGalleries = galleries.map(gallery => ({
-        ...gallery,
-        toBeSearchedText: [
-          gallery.name, gallery.description
-        ].join().toLowerCase()
-      }))
-
-      const result = indexedGalleries
-        .filter(gallery => keywords.some(keyword => gallery.toBeSearchedText.includes(keyword)))
-        .sort((a, b) =>
-          isUrlFilter(FilterBy.MOST_LIKES) ?
-            b.userLikes.length - a.userLikes.length : 0 // since default is most recent, we do not need to handle that
-        )
-        .map(gallery => ({ id: gallery.id, title: gallery.name, imageUrl: gallery.image, description: gallery.description, }))
-
-      setThumbnails(result)
-    } else if (isUrlCategory(SearchCategory.USERS)) {
-      if (query.trim() === "") {
-        setUserThumbnails(users)
-        return
-      }
-
-      const indexedUsers = users.map(user => ({
-        ...user,
-        toBeSearchedText: user.username.toLowerCase()
-      }))
-      const filteredUsers = indexedUsers.filter(user =>
-        keywords.some(keyword => user.toBeSearchedText.includes(keyword))
-      )
-      setUserThumbnails(filteredUsers)
-    } else {
-      // category does not exist
-      setThumbnails([])
-      setUserThumbnails([])
+    if (query) {
+      setSearchText(query);
     }
+
+    fetch("/api/search", {
+      method: "POST",
+      mode: "cors",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        "searchTerm": query,
+        "searchCategory": category
+      })
+    }).then(async response => {
+      const data = await response.json();
+
+      if (!data.ok) {
+        throw new Error(data.message || data);
+      }
+
+      let result;
+
+      // TODO: Interfaces for parameter types?
+      switch (category) {
+        case SearchCategory.IMAGES:
+          const indexedImages = data.map((image: Image) => ({
+            ...image,
+            toBeSearchedText: [
+              image.title, image.description, ...image.tags
+            ].join().toLowerCase()
+          }))
+          result = indexedImages.sort((a: { userLikes: string | any[] }, b: { userLikes: string | any[] }) =>
+                     isUrlFilter(FilterBy.MOST_LIKES) ?
+                     b.userLikes.length - a.userLikes.length : 0 // since default is most recent, we do not need to handle that
+                   )
+                   .map((image: { id: any; title: any; imageUrl: any; description: any; tags: any }) => (
+                     { id: image.id, title: image.title, imageUrl: image.imageUrl, description: image.description, tags: image.tags }
+                   ))
+          setThumbnails(result);
+          break;
+        case SearchCategory.GALLERY:
+          const indexedGalleries = data.map((gallery: Gallery) => ({
+            ...gallery,
+            toBeSearchedText: [
+              gallery.name, gallery.description
+            ].join().toLowerCase()
+          }))
+          result = indexedGalleries.sort((a: { userLikes: string | any[] }, b: { userLikes: string | any[] }) =>
+                     isUrlFilter(FilterBy.MOST_LIKES) ?
+                       b.userLikes.length - a.userLikes.length : 0 // since default is most recent, we do not need to handle that
+                     )
+                     .map((gallery: { id: any; name: any; image: any; description: any }) => ({ id: gallery.id, title: gallery.name, imageUrl: gallery.image, description: gallery.description, }))
+
+          setThumbnails(result)
+          break;
+        case SearchCategory.USERS:
+          const indexedUsers = data.map((user: User) => ({
+            ...user,
+            toBeSearchedText: user.username.toLowerCase()
+          }));
+          setUserThumbnails(indexedUsers);
+          break;
+        default:
+          throw new Error("Invalid category.");
+      }
+    }).catch(error => {
+      // TODO: display error in the UI
+      console.error(error);
+    });
+
+    // if (isUrlCategory(SearchCategory.IMAGES)) {
+    //   // TODO: REFACTOR
+    //   // maybe we can simplify this
+    //   if (query.trim() === "") {
+    //     setThumbnails([...images] // cannot modify the original, need to make a copy
+    //       .sort((a, b) => isUrlFilter(FilterBy.MOST_LIKES) ? b.userLikes.length - a.userLikes.length : 0)
+    //       .map(image => ({ id: image.id, title: image.title, imageUrl: image.imageUrl, description: image.description,
+    //         tags: image.tags}))
+    //     )
+    //     return
+    //   }
+
+    //   const indexedImages = images.map(image => ({
+    //     ...image,
+    //     toBeSearchedText: [
+    //       image.title, image.description, ...image.tags
+    //     ].join().toLowerCase()
+    //   }))
+
+    //   const result = indexedImages
+    //     .filter(image => keywords.some(keyword => image.toBeSearchedText.includes(keyword)))
+    //     .sort((a, b) =>
+    //       isUrlFilter(FilterBy.MOST_LIKES) ?
+    //         b.userLikes.length - a.userLikes.length : 0 // since default is most recent, we do not need to handle that
+    //     )
+    //     .map(image => ({ id: image.id, title: image.title, imageUrl: image.imageUrl, description: image.description,
+    //       tags: image.tags }))
+
+    //   setThumbnails(result)
+    // } else if (isUrlCategory(SearchCategory.GALLERY)) {
+    //   // TODO: REFACTOR
+    //   // maybe we can simplify this
+    //   if (query.trim() === "") {
+    //     setThumbnails([...galleries] // cannot modify the original, need to make a copy
+    //       .sort((a, b) => isUrlFilter(FilterBy.MOST_LIKES) ? b.userLikes.length - a.userLikes.length : 0)
+    //       .map(gallery => ({ id: gallery.id, title: gallery.name, imageUrl: gallery.image,  description: gallery.description, }))
+    //     )
+    //     return
+    //   }
+
+    //   const indexedGalleries = galleries.map(gallery => ({
+    //     ...gallery,
+    //     toBeSearchedText: [
+    //       gallery.name, gallery.description
+    //     ].join().toLowerCase()
+    //   }))
+
+    //   const result = indexedGalleries
+    //     .filter(gallery => keywords.some(keyword => gallery.toBeSearchedText.includes(keyword)))
+    //     .sort((a, b) =>
+    //       isUrlFilter(FilterBy.MOST_LIKES) ?
+    //         b.userLikes.length - a.userLikes.length : 0 // since default is most recent, we do not need to handle that
+    //     )
+    //     .map(gallery => ({ id: gallery.id, title: gallery.name, imageUrl: gallery.image, description: gallery.description, }))
+
+    //   setThumbnails(result)
+    // } else if (isUrlCategory(SearchCategory.USERS)) {
+    //   if (query.trim() === "") {
+    //     setUserThumbnails(users)
+    //     return
+    //   }
+
+    //   const indexedUsers = users.map(user => ({
+    //     ...user,
+    //     toBeSearchedText: user.username.toLowerCase()
+    //   }))
+    //   const filteredUsers = indexedUsers.filter(user =>
+    //     keywords.some(keyword => user.toBeSearchedText.includes(keyword))
+    //   )
+    //   setUserThumbnails(filteredUsers)
+    // } else {
+    //   // category does not exist
+    //   setThumbnails([])
+    //   setUserThumbnails([])
+    // }
   }, [searchParams])
 
   const handleSearchClick = () => {
@@ -256,4 +326,3 @@ function SearchPage() {
 }
 
 export default SearchPage
-

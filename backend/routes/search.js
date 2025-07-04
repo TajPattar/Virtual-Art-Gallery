@@ -23,7 +23,6 @@ router.post("/", async function (req, res) {
   const searchCategory = req.body.searchCategory;
 
   // Validate parameters
-  console.log("validate parameters");
   if (searchCategory === null || searchTerm === undefined) {
     return res.status(400).send({ "message": "Missing search category." });
   } else if (typeof searchCategory !== "string" && !(searchCategory instanceof String)) {
@@ -37,8 +36,7 @@ router.post("/", async function (req, res) {
   }
 
   try {
-    console.log("prepare to search images, galleries, or users");
-    const searchRegex = buildRegex(searchTerm);
+    const searchRegex = buildRegex(searchTerm.toLowerCase());
     let result = [];
 
     switch (searchCategory) {
@@ -46,9 +44,9 @@ router.post("/", async function (req, res) {
         const allImages = await Image.find();
 
         for (const image of allImages) {
-          const titleIncludesTerm = searchRegex.test(image.title);
-          const descriptionIncludesTerm = searchRegex.test(image.description);
-          const tagsContainTerm = image.tags.some(tag => searchRegex.test(tag));
+          const titleIncludesTerm = searchRegex.test(image.title.toLowerCase());
+          const descriptionIncludesTerm = searchRegex.test(image.description.toLowerCase());
+          const tagsContainTerm = image.tags.some(tag => searchRegex.test(tag.toLowerCase()));
 
           if (titleIncludesTerm && descriptionIncludesTerm && tagsContainTerm) {
             result.push(image);
