@@ -50,12 +50,12 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
         if (!isGalleryList) {
             console.log("deleting images!")
             selectedImages.map(img => {
-                dispatch(deleteImage(img.id))
+                // dispatch(deleteImage(img.id))
             })
         } else {
             console.log("deleting galleries!")
             selectedImages.map(img => {
-                dispatch(deleteGallery(img.id))
+                // dispatch(deleteGallery(img.id))
             })
         }
         console.log(selectedImages)
@@ -80,7 +80,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                 height: 10
             }
         })
-        dispatch(createGallery({ name: "untitled", image: "/UBCLOGO.jpg", posterId: Number(currentUser), description: "", images: galleryImages }))
+        // dispatch(createGallery({ name: "untitled", image: "/UBCLOGO.jpg", posterId: Number(currentUser), description: "", images: galleryImages }))
         navigate(`/galleries/${id}/map/edit`)
         // TODO: send new gallery request to backend, should return with a gallery id to navigate to
     }
