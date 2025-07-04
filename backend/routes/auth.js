@@ -74,8 +74,6 @@ router.post('/auth/login', async (req, res, next) => { // the json web token isn
             return next(createHttpError(401, 'Username or password is incorrect.')); // User does not exist, however, for security reasons, do not tell the frontend that.
         }
 
-        generateToken
-
         // Reference: https://stackoverflow.com/a/40077486
         bcrypt.compare(req.body.password, user.password, function(err, res) {
             if (err){
