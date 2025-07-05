@@ -97,8 +97,8 @@ export const {
 export default authSlice.reducer
 
 export const selectCurrentUser = (state: RootState) => state.auth.user
-export const selectCurrentUsername = (state: RootState) => state.auth.user?.username
-export const selectCurrentUserId = (state: RootState) => state.auth.user?._id
+export const selectCurrentUsername = (state: RootState) => state.auth.user?.username ?? null
+export const selectCurrentUserId = (state: RootState) => state.auth.user?._id ?? null
 export const selectAuthToken = (state: RootState) => state.auth.token
 export const selectIsAuthenticated = (state: RootState) => state.auth.isAuthenticated
 

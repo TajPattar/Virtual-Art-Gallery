@@ -72,7 +72,7 @@ router.get('/:galleryId', async (req, res, next) => {
             .findById(req.params.galleryId)
             .populate('posterId', 'username image')
             .populate('comments.userId', 'username image')
-            .populate('userLikes', 'username image')
+            // .populate('userLikes', 'username image') // based on frontend, Gallery.userLikes should be string[]
             .populate('images.imageId')
             .lean();
 

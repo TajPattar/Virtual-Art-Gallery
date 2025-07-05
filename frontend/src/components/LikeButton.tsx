@@ -2,10 +2,10 @@ import { Button } from "react-bootstrap"
 
 // TODO: refactor like button to let the parent handle the authentication/permissions
 
-function LikeButton({ isAuthenticated, currentUser, isOwner, numberLikes, entityId, onLike, hasLiked }:
+function LikeButton({ isAuthenticated, currentUserId, isOwner, numberLikes, entityId, onLike, hasLiked }:
   {
     isAuthenticated: boolean,
-    currentUser: string | null,
+    currentUserId: string | null,
     isOwner: boolean,
     entityId: string,
     numberLikes: number,
@@ -15,7 +15,7 @@ function LikeButton({ isAuthenticated, currentUser, isOwner, numberLikes, entity
 ) {
 
   const handleLike = () => {
-    if (!isAuthenticated || !currentUser || isOwner) return
+    if (!isAuthenticated || !currentUserId || isOwner) return
 
     // entityId is of Comment.id or Gallery.id
     onLike()
