@@ -2,6 +2,7 @@ import app from '../app.js';
 import chai from 'chai';
 import request from 'supertest';
 import { makeSuite } from './setupTests.js';
+import sinon from 'sinon';
 
 const expect = chai.expect;
 
@@ -176,22 +177,49 @@ makeSuite('Test Users', function () {
         "__v": 0
       });
     });
+    
+    it('should update image successfully', async () => {
+      sinon.stub().callsFake(async function () {
+        this.image =  Buffer.from('image');
+        this.bio = newBio;
+        return this;
+      });
+      const response = await request(app)
+        .patch(`/api/users/${id}`)
+        .set('Content-Type', 'multipart/form-data')
+        .attach('image', Buffer.from('image'))
+        .expect(200);
+      expect(response.body).to.deep.equal({
+        _id: id,
+        username: 'username1',
+        image: response.body.image,
+        bio: newBio,
+        "__v": 0
+      });
+    })
 
-    // it('should update bio and image successfully', async () => {
-    //   const newBio = 'Updated bio!';
-    //   const response = await request(app)
-    //     .patch(`/api/users/${id}`)
-    //     .attach('image', Buffer.from('image'))
-    //     .field('bio', newBio)
-    //     .expect(200);
-    //   expect(response.body).to.deep.equal({
-    //     _id: id,
-    //     username: 'username1',
-    //     image: response.body.image,
-    //     bio: newBio,
-    //     "__v": 0
-    //   });
-    // });
+    it('should update bio and image successfully', async () => {
+      const newBio = 'Updated bio!';
+      
+      sinon.stub().callsFake(async function () {
+        this.image =  Buffer.from('image');
+        this.bio = newBio;
+        return this;
+      });
+      const response = await request(app)
+        .patch(`/api/users/${id}`)
+        .set('Content-Type', 'multipart/form-data')
+        .attach('image', Buffer.from('image'))
+        .field('bio', newBio)
+        .expect(200);
+      expect(response.body).to.deep.equal({
+        _id: id,
+        username: 'username1',
+        image: response.body.image,
+        bio: newBio,
+        "__v": 0
+      });
+    });
 
 
     it('invalid id update profile', async () => {
