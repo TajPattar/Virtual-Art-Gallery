@@ -119,7 +119,7 @@ const EditGalleryDetailsPage: React.FC = () => {
                     {/* Right: Editable Details */}
                     <div className="col-md-4 d-flex flex-column justify-content-start pt-4">
                         <div className="d-flex align-items-center mb-3">
-                            <UserLabel userId={posterIdString} />
+                            <UserLabel userId={gallery.posterId as User} />
 
                         </div>
 
