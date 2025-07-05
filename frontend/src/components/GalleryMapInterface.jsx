@@ -140,7 +140,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
       backgroundImageRows: rows,
       backgroundImageCols: cols,
       lightingColor: lightingColor,
-      lightingIntensity: lightingIntensity
+      lightingIntensity: lightingIntensity,
+      userId: currentUser
     };
 
     try {
