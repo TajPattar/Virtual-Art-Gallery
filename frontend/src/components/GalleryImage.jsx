@@ -66,7 +66,7 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
 
 // ref for drawing a box: https://stackoverflow.com/questions/68061538/difficulty-creating-basic-line-react-three-fiber-and-typescript 
 export const GalleryImage = ({ position, size, imageUrl, handleClick, ref, 
-  handleDragStart, resizeEndRef, isEditing, rotation, imageDetailsRef }) => {
+  handleDragStart, resizeEndRef, isEditing, rotation, imageDetailsRef, updatedPositions }) => {
   const [hovered, setHovered] = useState(false);
   const [clicked, setClicked] = useState(false)
   const [mode, setMode] = useState(TransformBox.NONE)

@@ -60,10 +60,13 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
 
   const [updateGallery, { isLoading: isSaving }] = useUpdateGalleryDetailsMutation();
 
-
  // const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const from = useLocation().state?.from
+
+  useEffect(() => {
+    console.log(images)
+  }, [images]); // empty here will make it only run once (tho it runs twice in dev)
 
   const vector = new THREE.Vector3();
 
@@ -117,19 +120,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     setVisible(false)
   }
 
-  // changes to gallery only applied on save
-  // function saveGallery() {
-  //   let newImages = []
-  //   for (let i = 0; i < images.length; i++) {
-  //     newImages.push(imageRefs.current[i].getImageDetails())
-  //     newImages[i].id = images[i].id
-  //   }
-  //   dispatch(updateGalleryImages({ galleryId: gallery.id, images: newImages }))
-  //   dispatch(updateGalleryBg({ galleryId: gallery.id, color: color, bgEffects: {stars: stars}, bgTexture: bgImg, bgRows: rows, bgCols: cols, 
-  //     lightingColor: lightingColor, lightingIntensity: lightingIntensity }))
-  //   navigate(`/galleries/${gallery.id}`, { replace: true, state: { from } })
-  // }
-
   async function saveGallery() {
     let newImages = []
     for (let i = 0; i < images.length; i++) {
@@ -151,9 +141,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     };
 
     try {
-
       await updateGallery({ galleryId: gallery._id, changes: galleryChanges }).unwrap();
-
       navigate(`/galleries/${gallery._id}`, { replace: true, state: { from } });
     } catch (err) {
       console.error("Failed to save gallery changes:", err);
@@ -222,6 +210,101 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     setCurrImgId(images[newIndex].imageId._id)
     const details = imageRefs.current[newIndex].getImageDetails()
     cameraControlRef.current._targetEnd = new THREE.Vector3(details.positionX, details.positionY,0)
+  }
+
+  const postImagePositionsKmeans = async (data) => {
+    const response = await fetch(
+      `http://127.0.0.1:8000/imgPositionsKmeans/`,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      }
+    );
+    return response.json();
+  };
+
+   const fetchImgPositionsKmeans = async (ref) => {
+    try {
+      const inputImages = images.map(img => (
+        {
+          imageId: img.imageId._id,
+          imageUrl: img.imageId.imageUrl,
+          width: img.width,
+          height: img.height
+        }
+      ))
+      // const refImage = ref
+      // TODO: remove placeholder once uploading ref image fixed
+      const refImage = "http://localhost:5000/api/static/example2.png"
+      const response = await postImagePositionsKmeans({
+        inputImages,
+        refImage
+      });
+      let newImages = response.map((res, index) => ({
+        ... images[index],
+        positionX: res.positionX,
+        positionY: res.positionY,
+        width: res.width,
+        height: res.height
+      }))
+      setImages(newImages)
+    } catch (err) {
+      console.log(err)
+    } 
+  }
+
+  const postImagePositionsTheme = async (data) => {
+    const response = await fetch(
+      `http://127.0.0.1:8000/imgPositionsTheme/`,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      }
+    );
+    return response.json();
+  };
+
+   const fetchImgPositionsTheme = async () => {
+    try {
+      const inputImages = images.map(img => (
+        {
+          imageId: img.imageId._id,
+          imageUrl: img.imageId.imageUrl,
+          width: img.width,
+          height: img.height
+        }
+      ))
+      const response = await postImagePositionsTheme({
+        inputImages
+      });
+      // console.log(response)
+      // if (!response.ok) {
+      //   // throw new Error(`HTTP error: Status ${response.status}`);
+      // }
+      // let positions = await response.json();
+      // console.log(positions)
+      let newImages = response.map((res, index) => ({
+        ... images[index],
+        positionX: res.positionX,
+        positionY: res.positionY,
+        width: res.width,
+        height: res.height
+      }))
+      // console.log(newImages)
+      setImages(newImages)
+    } catch (err) {
+      console.log(err)
+      // setError(err.message);
+      // setData(null);
+    } finally {
+      // setLoading(false);
+    }
   }
 
   // ref for refs: https://mattclaffey.medium.com/adding-react-refs-to-an-array-of-items-96e9a12ab40c
@@ -322,7 +405,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
         <div>
           <ImageSidePanel imageId={currImgId} currentUser={currentUser} gallery={gallery} handlePanelVisible={handleSidePanel} visible={visible}
             isEditing={isEditing} handleBgColor={changeBgColor} handleRemove={handleRemove} handleBgEffects={toggleStars} handleLighting={handleLighting}
-            handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={userImages} />
+            handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={userImages}
+            getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans}
+            />
           <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10 }}>
             <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-2" onClick={() => cameraControlRef.current.zoom(-1, true)}>
               <span className="tw:text-2xl tw:-translate-y-0.5">-</span>

@@ -17,7 +17,7 @@ from imgPositions.kmeans import computePositionsKmeans
 def imagePositions_theme(request):
     if request.method == 'POST':
         data = JSONParser().parse(request)
-        serializer = InputImageSerializer(data=data, many=True)
+        serializer = InputImageSerializer(data=data['inputImages'], many=True)
         if serializer.is_valid():
             result = computePositionsTheme(serializer.data)
             serializedResults = OutputImageSerializer(result, many=True)
@@ -30,7 +30,8 @@ def imagePositions_theme(request):
 def imagePositions_kmeans(request):
     if request.method == 'POST':
         data = JSONParser().parse(request)
-        serializerInput = InputImageSerializer(data=data['images'], many=True)
+        print(data)
+        serializerInput = InputImageSerializer(data=data['inputImages'], many=True)
         seralizerRef = RefImageSerializer(data=data)
         if serializerInput.is_valid() and seralizerRef.is_valid():
             result = computePositionsKmeans(seralizerRef.data, serializerInput.data)
