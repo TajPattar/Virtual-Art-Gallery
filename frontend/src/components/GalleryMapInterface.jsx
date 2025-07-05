@@ -296,6 +296,16 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           <ImageSidePanel imageId={currImgId} currentUser={currentUser} gallery={gallery} handlePanelVisible={handleSidePanel} visible={visible}
             isEditing={isEditing} handleBgColor={changeBgColor} handleRemove={handleRemove} handleBgEffects={toggleStars} handleLighting={handleLighting}
             handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} />
+            <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
+              {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}
+            <input
+              type="image"
+              src={toStaticUrl("/backToTopIcon.png")}
+              alt="Back to top"
+              className="tw:w-16 tw:h-10 me-2"
+              onClick={scrollToTop}
+            />
+            </div>
           <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10 }}>
             <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-2" onClick={() => cameraControlRef.current.zoom(-1, true)}>
               <span className="tw:text-2xl tw:-translate-y-0.5">-</span>
@@ -311,40 +321,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
            <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-3" onClick={() => { cameraControlRef.current.zoom(1, true) }}>
            
               <span className="tw:text-2xl tw:-translate-y-0.5">+</span>
-            </button>
-            {/* <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-3" onClick={scrollToTop}></button> */}
-            {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}
-            {/* <a class="top-link hide" href="" id="js-top" style="font-size: 12px;">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" width="12" height="6">
-                <path d="M12 6H0l6-6z"/>
-              </svg>
-              <span class="screen-reader-text">Back to top</span>
-            </a> */}
-
-            {/* <button
-              className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-3"
-              onClick={scrollToTop}
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                className="tw:h-4 tw:w-4"
-              >
-                <path d="M12 8l6 6H6l6-6z" />
-              </svg>
-            </button> */}
-
-            {/* <input type="image" src="toStaticUrl" onClick={scrollToTop}/> */}
-            <button
-                className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-3"
-                onClick={scrollToTop}
-              >
-                <img
-                  src={toStaticUrl("backToTopIcon.png")}
-                  alt="Back to top"
-                  className="tw:w-4 tw:h-4"
-                />
             </button>
           </div>
         </div>
