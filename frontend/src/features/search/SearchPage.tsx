@@ -39,11 +39,37 @@ function SearchPage() {
   const [filter, setFilter] = useState(initialFilter)
   const [searchText, setSearchText] = useState(initialQuery)
 
-  const { data, error, isLoading } = useSearchQuery({ query: initialQuery, category: initialCategory, filter: initialFilter })
+  const { data, error, isLoading } = useSearchQuery({
+    query: searchParams.get("query") || "",
+    category: searchParams.get("category") || Category.IMAGES,
+    filter: searchParams.get("filter") || Filter.DEFAULT
+  });  
 
   // console.log(data)
   // console.log(error)
   // console.log(isLoading)
+
+  useEffect(() => { // dynamically re-run search when category or filter changes.
+    if (searchText.trim() !== "") {
+      setSearchParams({
+        query: searchText,
+        category: category,
+        filter: filter
+      });
+    }
+  }, [category, filter]); // run when category or filter changes
+
+  useEffect(() => {
+    const delayDebounce = setTimeout(() => {
+      setSearchParams({
+        query: searchText,
+        category,
+        filter
+      });
+    }, 300);
+  
+    return () => clearTimeout(delayDebounce);
+  }, [searchText]);
 
   if (isLoading) return <Loading />
   if (error) return <Error error={error} />
@@ -120,7 +146,14 @@ function SearchPage() {
   }
 
   const renderNotFound = () => {
-    if (searchParams.size === 0) return
+    if (searchParams.size === 0 || !searchText.trim()) {
+      return (
+        <div className="text-center mt-4">
+          <h4>Start your search</h4>
+          <p className="text-muted">Try searching for a keyword, user, or gallery title.</p>
+        </div>
+      )
+    }
 
     const isUserCategory = isUrlCategory(Category.USERS);
     const isImageCategory = isUrlCategory(Category.IMAGES) || isUrlCategory(Category.GALLERY);
