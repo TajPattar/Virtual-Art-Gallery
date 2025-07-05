@@ -216,17 +216,13 @@ router.delete("/:imageId/comments/:commentId", async (req, res, next) => {
 // add images
 router.post('/upload', upload.single('image'), async (req, res, next) => {
   try {
-    console.log(
-      "WOKR"
-    )
-    console.log(req.body)
-    console.log(req.file);
-    // TODO: save actual images to backend
     const { posterId, title, description, tags, width, height } = req.body;
-    // console.log(posterId)
-    if (!posterId || !title || !description || !tags || !width || !height) {
+    if ( !posterId || !title || !description || !tags || !width || !height) {
       return next(createHttpError(400, 'Missing required fields'));
     }
+    
+    const widthNum = Number(width);
+    const heightNum = Number(height);
     if (typeof posterId === 'string' && !isObjectIdOrHexString(posterId)) {
       return next(createHttpError(404, `Invalid user id`));
     }
@@ -240,11 +236,11 @@ router.post('/upload', upload.single('image'), async (req, res, next) => {
       imageUrl: null,
       title,
       description,
-      tags,
+      tags: tags ? tags.split(',') : [],
       comments: [],
       userLikes: [],
-      width,
-      height,
+      width: widthNum,
+      height: heightNum,
       inPlatformGallery: false
     });
 

@@ -161,7 +161,6 @@ makeSuite('Test Users', function () {
   })
 
   // test update bio
-
   describe('PATCH /api/:userId', () => {
     it('update profile bio test', async () => {
       const patchResponse = await request(app).patch(`/api/users/${id}`).send({ bio: newBio, image: newImage });

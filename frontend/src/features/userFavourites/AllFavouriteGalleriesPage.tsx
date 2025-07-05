@@ -31,7 +31,6 @@ export const AllFavouriteGalleriesPage = () => {
     if (error) return <Error error={error} />
     if (!data) return "NULL DATA"
     
-    console.log(data);
     const thumbnails: Thumbnail[] = data.map(gallery => {
         const thumbnail: Thumbnail = {
             posterId: isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId,
