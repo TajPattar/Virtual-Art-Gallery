@@ -8,7 +8,6 @@ import { Button } from "react-bootstrap";
 //import { useAppDispatch } from "../app/hooks";
 import { ImageSidePanel } from "./sidePanel/ImageSidePanel";
 import { GalleryImage } from "./GalleryImage";
-//import { updateGalleryImages, updateGalleryBg } from "@/features/userGalleries/galleriesSlice";
 import UserLabel from "./UserLabel";
 import BackButton from "./BackButton";
 

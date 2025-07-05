@@ -3,7 +3,6 @@ import { createRef } from 'react';
 import { useAppSelector } from '@/app/hooks.js';
 import { selectCurrentUserId } from '../auth/authslice';
 import { GalleryMapInterface } from "../../components/GalleryMapInterface"
-// import { selectGalleryById } from '../userGalleries/galleriesSlice';
 import {selectAllImagesInPlatform} from '@/features/userImages/imagesslice'
 import { useGetPlatformImagesQuery } from '../userImages/imagesApi';
 

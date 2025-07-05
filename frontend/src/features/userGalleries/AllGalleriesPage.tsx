@@ -1,7 +1,6 @@
 import { type Thumbnail } from "../../components/ImageThumbnail"
 import { SelectableThumbnailList } from "../../components/SelectableThumbnailList"
 import { useAppSelector } from "@/app/hooks"
-import { selectUserGalleries } from "./galleriesSlice"
 import { useParams } from 'react-router-dom'
 import { Container } from "react-bootstrap"
 import { isUser } from "../userImages/imagesTypes"

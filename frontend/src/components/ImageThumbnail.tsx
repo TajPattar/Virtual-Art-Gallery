@@ -6,8 +6,6 @@ import Tooltip, { TooltipProps } from 'react-bootstrap/Tooltip';
 import { User, type Image } from '@/api/utils';
 import { useAppSelector, useAppDispatch } from '@/app/hooks';
 import { selectCurrentUserId, selectCurrentUsername } from '@/features/auth/authslice';
-import { selectImageById, toggleInPlatformGallery } from '@/features/userImages/imagesslice';
-import { selectGalleryById } from '@/features/userGalleries/galleriesSlice';
 import { useToggleImageInPlatformGalleryMutation } from '@/features/userImages/imagesApi';
 import { isUser } from '@/features/userImages/imagesTypes';
 
