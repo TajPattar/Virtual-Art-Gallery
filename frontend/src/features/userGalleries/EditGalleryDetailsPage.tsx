@@ -8,6 +8,8 @@ import { Container } from 'react-bootstrap';
 
 import { useGetGalleryByIdQuery, useUpdateGalleryDetailsMutation } from './galleriesAPI';
 
+import { User, isUser } from '../userImages/imagesTypes';
+
 const EditGalleryDetailsPage: React.FC = () => {
     const { galleryId } = useParams();
     const navigate = useNavigate();
@@ -15,16 +17,14 @@ const EditGalleryDetailsPage: React.FC = () => {
     const from = location.state?.from;
     const currentUser = useAppSelector(selectCurrentUserId);
 
-
     const { data: gallery, isLoading } = useGetGalleryByIdQuery(galleryId!, { skip: !galleryId });
-
     const [updateGallery, { isLoading: isUpdating }] = useUpdateGalleryDetailsMutation();
 
 
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
     const [thumbnail, setThumbnail] = useState('');
-
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
     useEffect(() => {
         if (gallery) {
@@ -38,57 +38,44 @@ const EditGalleryDetailsPage: React.FC = () => {
     }, [gallery]);
 
     if (isLoading) return <p>Loading...</p>;
-
     if (!gallery || !galleryId) return <h3>Gallery does not exist.</h3>
 
-    const isAuthenticated = currentUser !== null
-    // const isGalleryOwner = currentUser === gallery.posterId.toString() // posterId is number, currentUser is string? -> username?
-    const isGalleryOwner = currentUser === gallery.posterId._id;
-    if (!isAuthenticated || !isGalleryOwner) return <h3>You do not have permission to edit this gallery.</h3>
+
+    const posterIdString = isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId;
+    const isGalleryOwner = currentUser === posterIdString;
+    if (!isGalleryOwner) return <h3>You do not have permission to edit this gallery.</h3>;
 
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
-            const imageUrl = URL.createObjectURL(file);
-            setThumbnail(imageUrl);
+            setThumbnail(URL.createObjectURL(file));
+            setSelectedFile(file);
         }
     };
 
     const handleSave = async () => {
-        console.log(gallery)
-        const changes = {
-            name: title,
-            description: description,
-            image: thumbnail
-        };
+        if (!currentUser) return;
+        const formData = new FormData();
+        formData.append('name', title);
+        formData.append('description', description);
+
+
+        if (selectedFile) {
+            formData.append('image', selectedFile);
+            formData.append('thumbnail', 'true');
+        }
 
         try {
-
-            await updateGallery({ galleryId, changes }).unwrap();
+            await updateGallery({ galleryId, changes: formData }).unwrap();
             goBack();
         } catch (err) {
             console.error('Failed to update gallery:', err);
-
         }
     };
 
-    // made it so cancel button on onclick will call goback so don't need this
-   /* const handleCancel = () => {
-        goBack()
-    };*/
-
     const goBack = () => {
         navigate(`/galleries/${galleryId}`, { replace: true, state: { from } });
-    }
-
-
-/*    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        const { name, value } = e.target;
-        setGalleryDetails(prev => ({
-            ...prev,
-            [name]: value
-        }));
-    };*/
+    };
 
     return (
         <Container>
@@ -124,7 +111,9 @@ const EditGalleryDetailsPage: React.FC = () => {
                     {/* Right: Editable Details */}
                     <div className="col-md-4 d-flex flex-column justify-content-start pt-4">
                         <div className="d-flex align-items-center mb-3">
-                            <UserLabel userId={gallery.posterId} />
+                            {/* <UserLabel userId={gallery.posterId} /> */}
+                            <UserLabel userId={posterIdString} />
+
                         </div>
 
                         <div className="mb-3">
