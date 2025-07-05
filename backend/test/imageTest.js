@@ -5,8 +5,8 @@ import { makeSuite } from './setupTests.js';
 import { Image } from '../schemas/image.js';
 import { User } from '../schemas/user.js';
 import { Gallery } from '../schemas/gallery.js';
-import { seed } from '../seed.js';
 import mongoose from 'mongoose';
+import { resetDatabase, resetDatabaseNoSeed } from './testUtils.js';
 
 const expect = chai.expect;
 
@@ -501,15 +501,3 @@ makeSuite('Test Images', function () {
     })
 });
 
-const resetDatabaseNoSeed = async () => {
-    await Promise.all([
-        User.deleteMany({}),
-        Image.deleteMany({}),
-        Gallery.deleteMany({})
-    ])
-}
-
-const resetDatabase = async () => {
-    await resetDatabaseNoSeed()
-    await seed()
-}
