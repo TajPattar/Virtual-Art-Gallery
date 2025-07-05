@@ -20,7 +20,7 @@ export const queryImages = async (req, res, next) => {
     if (userIdFavourites) filter.userLikes = { $in: [userId] };
     else if (userId) filter.posterId = userId;
     if (inPlatformGallery) filter.inPlatformGallery = true;
-
+        
     const images = await Image.find(filter)
       .populate("posterId")
       .select(["posterId", "imageUrl", "title", "description", "tags", "inPlatformGallery"])
