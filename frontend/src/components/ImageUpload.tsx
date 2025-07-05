@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 
 export const ImageUpload = () => {
 
-    const currentUser = useAppSelector(selectCurrentUserId)
+    const currentUserId = useAppSelector(selectCurrentUserId)
     const navigate = useNavigate()
 
     // image data that will be uploaded to the database
@@ -83,21 +83,21 @@ export const ImageUpload = () => {
 
     const handleImageSaving = () => {
         imageInfos.forEach((info, index) => {
-            if (currentUser) {
+            if (currentUserId) {
                 const formData = new FormData();
                 
                 formData.append('image', info.file, info.file.name);
-                formData.append('posterId', currentUser);
+                formData.append('posterId', currentUserId);
                 formData.append('description', info.description);
                 formData.append('title', info.title);
                 formData.append('tags', info.tags.join(','));
                 formData.append('width', info.width.toString());
                 formData.append('height', info.width.toString());
 
-                uploadImage({ userId: currentUser, changes: formData });
+                uploadImage({ userId: currentUserId, changes: formData });
             }
         })
-        navigate(`/users/${currentUser}/images`)
+        navigate(`/users/${currentUserId}/images`)
     };
 
     // Handle clicking an image to view it in the modal to make changes

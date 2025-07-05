@@ -207,7 +207,7 @@ router.delete("/:imageId/comments/:commentId", async (req, res, next) => {
 router.post('/upload', upload.single('image'), async (req, res, next) => {
   try {
     const { posterId, title, description, tags, width, height } = req.body;
-    if ( !posterId || !title || !description || !tags || !width || !height) {
+    if ( !posterId || !title || !width || !height) {
       return next(createHttpError(400, 'Missing required fields'));
     }
     

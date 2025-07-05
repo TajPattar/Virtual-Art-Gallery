@@ -53,7 +53,7 @@ export const NavBar = () => {
                       width="30"
                       height="30"
                     />
-                    {` ${currentUser.username}`}
+                    {/* {` ${currentUser.username}`} */}
                   </>
                 }
                 id="collapsible-nav-dropdown" className="tw:ml-5">

@@ -10,7 +10,7 @@ const imageSchema = new mongoose.Schema({
   },
   imageUrl: { type: String, required: true, default: "/default.jpg" },
   title: { type: String, required: true },
-  description: { type: String, required: true },
+  description: { type: String },
   tags: [String], // TODO: tag schema?
   comments: [commentSchema],
   userLikes: [{ type: mongoose.Schema.Types.ObjectId, required: true, ref: 'User' }], // TODO: store user ref? then have a likedImages array in user schema that references images (many-to-many)?
