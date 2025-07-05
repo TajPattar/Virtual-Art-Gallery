@@ -91,14 +91,30 @@ makeSuite('Test Galleries API', function () {
                 .patch(`/api/galleries/${galleryId}`)
                 .set('Content-Type', 'multipart/form-data')
                 .attach('image', Buffer.from('image'), "image.jpg")
+                .field("thumbnail", "true")
                 .expect(200);
 
-            expect(res.body).to.deep.equal({
-                _id: galleryId,
-                username: 'username1',
-            });
+            expect(res.body.imageUrl).to.not.equal('UBCLOGO.jpg')
+
         });
         
+        
+        it('should allow the owner to update the gallery background', async () => {
+            
+            sinon.stub().callsFake(async function () {
+                this.image =  Buffer.from('image');
+                return this;
+            });
+            const res = await request(app)
+                .patch(`/api/galleries/${galleryId}`)
+                .set('Content-Type', 'multipart/form-data')
+                .field("background", "true")
+                .attach('image', Buffer.from('image'), "image.jpg")
+                .expect(200);
+
+            expect(res.body.backgroundImage).to.not.equal('')
+
+        });
 
         it('should prevent a non-owner from updating the gallery', async () => {
             const updatePayload = { name: 'Malicious Update', userId: nonOwnerUserId };

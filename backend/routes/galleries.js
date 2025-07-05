@@ -117,10 +117,11 @@ router.patch('/:galleryId', upload.single('image'), async (req, res, next) => {
         // if (gallery.posterId.toString() !== userId) {
         //     return next(createHttpError(403, "Forbidden: You do not have permission to edit this gallery."));
         // }
+        
         if (req.file) {
-            if (req.params.background) {
+            if (req.body.background) {
                 req.body.backgroundImage = req.file.filename;
-            } else if (req.params.thumbnail) {
+            } else if (req.body.thumbnail) {
                 req.body.imageUrl = req.file.filename;
             }
         }
