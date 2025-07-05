@@ -4,6 +4,7 @@ import createHttpError from 'http-errors';
 import { Gallery } from '../schemas/gallery.js';
 import { User } from '../schemas/user.js';
 import { isObjectIdOrHexString } from 'mongoose';
+import mongoose from 'mongoose'
 
 var router = Router();
 
@@ -104,12 +105,10 @@ router.patch("/:imageId", async (req, res, next) => {
 })
 
 router.delete("/:imageId", async (req, res, next) => {
-  // TODO: make this atomic with transactions - delete image and gallery should happen at same time to prevent errors
   try {
     if (!isObjectIdOrHexString(req.params.imageId)) {
       return next(createHttpError(404, `Invalid image id: ${req.params.imageId}`))
     }
-
     const deletedImage = await Image.findByIdAndDelete(req.params.imageId)
 
     if (!deletedImage) {
@@ -118,9 +117,8 @@ router.delete("/:imageId", async (req, res, next) => {
 
     await Gallery.updateMany(
       { "images.imageId": deletedImage._id },
-      { $pull: { images: { imageId: deletedImage._id } } }
+      { $pull: { images: { imageId: deletedImage._id } } },
     )
-
     // TODO: respond with deleted image id?
     res.sendStatus(204)
   } catch (err) {

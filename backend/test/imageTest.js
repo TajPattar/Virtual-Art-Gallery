@@ -329,8 +329,10 @@ makeSuite('Test Images', function () {
             const gallery2 = await Gallery.create(galleryPayload)
             const response = await request(app).delete(`/api/images/${testImageId}`)
             expect(response.status).to.equal(204)
-            expect(gallery1.images).to.not.deep.include({ imageId: testImageId })
-            expect(gallery2.images).to.not.deep.include({ imageId: testImageId })
+            const updatedGallery1 = await Gallery.findById(gallery1._id)
+            const updatedGallery2 = await Gallery.findById(gallery2._id)
+            expect(updatedGallery1.images).to.not.deep.include({ imageId: testImageId })
+            expect(updatedGallery2.images).to.not.deep.include({ imageId: testImageId })
         })
 
         it("should not delete an invalid image", async () => {
