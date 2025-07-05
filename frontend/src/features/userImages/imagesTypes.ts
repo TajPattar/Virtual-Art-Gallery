@@ -57,13 +57,12 @@ export interface Gallery {
 
 export const isUser = (user: unknown): user is User => {
   if (typeof user !== "object" || user === null) return false
-  if (!("_id" in user) || !("username" in user) || !("image" in user) || !("bio" in user)) return false
+  if (!("_id" in user) || !("username" in user) || !("image" in user)) return false
   const candidateUser = user as User
   return (
     typeof candidateUser._id === "string" && 
     typeof candidateUser.username === "string" && 
-    typeof candidateUser.image === "string" && 
-    typeof candidateUser.bio === "string" 
+    typeof candidateUser.image === "string"
   )
 }
 

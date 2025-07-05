@@ -41,7 +41,9 @@ const EditGalleryDetailsPage: React.FC = () => {
 
     const isAuthenticated = currentUserId !== null
     // const isGalleryOwner = currentUserId === gallery.posterId.toString() // posterId is number, currentUserId is string? -> username?
-    const isGalleryOwner = currentUserId === gallery.posterId;
+    
+    const posterIdString = isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId;
+    const isGalleryOwner = currentUserId === posterIdString;
     if (!isAuthenticated || !isGalleryOwner) return <h3>You do not have permission to edit this gallery.</h3>
 
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {

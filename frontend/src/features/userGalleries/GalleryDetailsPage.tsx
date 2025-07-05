@@ -6,6 +6,7 @@ import UserLabel from '@/components/UserLabel';
 import { selectCurrentUserId, selectCurrentUsername } from '@/features/auth/authslice';
 import { Button, Container } from 'react-bootstrap';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { User, isUser } from '../userImages/imagesTypes';
 
 import {
     useGetGalleryByIdQuery,
@@ -42,14 +43,13 @@ function GalleryDetailsPage() {
     if (error) return <Error error={error} />
     if (!gallery) return <p>Gallery does not exist</p>
 
+    console.log(gallery.posterId);
+    console.log(isUser(gallery.posterId))
+    const posterIdString = isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId;
     const isAuthenticated = currentUserId !== null;
-    const isGalleryOwner = isAuthenticated && currentUserId === gallery.posterId; // IMPORTANT: inconsistency, see next line
-    // uncomment this -> gallery.posterId is a string, but when console logged, it's actually a type User
-    // therefore, we should change it to User | string (?) -> TODO
-    // console.log("isAuthenticated ", isAuthenticated);
-    // console.log("isGalleryOwner ", isGalleryOwner);
-    // console.log("currentUserId ", currentUserId);
-    // console.log("gallery.posterId ", gallery.posterId);
+    console.log(posterIdString)
+    const isGalleryOwner = isAuthenticated && currentUserId === posterIdString;
+    console.log(isGalleryOwner)
 
 
     const handleDelete = async () => {
@@ -84,7 +84,7 @@ function GalleryDetailsPage() {
                     {/* Upper Left - Thumbnail */}
                     <div className="col-md-8 d-flex justify-content-center align-items-start">
                         <div className="border border-dark p-3 w-100 h-100 text-center rounded"
-                            style={{ display: 'flex', flexDirection: 'column' }}>
+                             style={{ display: 'flex', flexDirection: 'column' }}>
                             <img
                                 src={gallery.imageUrl}
                                 alt="Gallery Thumbnail"
@@ -107,7 +107,7 @@ function GalleryDetailsPage() {
                         </div>
                         <div className="d-flex flex-column justify-content-start pt-4">
                             <div className="d-flex align-items-center mb-3">
-                                <UserLabel userId={gallery.posterId} />
+                                <UserLabel userId={posterIdString} />
                             </div>
                             <h2 className="mb-3">{gallery.name}</h2>
                             <p className="text-secondary mb-4 tw:whitespace-pre-wrap">
@@ -118,7 +118,7 @@ function GalleryDetailsPage() {
                             <div>
                                 <LikeButton
                                     isAuthenticated={isAuthenticated}
-                                    currentUserId={currentUserId}
+                                    currentUser={currentUserId}
                                     isOwner={isGalleryOwner}
                                     entityId={gallery._id}
                                     numberLikes={gallery.userLikes.length}
@@ -135,7 +135,7 @@ function GalleryDetailsPage() {
                     <div className="col">
                         <CommentsList
                             isAuthenticated={isAuthenticated}
-                            currentUserId={currentUserId}
+                            currentUser={currentUserId}
                             comments={gallery.comments}
                             entityId={gallery._id}
                             onAddComment={handleAddComment}
@@ -150,7 +150,7 @@ function GalleryDetailsPage() {
 
                     <div className="col d-flex justify-content-between p-3">
                         <button className="btn btn-primary w-25 tw:pointer-events-auto"
-                            onClick={() => navigate(`/galleries/${galleryId}/map`, { state: { from } })}>Enter Gallery
+                                onClick={() => navigate(`/galleries/${galleryId}/map`, { state: { from } })}>Enter Gallery
                         </button>
                         {isAuthenticated && isGalleryOwner &&
                             <>
