@@ -5,6 +5,7 @@ import { Gallery } from '../schemas/gallery.js';
 import { User } from '../schemas/user.js';
 import { isObjectIdOrHexString } from 'mongoose';
 import multer from 'multer';
+import mongoose from 'mongoose'
 
 var router = Router();
 
@@ -23,7 +24,7 @@ export const queryImages = async (req, res, next) => {
     if (userIdFavourites) filter.userLikes = { $in: [userId] };
     else if (userId) filter.posterId = userId;
     if (inPlatformGallery) filter.inPlatformGallery = true;
-
+        
     const images = await Image.find(filter)
       .populate("posterId")
       .select(["posterId", "imageUrl", "title", "description", "tags", "inPlatformGallery"])
@@ -108,12 +109,10 @@ router.patch("/:imageId", async (req, res, next) => {
 })
 
 router.delete("/:imageId", async (req, res, next) => {
-  // TODO: make this atomic with transactions - delete image and gallery should happen at same time to prevent errors
   try {
     if (!isObjectIdOrHexString(req.params.imageId)) {
       return next(createHttpError(404, `Invalid image id: ${req.params.imageId}`))
     }
-
     const deletedImage = await Image.findByIdAndDelete(req.params.imageId)
 
     if (!deletedImage) {
@@ -122,9 +121,8 @@ router.delete("/:imageId", async (req, res, next) => {
 
     await Gallery.updateMany(
       { "images.imageId": deletedImage._id },
-      { $pull: { images: { imageId: deletedImage._id } } }
+      { $pull: { images: { imageId: deletedImage._id } } },
     )
-
     // TODO: respond with deleted image id?
     res.sendStatus(204)
   } catch (err) {

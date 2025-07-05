@@ -5,7 +5,7 @@ import Tooltip, { TooltipProps } from 'react-bootstrap/Tooltip';
 
 import { User, type Image } from '@/api/utils';
 import { useAppSelector, useAppDispatch } from '@/app/hooks';
-import { selectCurrentUserId } from '@/features/auth/authslice';
+import { selectCurrentUserId, selectCurrentUsername } from '@/features/auth/authslice';
 import { selectImageById, toggleInPlatformGallery } from '@/features/userImages/imagesslice';
 import { selectGalleryById } from '@/features/userGalleries/galleriesSlice';
 import { useToggleImageInPlatformGalleryMutation } from '@/features/userImages/imagesApi';
@@ -29,7 +29,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
     const dispatch = useAppDispatch();
     // item needs to be updated once Image API is complete
     // const item = useAppSelector((state) => !isGallery ? selectImageById(state, thumbnail.id) : selectGalleryById(state, thumbnail.id));
-    const currentUser = useAppSelector(selectCurrentUserId);
+    const currentUserId = useAppSelector(selectCurrentUserId);
     const location = useLocation();
     const [toggleInPlatformGallery] = useToggleImageInPlatformGalleryMutation()
 
@@ -39,7 +39,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
         }
     }, [selecting]);
 
-    const isOwner = currentUser === thumbnail.posterId;
+    const isOwner = currentUserId === thumbnail.posterId;
     const isStarred = isGallery ? false : thumbnail.inPlatformGallery;
 
     function handleImageClick() {
@@ -57,8 +57,8 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
 
     // This needs to be updated once image api is done
     function handleStarClick() {
-        if (!isOwner || !currentUser) return
-        toggleInPlatformGallery({ userId: currentUser, imageId: thumbnail.id })
+        if (!isOwner || !currentUserId) return
+        toggleInPlatformGallery({ userId: currentUserId, imageId: thumbnail.id })
     }
 
     function handleTagClick(tag: string, event: React.MouseEvent) {

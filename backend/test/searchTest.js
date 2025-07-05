@@ -3,229 +3,304 @@ import app from '../app.js';
 import chai from 'chai';
 import request from "supertest";
 import { makeSuite } from "./setupTests.js";
+import { resetDatabaseNoSeed } from "./testUtils.js";
+import { User } from "../schemas/user.js";
+import { Image } from "../schemas/image.js";
+import { Gallery } from "../schemas/gallery.js";
 
 const expect = chai.expect;
 
-function userTests() {
-  it("return all users", async () => {
-    const res = await request(app)
-                        .post("/api/search")
-                        .send({
-                          "searchTerm": "",
-                          "searchCategory": "Users"
-                        });
-    expect(res.status).to.equal(200);
-    expect(res.body.length).to.equal(6);
-  });
+makeSuite("Test Search", () => {
+  let testUser1
+  let testUser2
+  let testImage1
+  let testImage2
+  let testImage3
+  let testGallery1
+  let testGallery2
 
-  it("user search, one word, match only on username", async () => {
-    const res = await request(app)
-                        .post("/api/search")
-                        .send({
-                          "searchTerm": "username1",
-                          "searchCategory": "Users"
-                        });
-    expect(res.status).to.equal(200);
-    expect(res.body.length).to.equal(1);
-    expect(res.body[0].username.includes("username1")).to.be.true;
-  });
+  before(async () => {
+    await resetDatabaseNoSeed()
 
-  it("user search, one word, match only on bio", async () => {
-    const res = await request(app)
-                        .post("/api/search")
-                        .send({
-                          "searchTerm": "lorem",
-                          "searchCategory": "Users"
-                        });
-    expect(res.status).to.equal(200);
-    expect(res.body.length).to.equal(3);
-    const expectedUsernames = ["foobar", "json", "asdfjkl"];
+    testUser1 = await User.create({
+      username: "u1",
+      bio: "u1b1",
+      image: "/default.jpg"
+    })
 
-    for (const user of res.body) {
-      expect(expectedUsernames.includes(user.username)).to.be.true;
-      expect(user.bio.toLowerCase().includes("lorem")).to.be.true;
-    }
-  });
+    testUser2 = await User.create({
+      username: "u2",
+      bio: "u2b2",
+      image: "/default.jpg"
+    })
 
-  it("user search, one word, match on both username and bio", async () => {
-    const res = await request(app)
-                        .post("/api/search")
-                        .send({
-                          "searchTerm": "username4",
-                          "searchCategory": "Users"
-                        });
-    expect(res.status).to.equal(200);
-    expect(res.body.length).to.equal(1);
-    const user = res.body[0];
-    expect(user.username.includes("username4") || user.bio.includes("username4")).to.be.true;
-  });
+    testImage1 = await Image.create({
+      title: "i1",
+      description: "i1d1",
+      tags: ["i1t1", "i1t2", "i1t3"],
+      userLikes: [testUser1._id, testUser2._id],
+      posterId: testUser1._id,
+      imageUrl: "/default.jpg",
+      width: 100,
+      height: 100,
+    })
 
-  // Other cases: uppercase/lowercase letters, multiple search terms
-}
+    testImage2 = await Image.create({
+      title: "i2",
+      description: "i2d2",
+      tags: ["i2t1", "i2t2", "i2t3"],
+      userLikes: [testUser1._id],
+      posterId: testUser2._id,
+      imageUrl: "/default.jpg",
+      width: 100,
+      height: 100,
+    })
 
-function imageTests() {
-  it("return all images", async () => {
-    const res = await request(app)
-                        .post("/api/search")
-                        .send({
-                          "searchTerm": "",
-                          "searchCategory": "Images"
-                        });
-    expect(res.status).to.equal(200);
-    expect(res.body.length).to.equal(9);
-  });
+    testImage3 = await Image.create({
+      title: "i3",
+      description: "i3d3",
+      tags: ["i3t1", "i3t2", "i3t3"],
+      userLikes: [],
+      posterId: testUser1._id,
+      imageUrl: "/default.jpg",
+      width: 100,
+      height: 100,
+    })
 
-  it("image search, one word, match only on title", async () => {
-    const res = await request(app)
-                        .post("/api/search")
-                        .send({
-                          "searchTerm": "debugging",
-                          "searchCategory": "Images"
-                        });
-    expect(res.status).to.equal(200);
-    expect(res.body.length).to.equal(1);
-    expect(res.body[0].title.toLowerCase().includes("debugging")).to.be.true;
-  });
+    testGallery1 = await Gallery.create({
+      name: "g1",
+      description: "g1d1",
+      userLikes: [testUser1._id, testUser2._id],
+      imageUrl: "/default.jpg",
+      posterId: testUser1._id
+    })
 
-  it("image search, one word, match only on description", async () => {
-    const res = await request(app)
-                        .post("/api/search")
-                        .send({
-                          "searchTerm": "description2",
-                          "searchCategory": "Images"
-                        });
-    expect(res.status).to.equal(200);
-    expect(res.body.length).to.equal(2);
-    const expectedTitles = ["title3", "title"];
+    testGallery2 = await Gallery.create({
+      name: "g2",
+      description: "g2d2",
+      userLikes: [testUser1._id],
+      imageUrl: "/default.jpg",
+      posterId: testUser2._id
+    })
+  })
 
-    for (const image of res.body) {
-      expect(expectedTitles.includes(image.title)).to.be.true;
-      expect(image.description.toLowerCase().includes("description2")).to.be.true;
-    }
-  });
+  it("should return empty with empty query", async () => {
+    const response = await request(app)
+      .get("/api/search")
+      .query({ query: " " })
 
-  it("image search, one word, match on both title and description", async () => {
-    const res = await request(app)
-                        .post("/api/search")
-                        .send({
-                          "searchTerm": "fox",
-                          "searchCategory": "Images"
-                        });
-    expect(res.status).to.equal(200);
-    expect(res.body.length).to.equal(2);
+    expect(response.status).to.equal(200)
+    expect(response.body).to.have.property("category").to.be.a("string")
+    expect(response.body).to.have.property("results").to.be.an("array")
+    expect(response.body).to.deep.equal({
+      category: "Image",
+      results: []
+    })
+  })
 
-    for (const image of res.body) {
-      expect(image.title.toLowerCase().includes("fox")).to.be.true;
-      expect(image.description.toLowerCase().includes("fox")).to.be.true;
-    }
-  });
+  it("should search images by title", async () => {
+    const response = await request(app)
+      .get("/api/search")
+      .query({
+        query: "i1",
+        category: "Image"
+      })
 
-  it("image search, one word, match among tags", async () => {
-    const res = await request(app)
-                        .post("/api/search")
-                        .send({
-                          "searchTerm": "docker",
-                          "searchCategory": "Images"
-                        });
-    expect(res.status).to.equal(200);
-    expect(res.body.length).to.equal(1);
-    const user = res.body[0];
-    expect(user.tags.some(tag => tag.includes("docker"))).to.be.true;
-  });
-}
+    expect(response.status).to.equal(200)
+    expect(response.body.category).to.equal("Image")
+    expect(response.body.results).to.have.length(1)
+    expect(response.body.results[0].title).to.equal("i1")
+  })
 
-function galleryTests() {
-  it("return all galleries", async () => {
-    const res = await request(app)
-                        .post("/api/search")
-                        .send({
-                          "searchTerm": "",
-                          "searchCategory": "Galleries"
-                        });
-    expect(res.status).to.equal(200);
-    expect(res.body.length).to.equal(2);
-  });
+  it("should search images by partial title", async () => {
+    const response = await request(app)
+      .get("/api/search")
+      .query({
+        query: "i",
+        category: "Image"
+      })
 
-  it("gallery search, one word, match only on name", async () => {
-    const res = await request(app)
-                        .post("/api/search")
-                        .send({
-                          "searchTerm": "name2",
-                          "searchCategory": "Galleries"
-                        });
-    expect(res.status).to.equal(200);
-    expect(res.body.length).to.equal(1);
-    expect(res.body[0].name.includes("name2")).to.be.true;
-  });
+    expect(response.status).to.equal(200)
+    expect(response.body.category).to.equal("Image")
+    expect(response.body.results).to.have.length(3)
+  })
 
-  it("gallery search, one word, match only on description", async () => {
-    const res = await request(app)
-                        .post("/api/search")
-                        .send({
-                          "searchTerm": "111",
-                          "searchCategory": "Galleries"
-                        });
-    expect(res.status).to.equal(200);
-    expect(res.body.length).to.equal(1);
-    expect(res.body[0].description.includes("111")).to.be.true;
-  });
+  it("should search galleries by description", async () => {
+    const response = await request(app)
+      .get("/api/search")
+      .query({
+        query: "d1",
+        category: "Gallery"
+      })
 
-  it("gallery search, one word, match on both name and description", async () => {
-    const res = await request(app)
-                        .post("/api/search")
-                        .send({
-                          "searchTerm": "222",
-                          "searchCategory": "Galleries"
-                        });
-    expect(res.status).to.equal(200);
-    expect(res.body.length).to.equal(1);
-    const gallery = res.body[0];
-    expect(gallery.name.includes("222") || gallery.description.includes("222")).to.be.true;
-  });
-}
+    expect(response.status).to.equal(200)
+    expect(response.body.category).to.equal("Gallery")
+    expect(response.body.results).to.have.length(1)
+    expect(response.body.results[0].name).to.equal("g1")
+  })
 
-function invalidInputTests() {
-  it("should fail on invalid search category", async () => {
-    const res = await request(app)
-                        .post("/api/search")
-                        .send({
-                          "searchTerm": "",
-                          "searchCategory": "foo"
-                        });
-    expect(res.status).to.equal(400);
-  });
+  it("should search galleries by partial description", async () => {
+    const response = await request(app)
+      .get("/api/search")
+      .query({
+        query: "d",
+        category: "Gallery"
+      })
 
-  it("should fail on invalid type for search category", async () => {
-    const res = await request(app)
-                        .post("/api/search")
-                        .send({
-                          "searchTerm": "",
-                          "searchCategory": {
-                            "key": "value"
-                          }
-                        });
-    expect(res.status).to.equal(400);
-  });
+    expect(response.status).to.equal(200)
+    expect(response.body.category).to.equal("Gallery")
+    expect(response.body.results).to.have.length(2)
+  })
 
-  it("should fail on invalid type for search term", async () => {
-    const res = await request(app)
-                        .post("/api/search")
-                        .send({
-                          "searchTerm": {
-                            "id": 4,
-                            "username": "username4",
-                            "image": "/mockImage2.png",
-                            "bio": "username4"
-                          },
-                          "searchCategory": "Users"
-                        });
-    expect(res.status).to.equal(400);
-  });
-}
+  it("should search users by username", async () => {
+    const response = await request(app)
+      .get("/api/search")
+      .query({
+        query: "u1",
+        category: "User"
+      })
 
-makeSuite("search tests", function () {
-  userTests();
-  imageTests();
-  galleryTests();
-  invalidInputTests();
-});
+    expect(response.status).to.equal(200)
+    expect(response.body.category).to.equal("User")
+    expect(response.body.results).to.have.length(1)
+    expect(response.body.results[0].username).to.equal("u1")
+  })
+
+  it("should search users by partial username", async () => {
+    const response = await request(app)
+      .get("/api/search")
+      .query({
+        query: "u",
+        category: "User"
+      })
+
+    expect(response.status).to.equal(200)
+    expect(response.body.category).to.equal("User")
+    expect(response.body.results).to.have.length(2)
+  })
+
+  it("should use logical AND for more than one term", async () => {
+    const response = await request(app)
+      .get("/api/search")
+      .query({
+        query: "i2 t3",
+        category: "Image"
+      })
+
+    expect(response.status).to.equal(200)
+    expect(response.body.results).to.have.length(1)
+
+    const noResults = await request(app)
+      .get("/api/search")
+      .query({
+        query: "i2 i3",
+        category: "Image"
+      })
+
+    expect(noResults.body.results).to.have.length(0)
+  })
+
+  it("should search across all relevant fields", async () => {
+    // query images' tag/description, and user's bio
+    const responses = await Promise.all([
+      request(app).get("/api/search").query({ query: "i1t2", category: "Image" }),
+      request(app).get("/api/search").query({ query: "3d", category: "Image" }),
+      request(app).get("/api/search").query({ query: "2b", category: "User" })
+    ])
+
+    expect(responses[0].body.results[0].title).to.equal("i1")
+    expect(responses[1].body.results[0].title).to.equal("i3")
+    expect(responses[2].body.results[0].username).to.equal("u2")
+  })
+
+  it("should sort images by most likes", async () => {
+    const response = await request(app)
+      .get("/api/search")
+      .query({
+        query: "i",
+        category: "Image",
+        filter: "Most Likes"
+      })
+
+    expect(response.status).to.equal(200)
+    const results = response.body.results
+    expect(results).to.have.length(3)
+
+    // should be ordered by most likes first then descending
+    expect(results[0]._id).to.equal(testImage1._id.toString())
+    expect(results[1]._id).to.equal(testImage2._id.toString())
+    expect(results[2]._id).to.equal(testImage3._id.toString())
+  })
+
+  it("should sort galleries by most likes", async () => {
+    const response = await request(app)
+      .get("/api/search")
+      .query({
+        query: "g",
+        category: "Gallery",
+        filter: "Most Likes"
+      })
+
+    expect(response.status).to.equal(200)
+    const results = response.body.results
+    expect(results).to.have.length(2)
+    expect(results[0]._id).to.equal(testGallery1._id.toString())
+    expect(results[1]._id).to.equal(testGallery2._id.toString())
+  })
+
+  it("should ignore 'Most Likes' filter for users", async () => {
+    const response = await request(app)
+      .get("/api/search")
+      .query({
+        query: "u",
+        category: "User",
+        filter: "Most Likes"
+      })
+
+    expect(response.body.results.length).to.be.at.least(1)
+  })
+
+  it("should reject invalid category", async () => {
+    const response = await request(app)
+      .get("/api/search")
+      .query({
+        query: "test",
+        category: "invalid category"
+      })
+
+    expect(response.status).to.equal(404)
+    expect(response.body.message).to.include("Invalid category")
+  })
+
+  it("should be case insensitive", async () => {
+    const response = await request(app)
+      .get("/api/search")
+      .query({
+        query: "I3T3",
+        category: "Image"
+      })
+
+    expect(response.body.results[0]._id).to.equal(testImage3._id.toString())
+  })
+
+  it("should handle special characters in query", async () => {
+    const image = await Image.create({
+      title: "special characters",
+      description: "!@#$%^&*()_+",
+      posterId: testUser1._id,
+      width: 100,
+      height: 100
+    })
+
+    const response = await request(app)
+      .get("/api/search")
+      .query({
+        query: "$%^",
+        category: "Image"
+      })
+    expect(response.status).to.equal(200)
+    expect(response.body.results).to.have.length(1)
+
+    await Image.findByIdAndDelete(image)
+  })
+})

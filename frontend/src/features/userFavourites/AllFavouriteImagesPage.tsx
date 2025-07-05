@@ -18,17 +18,15 @@ export const AllFavouriteImagesPage = () => {
     
 
     const { data: userDetailsData, error: userDetailsError, isLoading: isUserDetailsLoading } = useGetUserDetailsByIdQuery(userId);
+    const { data, error, isLoading } = useGetFavoriteImagesByUserIdQuery(userId);
 
     if (isUserDetailsLoading) return <Loading />;
     if (userDetailsError) return <Error error={userDetailsError} />;
     if (!userDetailsData) return "NULL DATA";
 
-    const { data, error, isLoading } = useGetFavoriteImagesByUserIdQuery(userId);
-
     if (isLoading) return <Loading />
     if (error) return <Error error={error} />
     if (!data) return "NULL DATA"
-
 
     const thumbnails: Thumbnail[] = data.map(image => {
         const thumbnail: Thumbnail = {

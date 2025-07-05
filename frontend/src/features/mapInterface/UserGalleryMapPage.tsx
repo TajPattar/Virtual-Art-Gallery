@@ -3,7 +3,8 @@ import { useAppSelector } from '@/app/hooks.js';
 import { selectCurrentUserId } from '../auth/authslice';
 import { GalleryMapInterface } from "../../components/GalleryMapInterface";
 import { useGetGalleryByIdQuery } from '../userGalleries/galleriesAPI';
-
+import Error from '@/components/Error';
+import Loading from '@/components/Loading';
 
 export const UserGalleryMapPage = () => {
   const currUser = useAppSelector(selectCurrentUserId);
@@ -12,24 +13,14 @@ export const UserGalleryMapPage = () => {
   const {
     data: gallery,
     isLoading,
-    isError
+    error
   } = useGetGalleryByIdQuery(galleryId!, {
     skip: !galleryId,
   });
 
-  if (isLoading) {
-    return <p>Loading Gallery Map...</p>;
-  }
-
-  if (isError) {
-    return <p>Error loading gallery.</p>;
-  }
-
-  if (!gallery) {
-    return <p>Gallery does not exist.</p>;
-  }
-
-
+  if (isLoading) return <Loading />
+  if (error) return <Error error={error} />
+  if (!gallery) return <p>Gallery does not exist</p>
 
   return (
     <>

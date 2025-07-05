@@ -7,7 +7,7 @@ import { isObjectIdOrHexString } from 'mongoose';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import 'dotenv/config'; // https://www.npmjs.com/package/dotenv#how-do-i-use-dotenv-with-import
-import authMiddleware from '../authMiddleware.js'; // auth-part1
+import authMiddleware from '../middlewares/authMiddleware.js'; // auth-part1
 
 var router = Router();
 const saltRounds = 10;

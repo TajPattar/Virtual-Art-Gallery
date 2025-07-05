@@ -29,7 +29,7 @@ Individual image page
 function ImageDetailsPage() {
 
   const { imageId } = useParams()
-  const currentUser = useAppSelector(selectCurrentUserId)
+  const currentUserId = useAppSelector(selectCurrentUserId)
 
   const navigate = useNavigate()
 
@@ -47,8 +47,8 @@ function ImageDetailsPage() {
   if (!data) return "NULL DATA"
 
   // TODO: user auth
-  const isAuthenticated = currentUser !== null
-  const isImageOwner = currentUser === (isUser(data.posterId) ? data.posterId._id : data.posterId)
+  const isAuthenticated = currentUserId !== null
+  const isImageOwner = currentUserId === (isUser(data.posterId) ? data.posterId._id : data.posterId)
 
   // const isAuthenticated = true
   // const isImageOwner = true
@@ -57,29 +57,29 @@ function ImageDetailsPage() {
     if (!isAuthenticated || !isImageOwner) return
 
     deleteImage({ imageId })
-    navigate("/")
+    navigate(`/users/${currentUserId}/images`)
   }
 
   const handleAddComment = (id: string, comment: { userId: string, comment: string }) => {
-    if (!isAuthenticated || !currentUser) return
+    if (!isAuthenticated || !currentUserId) return
     // TODO: refactor comments list to let the parent handle the authentication/permissions
     addComment({ imageId: id, userId: comment.userId, comment: comment.comment })
   }
 
   const handleLike = () => {
-    if (!isAuthenticated || !currentUser || isImageOwner) return
+    if (!isAuthenticated || !currentUserId || isImageOwner) return
     // TODO: refactor like button to let the parent handle the authentication/permissions
-    toggleLike({ userId: currentUser, imageId })
+    toggleLike({ userId: currentUserId, imageId })
   }
 
   const handleStar = () => {
-    if (!isAuthenticated || !isImageOwner || !currentUser) return
-    toggleInPlatformGallery({ userId: currentUser, imageId })
+    if (!isAuthenticated || !isImageOwner || !currentUserId) return
+    toggleInPlatformGallery({ userId: currentUserId, imageId })
   }
 
   const handleEdit = (imageId: string, title: string, description: string, tags: string[]) => {
-    if (!isAuthenticated || !isImageOwner || !currentUser) return
-    updateImage({ userId: currentUser, imageId, title, description, tags })
+    if (!isAuthenticated || !isImageOwner || !currentUserId) return
+    updateImage({ userId: currentUserId, imageId, title, description, tags })
   }
 
   return (
@@ -93,12 +93,12 @@ function ImageDetailsPage() {
           <div>
             <LikeButton
               isAuthenticated={isAuthenticated}
-              currentUser={currentUser}
+              currentUserId={currentUserId}
               isOwner={isImageOwner}
               entityId={data._id}
               numberLikes={data.userLikes.length}
               onLike={handleLike}
-              hasLiked={() => currentUser ? data.userLikes.includes(currentUser) : false}
+              hasLiked={() => currentUserId ? data.userLikes.includes(currentUserId) : false}
             />
             &nbsp;
             {isImageOwner &&
@@ -125,7 +125,7 @@ function ImageDetailsPage() {
 
         <CommentsList
           isAuthenticated={isAuthenticated}
-          currentUser={currentUser}
+          currentUserId={currentUserId}
           comments={data.comments}
           entityId={data._id}
           onAddComment={handleAddComment}

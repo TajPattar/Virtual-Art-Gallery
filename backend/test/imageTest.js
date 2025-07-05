@@ -7,7 +7,8 @@ import { User } from '../schemas/user.js';
 import { Gallery } from '../schemas/gallery.js';
 import { seed } from '../seed.js';
 import sinon from 'sinon';
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
+import { resetDatabase, resetDatabaseNoSeed } from './testUtils.js';
 
 const expect = chai.expect;
 
@@ -345,8 +346,10 @@ makeSuite('Test Images', function () {
             const gallery2 = await Gallery.create(galleryPayload)
             const response = await request(app).delete(`/api/images/${testImageId}`)
             expect(response.status).to.equal(204)
-            expect(gallery1.images).to.not.deep.include({ imageId: testImageId })
-            expect(gallery2.images).to.not.deep.include({ imageId: testImageId })
+            const updatedGallery1 = await Gallery.findById(gallery1._id)
+            const updatedGallery2 = await Gallery.findById(gallery2._id)
+            expect(updatedGallery1.images).to.not.deep.include({ imageId: testImageId })
+            expect(updatedGallery2.images).to.not.deep.include({ imageId: testImageId })
         })
 
         it("should not delete an invalid image", async () => {
@@ -517,15 +520,3 @@ makeSuite('Test Images', function () {
     })
 });
 
-const resetDatabaseNoSeed = async () => {
-    await Promise.all([
-        User.deleteMany({}),
-        Image.deleteMany({}),
-        Gallery.deleteMany({})
-    ])
-}
-
-const resetDatabase = async () => {
-    await resetDatabaseNoSeed()
-    await seed()
-}

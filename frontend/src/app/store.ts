@@ -29,8 +29,8 @@ export const store = configureStore({
       .concat(UsersApi.middleware)
       .concat(ImagesApi.middleware)
       .concat(galleriesApi.middleware)
-      .concat(AuthApi.middleware)
       .concat(SearchApi.middleware)
+      .concat(AuthApi.middleware),
 })
 
 // --- keep track of types, so export these too --- //

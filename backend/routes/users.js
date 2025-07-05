@@ -93,6 +93,8 @@ router.get("/:userId/platform-images", async (req, res, next) => {
 
 let upload = multer({ dest: 'public/' })
 
+////// let upload = multer({ storage: storage });
+
 // update user info
 router.patch("/:userId", upload.single('image'), async (req, res, next) => {
   try {

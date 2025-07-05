@@ -1,4 +1,5 @@
 import { SERVER_STATIC_URL } from "@/api/dockerenv"
+import { User } from "./utils"
 
 export const toStaticUrl = (rawPath: string): string => {
   const path = rawPath?.trim()
@@ -8,3 +9,8 @@ export const toStaticUrl = (rawPath: string): string => {
   const cleanedPath = path.replace(/^\/+/, "")
   return `${SERVER_STATIC_URL}/${cleanedPath}`
 }
+
+export const injectStaticUrlToUser = (user: User) => ({
+    ...user,
+    image: toStaticUrl(user.image)
+})
