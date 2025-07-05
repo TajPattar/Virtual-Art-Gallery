@@ -75,6 +75,7 @@ export const galleriesApi = createApi({
             invalidatesTags: [{ type: 'Gallery', id: 'LIST' }],
         }),
 
+        // TODO: change this to update gallery background
         updateGalleryDetails: builder.mutation<Gallery, { galleryId: string; changes: Partial<Gallery> }>({
             query: ({ galleryId, changes }) => ({
                 url: `galleries/${galleryId}`,

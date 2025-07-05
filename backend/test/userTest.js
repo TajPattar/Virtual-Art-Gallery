@@ -180,7 +180,6 @@ makeSuite('Test Users', function () {
     it('should update image successfully', async () => {
       sinon.stub().callsFake(async function () {
         this.image =  Buffer.from('image');
-        this.bio = newBio;
         return this;
       });
       const response = await request(app)
@@ -199,18 +198,13 @@ makeSuite('Test Users', function () {
 
     it('should update bio and image successfully', async () => {
       const newBio = 'Updated bio!';
-      
-      sinon.stub().callsFake(async function () {
-        this.image =  Buffer.from('image');
-        this.bio = newBio;
-        return this;
-      });
       const response = await request(app)
         .patch(`/api/users/${id}`)
         .set('Content-Type', 'multipart/form-data')
         .attach('image', Buffer.from('image'))
         .field('bio', newBio)
         .expect(200);
+        
       expect(response.body).to.deep.equal({
         _id: id,
         username: 'username1',
