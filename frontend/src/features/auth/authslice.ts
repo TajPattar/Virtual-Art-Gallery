@@ -1,14 +1,8 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 import type { RootState } from '@/app/store'
+import { User } from '@/api/utils'
+import { toStaticUrl } from '@/api/urls'
 
-// Define the user interface based on your User schema
-export interface User {
-    _id: string
-    username: string
-    image?: string
-    bio?: string
-}
-  
 // Auth state interface
 export interface AuthState {
     user: User | null
@@ -59,13 +53,18 @@ const initialState: AuthState = storedAuth
         isAuthenticated: false
     }
 
+const injectStaticUrlToUser = (user: User) => ({
+    ...user,
+    image: toStaticUrl(user.image)
+})
+
 // create the slice and pass in the initial state
 const authSlice = createSlice({
     name: 'auth',
     initialState,
     reducers: {
         userLoggedIn(state, action: PayloadAction<{ user: User; token: string }>) {
-            state.user = action.payload.user
+            state.user = injectStaticUrlToUser(action.payload.user)
             state.token = action.payload.token
             state.isAuthenticated = true
             // Save to localStorage
@@ -86,20 +85,20 @@ const authSlice = createSlice({
             }
         },
         setAuthFromStorage(state, action: PayloadAction<{ user: User; token: string }>) {
-            state.user = action.payload.user
+            state.user = injectStaticUrlToUser(action.payload.user)
             state.token = action.payload.token
             state.isAuthenticated = true
         }
     },
 })
 
-export const { 
-    userLoggedIn, 
-    userLoggedOut, 
+export const {
+    userLoggedIn,
+    userLoggedOut,
     userProfileUpdated,
-    setAuthFromStorage 
+    setAuthFromStorage
 } = authSlice.actions
-  
+
 export default authSlice.reducer
 
 export const selectCurrentUser = (state: RootState) => state.auth.user

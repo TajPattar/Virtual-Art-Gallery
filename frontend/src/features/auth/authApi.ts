@@ -1,8 +1,8 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import { toStaticUrl } from '@/api/urls'
 import { SERVER_URL } from '@/api/dockerenv'
-import { User } from './authslice'
 import type { RootState } from '@/app/store'
+import { User } from '@/api/utils';
 
 // Define the response types for your auth endpoints
 interface AuthResponse {
@@ -18,7 +18,7 @@ interface AuthRequest {
 export const AuthApi = createApi({
   reducerPath: 'AuthApi',
   baseQuery: fetchBaseQuery({ 
-    baseUrl: "http://localhost:5001", // TODO: docker env
+    baseUrl: SERVER_URL, // TODO: docker env
     prepareHeaders: (headers, { getState }) => {
       // Get token from Redux state
       const token = (getState() as RootState).auth.token
@@ -32,24 +32,36 @@ export const AuthApi = createApi({
 
     register: build.mutation<AuthResponse, AuthRequest>({
         query: ({username, password}) => ({
-            url: `/api/auth/register`,
+            url: `/auth/register`,
             method: "POST",
             body: { username, password },
         }),
-    }),
+        transformResponse: (response: AuthResponse): AuthResponse => ({
+            ...response,
+            user: {
+                ...response.user,
+                image: toStaticUrl(response.user.image)
+            }
+        })}),
 
     login: build.mutation<AuthResponse, AuthRequest>({
         query: ({username, password}) => ({
-            url: `/api/auth/login`,
+            url: `/auth/login`,
             method: "POST",
             body: { username, password },
         }),
-    }),
+        transformResponse: (response: AuthResponse): AuthResponse => ({
+            ...response,
+            user: {
+                ...response.user,
+                image: toStaticUrl(response.user.image)
+            }
+        })}),
 
     // Optional: Add a token verification endpoint
     verifyToken: build.query<{ valid: boolean; user?: User }, void>({
         query: () => ({
-            url: `/api/auth/protectedroutetest`,
+            url: `/auth/protectedroutetest`,
             method: "GET",
         }),
     }),

@@ -54,8 +54,8 @@ router.post('/login', async (req, res, next) => { // the json web token isn't se
             user: {
                 _id: user._id,
                 username: user.username,
-                image: user.image || null,
-                bio: user.bio || null
+                image: user.image,
+                bio: user.bio
             }
         });
 
@@ -112,8 +112,8 @@ router.post('/register', async (req, res, next) => {
         user: {
             _id: user._id,
             username: user.username,
-            image: user.image || null,
-            bio: user.bio || null
+            image: user.image,
+            bio: user.bio
         }
     });
 
