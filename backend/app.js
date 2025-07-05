@@ -2,19 +2,20 @@ import createError from 'http-errors';
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import logger from 'morgan';
-import path from 'path'
-import cors from 'cors'
+import path from 'path';
+import cors from 'cors';
 
 import indexRouter from './routes/index.js';
 import usersRouter from './routes/users.js';
+import searchRouter from './routes/search.js';
 import imagesRouter from './routes/images.js';
 import galleriesRouter from './routes/galleries.js';
 
 var app = express();
-const apiRouter = express.Router()
+const apiRouter = express.Router();
 
 app.use(logger('dev'));
-app.use(cors())
+app.use(cors());
 app.use(express.json());
 app.use(cookieParser());
 app.use('/api/static', express.static(path.resolve('public')));
@@ -25,6 +26,7 @@ app.use('/api/test', express.static(path.resolve('mochawesome-report')))
 // Note: apiRouter.use('/example', exampleRouter); you can access these routes via /api/example
 apiRouter.use('/', indexRouter);
 apiRouter.use('/users', usersRouter);
+apiRouter.use('/search', searchRouter);
 apiRouter.use('/images', imagesRouter);
 apiRouter.use('/galleries', galleriesRouter);
 

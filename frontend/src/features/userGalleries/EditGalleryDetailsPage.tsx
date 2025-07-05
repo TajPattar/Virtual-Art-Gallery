@@ -8,12 +8,6 @@ import { Container } from 'react-bootstrap';
 
 import { useGetGalleryByIdQuery, useUpdateGalleryDetailsMutation } from './galleriesAPI';
 
-interface GalleryDetails {
-    title: string;
-    description: string;
-    thumbnail: string;
-}
-
 const EditGalleryDetailsPage: React.FC = () => {
     const { galleryId } = useParams();
     const navigate = useNavigate();
@@ -46,7 +40,7 @@ const EditGalleryDetailsPage: React.FC = () => {
 
     const isAuthenticated = currentUser !== null
     // const isGalleryOwner = currentUser === gallery.posterId.toString() // posterId is number, currentUser is string? -> username?
-    const isGalleryOwner = currentUser === gallery.posterId;
+    const isGalleryOwner = currentUser === gallery.posterId._id;
     if (!isAuthenticated || !isGalleryOwner) return <h3>You do not have permission to edit this gallery.</h3>
 
 
@@ -59,11 +53,11 @@ const EditGalleryDetailsPage: React.FC = () => {
     };
 
     const handleSave = async () => {
-
+        console.log(gallery)
         const changes = {
             name: title,
             description: description,
-            image: thumbnail,
+            image: thumbnail
         };
 
         try {

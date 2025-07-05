@@ -1,5 +1,5 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import { Gallery, Comment } from '@/api/utils';
+import { Gallery, Comment } from '../userImages/imagesTypes';
 import { toStaticUrl } from '@/api/urls';
 import { SERVER_URL } from '@/api/dockerenv'
 
@@ -30,12 +30,11 @@ export const galleriesApi = createApi({
             query: (id) => `galleries/${id}`,
             transformResponse: (response: Gallery): Gallery => ({
             ...response,
-            imageUrl: toStaticUrl(response.imageUrl)
+            imageUrl: toStaticUrl(response.imageUrl),
+            images: response.images.map(img => ({...img, imageId: {...img.imageId, imageUrl: toStaticUrl(img.imageId.imageUrl)}}))
             }),
             providesTags: (result, error, id) => [{ type: 'Gallery', id }],
         }),
-
-
 
         // get all tags from a gallery's images
         getGalleryTags: builder.query<string[], string>({
@@ -68,6 +67,10 @@ export const galleriesApi = createApi({
                 url: 'galleries',
                 method: 'POST',
                 body: newGallery,
+            }),
+            transformResponse: (response: Gallery): Gallery => ({
+            ...response,
+            imageUrl: toStaticUrl(response.imageUrl)
             }),
             invalidatesTags: [{ type: 'Gallery', id: 'LIST' }],
         }),

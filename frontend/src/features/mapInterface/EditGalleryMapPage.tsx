@@ -1,10 +1,10 @@
 import { useParams } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks.js';
 import { selectCurrentUsername } from '../auth/authslice';
-import { selectGalleryById } from '../userGalleries/galleriesSlice';
 import { GalleryMapInterface } from "../../components/GalleryMapInterface"
 
 import { useGetGalleryByIdQuery } from '../userGalleries/galleriesAPI';
+import { useGetImagesByUserIdQuery } from '../userImages/imagesApi';
 
 export const EditGalleryMapPage = () => {
     const currUser = useAppSelector(selectCurrentUsername)
@@ -17,6 +17,11 @@ export const EditGalleryMapPage = () => {
     } = useGetGalleryByIdQuery(galleryId!, {
         skip: !galleryId,
     });
+
+    const { data:images, error, isLoading:loading } = useGetImagesByUserIdQuery(currUser!)
+    if (loading) return <><p>Loading Images...</p></>;
+    if (error) return <><p>Error loading Images: {JSON.stringify(error)}</p></>;
+    if (!images) return <><p>Images not found.</p></>;
 
     if (isLoading) {
         return <p>Loading Gallery Editor...</p>;
@@ -34,7 +39,7 @@ export const EditGalleryMapPage = () => {
 
     return (
         <>
-            <GalleryMapInterface currentUser={currUser} isEditing={true} gallery={gallery}/>
+            <GalleryMapInterface currentUser={currUser} isEditing={true} gallery={gallery} userImages={images}/>
         </>
     )
 }

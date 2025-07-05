@@ -21,10 +21,38 @@ export interface Image {
   description: string;
   tags: string[];
   comments: Comment[];
-  userLikes: Array<User | string>; // if not populated
+  userLikes: string[]; // if not populated
   width: number;
   height: number;
   inPlatformGallery: boolean
+}
+
+export interface GalleryImage {
+  imageId: Image // if not populated
+  rotation: number;
+  positionX: number;
+  positionY: number;
+  width: number;
+  height: number;
+}
+
+export interface Gallery {
+  _id: string;
+  imageUrl: string;
+  name: string;
+  posterId: User | string;
+  description: string;
+  comments: Comment[];
+  userLikes: string[];
+  images: GalleryImage[];
+  backgroundEffects: {
+    stars: boolean,
+    effect2: boolean
+  };
+  backgroundColor: string;
+  backgroundImage: string;
+  backgroundImageCols: number;
+  backgroundImageRows: number;
 }
 
 export const isUser = (user: unknown): user is User => {

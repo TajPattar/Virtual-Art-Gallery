@@ -9,7 +9,7 @@ export interface Auth {
 
 // is user id a string or number??
 // should other user info be loaded too?
-const initialState: Auth = { user: null }
+const initialState: Auth = { user: "68689dc5a1920e6bbd454155" }
 
 // create the slice and pass in the initial state
 // REMINDER: because createSlice uses Immer
@@ -37,7 +37,7 @@ export default authSlice.reducer
 
 export const selectCurrentUsername = (state: RootState) => state.auth.user
 
-export const selectUserById = (state: RootState, userId: string) =>
-    state.users.find(user => user._id === userId)
+// export const selectUserById = (state: RootState, userId: string) =>
+//     state.users.find(user => user._id === userId)
 
-export const selectAllUsers = (state: RootState) => state.users
+// export const selectAllUsers = (state: RootState) => state.users

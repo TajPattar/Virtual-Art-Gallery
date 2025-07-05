@@ -32,11 +32,11 @@ function Login(): any {
         if (username && password) {
             if (isLoginSuccessful) {
                 // dispatch(userLoggedIn({ user: 1 + "" }));
-                dispatch(userLoggedIn({ user: "6862ed415ecf3fced61df50e" }));
+                dispatch(userLoggedIn({ user: "6868635d3d3b33958834ea72" }));
                 if (debugModeOn) {
                     alert("Registration Successful - You are now logged in");
                 }
-                navigate(`/users/1/images`); // TODO: change to homepage.
+                navigate(`/users/6868635d3d3b33958834ea72/images`); // TODO: change to homepage.
             }
         }
 

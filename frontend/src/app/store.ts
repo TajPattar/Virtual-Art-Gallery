@@ -3,6 +3,7 @@ import authReducer from '@/features/auth/authslice'
 import imageReducer from '@/features/userImages/imagesslice'
 import userReducer from '@/features/users/usersslice'
 import galleriesReducer from '@/features/userGalleries/galleriesSlice'
+import { SearchApi } from '@/features/search/searchApi'
 import { UsersApi } from '@/features/users/usersApi'
 import { ImagesApi } from '@/features/userImages/imagesApi'
 import { galleriesApi } from '@/features/userGalleries/galleriesAPI';
@@ -13,6 +14,8 @@ export const store = configureStore({
     auth: authReducer,
     images: imageReducer,
     users: userReducer,
+    galleries: galleriesReducer,
+    [SearchApi.reducerPath]: SearchApi.reducer,
     [UsersApi.reducerPath]: UsersApi.reducer,
     [ImagesApi.reducerPath]: ImagesApi.reducer,
     [galleriesApi.reducerPath]: galleriesApi.reducer,
@@ -21,7 +24,8 @@ export const store = configureStore({
     getDefaultMiddleware()
       .concat(UsersApi.middleware)
       .concat(ImagesApi.middleware)
-      .concat(galleriesApi.middleware),
+      .concat(galleriesApi.middleware)
+      .concat(SearchApi.middleware)
 })
 
 // --- keep track of types, so export these too --- //

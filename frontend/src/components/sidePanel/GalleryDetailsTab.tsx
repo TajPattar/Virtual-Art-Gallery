@@ -1,0 +1,71 @@
+import { type Gallery } from '@/api/utils'
+import LikeButton from '../LikeButton';
+import UserLabel from '../UserLabel';
+import CommentsList from '../CommentsList';
+import { useAddCommentToGalleryMutation, useToggleGalleryLikeMutation } from '@/features/userGalleries/galleriesAPI';
+
+export const GalleryDetailsTab = ({ isEditing, gallery, currentUser}:
+    { isEditing: boolean, gallery: Gallery, currentUser: string | null }) => {
+
+    const isAuthenticated = currentUser !== null;
+    const isOwner = (gallery && currentUser === gallery.posterId)
+    const [toggleLike] = useToggleGalleryLikeMutation()
+    const [addComment] = useAddCommentToGalleryMutation()
+
+    const handleLike = () => {
+        if (!isAuthenticated || !currentUser || !gallery._id) return;
+
+        toggleLike({ galleryId: gallery._id, userId: currentUser });
+    };
+
+    const handleAddComment = (id: string, comment: { userId: string, comment: string }) => {
+        if (!isAuthenticated) return;
+
+        addComment({ galleryId: id, comment });
+    };
+
+    return (
+        <>
+            <div>
+                {gallery.imageUrl &&
+                    <img
+                        src={gallery.imageUrl}
+                        alt="Gallery Thumbnail"
+                        className="img-fluid"
+                    />
+                }
+            </div>
+            {!isEditing &&
+                <LikeButton
+                    isAuthenticated={isAuthenticated}
+                    currentUser={currentUser}
+                    isOwner={isOwner}
+                    entityId={gallery._id}
+                    numberLikes={gallery.userLikes.length}
+                    onLike={handleLike}
+                    hasLiked={() => currentUser ? gallery.userLikes.includes(currentUser) : false}
+                />}
+            {/* fix this formatting later, ideally looks like image details tabs */}
+            <div className="p-3">
+                <div>
+                    <UserLabel userId={gallery.posterId} />
+                </div>
+                <div>
+                    <h2 className="mb-3">{gallery.name}</h2>
+                    <p className="text-secondary mb-4 tw:whitespace-pre-wrap">
+                        {gallery.description}
+                    </p>
+                </div>
+            </div>
+            {!isEditing &&
+                <CommentsList
+                    isAuthenticated={isAuthenticated}
+                    currentUser={currentUser}
+                    comments={gallery.comments}
+                    entityId={gallery._id}
+                    onAddComment={handleAddComment}
+                />
+            }
+        </>
+    )
+}

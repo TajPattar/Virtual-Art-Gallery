@@ -38,17 +38,13 @@ function GalleryDetailsPage() {
     const [addComment] = useAddCommentToGalleryMutation();
     const [deleteGallery, { isLoading: isDeleting }] = useDeleteGalleryMutation();
 
-
-
-
-
     if (isLoading) return <Container><p>Loading Gallery...</p></Container>;
     if (isError) return <Container><p>Error loading gallery: {JSON.stringify(error)}</p></Container>;
     if (!gallery) return <Container><p>Gallery not found.</p></Container>;
 
     const isAuthenticated = currentUser !== null;
-    const isGalleryOwner = isAuthenticated && currentUser === gallery.posterId;
-
+    // note: poster returns populated
+    const isGalleryOwner = isAuthenticated && currentUser === gallery.posterId._id;
 
     const handleDelete = async () => {
         if (!isGalleryOwner || !currentUser || !galleryId) return;

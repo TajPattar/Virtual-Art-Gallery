@@ -5,10 +5,10 @@
       "posterId": 1,
       "imageUrl": "/mockImage.jpg",
       "title": "title",
-      "description": "description",
+      "description": "Mock image",
       "tags": [
-        "tag1",
-        "tag2"
+        "mock",
+        "image"
       ],
       "comments": [
         {
@@ -29,10 +29,16 @@
       "id": 7,
       "posterId": 1,
       "imageUrl": "/mockImage.jpg",
-      "title": "title2",
-      "description": "description2",
+      "title": "quick brown fox",
+      "description": "A quick brown fox jumping over a lazy dog (well, is it?)",
       "tags": [
-        "tag1"
+        "quick brown fox",
+        "brown fox",
+        "quick fox",
+        "fox",
+        "lazy dog",
+        "dog",
+        "jump"
       ],
       "comments": [
         {
@@ -69,10 +75,16 @@
       "id": 5,
       "posterId": 1,
       "imageUrl": "/mockImage2.png",
-      "title": "title4",
-      "description": "description2",
+      "title": "The dog and the fox doing opposites",
+      "description": "A lazy dog jumping over a quick brown fox (?)",
       "tags": [
-        "tag1"
+        "quick brown fox",
+        "brown fox",
+        "quick fox",
+        "fox",
+        "lazy dog",
+        "dog",
+        "jump"
       ],
       "comments": [
         {
@@ -114,10 +126,12 @@
       "id": 3,
       "posterId": 2,
       "imageUrl": "/mockImage.png",
-      "title": "title2",
-      "description": "description2",
+      "title": "Don't use Docker unless you really have to",
+      "description": "Docker caused Alex to lose at least 10% on A3",
       "tags": [
-        "tag1"
+        "docker",
+        "A3",
+        "Alex"
       ],
       "comments": [
         {
@@ -134,10 +148,12 @@
       "id": 2,
       "posterId": 1,
       "imageUrl": "/mockImage.png",
-      "title": "title3",
-      "description": "description2",
+      "title": "Debugging is made unnecessarily difficult with how hard it is to look up solutions to common problems",
+      "description": "Why is it so hard to find something related to a common programming error?",
       "tags": [
-        "tag1"
+        "debug",
+        "programming",
+        "error"
       ],
       "comments": [
         {
@@ -196,11 +212,11 @@
       "id": 1,
       "username": "username1",
       "image": "/mockImage.png",
-      "bio": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec neque lobortis egestas vitae at tortor. Ut a libero ut magna placerat facilisis sit amet eget lorem. Aenean massa lectus, dictum quis commodo sed, faucibus ac est. Phasellus at ante vitae turpis molestie rhoncus. Fusce sed odio volutpat, blandit lectus fringilla, sagittis ex. Curabitur tempor nisl condimentum mauris vehicula, ut tristique sapien luctus. Nulla eget tincidunt orci. Sed id purus arcu. Pellentesque ac lorem porttitor, mollis nisi id, venenatis leo. Pellentesque ac risus dapibus sem interdum ullamcorper. Morbi quis ante odio. Nulla consequat varius justo vehicula imperdiet. Sed consequat ornare purus, non pellentesque eros rutrum non."
+      "bio": "The quick brown fox jumps over the lazy dog."
     },
     {
       "id": 2,
-      "username": "username2",
+      "username": "foobar",
       "image": "/mockImage2.png",
       "bio": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec neque lobortis egestas vitae at tortor. Ut a libero ut magna placerat facilisis sit amet eget lorem. Aenean massa lectus, dictum quis commodo sed, faucibus ac est. Phasellus at ante vitae turpis molestie rhoncus. Fusce sed odio volutpat, blandit lectus fringilla, sagittis ex. Curabitur tempor nisl condimentum mauris vehicula, ut tristique sapien luctus. Nulla eget tincidunt orci. Sed id purus arcu. Pellentesque ac lorem porttitor, mollis nisi id, venenatis leo. Pellentesque ac risus dapibus sem interdum ullamcorper. Morbi quis ante odio. Nulla consequat varius justo vehicula imperdiet. Sed consequat ornare purus, non pellentesque eros rutrum non."
     },
@@ -208,25 +224,25 @@
       "id": 3,
       "username": "very longgggggggggg usernameeeeeeeeeeeeeeeeeeeeeeeeeee",
       "image": "/mockImage2.png",
-      "bio": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec neque lobortis egestas vitae at tortor. Ut a libero ut magna placerat facilisis sit amet eget lorem. Aenean massa lectus, dictum quis commodo sed, faucibus ac est. Phasellus at ante vitae turpis molestie rhoncus. Fusce sed odio volutpat, blandit lectus fringilla, sagittis ex. Curabitur tempor nisl condimentum mauris vehicula, ut tristique sapien luctus. Nulla eget tincidunt orci. Sed id purus arcu. Pellentesque ac lorem porttitor, mollis nisi id, venenatis leo. Pellentesque ac risus dapibus sem interdum ullamcorper. Morbi quis ante odio. Nulla consequat varius justo vehicula imperdiet. Sed consequat ornare purus, non pellentesque eros rutrum non."
+      "bio": "Hello world!"
     },
     {
       "id": 4,
       "username": "username4",
       "image": "/mockImage2.png",
-      "bio": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec neque lobortis egestas vitae at tortor. Ut a libero ut magna placerat facilisis sit amet eget lorem. Aenean massa lectus, dictum quis commodo sed, faucibus ac est. Phasellus at ante vitae turpis molestie rhoncus. Fusce sed odio volutpat, blandit lectus fringilla, sagittis ex. Curabitur tempor nisl condimentum mauris vehicula, ut tristique sapien luctus. Nulla eget tincidunt orci. Sed id purus arcu. Pellentesque ac lorem porttitor, mollis nisi id, venenatis leo. Pellentesque ac risus dapibus sem interdum ullamcorper. Morbi quis ante odio. Nulla consequat varius justo vehicula imperdiet. Sed consequat ornare purus, non pellentesque eros rutrum non."
+      "bio": "username4"
     },
     {
       "id": 5,
-      "username": "username5",
+      "username": "json",
       "image": "/mockImage2.png",
-      "bio": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec neque lobortis egestas vitae at tortor. Ut a libero ut magna placerat facilisis sit amet eget lorem. Aenean massa lectus, dictum quis commodo sed, faucibus ac est. Phasellus at ante vitae turpis molestie rhoncus. Fusce sed odio volutpat, blandit lectus fringilla, sagittis ex. Curabitur tempor nisl condimentum mauris vehicula, ut tristique sapien luctus. Nulla eget tincidunt orci. Sed id purus arcu. Pellentesque ac lorem porttitor, mollis nisi id, venenatis leo. Pellentesque ac risus dapibus sem interdum ullamcorper. Morbi quis ante odio. Nulla consequat varius justo vehicula imperdiet. Sed consequat ornare purus, non pellentesque eros rutrum non."
+      "bio": "Lorem ipsum dolor sit amet, consectetur adipiscing elit."
     },
     {
       "id": 6,
-      "username": "username6",
+      "username": "asdfjkl",
       "image": "/mockImage4.png",
-      "bio": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec neque lobortis egestas vitae at tortor. Ut a libero ut magna placerat facilisis sit amet eget lorem. Aenean massa lectus, dictum quis commodo sed, faucibus ac est. Phasellus at ante vitae turpis molestie rhoncus. Fusce sed odio volutpat, blandit lectus fringilla, sagittis ex. Curabitur tempor nisl condimentum mauris vehicula, ut tristique sapien luctus. Nulla eget tincidunt orci. Sed id purus arcu. Pellentesque ac lorem porttitor, mollis nisi id, venenatis leo. Pellentesque ac risus dapibus sem interdum ullamcorper. Morbi quis ante odio. Nulla consequat varius justo vehicula imperdiet. Sed consequat ornare purus, non pellentesque eros rutrum non."
+      "bio": "Lorem ipsum"
     }
   ],
   "galleries": [
@@ -248,6 +264,8 @@
       "bgImage": "",
       "bgRepeatRows": 1,
       "bgRepeatColumns": 1,
+      "lightingColor": "#ffffff",
+      "lightingIntensity": 2.75,
       "images": [
         {
           "id": 1,
@@ -277,7 +295,7 @@
     },
     {
       "image": "/UBCLOGO.jpg",
-      "name": "name2",
+      "name": "name2 222",
       "id": 1,
       "description": "222 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec n",
       "posterId": 2,
@@ -288,6 +306,8 @@
       "bgRepeatRows": 1,
       "bgRepeatColumns": 1,
       "bgEffects": {"stars": false},
+      "lightingColor": "#ffffff",
+      "lightingIntensity": 2.75,
       "images": [
         {
           "id": 1,

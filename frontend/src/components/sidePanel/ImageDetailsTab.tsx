@@ -1,39 +1,37 @@
 import { useNavigate } from 'react-router-dom'
 import { Button } from 'react-bootstrap'
 
-import { useAppDispatch } from '@/app/hooks'
-
-import { BasicConfirm } from './BasicConfirm'
-import ImageDetail from './ImageDetail'
-import LikeButton from './LikeButton'
-import CommentsList from './CommentsList'
-import Loading from './Loading'
-import Error from './Error'
+import { BasicConfirm } from '../BasicConfirm'
+import ImageDetail from '../ImageDetail'
+import LikeButton from '../LikeButton'
+import CommentsList from '../CommentsList'
+import Loading from '../Loading'
+import Error from '../Error'
 import { useAddCommentToImageMutation, useGetImageDetailByIdQuery, useToggleImageLikeMutation, useUpdateImageByIdMutation } from '@/features/userImages/imagesApi'
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
-export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove }:
-    { imageId: string, currentUser: string, isEditing: boolean, handleRemove: () => void }) => {
-    // const [visible, setVisible] = useState(true);
-    const dispatch = useAppDispatch();
+export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove, handleNextImage }:
+    { imageId:string | null, currentUser:string | null, isEditing:boolean, handleRemove: () => void, handleNextImage: (index:number) => void}) => {
+
     const navigate = useNavigate();
     const isAuthenticated = currentUser !== null;
 
     const [updateImage] = useUpdateImageByIdMutation()
     const [toggleLike] = useToggleImageLikeMutation()
     const [addComment] = useAddCommentToImageMutation()
-    const { data, error, isLoading } = useGetImageDetailByIdQuery(imageId)
+
+    // TODO: fix this so it doesn't query when the id is null
+    const { data, error, isLoading } = useGetImageDetailByIdQuery(imageId!)
     const image = data
 
     if (isLoading) return <Loading />
-    if (error) return <Error error={error} />
-    if (!data) return "NULL DATA"
-
-    if (!image) {
-        return (<p>No image selected. Click on an image to check out image details!</p>)
+    if (!imageId) {
+        return (<div className="p-3"><p>No image selected. Click on an image to check out image details!</p></div>)
     }
+    if (error) return <Error error={error} />
+    if (!image) return "NULL DATA"
 
-    const isOwner = (currentUser === image.posterId)
+    const isOwner = (currentUser === image.posterId._id)
 
     function handleGoToImage() {
         // pass current location path so button in image details go back to gallery map
@@ -65,8 +63,26 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove 
     return (
         <div>
             {image &&
-                <div className="sidenavBody">
-                    <div style={{ textAlign: "right" }}>
+                <div className="p-0">
+                    <div className='d-flex justify-content-between'>
+                        <div style={{position: 'relative', left:0}}>
+                            <Button onClick={() => handleNextImage(-1)}>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-arrow-left" viewBox="0 0 16 16">
+                                    <path fillRule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
+                                </svg>
+                                &nbsp;
+                                Prev
+                            </Button>
+                        </div>
+                        <div style={{position: 'relative', right:0}}>
+                            <Button onClick={() => handleNextImage(1)}>
+                                Next
+                                &nbsp;
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-arrow-right" viewBox="0 0 16 16">
+                                    <path fillRule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/>
+                                </svg>
+                            </Button>
+                        </div>
                     </div>
                     <img src={image.imageUrl} style={{ width: '100%' }} />
                     <div className="d-flex tw:p-1.5 justify-content-between">

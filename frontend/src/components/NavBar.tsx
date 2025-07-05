@@ -4,7 +4,7 @@ import Container from 'react-bootstrap/Container'
 import { useAppSelector, useAppDispatch } from '@/app/hooks'
 import { selectCurrentUsername } from '@/features/auth/authslice'
 import { selectUserById } from '@/features/users/usersslice'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { userLoggedIn } from '@/features/auth/authslice'
 import { NavDropdown, Offcanvas } from 'react-bootstrap'
 
@@ -14,9 +14,14 @@ export const NavBar = () => {
   const user = useAppSelector(state => selectUserById(state, Number(currentUser)))
   const navigate = useNavigate()
 
+  // lazy method to hide nav bar on gallery map pages
+  const page = useLocation().pathname
+  const isGalleryMap = page.includes("map")
+
   // ref: https://react-bootstrap.netlify.app/docs/components/navbar/
   return (
-    <>
+    <div className={isGalleryMap? 'hiddenNav-container' : ""}>
+      <div className={isGalleryMap? 'hiddenNav' : ""}>
       <Navbar collapseOnSelect expand="lg" bg="primary" data-bs-theme="dark">
         <Container>
           <Navbar.Brand as={Link} to="/" className="tw:bg-transparent">
@@ -80,6 +85,7 @@ export const NavBar = () => {
           </Navbar.Collapse>
         </Container>
       </Navbar>
-    </>
+      </div>
+    </div>
   )
 }

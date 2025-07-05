@@ -27,13 +27,6 @@ Individual image page
 */
 
 function ImageDetailsPage() {
-
-  // TODO: remove
-  const dispatch = useDispatch()
-  useEffect(() => {
-    dispatch(userLoggedIn({ user: "6866fefc56c8dbcf291da3ef" }));
-  }, [])
-
   const { imageId } = useParams()
   const currentUser = useAppSelector(selectCurrentUsername)
 

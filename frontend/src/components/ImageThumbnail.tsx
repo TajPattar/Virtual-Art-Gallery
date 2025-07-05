@@ -3,7 +3,7 @@ import { useState, useEffect, RefAttributes } from "react";
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip, { TooltipProps } from 'react-bootstrap/Tooltip';
 
-import { type Image } from '@/api/utils';
+import { User, type Image } from '@/api/utils';
 import { useAppSelector, useAppDispatch } from '@/app/hooks';
 import { selectCurrentUsername } from '@/features/auth/authslice';
 import { selectImageById, toggleInPlatformGallery } from '@/features/userImages/imagesslice';
@@ -12,7 +12,7 @@ import { useToggleImageInPlatformGalleryMutation } from '@/features/userImages/i
 import { isUser } from '@/features/userImages/imagesTypes';
 
 export interface Thumbnail {
-    posterId: string;
+    posterId: string
     title: string;
     imageUrl: string;
     id: string;
@@ -28,7 +28,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
     // item needs to be updated once Image API is complete
-    const item = useAppSelector((state) => !isGallery ? selectImageById(state, thumbnail.id) : selectGalleryById(state, thumbnail.id));
+    // const item = useAppSelector((state) => !isGallery ? selectImageById(state, thumbnail.id) : selectGalleryById(state, thumbnail.id));
     const currentUser = useAppSelector(selectCurrentUsername);
     const location = useLocation();
     const [toggleInPlatformGallery] = useToggleImageInPlatformGalleryMutation()
@@ -89,6 +89,10 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
             onMouseLeave={() => setIsHovered(false)}
             onClick={handleImageClick}
             style={{ cursor: 'pointer' }}
+            onDragStart={(e) => {
+                e.dataTransfer.setData('text/plain', thumbnail.id)
+            }}
+            draggable="true"
         >
             {!selecting && !isGallery && isOwner &&
                 // overlay trigger is what controls tooltip on star hover

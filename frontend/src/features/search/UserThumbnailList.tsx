@@ -6,7 +6,7 @@ function UserThumbnailList({ userThumbnails }: { userThumbnails: User[] }) {
   return (
     <div className="row g-3 row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4">
       {userThumbnails.map(user => (
-        <div className="col" key={user.id}>
+        <div className="col" key={user._id}>
           <UserThumbnail user={user} />
         </div>
       ))}
