@@ -81,7 +81,7 @@ export const PlatformGalleryMapPage = () => {
             </div>
         </div>
         <div ref={canvasRef}>
-            <GalleryMapInterface currentUser={currUser} isEditing={false} gallery={gallery}/>
+            <GalleryMapInterface currentUser={currUser} isEditing={false} gallery={gallery} userImages={[]}/>
         </div>
         </>
     )

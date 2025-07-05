@@ -1,13 +1,8 @@
-import { isUser } from "@/features/userImages/imagesTypes";
+import { Image, isUser } from "@/features/userImages/imagesTypes";
 import { ImageThumbnail, Thumbnail } from "../ImageThumbnail"
 import { useGetImagesByUserIdQuery } from "@/features/userImages/imagesApi"
 
-export const UploadPane = ({currentUser} : {currentUser:string | null}) => {
-    const { data:images, error, isLoading } = useGetImagesByUserIdQuery(currentUser!)
-    if (isLoading) return <><p>Loading Images...</p></>;
-    if (error) return <><p>Error loading Images: {JSON.stringify(error)}</p></>;
-    if (!images) return <><p>Images not found.</p></>;
-
+export const UploadPane = ({currentUser, images} : {currentUser:string | null, images:Image[]}) => {
     const thumbnails: Thumbnail[] = images.map(image => {
         console.log(image)
         const thumbnail: Thumbnail = {

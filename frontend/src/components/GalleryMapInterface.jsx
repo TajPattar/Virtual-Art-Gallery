@@ -15,6 +15,7 @@ import { toStaticUrl } from "@/api/urls";
 
 import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galleriesAPI";
 import { BasicConfirm } from "./BasicConfirm";
+import { useGetImageDetailByIdQuery } from "@/features/userImages/imagesApi";
 
 const { ACTION } = CameraControlsImpl;
 
@@ -42,7 +43,7 @@ const { ACTION } = CameraControlsImpl;
     )
   }
 
-export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
+export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImages }) => {
   const [images, setImages] = useState(gallery.images)
   const [currImgId, setCurrImgId] = useState(null)
   const [dragging, setDragging] = useState(0)
@@ -58,6 +59,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [lightingIntensity, setLightingIntensity] = useState(gallery.lightingIntensity)
 
   const [updateGallery, { isLoading: isSaving }] = useUpdateGalleryDetailsMutation();
+
 
  // const dispatch = useAppDispatch()
   const navigate = useNavigate()
@@ -196,9 +198,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       console.log("adding new image: " + imageId)
       clientToCanvasCoord(event)
       let newImages = images.slice()
-      console.log(event)
       newImages.push({
-          imageId: imageId,
+          imageId: userImages.find(i => i._id === imageId),
           rotation: 0,
           positionX: vector.x,
           positionY: vector.y,
@@ -215,7 +216,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     const currIndex = images.findIndex(img => img.imageId._id === currImgId)
     // clamp ref: https://www.omarileon.me/blog/javascript-clamp
     const newIndex = Math.min(Math.max(currIndex + index, 0), images.length - 1);
-    setCurrImgId(images[newIndex].imageId)
+    setCurrImgId(images[newIndex].imageId._id)
     const details = imageRefs.current[newIndex].getImageDetails()
     cameraControlRef.current._targetEnd = new THREE.Vector3(details.positionX, details.positionY,0)
   }
@@ -232,7 +233,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       <GalleryImage
         position={[img.positionX, img.positionY, 0]}
         size={[img.width, img.height]}
-        imageUrl={toStaticUrl(img.imageId.imageUrl)}
+        imageUrl={img.imageId.imageUrl}
         handleClick={() => handleClick(img.imageId._id)}
         key={img.imageId._id}
         handleDragStart={handleResizeStart}
@@ -318,7 +319,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         <div>
           <ImageSidePanel imageId={currImgId} currentUser={currentUser} gallery={gallery} handlePanelVisible={handleSidePanel} visible={visible}
             isEditing={isEditing} handleBgColor={changeBgColor} handleRemove={handleRemove} handleBgEffects={toggleStars} handleLighting={handleLighting}
-            handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} />
+            handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={userImages} />
           <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10 }}>
             <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-2" onClick={() => cameraControlRef.current.zoom(-1, true)}>
               <span className="tw:text-2xl tw:-translate-y-0.5">-</span>

@@ -28,7 +28,7 @@ export interface Image {
 }
 
 export interface GalleryImage {
-  imageId: Image | string // if not populated
+  imageId: Image // if not populated
   rotation: number;
   positionX: number;
   positionY: number;

@@ -8,12 +8,6 @@ import { Container } from 'react-bootstrap';
 
 import { useGetGalleryByIdQuery, useUpdateGalleryDetailsMutation } from './galleriesAPI';
 
-interface GalleryDetails {
-    title: string;
-    description: string;
-    thumbnail: string;
-}
-
 const EditGalleryDetailsPage: React.FC = () => {
     const { galleryId } = useParams();
     const navigate = useNavigate();
