@@ -9,14 +9,6 @@ import multer from 'multer';
 var router = Router();
 
 // endpoint for /images
-const storage = multer.diskStorage({
-  destination: (req, file, callBack) => {
-    callBack(null, 'public');
-  },
-  filename: (req, file, callBack) => {
-    callBack(null, file.filename);
-  }
-})
 
 let upload = multer({ dest: 'public/' })
 

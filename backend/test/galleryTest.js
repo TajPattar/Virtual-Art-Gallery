@@ -90,7 +90,7 @@ makeSuite('Test Galleries API', function () {
             const res = await request(app)
                 .patch(`/api/galleries/${galleryId}`)
                 .set('Content-Type', 'multipart/form-data')
-                .attach('image', Buffer.from('image'), "image.jpg")
+                .attach('image', Buffer.from('image'))
                 .field("thumbnail", "true")
                 .expect(200);
 
@@ -109,7 +109,7 @@ makeSuite('Test Galleries API', function () {
                 .patch(`/api/galleries/${galleryId}`)
                 .set('Content-Type', 'multipart/form-data')
                 .field("background", "true")
-                .attach('image', Buffer.from('image'), "image.jpg")
+                .attach('image', Buffer.from('image'))
                 .expect(200);
 
             expect(res.body.backgroundImage).to.not.equal('')

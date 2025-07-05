@@ -11,6 +11,16 @@ import searchRouter from './routes/search.js';
 import imagesRouter from './routes/images.js';
 import authRouter from './routes/auth.js';
 import galleriesRouter from './routes/galleries.js';
+import multer from 'multer';
+
+const storage = multer.diskStorage({
+  destination: (req, file, callBack) => {
+    callBack(null, 'public');
+  },
+  filename: (req, file, callBack) => {
+    callBack(null, file.filename);
+  }
+})
 
 var app = express();
 const apiRouter = express.Router();
