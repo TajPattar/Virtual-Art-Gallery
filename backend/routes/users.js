@@ -91,16 +91,31 @@ router.get("/:userId/platform-images", async (req, res, next) => {
   }
 })
 
-const storage = multer.diskStorage({
-    destination: (req, file, callBack) => {
-        callBack(null, 'public');
-    },
-    filename: (req, file, callBack) => {
-      callBack(null, file.filename);
-    }
-})
+// const storage = multer.diskStorage({
+//     destination: (req, file, callBack) => {
+//         callBack(null, 'public');
+//     },
+//     filename: (req, file, callBack) => {
+//       callBack(null, file.filename);
+//     }
+// })
 
+// let upload = multer({ dest: 'public/' })
+
+const storage = multer.diskStorage({
+  destination: (req, file, callBack) => {
+      callBack(null, 'public');
+  },
+  filename: (req, file, callBack) => {
+      // Generate a unique filename using timestamp and random number
+      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+      const extension = file.originalname.split('.').pop();
+      callBack(null, `${uniqueSuffix}.${extension}`);
+  }
+});
 let upload = multer({ dest: 'public/' })
+
+////// let upload = multer({ storage: storage });
 
 // update user info
 router.patch("/:userId", upload.single('image'), async (req, res, next) => {

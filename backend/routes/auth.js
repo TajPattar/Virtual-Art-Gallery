@@ -105,6 +105,7 @@ router.post('/register', async (req, res, next) => {
     console.log("/auth/register - token generated, now returning 201");
     console.log("register: User saved:", user);
     console.log("register: UserPassword saved:", userPassword);
+    console.log("token: " + token);
 
     res.status(201).json({
         token: token,

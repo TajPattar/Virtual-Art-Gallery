@@ -44,7 +44,7 @@ export const NavBar = () => {
                   <>
                     <img
                       className='rounded-circle'
-                      src={currentUser.image || './default-avatar.png'}
+                      src={currentUser.image || 'http://localhost:5001/api/static/default.jpg' }
                       width="30"
                       height="30"
                     />
