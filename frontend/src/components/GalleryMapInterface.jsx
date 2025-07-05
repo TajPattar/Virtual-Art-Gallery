@@ -179,6 +179,16 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     }
   }
 
+  
+  function scrollToTop() {
+    // Reference: https://stackoverflow.com/questions/33188994/scroll-to-the-top-of-the-page-after-render-in-react-js
+    // Reference: https://www.w3schools.com/howto/howto_js_scroll_to_top.asp
+    // Reference: PlatformGalleryMapPage.scrollToCanvas function
+    // window.scrollTo(0, 0);
+    document.body.scrollTop = 0; // For Safari
+    document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+  }
+
   function handleNextImage(index) {
     const currIndex = images.findIndex(img => img.id === currImgId)
     // clamp ref: https://www.omarileon.me/blog/javascript-clamp
@@ -298,8 +308,33 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
               </svg>
             </button>
            <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-3" onClick={() => { cameraControlRef.current.zoom(1, true) }}>
+           
               <span className="tw:text-2xl tw:-translate-y-0.5">+</span>
             </button>
+            {/* <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-3" onClick={scrollToTop}></button> */}
+            {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}
+            {/* <a class="top-link hide" href="" id="js-top" style="font-size: 12px;">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" width="12" height="6">
+                <path d="M12 6H0l6-6z"/>
+              </svg>
+              <span class="screen-reader-text">Back to top</span>
+            </a> */}
+
+            <button
+              className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-3"
+              onClick={scrollToTop}
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className="tw:h-4 tw:w-4"
+              >
+                <path d="M12 8l6 6H6l6-6z" />
+              </svg>
+            </button>
+
+
           </div>
         </div>
     </>
