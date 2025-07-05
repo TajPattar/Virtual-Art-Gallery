@@ -1,20 +1,39 @@
 // Citation: https://www.geeksforgeeks.org/react-hook-form-create-basic-reactjs-registration-and-login-form/
 // Citation: https://www.youtube.com/watch?v=brcHK3P6ChQ
-import React, { useState } from "react";
-import { useAppDispatch, useAppSelector } from "@/app/hooks";
-import { userLoggedIn } from "./authslice";
-import { Link, useNavigate } from "react-router-dom";
-import { userAdded } from "../users/usersslice";
 
-const debugModeOn = true;
+import React, { useState } from "react";
+// import { Navigate } from "react-router-dom";
+import { userLoggedIn, selectIsAuthenticated } from "./authslice";
+import { Link, useNavigate } from "react-router-dom";
+import { useAppSelector, useAppDispatch } from "@/app/hooks";
+import { useRegisterMutation } from "./authApi";
+
+const debugModeOn = false;
+const API_BASE_URL = (import.meta as any).env.VITE_API_BASE_URL || "http://localhost:5001";
+
+// RTK Query error types
+interface RTKQueryError {
+    status: number;
+    data?: any;
+}
+
+interface SerializedError {
+    message?: string;
+    code?: string;
+}
+
 
 function Register(): any {
-    const dispatch = useAppDispatch();
     const navigate = useNavigate();
+    const dispatch = useAppDispatch();
 
     // const [loggedIn, setLoggedIn] = useState(false);
+    const isAuthenticated = useAppSelector(selectIsAuthenticated); // Referenced NavBar.tsx
 
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    // Hook
+    const [registerMutation, { data, error, isLoading }] = useRegisterMutation(); // where "data" = AuthResponse (if API call successful), "error" = error info if API call fails, "isLoading" = is request in progress?
+
+    const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         const form = e.currentTarget;
@@ -22,51 +41,70 @@ function Register(): any {
         const username = formData.get("username")?.toString();
         const password = formData.get("password")?.toString();
 
-        // TODO: API call to backend
-        const isLoginSuccessful = true;
+        if (username && password) {
+            try {
+                // call the API
+                const response = await registerMutation({ username, password }).unwrap();
 
-        // TODO: Redirect to Logged in page
-        // <Navigate to="/" />
-        if (password && username) {
-            if (isLoginSuccessful) {
-                dispatch(userAdded({ username, password }))
-                dispatch(userLoggedIn({ user: 1 + "" }));
-                if (debugModeOn) {
-                    alert("Registration Successful - You are now logged in");
+                const { token, user } = response; // response is of type AuthResponse
+
+                dispatch(userLoggedIn({
+                    user: user,
+                    token: token
+                }))
+
+                alert("You have registered and are now logged in.");
+                navigate(`/users/${user._id}/images`);
+            } catch (err) {
+                if (err && typeof err === 'object' && 'status' in err) {
+                    const rtkError = err as RTKQueryError;
+                    if (rtkError.status === 409) {
+                        alert("Username taken. Please choose another username");
+                    } else {
+                        alert("Registration failed. Please try again.");
+                    }
+                } else {
+                    alert("Registration failed. Please try again.");
                 }
-                navigate(`/users/1/images`); // TODO: change to homepage.
+                console.error('Registration failed', err);
             }
         }
+
     };
 
     return (
         <div className="text-center">
-            <h2 className="my-3">Register</h2>
-            <form className="Register mx-auto" style={{ maxWidth: "400px" }} onSubmit={handleSubmit}>
-                <div className="form-group row mb-3">
-                    <label htmlFor="username" className="col-4 col-form-label text-start px-5">Username:</label>
-                    <div className="col-8">
-                        <input type="text" name="username" id="username" required className="form-control" />
-                    </div>
-                </div>
-                <div className="form-group row mb-3">
-                    <label htmlFor="password" className="col-4 col-form-label text-start px-5">Password:</label>
-                    <div className="col-8">
-                        <input type="password" name="password" id="password" required className="form-control" />
-                    </div>
-                </div>
-                <div className="mb-2">
-                    <input
-                        className="btn btn-primary"
-                        type="submit"
-                        value="Register"
-                    />
-                </div>
 
-                <div>
-                    <p>Already have an account? <Link to="/login">Login here</Link></p>
-                </div>
-            </form>
+                <h2 className="my-3">Register</h2>
+                    {!isAuthenticated ? (
+                        <form className="Register mx-auto" style={{ maxWidth: "400px" }} onSubmit={handleRegister}>
+                            <div className="form-group row mb-3">
+                                <label htmlFor="username" className="col-4 col-form-label text-start px-5">Username:</label>
+                                <div className="col-8">
+                                    <input type="text" name="username" id="username" required className="form-control" />
+                                </div>
+                            </div>
+                            <div className="form-group row mb-3">
+                                <label htmlFor="password" className="col-4 col-form-label text-start px-5">Password:</label>
+                                <div className="col-8">
+                                    <input type="password" name="password" id="password" required className="form-control" />
+                                </div>
+                            </div>
+                            <div className="mb-2">
+                                <input
+                                    className="btn btn-primary"
+                                    type="submit"
+                                    value="Register"
+                                />
+                            </div>
+
+                            <div>
+                                <p>Already have an account? <Link to="/login">Login here</Link></p>
+                            </div>
+                        </form>
+                        ) : (
+                    <p>You are already logged in. <Link to="/">Go to home page</Link></p>
+                )}
         </div>
     );
 }

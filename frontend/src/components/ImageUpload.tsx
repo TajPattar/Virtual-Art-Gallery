@@ -1,19 +1,13 @@
 import React, { useState } from 'react';
-import { selectCurrentUsername } from "../features/auth/authslice"
-import { saveImage } from "../features/userImages/imagesslice"
+import { selectCurrentUserId } from "../features/auth/authslice"
+import { useAppSelector } from '@/app/hooks'
+import { useUploadImageMutation } from '@/features/userImages/imagesApi';
 import { useNavigate } from 'react-router-dom';
-import { useAppDispatch, useAppSelector } from '@/app/hooks'
 
 export const ImageUpload = () => {
 
-    // TODO: check if user is logged in and redirect otherwise? or prevent uploading if not logged in
-    const currentUser = useAppSelector(selectCurrentUsername)
-    // const navigate = useNavigate();
-    // if (!currentUser) {
-    //     navigate('/login');
-    // }
+    const currentUserId = useAppSelector(selectCurrentUserId)
     const navigate = useNavigate()
-    const dispatch = useAppDispatch()
 
     // image data that will be uploaded to the database
     type ImageInfo = {
@@ -23,13 +17,15 @@ export const ImageUpload = () => {
         tags: string[];
         width: number;
         height: number;
+        file: File;
     };
+
+    const [uploadImage] = useUploadImageMutation()
 
     const [editing, setEditing] = useState(false);
     const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
     const [imageInfos, setImageInfos] = useState<ImageInfo[]>([]);
 
-    // optional TODO: make editing images on batch upload page and image edit page pull from the same component?
     const [title, setTitle] = useState("")
     const [description, setDescription] = useState("")
     const [tags, setTags] = useState<string[]>([])
@@ -53,7 +49,8 @@ export const ImageUpload = () => {
                             description: '',
                             tags: [],
                             width: image.width,
-                            height: image.height
+                            height: image.height,
+                            file: file
                         });
                     };
                     image.src = imagePreview;
@@ -86,21 +83,21 @@ export const ImageUpload = () => {
 
     const handleImageSaving = () => {
         imageInfos.forEach((info, index) => {
-            if (currentUser) {
-                const newImage = {
-                    posterId: parseInt(currentUser),
-                    imageUrl: info.imagePreview,
-                    description: info.description,
-                    title: info.title,
-                    tags: info.tags,
-                    width: info.width,
-                    height: info.height
-                }
-                // TODO: add function to save new images
-                dispatch(saveImage(newImage))
+            if (currentUserId) {
+                const formData = new FormData();
+                
+                formData.append('image', info.file, info.file.name);
+                formData.append('posterId', currentUserId);
+                formData.append('description', info.description);
+                formData.append('title', info.title);
+                formData.append('tags', info.tags.join(','));
+                formData.append('width', info.width.toString());
+                formData.append('height', info.width.toString());
+
+                uploadImage({ userId: currentUserId, changes: formData });
             }
         })
-        navigate(`/users/${currentUser}/images`)
+        navigate(`/users/${currentUserId}/images`)
     };
 
     // Handle clicking an image to view it in the modal to make changes

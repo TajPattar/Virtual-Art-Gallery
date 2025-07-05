@@ -4,7 +4,7 @@ import Col from 'react-bootstrap/Col';
 import Nav from 'react-bootstrap/Nav';
 import { Button } from 'react-bootstrap';
 
-import {type Gallery} from '@/api/utils'
+import { Gallery } from '@/features/userImages/imagesTypes';
 
 import { ImageDetailsTab } from './ImageDetailsTab';
 import { GalleryDetailsTab } from './GalleryDetailsTab';
@@ -12,13 +12,15 @@ import { BackgroundDetailsTab } from './BackgroundDetailsTab';
 import { UploadPane } from './UploadPane';
 import { ImageEffectsPane } from './ImageEffects';
 import { PositionPane } from './PositionPane';
+import { Image } from '@/features/userImages/imagesTypes';
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
-export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visible, handlePanelVisible, handleRemove, handleBgColor, 
-    handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting }:
-    { imageId:number, currentUser:string, gallery:Gallery, isEditing:boolean, visible: boolean, handlePanelVisible: () => void,
+export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visible, userImages, handlePanelVisible, handleRemove, handleBgColor, 
+    handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans }:
+    { imageId:string | null, currentUser:string | null , gallery: Gallery, isEditing: boolean, visible: boolean, userImages: Image[], handlePanelVisible: () => void,
         handleRemove: () => void, handleBgColor: (newColor:string) => void, handleBgEffects: () => void, handleNextImage: (index:number) => void,
-        handleBgImg: (img:string) => void, handleNumRows: (rows:number) => void, handleNumCols: (rows:number) => void, handleLighting: (color:string, intensity:number) => void }) => {
+        handleBgImg: (img:string) => void, handleNumRows: (rows:number) => void, handleNumCols: (rows:number) => void, handleLighting: (color:string, intensity:number) => void,
+        getImgPositionsTheme: () => void, getImgPositionsKmeans: (refImg:string) => void }) => {
     
     const [key, setKey] = useState<string>('Image');
     
@@ -27,6 +29,8 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
             setKey("Image")
         }
     }, [imageId]);
+
+    const isRealGallery = gallery && gallery._id;
 
     // ref: https://react-bootstrap.netlify.app/docs/components/tabs/#custom-tab-layout
     return(
@@ -39,7 +43,7 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                                 <Nav.Item>
                                     <Nav.Link eventKey="Image">Image</Nav.Link>
                                 </Nav.Item>
-                                {gallery.id !== 0 &&
+                                {isRealGallery &&
                                     <>
                                         <Nav.Item>
                                             <Nav.Link eventKey="Image Effects">Image<br></br>Effects</Nav.Link>
@@ -50,13 +54,15 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                                         <Nav.Item>
                                             <Nav.Link eventKey="Background">Background</Nav.Link>
                                         </Nav.Item>
-                                        <Nav.Item>
-                                            <Nav.Link eventKey="Add Images">Add Images</Nav.Link>
-                                        </Nav.Item>
                                         {isEditing &&
+                                        <>
+                                            <Nav.Item>
+                                                <Nav.Link eventKey="Add Images">Add Images</Nav.Link>
+                                            </Nav.Item>
                                             <Nav.Item>
                                                 <Nav.Link eventKey="Position Images">Position<br></br>Images</Nav.Link>
                                             </Nav.Item>
+                                            </>
                                         }
                                     </>
                                 }
@@ -80,6 +86,7 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                                 handleNextImage={handleNextImage}
                             />
                         </Tab.Pane>
+                        {isRealGallery && <>
                         <Tab.Pane eventKey="Image Effects">
                             <ImageEffectsPane />
                         </Tab.Pane>
@@ -102,14 +109,21 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                                 handleLighting={handleLighting}
                             />
                         </Tab.Pane>
+                        {<>
                         <Tab.Pane eventKey="Add Images">
                             <UploadPane 
                                 currentUser={currentUser}
+                                images={userImages}
                             />
                         </Tab.Pane>
                         <Tab.Pane eventKey="Position Images">
-                            <PositionPane />
+                            <PositionPane 
+                            getImgPositionsKmeans={getImgPositionsKmeans}
+                            getImgPositionsTheme={getImgPositionsTheme}
+                            />
                         </Tab.Pane>
+                            </>}
+                        </>}
                     </Tab.Content>
                     </Col>
                 </div>

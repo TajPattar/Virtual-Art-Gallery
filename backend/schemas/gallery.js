@@ -35,6 +35,8 @@ const gallerySchema = new mongoose.Schema({
   backgroundImage: { type: String, default: "" },
   backgroundImageCols: { type: Number, min: 1, default: 1 },
   backgroundImageRows: { type: Number, min: 1, default: 1 },
+  lightingColor: { type: String, default: "#ffffff" },
+  lightingIntensity: { type: Number, min: 0, default: 2.75 },
 });
 
 export const Gallery = model("Gallery", gallerySchema);

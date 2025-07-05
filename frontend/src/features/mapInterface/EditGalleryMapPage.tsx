@@ -1,21 +1,36 @@
 import { useParams } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks.js';
-import { selectCurrentUsername } from '../auth/authslice';
-import { selectGalleryById } from '../userGalleries/galleriesSlice';
+import { selectCurrentUserId } from '../auth/authslice';
 import { GalleryMapInterface } from "../../components/GalleryMapInterface"
+import { useGetImagesByUserIdQuery } from '../userImages/imagesApi';
+import { useGetGalleryByIdQuery } from '../userGalleries/galleriesAPI';
+import Loading from '@/components/Loading';
+import Error from '@/components/Error';
 
 export const EditGalleryMapPage = () => {
-    const currUser = useAppSelector(selectCurrentUsername)
+    const currUser = useAppSelector(selectCurrentUserId)
     const { galleryId } = useParams()
-    const gallery = useAppSelector(state => selectGalleryById(state, Number(galleryId)))
 
-    if (!gallery) {
-        return(<p>Gallery does not exist</p>)
-    }
+    const {
+        data: gallery,
+        isLoading,
+        error
+    } = useGetGalleryByIdQuery(galleryId!, {
+        skip: !galleryId,
+    });
+
+    const { data:images, error:imageError, isLoading:loading } = useGetImagesByUserIdQuery(currUser!)
+    if (loading) return <><p>Loading Images...</p></>;
+    if (imageError) return <><p>Error loading Images: {JSON.stringify(error)}</p></>;
+    if (!images) return <><p>Images not found.</p></>;
+
+    if (isLoading) return <Loading />
+    if (error) return <Error error={error} />
+    if (!gallery) return <p>Gallery does not exist</p>
 
     return (
         <>
-            <GalleryMapInterface currentUser={currUser} isEditing={true} gallery={gallery}/>
+            <GalleryMapInterface currentUser={currUser} isEditing={true} gallery={gallery} userImages={images} />
         </>
     )
 }

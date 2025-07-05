@@ -1,12 +1,13 @@
+// TODO: many of these are outdated, remove later
 export interface Image {
-  id: number;
-  posterId: number;
+  _id: string;
+  posterId: string;
   imageUrl: string;
   title: string;
   description: string;
   tags: string[];
   comments: Comment[];
-  userLikes: number[];
+  userLikes: string[];
   width: number;
   height: number;
   inPlatformGallery: boolean;
@@ -17,19 +18,20 @@ export interface Images {
 };
 
 export interface Comment {
-  userId: number;
+  _id: string;
+  userId: string;
   comment: string;
 };
 
 export interface User {
-  id: number;
+  _id: string;
   username: string;
   image: string;
   bio: string;
 };
 
 export interface GalleryImage {
-  id: number,
+  imageId: string,
   rotation: number,
   positionX: number,
   positionY: number,
@@ -42,19 +44,19 @@ export interface GalleryEffects {
 }
 
 export interface Gallery {
-  id: number;
+  _id: string;
   name: string;
-  image: string;
-  posterId: number;
+  imageUrl: string;
+  posterId: string | User;
   description: string;
   comments: Comment[];
-  userLikes: number[];
+  userLikes: string[];
   images: GalleryImage[]
-  bgColor: string;
-  bgEffects: GalleryEffects
-  bgImage: string;
-  bgRepeatRows: number;
-  bgRepeatColumns: number;
+  backgroundColor: string;
+  backgroundEffects: {stars:boolean}
+  backgroundImage: string;
+  backgroundImageRows: number;
+  backgroundImageCols: number;
   lightingColor: string;
   lightingIntensity: number;
 };

@@ -3,29 +3,33 @@ import { useState, useEffect, RefAttributes } from "react";
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip, { TooltipProps } from 'react-bootstrap/Tooltip';
 
-import { type Image } from '@/api/utils';
+import { User, type Image } from '@/api/utils';
 import { useAppSelector, useAppDispatch } from '@/app/hooks';
-import { selectCurrentUsername } from '@/features/auth/authslice';
-import { selectImageById, toggleInPlatformGallery } from '@/features/userImages/imagesslice';
-import { selectGalleryById } from '@/features/userGalleries/galleriesSlice';
+import { selectCurrentUserId, selectCurrentUsername } from '@/features/auth/authslice';
+import { useToggleImageInPlatformGalleryMutation } from '@/features/userImages/imagesApi';
+import { isUser } from '@/features/userImages/imagesTypes';
 
 export interface Thumbnail {
+    posterId: string
     title: string;
     imageUrl: string;
-    id: number;
+    id: string;
     description?: string;
     tags?: string[];
+    inPlatformGallery?: boolean;
 }
 
-export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }:
-    { thumbnail: Thumbnail, selecting: boolean, handleSelect: (img: Thumbnail) => void, isGallery: boolean }) => {
+export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, isSimpleMode }:
+    { thumbnail: Thumbnail, selecting: boolean, handleSelect: (img: Thumbnail) => void, isGallery: boolean, isSimpleMode: boolean }) => {
     const [selected, setSelected] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
-    const item = useAppSelector((state) => !isGallery ? selectImageById(state, thumbnail.id) : selectGalleryById(state, thumbnail.id));
-    const currentUser = useAppSelector(selectCurrentUsername);
+    // item needs to be updated once Image API is complete
+    // const item = useAppSelector((state) => !isGallery ? selectImageById(state, thumbnail.id) : selectGalleryById(state, thumbnail.id));
+    const currentUserId = useAppSelector(selectCurrentUserId);
     const location = useLocation();
+    const [toggleInPlatformGallery] = useToggleImageInPlatformGalleryMutation()
 
     useEffect(() => {
         if (!selecting) {
@@ -33,14 +37,11 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
         }
     }, [selecting]);
 
-    if (!item) {
-        return <p>Could not load item</p>;
-    }
-
-    const isOwner = currentUser === item.posterId.toString();
-    const isStarred = isGallery ? false : (item as Image).inPlatformGallery;
+    const isOwner = currentUserId === thumbnail.posterId;
+    const isStarred = isGallery ? false : thumbnail.inPlatformGallery;
 
     function handleImageClick() {
+        if (isSimpleMode) return
         if (selecting) {
             handleSelect(thumbnail);
             setSelected(!selected);
@@ -53,11 +54,14 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
         }
     }
 
+    // This needs to be updated once image api is done
     function handleStarClick() {
-        dispatch(toggleInPlatformGallery(thumbnail.id));
+        if (!isOwner || !currentUserId) return
+        toggleInPlatformGallery({ userId: currentUserId, imageId: thumbnail.id })
     }
 
     function handleTagClick(tag: string, event: React.MouseEvent) {
+        if (isSimpleMode) return
         event.stopPropagation();
         navigate(`/search?query=${encodeURIComponent(tag)}&category=Images`);
     }
@@ -86,11 +90,11 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
             onClick={handleImageClick}
             style={{ cursor: 'pointer' }}
             onDragStart={(e) => {
-                e.dataTransfer.setData('text/plain', thumbnail.id + "")
+                e.dataTransfer.setData('text/plain', thumbnail.id)
             }}
             draggable="true"
         >
-            {!selecting && !isGallery && isOwner &&
+            {!selecting && !isGallery && isOwner && !isSimpleMode &&
                 // overlay trigger is what controls tooltip on star hover
                 <OverlayTrigger
                     placement='right'

@@ -3,10 +3,11 @@ import { BasicConfirm } from "../BasicConfirm"
 import { useState } from "react"
 import { DrawingPane } from "./DrawingPane"
 
-export const PositionPane = () => {
+export const PositionPane = ({getImgPositionsTheme, getImgPositionsKmeans} : {getImgPositionsTheme: () => void, getImgPositionsKmeans: (refImage:string) => void}) => {
     const [showDrawingPane, setShowDrawingPane] = useState(false)
 
-    function getImagePosUsingRef() {
+    function getImagePosUsingRef(refImage:string) {
+        getImgPositionsKmeans(refImage)
         setShowDrawingPane(false)
     }
 
@@ -19,7 +20,7 @@ export const PositionPane = () => {
                         title="New Image Positions"
                         body="Generate new image positions based on theme using ML? WARNING: This will change all your current image positions!"
                         disabled={false}
-                        handleConfirm={() => { }}
+                        handleConfirm={getImgPositionsTheme}
                     />
                 </div>
             </Form.Group>

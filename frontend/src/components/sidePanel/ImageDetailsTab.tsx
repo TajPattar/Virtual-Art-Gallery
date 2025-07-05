@@ -1,29 +1,38 @@
 import { useNavigate } from 'react-router-dom'
 import { Button } from 'react-bootstrap'
 
-import { useAppDispatch, useAppSelector } from '@/app/hooks'
-import { toggleImageLike } from '@/features/userImages/imagesslice'
-import { addCommentToImage, selectImageById } from '@/features/userImages/imagesslice'
-
 import { BasicConfirm } from '../BasicConfirm'
 import ImageDetail from '../ImageDetail'
 import LikeButton from '../LikeButton'
 import CommentsList from '../CommentsList'
+import Loading from '../Loading'
+import Error from '../Error'
+import { useAddCommentToImageMutation, useGetImageDetailByIdQuery, useToggleImageLikeMutation, useUpdateImageByIdMutation } from '@/features/userImages/imagesApi'
+import { isUser } from '@/features/userImages/imagesTypes'
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove, handleNextImage }:
-    { imageId:number, currentUser:string, isEditing:boolean, handleRemove: () => void, handleNextImage: (index:number) => void}) => {
+    { imageId:string | null, currentUser:string | null, isEditing:boolean, handleRemove: () => void, handleNextImage: (index:number) => void}) => {
 
-    const dispatch = useAppDispatch();
     const navigate = useNavigate();
-    const image = useAppSelector((state) => selectImageById(state, imageId));
     const isAuthenticated = currentUser !== null;
 
-    if (!image) {
+    const [updateImage] = useUpdateImageByIdMutation()
+    const [toggleLike] = useToggleImageLikeMutation()
+    const [addComment] = useAddCommentToImageMutation()
+
+    // TODO: fix this so it doesn't query when the id is null
+    const { data, error, isLoading } = useGetImageDetailByIdQuery(imageId!)
+    const image = data
+
+    if (isLoading) return <Loading />
+    if (!imageId) {
         return (<div className="p-3"><p>No image selected. Click on an image to check out image details!</p></div>)
     }
+    if (error) return <Error error={error} />
+    if (!image) return "NULL DATA"
 
-    const isOwner = (image && parseInt(currentUser) === image.posterId)
+    const isOwner = (currentUser === (isUser(image.posterId) ? image.posterId._id : image.posterId))
 
     function handleGoToImage() {
         // pass current location path so button in image details go back to gallery map
@@ -37,7 +46,22 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
         handleRemove()
     }
 
-    return(
+    const handleEdit = (imageId: string, title: string, description: string, tags: string[]) => {
+        if (!isAuthenticated || !isOwner || !currentUser) return
+        updateImage({ userId: currentUser, imageId, title, description, tags })
+    }
+
+    const handleLike = () => {
+        if (!isAuthenticated || !currentUser || isOwner) return
+        toggleLike({ userId: currentUser, imageId })
+    }
+
+    const handleAddComment = (id: string, comment: { userId: string, comment: string }) => {
+        if (!isAuthenticated || !currentUser) return
+        addComment({ imageId: id, userId: comment.userId, comment: comment.comment })
+    }
+
+    return (
         <div>
             {image &&
                 <div className="p-0">
@@ -61,55 +85,56 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
                             </Button>
                         </div>
                     </div>
-                    <img src={image.imageUrl} style={{width:'100%'}}/>
-                    <div className = "d-flex tw:p-1.5 justify-content-between">
+                    <img src={image.imageUrl} style={{ width: '100%' }} />
+                    <div className="d-flex tw:p-1.5 justify-content-between">
                         {isOwner && isEditing &&
-                        <>
-                        <BasicConfirm
-                            title="Remove"
-                            body="Remove this image from the gallery?"
-                            disabled={false}
-                            handleConfirm = {removeImage}
-                        />
-                        <BasicConfirm
-                            title="Image Page"
-                            body="Go to image page? (Remember to save any changes made to your gallery first!)"
-                            disabled={false}
-                            handleConfirm = {handleGoToImage}
-                        />
-                        </>
+                            <>
+                                <BasicConfirm
+                                    title="Remove"
+                                    body="Remove this image from the gallery?"
+                                    disabled={false}
+                                    handleConfirm={removeImage}
+                                />
+                                <BasicConfirm
+                                    title="Image Page"
+                                    body="Go to image page? (Remember to save any changes made to your gallery first!)"
+                                    disabled={false}
+                                    handleConfirm={handleGoToImage}
+                                />
+                            </>
                         }
                         {!isEditing &&
-                        <>
-                            <LikeButton
-                            isAuthenticated={isAuthenticated}
-                            currentUser={currentUser}
-                            isOwner={isOwner}
-                            entityId={image.id}
-                            numberLikes={image.userLikes.length}
-                            onLike={(id, userId) => dispatch(toggleImageLike({ imageId: id, userId: userId }))}
-                            hasLiked={() => currentUser ? image.userLikes.includes(parseInt(currentUser)) : false}
-                        />
-                        <Button variant="primary" onClick={handleGoToImage}>Image Page</Button>
-                        </>
+                            <>
+                                <LikeButton
+                                    isAuthenticated={isAuthenticated}
+                                    currentUserId={currentUser}
+                                    isOwner={isOwner}
+                                    entityId={image._id}
+                                    numberLikes={data.userLikes.length}
+                                    onLike={handleLike}
+                                    hasLiked={() => currentUser ? data.userLikes.includes(currentUser) : false}
+                                />
+                                <Button variant="primary" onClick={handleGoToImage}>Image Page</Button>
+                            </>
                         }
                     </div>
                     <ImageDetail
-                        image={image}
+                        image={data}
                         isAuthenticated={isAuthenticated}
                         isImageOwner={isOwner}
-                        imageId={image.id + ""}
+                        imageId={imageId}
+                        onSubmitEditChanges={handleEdit}
                     />
                     {!isEditing &&
-                    <>
-                        <CommentsList
-                            isAuthenticated={isAuthenticated}
-                            currentUser={currentUser}
-                            comments={image.comments}
-                            entityId={image.id}
-                            onAddComment={(id, comment) => dispatch(addCommentToImage({ imageId: id, comment: comment }))}
-                        />
-                    </>}
+                        <>
+                            <CommentsList
+                                isAuthenticated={isAuthenticated}
+                                currentUserId={currentUser}
+                                comments={image.comments}
+                                entityId={image._id}
+                                onAddComment={handleAddComment}
+                            />
+                        </>}
                 </div>
             }
         </div>

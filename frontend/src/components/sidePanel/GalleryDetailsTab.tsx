@@ -1,25 +1,36 @@
-import { type Gallery } from '@/api/utils'
-import { useAppDispatch } from '@/app/hooks'
-import { addCommentToGallery, toggleGalleryLike } from '@/features/userGalleries/galleriesSlice';
-
-import { BasicConfirm } from "../BasicConfirm";
+import { Gallery, isUser } from '@/features/userImages/imagesTypes';
 import LikeButton from '../LikeButton';
 import UserLabel from '../UserLabel';
 import CommentsList from '../CommentsList';
+import { useAddCommentToGalleryMutation, useToggleGalleryLikeMutation } from '@/features/userGalleries/galleriesAPI';
 
-export const GalleryDetailsTab = ({ isEditing, gallery, currentUser }:
-    { isEditing: boolean, gallery: Gallery, currentUser: string}) => {
+export const GalleryDetailsTab = ({ isEditing, gallery, currentUser}:
+    { isEditing: boolean, gallery: Gallery, currentUser: string | null }) => {
 
     const isAuthenticated = currentUser !== null;
-    const isOwner = (gallery && parseInt(currentUser) === gallery.posterId)
-    const dispatch = useAppDispatch()
+    const posterId = (isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId)
+    const isOwner = (gallery && currentUser === posterId)
+    const [toggleLike] = useToggleGalleryLikeMutation()
+    const [addComment] = useAddCommentToGalleryMutation()
+
+    const handleLike = () => {
+        if (!isAuthenticated || !currentUser || !gallery._id) return;
+
+        toggleLike({ galleryId: gallery._id, userId: currentUser });
+    };
+
+    const handleAddComment = (id: string, comment: { userId: string, comment: string }) => {
+        if (!isAuthenticated) return;
+
+        addComment({ galleryId: id, comment });
+    };
 
     return (
         <>
             <div>
-                {gallery.image &&
+                {gallery.imageUrl &&
                     <img
-                        src={gallery.image}
+                        src={gallery.imageUrl}
                         alt="Gallery Thumbnail"
                         className="img-fluid"
                     />
@@ -28,17 +39,17 @@ export const GalleryDetailsTab = ({ isEditing, gallery, currentUser }:
             {!isEditing &&
                 <LikeButton
                     isAuthenticated={isAuthenticated}
-                    currentUser={currentUser}
+                    currentUserId={currentUser}
                     isOwner={isOwner}
-                    entityId={gallery.id}
+                    entityId={gallery._id}
                     numberLikes={gallery.userLikes.length}
-                    onLike={(id, userId) => dispatch(toggleGalleryLike({ galleryId: id, userId: userId }))}
-                    hasLiked={() => currentUser ? gallery.userLikes.includes(parseInt(currentUser)) : false}
+                    onLike={handleLike}
+                    hasLiked={() => currentUser ? gallery.userLikes.includes(currentUser) : false}
                 />}
             {/* fix this formatting later, ideally looks like image details tabs */}
             <div className="p-3">
                 <div>
-                    <UserLabel userId={gallery.posterId} />
+                    <UserLabel userId={posterId} />
                 </div>
                 <div>
                     <h2 className="mb-3">{gallery.name}</h2>
@@ -50,10 +61,10 @@ export const GalleryDetailsTab = ({ isEditing, gallery, currentUser }:
             {!isEditing &&
                 <CommentsList
                     isAuthenticated={isAuthenticated}
-                    currentUser={currentUser}
+                    currentUserId={currentUser}
                     comments={gallery.comments}
-                    entityId={gallery.id}
-                    onAddComment={(id, comment) => dispatch(addCommentToGallery({ galleryId: id, comment: comment }))}
+                    entityId={gallery._id}
+                    onAddComment={handleAddComment}
                 />
             }
         </>

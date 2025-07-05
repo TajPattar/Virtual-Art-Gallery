@@ -2,95 +2,89 @@ import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { useAppSelector, useAppDispatch } from '@/app/hooks';
-import { selectCurrentUsername } from '@/features/auth/authslice';
-import { selectGalleryById, updateGallery } from '@/features/userGalleries/galleriesSlice';
+import { selectCurrentUserId, selectCurrentUsername } from '@/features/auth/authslice';
 import UserLabel from '@/components/UserLabel';
 import { Container } from 'react-bootstrap';
 
-interface GalleryDetails {
-    title: string;
-    description: string;
-    thumbnail: string;
-}
+import { useGetGalleryByIdQuery, useUpdateGalleryDetailsMutation } from './galleriesAPI';
+
+import { User, isUser } from '../userImages/imagesTypes';
 
 const EditGalleryDetailsPage: React.FC = () => {
-    const [galleryDetails, setGalleryDetails] = useState<GalleryDetails>({
-        title: 'Change title here',
-        description: 'Change description here',
-        thumbnail: '/UBCLOGO.jpg' // TODO Whatever the current thubnail is needs to be loaded here
-    });
-    const dispatch = useAppDispatch()
-    const { galleryId } = useParams()
-    const currentUser = useAppSelector(selectCurrentUsername)
-    const gallery = useAppSelector(state => selectGalleryById(state, Number(galleryId)))
+    const { galleryId } = useParams();
     const navigate = useNavigate();
-    const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
-    const from = useLocation().state?.from
+    const location = useLocation();
+    const from = location.state?.from;
+    const currentUserId = useAppSelector(selectCurrentUserId);
+
+    const { data: gallery, isLoading } = useGetGalleryByIdQuery(galleryId!, { skip: !galleryId });
+    const [updateGallery, { isLoading: isUpdating }] = useUpdateGalleryDetailsMutation();
+
+    const [title, setTitle] = useState('');
+    const [description, setDescription] = useState('');
+    const [thumbnail, setThumbnail] = useState('');
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
     useEffect(() => {
         if (gallery) {
-            setGalleryDetails({
-                title: gallery.name,
-                description: gallery.description || 'no description',
-                thumbnail: gallery.image || '/UBCLOGO.jpg'
-            });
+            setTitle(gallery.name);
+            setDescription(gallery.description || '');
+            setThumbnail(gallery.imageUrl || '');
+            setTitle(gallery.name);
+            setDescription(gallery.description || '');
+            setThumbnail(gallery.imageUrl || '');
         }
     }, [gallery]);
 
+    if (isLoading) return <p>Loading...</p>;
     if (!gallery || !galleryId) return <h3>Gallery does not exist.</h3>
 
-    const isAuthenticated = currentUser !== null
-    const isGalleryOwner = currentUser === gallery.posterId.toString() // posterId is number, currentUser is string? -> username?
-
+    const isAuthenticated = currentUserId !== null
+    // const isGalleryOwner = currentUserId === gallery.posterId.toString() // posterId is number, currentUserId is string? -> username?
+    
+    const posterIdString = isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId;
+    const isGalleryOwner = currentUserId === posterIdString;
     if (!isAuthenticated || !isGalleryOwner) return <h3>You do not have permission to edit this gallery.</h3>
-
 
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
-            const imageUrl = URL.createObjectURL(file);
-            setGalleryDetails(prev => ({
-                ...prev, // making sure everything else stays untoucched only thumbnail img will change
-                thumbnail: imageUrl
-            }));
-            setSelectedImageFile(file);
+            setThumbnail(URL.createObjectURL(file));
+            setSelectedFile(file);
         }
     };
 
-    const handleSave = () => {
-        let finalThumbnail = galleryDetails.thumbnail;
+    const handleSave = async () => {
+        if (!currentUserId) return;
+        const formData = new FormData();
+        formData.append('name', title);
+        formData.append('description', description);
 
-        if (selectedImageFile) {
-            finalThumbnail = URL.createObjectURL(selectedImageFile);
+
+        if (selectedFile) {
+            formData.append('image', selectedFile);
+            formData.append('thumbnail', 'true');
         }
 
-        dispatch(updateGallery({
-            id: Number(galleryId),
-            changes: {
-                name: galleryDetails.title,
-                description: galleryDetails.description,
-                image: finalThumbnail
-
-            }
-        }));
-        goBack()
-    };
-
-    const handleCancel = () => {
-        goBack()
+        try {
+            await updateGallery({ galleryId, changes: formData }).unwrap();
+            goBack();
+        } catch (err) {
+            console.error('Failed to update gallery:', err);
+        }
     };
 
     const goBack = () => {
         navigate(`/galleries/${galleryId}`, { replace: true, state: { from } });
     }
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+/*    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setGalleryDetails(prev => ({
             ...prev,
             [name]: value
         }));
-    };
+    };*/
 
     return (
         <Container>
@@ -100,7 +94,7 @@ const EditGalleryDetailsPage: React.FC = () => {
                     <div className="col-md-8 d-flex flex-column align-items-center justify-content-start">
                         <label htmlFor="thumbnailInput" className="w-100 h-100 text-center border border-dark p-3 rounded" style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column' }}>
                             <img
-                                src={galleryDetails.thumbnail}
+                                src={thumbnail}
                                 alt="Gallery Thumbnail"
                                 className="img-fluid"
                                 style={{
@@ -127,6 +121,7 @@ const EditGalleryDetailsPage: React.FC = () => {
                     <div className="col-md-4 d-flex flex-column justify-content-start pt-4">
                         <div className="d-flex align-items-center mb-3">
                             <UserLabel userId={gallery.posterId} />
+
                         </div>
 
                         <div className="mb-3">
@@ -135,8 +130,8 @@ const EditGalleryDetailsPage: React.FC = () => {
                                 type="text"
                                 className="form-control"
                                 name="title"
-                                value={galleryDetails.title}
-                                onChange={handleInputChange}
+                                value={title}
+                                onChange={(e) => setTitle(e.target.value)}
                             />
                         </div>
 
@@ -146,13 +141,13 @@ const EditGalleryDetailsPage: React.FC = () => {
                                 className="form-control"
                                 rows={5}
                                 name="description"
-                                value={galleryDetails.description}
-                                onChange={handleInputChange}
+                                value={description}
+                                onChange={(e) => setDescription(e.target.value)}
                             />
                         </div>
                         <div className='d-flex justify-content-between'>
                             <div className="">
-                                <button className="btn btn-danger ms-2 w-auto" onClick={handleCancel}>Cancel Changes</button>
+                                <button className="btn btn-danger ms-2 w-auto" onClick={goBack}>Cancel Changes</button>
                             </div>
                             <div>
                                 <button

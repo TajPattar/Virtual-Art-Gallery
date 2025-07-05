@@ -6,23 +6,36 @@ import { useParams } from 'react-router-dom'
 import { ThumbnailList } from "../../components/ThumbnailList"
 import { selectUserById } from "../users/usersslice"
 import { Container } from "react-bootstrap"
+import Loading from "@/components/Loading"
+import Error from "@/components/Error"
+import { isUser } from "../userImages/imagesTypes"
+import { useGetPlatformGalleryImagesByUserIdQuery } from "../userImages/imagesApi"
+import { useGetUserDetailsByIdQuery } from "../users/usersApi"
 
 export const PlatformImagesPage = () => {
-    const { userId } = useParams()
-
     // find user here to check user exists
-    const foundUser = useAppSelector(state => selectUserById(state, Number(userId)))
-    if (!foundUser || !userId) {
-        return (
-            <p>User {userId} not found</p>
-        )
-    }
+    const { userId } = useParams<{ userId: string }>();
+    if (!userId) return "userId not provided"
+    
+    const { data: userDetailsData, error: userDetailsError, isLoading: isUserDetailsLoading } = useGetUserDetailsByIdQuery(userId);
+    const { data, error, isLoading } = useGetPlatformGalleryImagesByUserIdQuery(userId);
+    if (isUserDetailsLoading) return <Loading />;
+    if (userDetailsError) return <Error error={userDetailsError} />;
+    if (!userDetailsData) return "NULL DATA";
 
-    const images = useAppSelector(state => selectUserImagesInPlatform(state, Number(userId)))
-    const thumbnails: Thumbnail[] = images.map(image => {
+    if (isLoading) return <Loading />
+    if (error) return <Error error={error} />
+    if (!data) return "NULL DATA"
+
+    const thumbnails: Thumbnail[] = data.map(image => {
         const thumbnail: Thumbnail = {
-            id: image.id, title: image.title, imageUrl: image.imageUrl, description: image.description,
-            ...(image.tags ? { tags: image.tags } : {})
+            posterId: isUser(image.posterId) ? image.posterId._id : image.posterId,
+            id: image._id,
+            title: image.title,
+            imageUrl: image.imageUrl,
+            description: image.description,
+            ...(image.tags ? { tags: image.tags } : {}),
+            inPlatformGallery: image.inPlatformGallery,
         }
         return thumbnail
     })
@@ -30,7 +43,7 @@ export const PlatformImagesPage = () => {
     return (
         <Container>
             <div className="container-fluid">
-                <ProfileTabs user={foundUser} />
+                <ProfileTabs user={userDetailsData} />
                 <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={() => { }} isGallery={false} />
             </div>
         </Container>

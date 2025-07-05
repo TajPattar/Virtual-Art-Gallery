@@ -10,7 +10,7 @@ interface position {
 // ref for fetching offsetX/y: https://stackoverflow.com/questions/31519758/reacts-mouseevent-doesnt-have-offsetx-offsety
 // ref for drawing canvas: https://github.com/mrdoob/three.js/blob/master/examples/webgl_materials_texture_canvas.html 
 // additional ref for brush sizes (notice how we need to use context.begin to separate strokes): https://codepen.io/javascriptacademy-stash/pen/porpeoJ 
-export const DrawingPane = ({hideDrawingPane, saveDrawingImage} : {hideDrawingPane: () => void, saveDrawingImage: () => void}) => {
+export const DrawingPane = ({hideDrawingPane, saveDrawingImage} : {hideDrawingPane: () => void, saveDrawingImage: (refImage:string) => void}) => {
     const [painting, setPainting] = useState(false)
     const [drawingStartPos, setDrawingStartPos] = useState<position>({x: 0, y:0})
     const [color, setColor] = useState('#000000')
@@ -70,12 +70,14 @@ export const DrawingPane = ({hideDrawingPane, saveDrawingImage} : {hideDrawingPa
         setDrawingStartPos({x: x, y: y})
     }
 
-    // to do: need to send this to the backend for processing
+    // TODO: need to send this to the backend for processing
     // ref for saving image: https://stackoverflow.com/questions/923885/capture-html-canvas-as-gif-jpg-png-pdf 
     function handleSaveImage() {
         const img = canvasRef.current?.toDataURL('image/png')
         console.log(img)
-        saveDrawingImage()
+        if(img) {
+            saveDrawingImage(img)
+        }
     }
 
     const uploadDrawing = (e: React.ChangeEvent<HTMLInputElement>) => {

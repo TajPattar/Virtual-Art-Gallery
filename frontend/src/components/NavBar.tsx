@@ -2,16 +2,14 @@ import Nav from 'react-bootstrap/Nav'
 import Navbar from 'react-bootstrap/Navbar'
 import Container from 'react-bootstrap/Container'
 import { useAppSelector, useAppDispatch } from '@/app/hooks'
-import { selectCurrentUsername } from '@/features/auth/authslice'
-import { selectUserById } from '@/features/users/usersslice'
+import { selectCurrentUser, selectIsAuthenticated, userLoggedOut } from '@/features/auth/authslice'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { userLoggedIn } from '@/features/auth/authslice'
-import { NavDropdown, Offcanvas } from 'react-bootstrap'
+import { NavDropdown } from 'react-bootstrap'
 
 export const NavBar = () => {
-  const currentUser = useAppSelector(selectCurrentUsername)
+  const currentUser = useAppSelector(selectCurrentUser) // Get the full user object
+  const isAuthenticated = useAppSelector(selectIsAuthenticated) // Get authentication status
   const dispatch = useAppDispatch()
-  const user = useAppSelector(state => selectUserById(state, Number(currentUser)))
   const navigate = useNavigate()
 
   // lazy method to hide nav bar on gallery map pages
@@ -45,24 +43,24 @@ export const NavBar = () => {
                   <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
                 </svg>
               </Nav.Link>
-              {user ? (
+              {isAuthenticated && currentUser ? (
                 <NavDropdown title={
                   <>
                     <img
                       className='rounded-circle'
-                      src={user.image}
+                      src={currentUser.image}
                       width="30"
                       height="30"
                     />
-                    {` ${user.username}`}
+                    {/* {` ${currentUser.username}`} */}
                   </>
                 }
                 id="collapsible-nav-dropdown" className="tw:ml-5">
-                  <NavDropdown.Item as={Link} to={`/users/${currentUser}/images`} eventKey={1}>Profile</NavDropdown.Item>
+                  <NavDropdown.Item as={Link} to={`/users/${currentUser._id}/images`} eventKey={1}>Profile</NavDropdown.Item>
                   <NavDropdown.Item as={Link} to={`/upload`} eventKey={2}>Upload Images</NavDropdown.Item>
                   <NavDropdown.Item
                     onClick={() => {
-                      dispatch(userLoggedIn({ user: null }));
+                      dispatch(userLoggedOut());
                       navigate('/login')
                     }}
                     eventKey={3}

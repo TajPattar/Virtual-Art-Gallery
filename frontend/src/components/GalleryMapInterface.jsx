@@ -5,12 +5,13 @@ import { useLocation, useNavigate } from "react-router-dom";
 import * as THREE from "three";
 import { Button } from "react-bootstrap";
 
-import { useAppDispatch } from "../app/hooks";
+//import { useAppDispatch } from "../app/hooks";
 import { ImageSidePanel } from "./sidePanel/ImageSidePanel";
 import { GalleryImage } from "./GalleryImage";
-import { updateGalleryImages, updateGalleryBg } from "@/features/userGalleries/galleriesSlice";
 import UserLabel from "./UserLabel";
 import BackButton from "./BackButton";
+
+import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galleriesAPI";
 import { BasicConfirm } from "./BasicConfirm";
 import { toStaticUrl } from "../api/urls.ts";
 
@@ -40,24 +41,35 @@ const { ACTION } = CameraControlsImpl;
     )
   }
 
-export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
+export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImages }) => {
   const [images, setImages] = useState(gallery.images)
   const [currImgId, setCurrImgId] = useState(null)
   const [dragging, setDragging] = useState(0)
   const [visible, setVisible] = useState(false);
+  const [needUpdatePositions, setNeedUpdatePositions] = useState(false)
 
   // gallery cosmetics
-  const [color, setColor] = useState(gallery.bgColor)
-  const [stars, setStars] = useState(gallery.bgEffects.stars)
-  const [rows, setRows] = useState(gallery.bgRepeatRows)
-  const [cols, setCols] = useState(gallery.bgRepeatColumns)
-  const [bgImg, setBgImg] = useState(gallery.bgImage)
+  const [color, setColor] = useState(gallery.backgroundColor)
+  const [stars, setStars] = useState(gallery.backgroundEffects.stars)
+  const [rows, setRows] = useState(gallery.backgroundImageRows)
+  const [cols, setCols] = useState(gallery.backgroundImageCols)
+  const [bgImg, setBgImg] = useState(gallery.backgroundImage)
   const [lightingColor, setLightingColor] = useState(gallery.lightingColor)
   const [lightingIntensity, setLightingIntensity] = useState(gallery.lightingIntensity)
 
-  const dispatch = useAppDispatch()
+  const [updateGallery, { isLoading: isSaving }] = useUpdateGalleryDetailsMutation();
+
+ // const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const from = useLocation().state?.from
+
+  useEffect(() => {
+    if (needUpdatePositions) {
+      console.log(images)
+      applyMLOutput()
+      setNeedUpdatePositions(false)
+    } 
+  }, [images]); // empty here will make it only run once (tho it runs twice in dev)
 
   const vector = new THREE.Vector3();
 
@@ -76,7 +88,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   // which causes delays and still resizes AFTER letting go!
   function handleResizeEnd() {
     if (currImgId && dragging) {
-      const index = images.findIndex(img => img.id === currImgId)
+      const index = images.findIndex(img => img.imageId._id === currImgId)
       transformEndRefs.current[index].handleResizeEnd(dragging)
     }
     setDragging(0)
@@ -84,7 +96,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
 
   function handleMouseMove(event) {
     if (currImgId && dragging) {
-      const index = images.findIndex(img => img.id === currImgId)
+      const index = images.findIndex(img => img.imageId._id === currImgId)
       clientToCanvasCoord(event)
       transformRefs.current[index].handleResize(vector)
     }
@@ -105,23 +117,38 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   // doesn't actually remove from gallery
   function handleRemove() {
     let newImages = images.slice()
-    newImages.splice(images.findIndex(img => img.id === currImgId), 1)
+    newImages.splice(images.findIndex(img => img.imageId._id === currImgId), 1)
     setImages([...newImages])
     setCurrImgId(null)
     setVisible(false)
   }
 
-  // changes to gallery only applied on save
-  function saveGallery() {
+  async function saveGallery() {
     let newImages = []
     for (let i = 0; i < images.length; i++) {
       newImages.push(imageRefs.current[i].getImageDetails())
-      newImages[i].id = images[i].id
+      newImages[i].imageId = images[i].imageId._id
+      console.log(images[i])
+      console.log(newImages[i])
     }
-    dispatch(updateGalleryImages({ galleryId: gallery.id, images: newImages }))
-    dispatch(updateGalleryBg({ galleryId: gallery.id, color: color, bgEffects: {stars: stars}, bgTexture: bgImg, bgRows: rows, bgCols: cols, 
-      lightingColor: lightingColor, lightingIntensity: lightingIntensity }))
-    navigate(`/galleries/${gallery.id}`, { replace: true, state: { from } })
+
+    const galleryChanges = {
+      images: newImages,
+      backgroundColor: color,
+      backgroundEffects: { stars: stars },
+      backgroundImage: bgImg,
+      backgroundImageRows: rows,
+      backgroundImageCols: cols,
+      lightingColor: lightingColor,
+      lightingIntensity: lightingIntensity
+    };
+
+    try {
+      await updateGallery({ galleryId: gallery._id, changes: galleryChanges }).unwrap();
+      navigate(`/galleries/${gallery._id}`, { replace: true, state: { from } });
+    } catch (err) {
+      console.error("Failed to save gallery changes:", err);
+    }
   }
 
   function changeBgColor(newColor) {
@@ -154,6 +181,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   function handleLighting(color, intensity) {
     setLightingColor(color)
     setLightingIntensity(intensity)
+    console.log(intensity)
   }
 
   // ref: https://stackblitz.com/edit/js-q39ien?file=index.js
@@ -161,13 +189,12 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   function addNewImage(event) {
     const imageId = event.dataTransfer.getData("text/plain");
     // make sure we don't already have this image; can consider allowing dupes?
-    if (!images.find(img => img.id == imageId)) {
+    if (!images.find(img => img.imageId._id == imageId)) {
       console.log("adding new image: " + imageId)
       clientToCanvasCoord(event)
       let newImages = images.slice()
-      console.log(event)
       newImages.push({
-          id: Number(imageId),
+          imageId: userImages.find(i => i._id === imageId),
           rotation: 0,
           positionX: vector.x,
           positionY: vector.y,
@@ -179,7 +206,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       console.log("already have image " + imageId + " in the gallery.")
     }
   }
-
   
   function scrollToTop() {
     // Reference: https://stackoverflow.com/questions/33188994/scroll-to-the-top-of-the-page-after-render-in-react-js
@@ -190,19 +216,135 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
   }
 
+  // TODO: make it so the newly selected image is highlighted
   function handleNextImage(index) {
-    const currIndex = images.findIndex(img => img.id === currImgId)
+    const currIndex = images.findIndex(img => img.imageId._id === currImgId)
     // clamp ref: https://www.omarileon.me/blog/javascript-clamp
     const newIndex = Math.min(Math.max(currIndex + index, 0), images.length - 1);
-    setCurrImgId(images[newIndex].id)
+    setCurrImgId(images[newIndex].imageId._id)
     const details = imageRefs.current[newIndex].getImageDetails()
     cameraControlRef.current._targetEnd = new THREE.Vector3(details.positionX, details.positionY,0)
+  }
+
+  function prepareMLInput() {
+    let updatedImgs = []
+    for (let i = 0; i < images.length; i++) {
+      updatedImgs.push(imageRefs.current[i].getImageDetails())
+      updatedImgs[i].imageId = images[i].imageId
+    }
+    const inputImages = updatedImgs.map(img => (
+      {
+        imageId: img.imageId._id,
+        imageUrl: img.imageId.imageUrl,
+        width: img.width,
+        height: img.height
+      }
+    ))
+    return inputImages
+  }
+
+  // very inefficient, need a better method
+  function applyMLOutput() {
+    images.map(image => {
+      const index = images.findIndex(img => img.imageId._id === image.imageId._id)
+      positionRefs.current[index].updateImagePosition(image.positionX, image.positionY)
+    })
+  }
+
+  const postImagePositionsKmeans = async (data) => {
+    const response = await fetch(
+      `http://127.0.0.1:8000/imgPositionsKmeans/`,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      }
+    );
+    return response.json();
+  };
+
+   const fetchImgPositionsKmeans = async (ref) => {
+    try {
+      const inputImages = prepareMLInput()
+      // const refImage = ref
+      // TODO: remove placeholder once uploading ref image fixed
+      const refImage = "http://localhost:5001/api/static/example2.png"
+      const response = await postImagePositionsKmeans({
+        inputImages,
+        refImage
+      });
+      if (response.message) {
+        throw new Error(response.message)
+      }
+      // let positions = await response.json();
+      let newImages = response.map((res, index) => ({
+        ... images[index],
+        positionX: res.positionX,
+        positionY: res.positionY,
+        width: res.width,
+        height: res.height
+      }))
+      setImages(newImages)
+      setNeedUpdatePositions(true)
+    } catch (err) {
+      console.log(err)
+    } 
+  }
+
+  const postImagePositionsTheme = async (data) => {
+    const response = await fetch(
+      `http://127.0.0.1:8000/imgPositionsTheme/`,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      }
+    );
+    return response.json();
+  };
+
+   const fetchImgPositionsTheme = async () => {
+    try {
+      const inputImages = prepareMLInput()
+      const response = await postImagePositionsTheme({
+        inputImages
+      });
+      // TODO: http responses don't seem to be very standard? Don't have all the commented out stuff
+      // console.log(response)
+      // if (!response.ok) {
+      //   throw new Error(`HTTP error`);
+      // }
+      // let positions = await response.json();
+      if (response.message) {
+        throw new Error(response.message)
+      }
+      let newImages = response.map((res, index) => ({
+        ... images[index],
+        positionX: res.positionX,
+        positionY: res.positionY,
+        width: res.width,
+        height: res.height
+      }))
+      setImages(newImages)
+      setNeedUpdatePositions(true)
+    } catch (err) {
+      console.log(err)
+      // setError(err.message);
+      // setData(null);
+    } finally {
+      // setLoading(false);
+    }
   }
 
   // ref for refs: https://mattclaffey.medium.com/adding-react-refs-to-an-array-of-items-96e9a12ab40c
   const imageRefs = useRef(new Array(images.length))
   const transformEndRefs = useRef(new Array(images.length))
   const transformRefs = useRef(new Array(images.length))
+  const positionRefs = useRef(new Array(images.length))
   const cameraControlRef = useRef()
   const sceneControlRef = useRef()
 
@@ -211,18 +353,21 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       <GalleryImage
         position={[img.positionX, img.positionY, 0]}
         size={[img.width, img.height]}
-        image={img.id}
-        handleClick={() => handleClick(img.id)}
-        key={img.id}
+        imageUrl={img.imageId.imageUrl}
+        handleClick={() => handleClick(img.imageId._id)}
+        key={img.imageId._id}
         handleDragStart={handleResizeStart}
         ref={(e) => transformRefs.current.splice(index, 1, e)}
         resizeEndRef={(e) => transformEndRefs.current.splice(index, 1, e)}
         isEditing={isEditing}
         rotation={img.rotation}
         imageDetailsRef={(e) => imageRefs.current.splice(index, 1, e)}
+        updatePositionRef={(e) => positionRefs.current.splice(index, 1, e)}
       />
     )
   })
+
+  const isRealGallery = gallery && gallery._id;
 
   // notes about CameraControls:
   // - dolly doesn't seem to work as well for 2d (unlike orbitcontrols), replaced dolly controls with zoom
@@ -231,10 +376,10 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     <>
       <div className="">
         <div className="d-flex px-3" style={{position:'absolute', zIndex:1}}>
-          {gallery.id !== 0 &&<BackButton />}
+          {isRealGallery &&<BackButton />}
           <h1 className="text-light">{gallery.name}</h1>
           &nbsp; &nbsp;
-          {gallery.id !== 0 && <UserLabel userId={gallery.posterId} />}
+          {isRealGallery && <UserLabel userId={gallery.posterId} />}
         </div>
         { isEditing &&
         <div className="d-flex p-3" style={{position:'absolute', zIndex:1, right:0}}>
@@ -295,7 +440,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         <div>
           <ImageSidePanel imageId={currImgId} currentUser={currentUser} gallery={gallery} handlePanelVisible={handleSidePanel} visible={visible}
             isEditing={isEditing} handleBgColor={changeBgColor} handleRemove={handleRemove} handleBgEffects={toggleStars} handleLighting={handleLighting}
-            handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} />
+            handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={userImages}
+            getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans}
+            />
             <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
               {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}
             <input
