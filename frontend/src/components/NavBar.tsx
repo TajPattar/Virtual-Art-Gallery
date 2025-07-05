@@ -44,11 +44,13 @@ export const NavBar = () => {
                   <>
                     <img
                       className='rounded-circle'
-                      src={currentUser.image || 'http://localhost:5001/api/static/default.jpg' }
+                      // src={'http://localhost:5001/api/static/default.jpg'}
+                      src={currentUser.image == null ? 'http://localhost:5001/api/static/default.jpg' : `http://localhost:5001/api/static${currentUser.image}`}
                       width="30"
                       height="30"
                     />
                     {` ${currentUser.username}`}
+                    {/* {` ${currentUser.image}`} */}
                   </>
                 }
                 id="collapsible-nav-dropdown" className="tw:ml-5">
