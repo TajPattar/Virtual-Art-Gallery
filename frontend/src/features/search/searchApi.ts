@@ -10,6 +10,8 @@ type SearchResult = {
   results: User[] | Image[] | Gallery[]
 }
 
+// TODO: caching
+
 export const SearchApi = createApi({
   reducerPath: "searchApi",
   baseQuery: fetchBaseQuery({ baseUrl: SERVER_URL }),

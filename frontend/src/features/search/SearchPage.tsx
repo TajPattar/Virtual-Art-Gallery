@@ -38,14 +38,12 @@ function SearchPage() {
   const [category, setCategory] = useState(initialCategory)
   const [filter, setFilter] = useState(initialFilter)
   const [searchText, setSearchText] = useState(initialQuery)
-  // const [thumbnails, setThumbnails] = useState<Thumbnail[]>([])
-  // const [userThumbnails, setUserThumbnails] = useState<User[]>([]) // this is different because user does not have a thumbnail
 
   const { data, error, isLoading } = useSearchQuery({ query: initialQuery, category: initialCategory, filter: initialFilter })
 
-  console.log(data)
-  console.log(error)
-  console.log(isLoading)
+  // console.log(data)
+  // console.log(error)
+  // console.log(isLoading)
 
   if (isLoading) return <Loading />
   if (error) return <Error error={error} />
