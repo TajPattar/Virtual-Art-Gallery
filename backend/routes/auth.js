@@ -77,7 +77,7 @@ router.post('/register', async (req, res, next) => {
 
     const usernameTaken = await User.findOne({username});
     if (usernameTaken) {
-        console.log("/auth/register - username taken, returning 409");
+        console.log("/auth/register - Username taken. Please choose another username.");
         return next(createHttpError(409, 'Username taken. Please choose another username.'));
     }
     console.log("/auth/register - username not taken, continuing [success]")
