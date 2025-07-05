@@ -284,7 +284,7 @@ export const queryGalleries = async (req, res, next) => {
 
     const galleries = await Gallery.find(filter)
       .populate("posterId")
-      .select(["posterId", "imageUrl", "title", "description"])
+      .select(["posterId", "imageUrl", "name", "description"])
       .lean()
 
     res.status(200).json(galleries);
