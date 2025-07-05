@@ -9,6 +9,7 @@ from sklearn import decomposition
 import numpy as np
 import urllib.request
 from imgPositions.models import OutImage
+from ml.env.dockerenv import urlToDockerVersion
 
 def computePositionsTheme(inputImages):
     model, _, preprocess = open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k')
@@ -18,8 +19,11 @@ def computePositionsTheme(inputImages):
     imageFeatures = []
     maxImageSize = 0
 
+    # note: use host.docker.internal rather than localhost if using docker! https://stackoverflow.com/questions/55311465/what-url-can-docker-container-a-use-to-access-another-docker-container-b-same-d
+
     for img in inputImages:
-        with urllib.request.urlopen(img['imageUrl']) as url:
+        print(urlToDockerVersion(img['imageUrl']))
+        with urllib.request.urlopen(urlToDockerVersion(img['imageUrl'])) as url:
             openedImg = Image.open(url)
             if (openedImg.width > maxImageSize):
                 maxImageSize = openedImg.width

@@ -35,7 +35,9 @@ services:
       context: ./ml
       dockerfile: ./Dockerfile
     ports:
-     - "8000:8000"
+     - 8000:8000
+    volumes:
+      - ./ml:/app
     depends_on:
       - backend
 

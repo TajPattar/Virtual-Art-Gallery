@@ -7,6 +7,7 @@ import numpy as np
 import math
 import urllib.request
 from imgPositions.models import OutImage
+from ml.env.dockerenv import urlToDockerVersion
 
 # TODO: fix problem where ref image is somehow very noisy + low quality?? -> leds to incorrect colour assumptions
 # TEMP FIX: read reference images in "PNG", somehow leads to much better quality
@@ -15,7 +16,7 @@ def computePositionsKmeans(refImageUrl, inputImages):
     model.eval()  # model in train mode by default, impacts some models with BatchNorm or stochastic depth active
 
     # --- 1: identify the different number of groups in the reference image (diff colour = diff group)
-    with urllib.request.urlopen(refImageUrl.get('refImage')) as url:
+    with urllib.request.urlopen(urlToDockerVersion(refImageUrl.get('refImage'))) as url:
         refImage = Image.open(url)
 
     refImage = refImage.convert('RGB')
@@ -35,7 +36,7 @@ def computePositionsKmeans(refImageUrl, inputImages):
     # read in input images
     images = []
     for img in inputImages:
-        with urllib.request.urlopen(img.get('imageUrl')) as url:
+        with urllib.request.urlopen(urlToDockerVersion(img.get('imageUrl'))) as url:
             openedImg = Image.open(url)
             images.append(preprocess(openedImg).unsqueeze(0))
 
