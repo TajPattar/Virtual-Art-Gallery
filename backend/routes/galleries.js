@@ -3,9 +3,20 @@ import { Gallery } from '../schemas/gallery.js';
 import { User } from '../schemas/user.js';
 import createHttpError from 'http-errors';
 import mongoose from 'mongoose';
+import multer from 'multer';
 
 var router = Router();
 
+const storage = multer.diskStorage({
+  destination: (req, file, callBack) => {
+    callBack(null, 'public');
+  },
+  filename: (req, file, callBack) => {
+    callBack(null, file.filename);
+  }
+})
+
+let upload = multer({ dest: 'public/' })
 
 
 // Creating a gallery
@@ -88,7 +99,7 @@ router.get('/:galleryId', async (req, res, next) => {
 
 // Updating Gallery Info
 // !!! This can also handle updating gallery image and background
-router.patch('/:galleryId', async (req, res, next) => {
+router.patch('/:galleryId', upload.single('image'), async (req, res, next) => {
     try {
 
         // AUTH
@@ -106,7 +117,13 @@ router.patch('/:galleryId', async (req, res, next) => {
         // if (gallery.posterId.toString() !== userId) {
         //     return next(createHttpError(403, "Forbidden: You do not have permission to edit this gallery."));
         // }
-
+        if (req.file) {
+            if (req.params.background) {
+                req.body.backgroundImage = req.file.filename;
+            } else if (req.params.thumbnail) {
+                req.body.imageUrl = req.file.filename;
+            }
+        }
 
         const updatedGallery = await Gallery.findByIdAndUpdate(
             req.params.galleryId,

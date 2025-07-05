@@ -2,7 +2,7 @@ import app from '../app.js';
 import chai from 'chai';
 import request from 'supertest';
 import { makeSuite } from './setupTests.js';
-
+import sinon from 'sinon';
 const expect = chai.expect;
 
 makeSuite('Test Galleries API', function () {
@@ -18,7 +18,7 @@ makeSuite('Test Galleries API', function () {
          userId = user1._id;
 
 
-         const user2 = userRes.body.find(u => u.username === 'username2');
+         const user2 = userRes.body.find(u => u.username === 'foobar');
          nonOwnerUserId = user2._id;
 
 
@@ -79,6 +79,26 @@ makeSuite('Test Galleries API', function () {
             expect(res.status).to.equal(200);
             expect(res.body.name).to.equal('Updated Gallery Name');
         });
+
+        
+        it('should allow the owner to update the gallery thumbnail', async () => {
+            
+            sinon.stub().callsFake(async function () {
+                this.image =  Buffer.from('image');
+                return this;
+            });
+            const res = await request(app)
+                .patch(`/api/galleries/${galleryId}`)
+                .set('Content-Type', 'multipart/form-data')
+                .attach('image', Buffer.from('image'), "image.jpg")
+                .expect(200);
+
+            expect(res.body).to.deep.equal({
+                _id: galleryId,
+                username: 'username1',
+            });
+        });
+        
 
         it('should prevent a non-owner from updating the gallery', async () => {
             const updatePayload = { name: 'Malicious Update', userId: nonOwnerUserId };
