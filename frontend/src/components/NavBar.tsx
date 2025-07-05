@@ -2,21 +2,24 @@ import Nav from 'react-bootstrap/Nav'
 import Navbar from 'react-bootstrap/Navbar'
 import Container from 'react-bootstrap/Container'
 import { useAppSelector, useAppDispatch } from '@/app/hooks'
-import { selectCurrentUsername } from '@/features/auth/authslice'
-import { selectUserById } from '@/features/users/usersslice'
-import { Link, useNavigate } from 'react-router-dom'
-import { userLoggedIn } from '@/features/auth/authslice'
-import { NavDropdown, Offcanvas } from 'react-bootstrap'
+import { selectCurrentUser, selectIsAuthenticated, userLoggedOut } from '@/features/auth/authslice'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { NavDropdown } from 'react-bootstrap'
 
 export const NavBar = () => {
-  const currentUser = useAppSelector(selectCurrentUsername)
+  const currentUser = useAppSelector(selectCurrentUser) // Get the full user object
+  const isAuthenticated = useAppSelector(selectIsAuthenticated) // Get authentication status
   const dispatch = useAppDispatch()
-  const user = useAppSelector(state => selectUserById(state, Number(currentUser)))
   const navigate = useNavigate()
+
+  // lazy method to hide nav bar on gallery map pages
+  const page = useLocation().pathname
+  const isGalleryMap = page.includes("map")
 
   // ref: https://react-bootstrap.netlify.app/docs/components/navbar/
   return (
-    <>
+    <div className={isGalleryMap? 'hiddenNav-container' : ""}>
+      <div className={isGalleryMap? 'hiddenNav' : ""}>
       <Navbar collapseOnSelect expand="lg" bg="primary" data-bs-theme="dark">
         <Container>
           <Navbar.Brand as={Link} to="/" className="tw:bg-transparent">
@@ -41,24 +44,24 @@ export const NavBar = () => {
                 </svg>
                 Search
               </Nav.Link>
-              {user ? (
+              {isAuthenticated && currentUser ? (
                 <NavDropdown title={
                   <>
                     <img
                       className='rounded-circle'
-                      src={user.image}
+                      src={currentUser.image}
                       width="30"
                       height="30"
                     />
-                    {` ${user.username}`}
+                    {/* {` ${currentUser.username}`} */}
                   </>
                 }
                 id="collapsible-nav-dropdown" className="tw:ml-5">
-                  <NavDropdown.Item as={Link} to={`/users/${currentUser}/images`} eventKey={1}>Profile</NavDropdown.Item>
+                  <NavDropdown.Item as={Link} to={`/users/${currentUser._id}/images`} eventKey={1}>Profile</NavDropdown.Item>
                   <NavDropdown.Item as={Link} to={`/upload`} eventKey={2}>Upload Images</NavDropdown.Item>
                   <NavDropdown.Item
                     onClick={() => {
-                      dispatch(userLoggedIn({ user: null }));
+                      dispatch(userLoggedOut());
                       navigate('/login')
                     }}
                     eventKey={3}
@@ -80,6 +83,7 @@ export const NavBar = () => {
           </Navbar.Collapse>
         </Container>
       </Navbar>
-    </>
+      </div>
+    </div>
   )
 }

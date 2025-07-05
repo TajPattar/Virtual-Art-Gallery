@@ -1,37 +1,40 @@
-import { Image as imageObj } from "@/api/utils";
 import { useAppDispatch } from "@/app/hooks";
 import { updateImageDetails } from "@/features/userImages/imagesslice";
 import { useEffect, useState } from "react";
-import { Button, Card, Stack, Form, Image, Badge, CloseButton, InputGroup } from "react-bootstrap";
+import { Button, Card, Stack, Form, Badge, CloseButton, InputGroup } from "react-bootstrap";
 import UserLabel from "./UserLabel";
 import TagList from "./TagList";
+import { type Image } from "@/features/userImages/imagesTypes";
 
-function ImageDetail({ image, isAuthenticated, isImageOwner, imageId }:
-  { image: imageObj, isAuthenticated: boolean, isImageOwner: boolean, imageId: string }
+// NOTE: parent should provide handle function for calling api
+// TODO: move authentication to parent, this component should only care about editing
+// TODO: refactor duplicate id such as imageId and image._id in the parameters
+
+function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEditChanges }:
+  { image: Image, isAuthenticated: boolean, isImageOwner: boolean, imageId: string, onSubmitEditChanges: (imageId: string, title: string, description: string, tags: string[]) => void }
 ) {
   const [isEditing, setIsEditing] = useState(false)
   const [title, setTitle] = useState("")
   const [description, setDescription] = useState("")
   const [tags, setTags] = useState<string[]>([])
   const [tagField, setTagField] = useState("")
-  const dispatch = useAppDispatch()
 
   useEffect(() => {
     resetEditFields()
   }, [])
 
   const handleSubmitEditChanges = () => {
-    // maybe check here if values changed to prevent a redundant request
+    // since description and title are required in schema, do not submit empty strings
+    if (description === "") setDescription(image.description)
+    if (title === "") setTitle(image.title)     
 
-    const payload = {
-      imageId: parseInt(imageId),
-      title: title,
-      description: description,
-      tags: tags
+    // check here if values changed to prevent a redundant request
+    if (image.description === description && image.title === title && image.tags === tags) {
+      setIsEditing(false)
+      return
     }
-
-    // call server endpoint to update post
-    dispatch(updateImageDetails(payload))
+    
+    onSubmitEditChanges(imageId, title, description, tags)
 
     setIsEditing(false)
   }
@@ -81,8 +84,8 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId }:
                 :
                 <div>
                   <Stack direction="horizontal">
-                    <Button variant="success" onClick={() => handleSubmitEditChanges()} className="mx-3">Confirm Changes</Button>
-                    <Button variant="secondary" onClick={() => handleCancelEditChanges()}>Cancel</Button>
+                    <Button variant="success" onClick={handleSubmitEditChanges} className="mx-3">Confirm Changes</Button>
+                    <Button variant="secondary" onClick={handleCancelEditChanges}>Cancel</Button>
                   </Stack>
                 </div>
               }

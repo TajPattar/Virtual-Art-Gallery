@@ -1,23 +1,38 @@
 import { createRef } from 'react';
 
 import { useAppSelector } from '@/app/hooks.js';
-import { selectCurrentUsername } from '../auth/authslice';
+import { selectCurrentUserId } from '../auth/authslice';
 import { GalleryMapInterface } from "../../components/GalleryMapInterface"
-// import { selectGalleryById } from '../userGalleries/galleriesSlice';
 import {selectAllImagesInPlatform} from '@/features/userImages/imagesslice'
+import { useGetPlatformImagesQuery } from '../userImages/imagesApi';
 
 export const PlatformGalleryMapPage = () => {
-    const currUser = useAppSelector(selectCurrentUsername)
+    const currUser = useAppSelector(selectCurrentUserId)
 
     // fetch the first one for now; set up proper platform gallery later
     // const gallery = useAppSelector(state => selectGalleryById(state, Number(1)))
 
-    const images = useAppSelector(selectAllImagesInPlatform)
     let pos = 0
+    const {
+        data: images,
+        isLoading,
+        isError
+    }  =  useGetPlatformImagesQuery()
+    if (isLoading) {
+        return <p>Loading Gallery Map...</p>;
+    }
+
+    if (isError) {
+        return <p>Error loading gallery.</p>;
+    }
+
+    if (!images) {
+        return <p>Gallery does not exist.</p>;
+    }
     const galleryImages = images.map((img) => {
         pos += 10
         return({
-            id: img.id,
+            imageId: img,
             rotation: 0,
             positionX: pos,
             positionY: 0,
@@ -28,17 +43,19 @@ export const PlatformGalleryMapPage = () => {
     const gallery = {
         id: 0,
         name: "Platform-Wide Gallery",
-        image: "",
+        imageUrl: "",
         posterId: -1,
         description: "",
         comments: [],
         userLikes: [],
         images: galleryImages,
-        bgColor: "#272730",
-        bgEffects: {"stars": false},
-        bgImage: "",
-        bgRepeatRows: 1,
-        bgRepeatColumns: 1,
+        backgroundColor: "#272730",
+        backgroundEffects: {"stars": false},
+        backgroundImage: "",
+        backgroundImageRows: 1,
+        backgroundImageCols: 1,
+        lightingColor: "#ffffff",
+        lightingIntensity: 2.75
     }
 
     function scrollToCanvas() {
@@ -63,7 +80,7 @@ export const PlatformGalleryMapPage = () => {
             </div>
         </div>
         <div ref={canvasRef}>
-            <GalleryMapInterface currentUser={currUser} isEditing={false} gallery={gallery}/>
+            <GalleryMapInterface currentUser={currUser} isEditing={false} gallery={gallery} userImages={[]}/>
         </div>
         </>
     )

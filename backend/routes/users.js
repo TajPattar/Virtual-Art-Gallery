@@ -4,6 +4,9 @@ import { User } from '../schemas/user.js';
 import { Gallery } from '../schemas/gallery.js';
 import { isObjectIdOrHexString } from 'mongoose';
 import { queryImages } from './images.js';
+import { queryGalleries } from './galleries.js';
+import multer from "multer";
+
 
 var router = Router();
 
@@ -88,40 +91,27 @@ router.get("/:userId/platform-images", async (req, res, next) => {
   }
 })
 
+let upload = multer({ dest: 'public/' })
+
+////// let upload = multer({ storage: storage });
+
 // update user info
-router.patch("/:userId", async (req, res, next) => {
+router.patch("/:userId", upload.single('image'), async (req, res, next) => {
   try {
-    const { bio, image } = req.body;
+    const { bio } = req.body;
     const user = await validateUser(req.params.userId);
     if (bio) user.bio = bio;
-    if (image) user.image = image;
+    if (req.file) {
+      user.image = req.file.filename;
+    }
+    if (req.file) {
+      user.image = req.file.filename;
+    }
     await user.save();
     res.status(200).json(user);
   } catch (err) {
     return next(err);
   }
 })
-
-// query group of galleries
-// TODO: move to galleries routes
-export const queryGalleries = async (req, res, next) => {
-  try {
-    const filter = {}
-    const userId = req.params.userId
-    const userIdFavourites = req.params.userIdFavourites
-    if (userIdFavourites) filter.userLikes = { $in: [userId] };
-    else if (userId) filter.posterId = userId;
-
-    const galleries = await Gallery.find(filter)
-      .populate("posterId")
-      .select(["posterId", "imageUrl", "title", "description"])
-      .lean()
-
-    res.status(200).json(galleries);
-  } catch (err) {
-    next(createHttpError(500, err.message))
-  }
-}
-
 
 export default router;

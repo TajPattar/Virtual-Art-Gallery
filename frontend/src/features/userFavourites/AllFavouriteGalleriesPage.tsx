@@ -1,28 +1,41 @@
 import { type Thumbnail } from "../../components/ImageThumbnail"
 import { useAppSelector } from '@/app/hooks'
-import { selectUserGalleriesLiked } from "../userGalleries/galleriesSlice"
 import { ProfileTabs } from "@/components/ProfileTabs"
 import { useParams } from 'react-router-dom'
 import { ThumbnailList } from "../../components/ThumbnailList"
-import { selectUserById } from "../users/usersslice"
 import { Container } from "react-bootstrap"
+import Loading from "@/components/Loading"
+import Error from "@/components/Error"
+import { isUser } from "../userImages/imagesTypes"
+import { useGetUserDetailsByIdQuery } from "../users/usersApi"
+import { useGetFavoriteGalleriesByUserIdQuery } from "../userGalleries/galleriesAPI"
 
 export const AllFavouriteGalleriesPage = () => {
-    const { userId } = useParams()
 
     // find user here to check user exists
-    const foundUser = useAppSelector(state => selectUserById(state, Number(userId)))
-    if (!foundUser || !userId) {
-        return (
-            <p>User {userId} not found</p>
-        )
-    }
+    const { userId } = useParams<{ userId: string }>();
 
-    const galleries = useAppSelector(state => selectUserGalleriesLiked(state, Number(userId)))
-    const thumbnails: Thumbnail[] = galleries.map(gallery => {
+    if (!userId) return "userId not provided"
+
+
+    const { data: userDetailsData, error: userDetailsError, isLoading: isUserDetailsLoading } = useGetUserDetailsByIdQuery(userId);
+    const { data, error, isLoading } = useGetFavoriteGalleriesByUserIdQuery(userId);
+
+    if (isUserDetailsLoading) return <Loading />;
+    if (userDetailsError) return <Error error={userDetailsError} />;
+    if (!userDetailsData) return "NULL DATA";
+
+    if (isLoading) return <Loading />
+    if (error) return <Error error={error} />
+    if (!data) return "NULL DATA"
+    
+    const thumbnails: Thumbnail[] = data.map(gallery => {
         const thumbnail: Thumbnail = {
-            id: gallery.id, title: gallery.name, imageUrl: gallery.image,
-            description: gallery.description
+            posterId: isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId,
+            id: gallery._id,
+            title: gallery.name,
+            imageUrl: gallery.imageUrl,
+            description: gallery.description,
         }
         return thumbnail
     })
@@ -30,7 +43,7 @@ export const AllFavouriteGalleriesPage = () => {
     return (
         <Container>
             <div className="container-fluid">
-                <ProfileTabs user={foundUser} />
+                <ProfileTabs user={userDetailsData} />
                 <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={() => { }} isGallery={true} />
             </div>
         </Container>

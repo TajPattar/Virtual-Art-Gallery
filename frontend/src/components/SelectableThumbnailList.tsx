@@ -3,27 +3,43 @@ import { useAppDispatch, useAppSelector } from '@/app/hooks'
 import { ProfileTabs } from "@/components/ProfileTabs"
 import { useParams, useNavigate } from 'react-router-dom'
 import { useState } from "react"
-import { selectCurrentUsername } from "../features/auth/authslice"
+import { selectCurrentUserId, selectCurrentUsername } from "../features/auth/authslice"
 import { ConfirmDelete } from "@/components/ConfirmDelete"
 import { BasicConfirm } from "@/components/BasicConfirm"
 import { ThumbnailList } from "./ThumbnailList"
 import { selectUserById } from "../features/users/usersslice"
 import { deleteImage } from "../features/userImages/imagesslice"
-import { createGallery, deleteGallery, selectAllGalleries } from "../features/userGalleries/galleriesSlice"
+import { useGetUserDetailsByIdQuery } from "@/features/users/usersApi"
+import Loading from "@/components/Loading"
+import Error from "@/components/Error"
+import { useCreateNewGalleryMutation, useDeleteGalleryMutation } from "@/features/userGalleries/galleriesAPI"
+import { useDeleteImageByIdMutation } from "@/features/userImages/imagesApi"
+
 
 export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalleryList: boolean, thumbnails: Thumbnail[] }) => {
     const [selecting, setSelecting] = useState(false)
     const [selectedImages, setSelectedImages] = useState<Thumbnail[]>([]);
     const { userId } = useParams()
-    const currentUser = useAppSelector(selectCurrentUsername)
-    const isProfileOwner = currentUser === userId
+    const currentUserId = useAppSelector(selectCurrentUserId)
+    const isProfileOwner = currentUserId === userId
     const navigate = useNavigate()
     const dispatch = useAppDispatch()
 
     // TODO: replace later when set up backend
     // note: get 0th, because using shift
-    const galleries = useAppSelector(selectAllGalleries)
-    const id = galleries[0].id + 1
+    // const galleries = useAppSelector(selectAllGalleries)
+    // const id = galleries[0].id + 1
+
+    const [createNewGallery, { isLoading: isCreating }] = useCreateNewGalleryMutation();
+    const [deleteGallery, { isLoading: isDeleting }] = useDeleteGalleryMutation();
+    const [deleteImage] = useDeleteImageByIdMutation()
+
+    // find user here to check user exists
+    if (!userId) return "userId not provided"
+    const { data, error, isLoading } = useGetUserDetailsByIdQuery(userId);
+    if (isLoading) return <Loading />
+    if (error) return <Error error={error} />
+    if (!data) return "NULL DATA"
 
     function cancelSelecting() {
         setSelecting(false)
@@ -34,70 +50,110 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
         if (selecting) {
             const isSelected = selectedImages.find(i => i.id === img.id)
             if (isSelected) {
-                let newSelected = selectedImages
-                newSelected.splice(selectedImages.findIndex(i => i.id === img.id), 1)
-                setSelectedImages([...newSelected])
+                setSelectedImages(currentSelected => currentSelected.filter(i => i.id !== img.id));
             } else {
-                selectedImages.push(img)
-                setSelectedImages([...selectedImages])
+                setSelectedImages(currentSelected => [...currentSelected, img]);
             }
         }
     }
 
+    /*  function handleDelete() {
+          // should send request to backend to delete + refetch images here 
+          cancelSelecting()
+          if (!isGalleryList) {
+              console.log("deleting images!")
+              selectedImages.map(img => {
+                  // dispatch(deleteImage(img.id))
+              })
+          } else {
+              console.log("deleting galleries!")
+              selectedImages.map(img => {
+                  // dispatch(deleteGallery(img.id))
+              })
+          }
+          console.log(selectedImages)
+      }*/
+
     function handleDelete() {
-        // should send request to backend to delete + refetch images here 
-        cancelSelecting()
-        if (!isGalleryList) {
-            console.log("deleting images!")
-            selectedImages.map(img => {
-                dispatch(deleteImage(img.id))
-            })
+        cancelSelecting();
+        if (isGalleryList) {
+            if (isProfileOwner) {
+                selectedImages.forEach(gallery => {
+                    deleteGallery({ galleryId: gallery.id, userId: currentUserId });
+                });
+            }
         } else {
-            console.log("deleting galleries!")
-            selectedImages.map(img => {
-                dispatch(deleteGallery(img.id))
-            })
+            // IMAGE API WILL GO HERE !!!!!!!!!!!!!!!!
+            // console.log("temporary");
+            selectedImages.forEach(img => {
+                deleteImage({ imageId: img.id });
+            });
         }
-        console.log(selectedImages)
     }
 
     function handleUpload() {
         navigate("/upload")
     }
 
-    function handleNewGallery() {
-        let offset = 0
+    /*  function handleNewGallery() {
+          let offset = 0
+  
+          // TODO: use image's native width/height
+          const galleryImages = selectedImages.map((img) => {
+              offset += 10
+              return {
+                  id: img.id,
+                  rotation: 0,
+                  positionX: offset,
+                  positionY: 0,
+                  width: 10,
+                  height: 10
+              }
+          })
+          // dispatch(createGallery({ name: "untitled", image: "/UBCLOGO.jpg", posterId: Number(currentUserId), description: "", images: galleryImages }))
+          navigate(`/galleries/${id}/map/edit`)
+          // TODO: send new gallery request to backend, should return with a gallery id to navigate to
+      }*/
 
-        // TODO: use image's native width/height
+
+    async function handleNewGallery() {
+        if (!isProfileOwner) return;
+        let offset = 0;
+
         const galleryImages = selectedImages.map((img) => {
-            offset += 10
+            offset += 10;
             return {
-                id: img.id,
+                imageId: img.id,
                 rotation: 0,
                 positionX: offset,
                 positionY: 0,
                 width: 10,
                 height: 10
-            }
-        })
-        dispatch(createGallery({ name: "untitled", image: "/UBCLOGO.jpg", posterId: Number(currentUser), description: "", images: galleryImages }))
-        navigate(`/galleries/${id}/map/edit`)
-        // TODO: send new gallery request to backend, should return with a gallery id to navigate to
-    }
+            };
+        });
 
-    // find user here to check user exists
-    const foundUser = useAppSelector(state => selectUserById(state, Number(userId)))
-    if (!foundUser || !userId) {
-        return (
-            <p>User {userId} not found</p>
-        )
+        try {
+
+            const newGallery = await createNewGallery({
+                name: "Untitled",
+                imageUrl: "/UBCLOGO.jpg",
+                posterId: currentUserId,
+                description: "",
+                images: galleryImages
+            }).unwrap();
+
+            navigate(`/galleries/${newGallery._id}/map/edit`);
+
+        } catch (err) {
+            console.error('Failed to create the gallery: ', err);
+        }
     }
 
     // ref for selecting: https://codesandbox.io/p/sandbox/react-multiple-select-images-y9vzx1?file=%2Fsrc%2FApp.js%3A25%2C48-25%2C75
     return (
         <>
             <div className="container-fluid" style={{ minHeight: '100vh' }}>
-                <ProfileTabs user={foundUser} />
+                <ProfileTabs user={data} />
                 <ThumbnailList thumbnails={thumbnails} selecting={selecting} handleSelect={handleSelect} isGallery={isGalleryList} />
             </div>
             {isProfileOwner &&

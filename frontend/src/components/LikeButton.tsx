@@ -1,22 +1,24 @@
 import { Button } from "react-bootstrap"
 
-function LikeButton({ isAuthenticated, currentUser, isOwner, numberLikes, entityId, onLike, hasLiked }:
+// TODO: refactor like button to let the parent handle the authentication/permissions
+
+function LikeButton({ isAuthenticated, currentUserId, isOwner, numberLikes, entityId, onLike, hasLiked }:
   {
     isAuthenticated: boolean,
-    currentUser: string | null,
+    currentUserId: string | null,
     isOwner: boolean,
-    entityId: number,
+    entityId: string,
     numberLikes: number,
-    onLike: (entityId: number, userId: number) => void,
+    onLike: () => void
     hasLiked: () => boolean
   }
 ) {
 
   const handleLike = () => {
-    if (!isAuthenticated || !currentUser || isOwner) return
+    if (!isAuthenticated || !currentUserId || isOwner) return
 
     // entityId is of Comment.id or Gallery.id
-    onLike(entityId, parseInt(currentUser))
+    onLike()
   }
 
   const getSvg = () => {

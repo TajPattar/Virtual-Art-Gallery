@@ -1,0 +1,44 @@
+import { Form, Button, Modal } from "react-bootstrap"
+import { BasicConfirm } from "../BasicConfirm"
+import { useState } from "react"
+import { DrawingPane } from "./DrawingPane"
+
+export const PositionPane = ({getImgPositionsTheme, getImgPositionsKmeans} : {getImgPositionsTheme: () => void, getImgPositionsKmeans: (refImage:string) => void}) => {
+    const [showDrawingPane, setShowDrawingPane] = useState(false)
+
+    function getImagePosUsingRef(refImage:string) {
+        getImgPositionsKmeans(refImage)
+        setShowDrawingPane(false)
+    }
+
+    return(
+        <div className="">
+            <Form.Group className="p-3">
+                <Form.Label>Position by Theme</Form.Label>
+                <div className="py-2">
+                    <BasicConfirm
+                        title="New Image Positions"
+                        body="Generate new image positions based on theme using ML? WARNING: This will change all your current image positions!"
+                        disabled={false}
+                        handleConfirm={getImgPositionsTheme}
+                    />
+                </div>
+            </Form.Group>
+            <Form.Group className="p-3">
+                <Form.Label>Position using Reference Drawing</Form.Label>
+                <div className="py-2">
+                    <button className="btn btn-primary tw:pointer-events-auto" onClick={() => { setShowDrawingPane(true) }}>Open Drawing Pane</button>
+                    <Modal fullscreen show={showDrawingPane} onHide={() => {setShowDrawingPane(false)}}>
+                        <Modal.Header closeButton>
+                            <Modal.Title>Drawing Pane</Modal.Title>
+                        </Modal.Header>
+                        <DrawingPane 
+                            hideDrawingPane={() => setShowDrawingPane(false)}
+                            saveDrawingImage={getImagePosUsingRef}
+                        />
+                    </Modal>
+                </div>
+            </Form.Group>
+        </div>
+    )
+}
