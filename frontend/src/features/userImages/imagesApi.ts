@@ -8,9 +8,17 @@ import { SERVER_URL } from '@/api/dockerenv'
 
 export const ImagesApi = createApi({
   reducerPath: 'ImagesApi',
-  baseQuery: fetchBaseQuery({ baseUrl: SERVER_URL }), // TODO: docker env
+  baseQuery: fetchBaseQuery({ baseUrl: SERVER_URL }),
   tagTypes: ["Image"],
   endpoints: (build) => ({
+    uploadImage: build.mutation<Image, { userId: string, changes: FormData }>({
+      query: ({ userId, changes }) => ({
+        url: `/images/upload`,
+        method: "POST",
+        body: changes
+      }),
+      invalidatesTags: (result, error, arg) => [{ type: 'Image', id: arg.userId }],
+    }),
     getImageDetailById: build.query<Image, string>({
       query: (id) => `/images/${id}`,
       transformResponse: (response: Image): Image => ({
@@ -32,26 +40,26 @@ export const ImagesApi = createApi({
       ]
     }),
     getFavoriteImagesByUserId: build.query<Image[], string>({
-        query: (userId) => `/users/${userId}/favorite-images`,
-        transformResponse: (response: Image[]): Image[] => response.map(image => ({
+      query: (userId) => `/users/${userId}/favorite-images`,
+      transformResponse: (response: Image[]): Image[] => response.map(image => ({
         ...image,
         imageUrl: toStaticUrl(image.imageUrl)
-        })),
-        providesTags: (result) => [
+      })),
+      providesTags: (result) => [
         { type: "Image", id: "LIST" },
         ...(result?.map((image) => ({ type: "Image" as const, id: image._id })) || [])
-        ]
+      ]
     }),
     getPlatformGalleryImagesByUserId: build.query<Image[], string>({
-        query: (userId) => `/users/${userId}/platform-images`,
-        transformResponse: (response: Image[]): Image[] => response.map(image => ({
+      query: (userId) => `/users/${userId}/platform-images`,
+      transformResponse: (response: Image[]): Image[] => response.map(image => ({
         ...image,
         imageUrl: toStaticUrl(image.imageUrl)
-        })),
-        providesTags: (result) => [
+      })),
+      providesTags: (result) => [
         { type: "Image", id: "LIST" },
         ...(result?.map((image) => ({ type: "Image" as const, id: image._id })) || [])
-        ]
+      ]
     }),
     deleteImageById: build.mutation<void, { imageId: string }>({
       query: ({ imageId }) => ({
@@ -105,6 +113,7 @@ export const ImagesApi = createApi({
 })
 
 export const {
+  useUploadImageMutation,
   useGetImageDetailByIdQuery,
   useGetImagesByUserIdQuery,
   useGetFavoriteImagesByUserIdQuery,
