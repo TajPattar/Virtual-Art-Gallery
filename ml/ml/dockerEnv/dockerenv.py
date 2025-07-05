@@ -1,5 +1,6 @@
 # remove this later
 DOCKER_BACKEND_URL = "http://host.docker.internal:"
+# RUNNING_DOCKER = True
 RUNNING_DOCKER = False
 
 # very naive url cleaning

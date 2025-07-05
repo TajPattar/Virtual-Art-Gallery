@@ -19,10 +19,9 @@ def computePositionsTheme(inputImages):
     imageFeatures = []
     maxImageSize = 0
 
-    # note: use host.docker.internal rather than localhost if using docker! https://stackoverflow.com/questions/55311465/what-url-can-docker-container-a-use-to-access-another-docker-container-b-same-d
-
+    # NOTE: use host.docker.internal rather than localhost if using docker! 
+    # ref: https://stackoverflow.com/questions/55311465/what-url-can-docker-container-a-use-to-access-another-docker-container-b-same-d
     for img in inputImages:
-        
         with urllib.request.urlopen(urlToDockerVersion(img['imageUrl'])) as url:
             openedImg = Image.open(url)
             if (openedImg.width > maxImageSize):
@@ -31,6 +30,7 @@ def computePositionsTheme(inputImages):
                 maxImageSize = openedImg.height
             images.append(preprocess(openedImg).unsqueeze(0))
 
+    # encode images to get features
     with torch.no_grad(), torch.autocast("cuda"):
         for img in images:
             temp = model.encode_image(img)
@@ -39,10 +39,8 @@ def computePositionsTheme(inputImages):
 
     X = np.array(imageFeatures)
 
-    # skip this for now
-    # pca = decomposition.PCA(n_components=3)
-    # X_PCA = pca.fit(X)
-
+    # perform TSNE to project image features onto 2d space
+    # TODO: experiment with different perplexity
     X_embedded = manifold.TSNE(n_components=2, learning_rate='auto',
                     init='random', perplexity=(len(inputImages) / 2)).fit_transform(X)
 
@@ -66,6 +64,6 @@ def computePositionsTheme(inputImages):
     # note that TSNE returns negative values, which would be clipped in image canvas
     # but this won't be a problem for our app
     for i in range(x):
-        x, y = math.floor((X_embedded[i][0] + abs(min_X)) / width * targetWidth), math.floor((X_embedded[i][1] + abs(min_Y)) / height * targetHeight) 
+        x, y = math.floor((X_embedded[i][0]) / width * targetWidth), math.floor((X_embedded[i][1]) / height * targetHeight) 
         outputPositions.append(OutImage(inputImages[i]['imageId'], inputImages[i]['width'], inputImages[i]['height'], x, y))
     return outputPositions

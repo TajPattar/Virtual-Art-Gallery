@@ -9,8 +9,7 @@ import urllib.request
 from imgPositions.models import OutImage
 from ml.dockerEnv.dockerenv import urlToDockerVersion
 
-# TODO: fix problem where ref image is somehow very noisy + low quality?? -> leds to incorrect colour assumptions
-# TEMP FIX: read reference images in "PNG", somehow leads to much better quality
+# NOTE: refimage should be of png quality, because jpg suffers image compression/noisiness issues
 def computePositionsKmeans(refImageUrl, inputImages):
     model, _, preprocess = open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k')
     model.eval()  # model in train mode by default, impacts some models with BatchNorm or stochastic depth active
@@ -66,7 +65,7 @@ def computePositionsKmeans(refImageUrl, inputImages):
         label = kmeans.labels_[i]
         kmeans_groups_ranked[label].append(i)
 
-    # ref: https://www.geeksforgeeks.org/python/sort-in-python/
+    # ref for sorting: https://www.geeksforgeeks.org/python/sort-in-python/
     kmeans_groups_ranked = sorted(kmeans_groups_ranked, key=len)
     colors_ranked = sorted([c for c in colors if palette[(255, 255, 255)] != c[1]], key=lambda x: x[0])
 
@@ -77,7 +76,7 @@ def computePositionsKmeans(refImageUrl, inputImages):
 
     kmeans_groups_ranked = new_kmeans_groups
 
-    # very naive approximation to fill as many pixels as possible
+    # very naive approximation to fill as many pixels as possible (though sometimes still runs out)
     # results in some images not being used
     reduceFactors = []
     for i in range(len(kmeans_groups_ranked)):
