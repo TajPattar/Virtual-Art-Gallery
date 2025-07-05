@@ -13,6 +13,7 @@ import { useGetUserDetailsByIdQuery } from "@/features/users/usersApi"
 import Loading from "@/components/Loading"
 import Error from "@/components/Error"
 import { useCreateNewGalleryMutation, useDeleteGalleryMutation } from "@/features/userGalleries/galleriesAPI"
+import { useDeleteImageByIdMutation } from "@/features/userImages/imagesApi"
 
 
 export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalleryList: boolean, thumbnails: Thumbnail[] }) => {
@@ -31,6 +32,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
 
     const [createNewGallery, { isLoading: isCreating }] = useCreateNewGalleryMutation();
     const [deleteGallery, { isLoading: isDeleting }] = useDeleteGalleryMutation();
+    const [deleteImage] = useDeleteImageByIdMutation()
 
     // find user here to check user exists
     if (!userId) return "userId not provided"
@@ -55,22 +57,22 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
         }
     }
 
-  /*  function handleDelete() {
-        // should send request to backend to delete + refetch images here 
-        cancelSelecting()
-        if (!isGalleryList) {
-            console.log("deleting images!")
-            selectedImages.map(img => {
-                // dispatch(deleteImage(img.id))
-            })
-        } else {
-            console.log("deleting galleries!")
-            selectedImages.map(img => {
-                // dispatch(deleteGallery(img.id))
-            })
-        }
-        console.log(selectedImages)
-    }*/
+    /*  function handleDelete() {
+          // should send request to backend to delete + refetch images here 
+          cancelSelecting()
+          if (!isGalleryList) {
+              console.log("deleting images!")
+              selectedImages.map(img => {
+                  // dispatch(deleteImage(img.id))
+              })
+          } else {
+              console.log("deleting galleries!")
+              selectedImages.map(img => {
+                  // dispatch(deleteGallery(img.id))
+              })
+          }
+          console.log(selectedImages)
+      }*/
 
     function handleDelete() {
         cancelSelecting();
@@ -82,10 +84,10 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
             });
         } else {
             // IMAGE API WILL GO HERE !!!!!!!!!!!!!!!!
-            console.log("temporary");
-            // selectedImages.forEach(img => {
-            //     dispatch(deleteImage(img.id));
-            // });
+            // console.log("temporary");
+            selectedImages.forEach(img => {
+                deleteImage({ imageId: img.id });
+            });
         }
     }
 
@@ -93,25 +95,25 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
         navigate("/upload")
     }
 
-  /*  function handleNewGallery() {
-        let offset = 0
-
-        // TODO: use image's native width/height
-        const galleryImages = selectedImages.map((img) => {
-            offset += 10
-            return {
-                id: img.id,
-                rotation: 0,
-                positionX: offset,
-                positionY: 0,
-                width: 10,
-                height: 10
-            }
-        })
-        // dispatch(createGallery({ name: "untitled", image: "/UBCLOGO.jpg", posterId: Number(currentUser), description: "", images: galleryImages }))
-        navigate(`/galleries/${id}/map/edit`)
-        // TODO: send new gallery request to backend, should return with a gallery id to navigate to
-    }*/
+    /*  function handleNewGallery() {
+          let offset = 0
+  
+          // TODO: use image's native width/height
+          const galleryImages = selectedImages.map((img) => {
+              offset += 10
+              return {
+                  id: img.id,
+                  rotation: 0,
+                  positionX: offset,
+                  positionY: 0,
+                  width: 10,
+                  height: 10
+              }
+          })
+          // dispatch(createGallery({ name: "untitled", image: "/UBCLOGO.jpg", posterId: Number(currentUser), description: "", images: galleryImages }))
+          navigate(`/galleries/${id}/map/edit`)
+          // TODO: send new gallery request to backend, should return with a gallery id to navigate to
+      }*/
 
 
     async function handleNewGallery() {
