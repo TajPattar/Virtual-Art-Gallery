@@ -40,10 +40,10 @@ function SearchPage() {
   const [searchText, setSearchText] = useState(initialQuery)
 
   const { data, error, isLoading } = useSearchQuery({
-    query: searchParams.get("query") || "",
-    category: searchParams.get("category") || Category.IMAGES,
-    filter: searchParams.get("filter") || Filter.DEFAULT
-  });  
+    query: initialQuery,
+    category: initialCategory,
+    filter: initialFilter
+  })
 
   // console.log(data)
   // console.log(error)
@@ -67,7 +67,7 @@ function SearchPage() {
         filter
       });
     }, 300);
-  
+
     return () => clearTimeout(delayDebounce);
   }, [searchText]);
 
