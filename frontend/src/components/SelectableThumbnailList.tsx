@@ -3,7 +3,7 @@ import { useAppDispatch, useAppSelector } from '@/app/hooks'
 import { ProfileTabs } from "@/components/ProfileTabs"
 import { useParams, useNavigate } from 'react-router-dom'
 import { useState } from "react"
-import { selectCurrentUsername } from "../features/auth/authslice"
+import { selectCurrentUserId, selectCurrentUsername } from "../features/auth/authslice"
 import { ConfirmDelete } from "@/components/ConfirmDelete"
 import { BasicConfirm } from "@/components/BasicConfirm"
 import { ThumbnailList } from "./ThumbnailList"
@@ -20,8 +20,8 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
     const [selecting, setSelecting] = useState(false)
     const [selectedImages, setSelectedImages] = useState<Thumbnail[]>([]);
     const { userId } = useParams()
-    const currentUser = useAppSelector(selectCurrentUsername)
-    const isProfileOwner = currentUser === userId
+    const currentUserId = useAppSelector(selectCurrentUserId)
+    const isProfileOwner = currentUserId === userId
     const navigate = useNavigate()
     const dispatch = useAppDispatch()
 
@@ -77,11 +77,11 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
     function handleDelete() {
         cancelSelecting();
         if (isGalleryList) {
-            selectedImages.forEach(gallery => {
-                if (currentUser) {
-                    deleteGallery({ galleryId: gallery.id, userId: currentUser });
-                }
-            });
+            if (isProfileOwner) {
+                selectedImages.forEach(gallery => {
+                    deleteGallery({ galleryId: gallery.id, userId: currentUserId });
+                });
+            }
         } else {
             // IMAGE API WILL GO HERE !!!!!!!!!!!!!!!!
             // console.log("temporary");
@@ -110,14 +110,14 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                   height: 10
               }
           })
-          // dispatch(createGallery({ name: "untitled", image: "/UBCLOGO.jpg", posterId: Number(currentUser), description: "", images: galleryImages }))
+          // dispatch(createGallery({ name: "untitled", image: "/UBCLOGO.jpg", posterId: Number(currentUserId), description: "", images: galleryImages }))
           navigate(`/galleries/${id}/map/edit`)
           // TODO: send new gallery request to backend, should return with a gallery id to navigate to
       }*/
 
 
     async function handleNewGallery() {
-        if (!currentUser) return;
+        if (!isProfileOwner) return;
         let offset = 0;
 
         const galleryImages = selectedImages.map((img) => {
@@ -137,7 +137,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
             const newGallery = await createNewGallery({
                 name: "Untitled",
                 imageUrl: "/UBCLOGO.jpg",
-                posterId: currentUser,
+                posterId: currentUserId,
                 description: "",
                 images: galleryImages
             }).unwrap();

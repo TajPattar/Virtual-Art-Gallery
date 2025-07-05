@@ -56,7 +56,7 @@ function ImageDetailsPage() {
     if (!isAuthenticated || !isImageOwner) return
 
     deleteImage({ imageId })
-    navigate("/")
+    navigate(`/users/${currentUserId}/images`)
   }
 
   const handleAddComment = (id: string, comment: { userId: string, comment: string }) => {

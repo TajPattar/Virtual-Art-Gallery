@@ -84,8 +84,8 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
                 :
                 <div>
                   <Stack direction="horizontal">
-                    <Button variant="success" onClick={() => handleSubmitEditChanges()} className="mx-3">Confirm Changes</Button>
-                    <Button variant="secondary" onClick={() => handleCancelEditChanges()}>Cancel</Button>
+                    <Button variant="success" onClick={handleSubmitEditChanges} className="mx-3">Confirm Changes</Button>
+                    <Button variant="secondary" onClick={handleCancelEditChanges}>Cancel</Button>
                   </Stack>
                 </div>
               }

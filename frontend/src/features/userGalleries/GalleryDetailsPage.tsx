@@ -44,7 +44,13 @@ function GalleryDetailsPage() {
     if (!gallery) return <p>Gallery does not exist</p>
 
     const isAuthenticated = currentUserId !== null;
-    const isGalleryOwner = isAuthenticated && currentUserId === gallery.posterId;
+    const isGalleryOwner = isAuthenticated && currentUserId === gallery.posterId; // IMPORTANT: inconsistency, see next line
+    // uncomment this -> gallery.posterId is a string, but when console logged, it's actually a type User
+    // therefore, we should change it to User | string (?) -> TODO
+    // console.log("isAuthenticated ", isAuthenticated);
+    // console.log("isGalleryOwner ", isGalleryOwner);
+    // console.log("currentUserId ", currentUserId);
+    // console.log("gallery.posterId ", gallery.posterId);
 
 
     const handleDelete = async () => {

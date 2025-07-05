@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { useAppSelector, useAppDispatch } from '@/app/hooks';
-import { selectCurrentUsername } from '@/features/auth/authslice';
+import { selectCurrentUserId, selectCurrentUsername } from '@/features/auth/authslice';
 import UserLabel from '@/components/UserLabel';
 import { Container } from 'react-bootstrap';
 
@@ -19,8 +19,7 @@ const EditGalleryDetailsPage: React.FC = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const from = location.state?.from;
-    const currentUser = useAppSelector(selectCurrentUsername);
-
+    const currentUserId = useAppSelector(selectCurrentUserId);
 
     const { data: gallery, isLoading } = useGetGalleryByIdQuery(galleryId!, { skip: !galleryId });
 
@@ -42,9 +41,9 @@ const EditGalleryDetailsPage: React.FC = () => {
 
     if (!gallery || !galleryId) return <h3>Gallery does not exist.</h3>
 
-    const isAuthenticated = currentUser !== null
-    // const isGalleryOwner = currentUser === gallery.posterId.toString() // posterId is number, currentUser is string? -> username?
-    const isGalleryOwner = currentUser === gallery.posterId;
+    const isAuthenticated = currentUserId !== null
+    // const isGalleryOwner = currentUserId === gallery.posterId.toString() // posterId is number, currentUserId is string? -> username?
+    const isGalleryOwner = currentUserId === gallery.posterId;
     if (!isAuthenticated || !isGalleryOwner) return <h3>You do not have permission to edit this gallery.</h3>
 
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -56,7 +55,6 @@ const EditGalleryDetailsPage: React.FC = () => {
     };
 
     const handleSave = async () => {
-
         const changes = {
             name: title,
             description: description,
@@ -64,12 +62,10 @@ const EditGalleryDetailsPage: React.FC = () => {
         };
 
         try {
-
             await updateGallery({ galleryId, changes }).unwrap();
             goBack();
         } catch (err) {
             console.error('Failed to update gallery:', err);
-
         }
     };
 
@@ -81,7 +77,6 @@ const EditGalleryDetailsPage: React.FC = () => {
     const goBack = () => {
         navigate(`/galleries/${galleryId}`, { replace: true, state: { from } });
     }
-
 
 /*    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
