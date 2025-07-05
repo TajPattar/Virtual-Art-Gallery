@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from "react-router-dom"
-import { selectCurrentUsername, userLoggedIn } from "../auth/authslice";
+import { selectCurrentUserId, selectCurrentUsername, userLoggedIn } from "../auth/authslice";
 import { useAppSelector } from "../../app/hooks";
 import { Container, Row } from "react-bootstrap";
 import CommentsList from "../../components/CommentsList";
@@ -27,8 +27,9 @@ Individual image page
 */
 
 function ImageDetailsPage() {
+
   const { imageId } = useParams()
-  const currentUser = useAppSelector(selectCurrentUsername)
+  const currentUser = useAppSelector(selectCurrentUserId)
 
   const navigate = useNavigate()
 

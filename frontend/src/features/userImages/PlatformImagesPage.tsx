@@ -19,12 +19,10 @@ export const PlatformImagesPage = () => {
     if (!userId) return "userId not provided"
 
     const { data: userDetailsData, error: userDetailsError, isLoading: isUserDetailsLoading } = useGetUserDetailsByIdQuery(userId);
-
+    const { data, error, isLoading } = useGetPlatformGalleryImagesByUserIdQuery(userId);
     if (isUserDetailsLoading) return <Loading />;
     if (userDetailsError) return <Error error={userDetailsError} />;
     if (!userDetailsData) return "NULL DATA";
-
-    const { data, error, isLoading } = useGetPlatformGalleryImagesByUserIdQuery(userId);
 
     if (isLoading) return <Loading />
     if (error) return <Error error={error} />

@@ -1,14 +1,12 @@
 import { useParams } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks.js';
-import { selectCurrentUsername } from '../auth/authslice';
-import { selectGalleryById } from '../userGalleries/galleriesSlice';
+import { selectCurrentUserId } from '../auth/authslice';
 import { GalleryMapInterface } from "../../components/GalleryMapInterface";
-
 import { useGetGalleryByIdQuery } from '../userGalleries/galleriesAPI';
 
 
 export const UserGalleryMapPage = () => {
-  const currUser = useAppSelector(selectCurrentUsername);
+  const currUser = useAppSelector(selectCurrentUserId);
   const { galleryId } = useParams();
 
   const {

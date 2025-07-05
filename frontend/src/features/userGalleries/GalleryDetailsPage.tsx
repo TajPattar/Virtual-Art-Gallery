@@ -3,10 +3,9 @@ import BackButton from '@/components/BackButton';
 import CommentsList from '@/components/CommentsList';
 import LikeButton from '@/components/LikeButton';
 import UserLabel from '@/components/UserLabel';
-import { selectCurrentUsername } from '@/features/auth/authslice';
+import { selectCurrentUserId } from '@/features/auth/authslice';
 import { Button, Container } from 'react-bootstrap';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-
 
 import {
     useGetGalleryByIdQuery,
@@ -15,13 +14,10 @@ import {
     useDeleteGalleryMutation,
 } from './galleriesAPI';
 
-import { useEffect } from 'react';
-
-
 function GalleryDetailsPage() {
     const navigate = useNavigate();
     const { galleryId } = useParams()
-    const currentUser = useAppSelector(selectCurrentUsername)
+    const currentUser = useAppSelector(selectCurrentUserId)
     const location = useLocation();
     const from = location.state?.from;
 
@@ -37,6 +33,10 @@ function GalleryDetailsPage() {
     const [toggleLike] = useToggleGalleryLikeMutation();
     const [addComment] = useAddCommentToGalleryMutation();
     const [deleteGallery, { isLoading: isDeleting }] = useDeleteGalleryMutation();
+
+
+
+
 
     if (isLoading) return <Container><p>Loading Gallery...</p></Container>;
     if (isError) return <Container><p>Error loading gallery: {JSON.stringify(error)}</p></Container>;

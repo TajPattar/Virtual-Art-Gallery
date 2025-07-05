@@ -3,7 +3,7 @@ import { useAppDispatch, useAppSelector } from '@/app/hooks'
 import { ProfileTabs } from "@/components/ProfileTabs"
 import { useParams, useNavigate } from 'react-router-dom'
 import { useState } from "react"
-import { selectCurrentUsername } from "../features/auth/authslice"
+import { selectCurrentUserId } from "../features/auth/authslice"
 import { ConfirmDelete } from "@/components/ConfirmDelete"
 import { BasicConfirm } from "@/components/BasicConfirm"
 import { ThumbnailList } from "./ThumbnailList"
@@ -19,7 +19,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
     const [selecting, setSelecting] = useState(false)
     const [selectedImages, setSelectedImages] = useState<Thumbnail[]>([]);
     const { userId } = useParams()
-    const currentUser = useAppSelector(selectCurrentUsername)
+    const currentUser = useAppSelector(selectCurrentUserId)
     const isProfileOwner = currentUser === userId
     const navigate = useNavigate()
     const dispatch = useAppDispatch()

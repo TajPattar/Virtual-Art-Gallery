@@ -245,6 +245,32 @@
       "bio": "Lorem ipsum"
     }
   ],
+  "userPasswords": [
+    {
+      "id": 1,
+      "password": "$2b$10$isjsPPCo/mibTIwn8AQ4QuvRds3fw3xm8Sm57NMhWIMPXOoztcSve"
+    },
+    {
+      "id": 2,
+      "password": "$2b$10$isjsPPCo/mibTIwn8AQ4QuvRds3fw3xm8Sm57NMhWIMPXOoztcSve"
+    },
+    {
+      "id": 3,
+      "password": "$2b$10$isjsPPCo/mibTIwn8AQ4QuvRds3fw3xm8Sm57NMhWIMPXOoztcSve"
+    },
+    {
+      "id": 4,
+      "password": "$2b$10$isjsPPCo/mibTIwn8AQ4QuvRds3fw3xm8Sm57NMhWIMPXOoztcSve"
+    },
+    {
+      "id": 5,
+      "password": "$2b$10$isjsPPCo/mibTIwn8AQ4QuvRds3fw3xm8Sm57NMhWIMPXOoztcSve"
+    },
+    {
+      "id": 6,
+      "password": "$2b$10$isjsPPCo/mibTIwn8AQ4QuvRds3fw3xm8Sm57NMhWIMPXOoztcSve"
+    }
+  ],
   "galleries": [
     {
       "image": "/UBCLOGO.jpg",

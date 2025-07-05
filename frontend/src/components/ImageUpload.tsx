@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { selectCurrentUsername } from "../features/auth/authslice"
+import { selectCurrentUserId } from "../features/auth/authslice"
 import { useAppSelector } from '@/app/hooks'
 import { useUploadImageMutation } from '@/features/userImages/imagesApi';
 import { useNavigate } from 'react-router-dom';
 
 export const ImageUpload = () => {
 
-    const currentUser = useAppSelector(selectCurrentUsername)
+    const currentUser = useAppSelector(selectCurrentUserId)
     const navigate = useNavigate()
 
     // image data that will be uploaded to the database

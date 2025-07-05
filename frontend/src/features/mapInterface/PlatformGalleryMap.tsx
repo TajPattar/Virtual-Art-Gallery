@@ -1,14 +1,14 @@
 import { createRef } from 'react';
 
 import { useAppSelector } from '@/app/hooks.js';
-import { selectCurrentUsername } from '../auth/authslice';
+import { selectCurrentUserId } from '../auth/authslice';
 import { GalleryMapInterface } from "../../components/GalleryMapInterface"
 // import { selectGalleryById } from '../userGalleries/galleriesSlice';
 import {selectAllImagesInPlatform} from '@/features/userImages/imagesslice'
 import { useGetPlatformImagesQuery } from '../userImages/imagesApi';
 
 export const PlatformGalleryMapPage = () => {
-    const currUser = useAppSelector(selectCurrentUsername)
+    const currUser = useAppSelector(selectCurrentUserId)
 
     // fetch the first one for now; set up proper platform gallery later
     // const gallery = useAppSelector(state => selectGalleryById(state, Number(1)))

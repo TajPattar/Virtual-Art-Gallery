@@ -5,7 +5,7 @@ import Tooltip, { TooltipProps } from 'react-bootstrap/Tooltip';
 
 import { User, type Image } from '@/api/utils';
 import { useAppSelector, useAppDispatch } from '@/app/hooks';
-import { selectCurrentUsername } from '@/features/auth/authslice';
+import { selectCurrentUserId, selectCurrentUsername } from '@/features/auth/authslice';
 import { selectImageById, toggleInPlatformGallery } from '@/features/userImages/imagesslice';
 import { selectGalleryById } from '@/features/userGalleries/galleriesSlice';
 import { useToggleImageInPlatformGalleryMutation } from '@/features/userImages/imagesApi';
@@ -29,7 +29,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
     const dispatch = useAppDispatch();
     // item needs to be updated once Image API is complete
     // const item = useAppSelector((state) => !isGallery ? selectImageById(state, thumbnail.id) : selectGalleryById(state, thumbnail.id));
-    const currentUser = useAppSelector(selectCurrentUsername);
+    const currentUser = useAppSelector(selectCurrentUserId);
     const location = useLocation();
     const [toggleInPlatformGallery] = useToggleImageInPlatformGalleryMutation()
 
@@ -39,7 +39,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
         }
     }, [selecting]);
 
-    const isOwner = (isUser(currentUser) ? currentUser._id : currentUser) === thumbnail.posterId;
+    const isOwner = currentUser === thumbnail.posterId;
     const isStarred = isGallery ? false : thumbnail.inPlatformGallery;
 
     function handleImageClick() {

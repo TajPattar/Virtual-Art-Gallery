@@ -1,5 +1,5 @@
 import { useAppSelector } from "@/app/hooks";
-import { selectCurrentUsername } from "@/features/auth/authslice";
+import { selectCurrentUserId } from "@/features/auth/authslice";
 import { useRef, useState } from "react";
 import { Container } from "react-bootstrap"
 import { Link, useParams } from "react-router-dom"
@@ -9,7 +9,7 @@ import Error from "@/components/Error"
 
 function ProfileHeader() {
   const [isEditingProfile, setIsEditingProfile] = useState(false);
-  const currentUser = useAppSelector(selectCurrentUsername);
+  const currentUser = useAppSelector(selectCurrentUserId);
 
   // check if user info exists
   const { userId } = useParams()

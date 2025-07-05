@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { useAppSelector, useAppDispatch } from '@/app/hooks';
-import { selectCurrentUsername } from '@/features/auth/authslice';
+import { selectCurrentUserId } from '@/features/auth/authslice';
 import UserLabel from '@/components/UserLabel';
 import { Container } from 'react-bootstrap';
 
@@ -13,7 +13,7 @@ const EditGalleryDetailsPage: React.FC = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const from = location.state?.from;
-    const currentUser = useAppSelector(selectCurrentUsername);
+    const currentUser = useAppSelector(selectCurrentUserId);
 
 
     const { data: gallery, isLoading } = useGetGalleryByIdQuery(galleryId!, { skip: !galleryId });
@@ -31,6 +31,9 @@ const EditGalleryDetailsPage: React.FC = () => {
             setTitle(gallery.name);
             setDescription(gallery.description || '');
             setThumbnail(gallery.imageUrl || '');
+            setTitle(gallery.name);
+            setDescription(gallery.description || '');
+            setThumbnail(gallery.imageUrl || '');
         }
     }, [gallery]);
 
@@ -42,7 +45,6 @@ const EditGalleryDetailsPage: React.FC = () => {
     // const isGalleryOwner = currentUser === gallery.posterId.toString() // posterId is number, currentUser is string? -> username?
     const isGalleryOwner = currentUser === gallery.posterId._id;
     if (!isAuthenticated || !isGalleryOwner) return <h3>You do not have permission to edit this gallery.</h3>
-
 
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];

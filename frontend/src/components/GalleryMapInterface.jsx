@@ -237,7 +237,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
       ))
       // const refImage = ref
       // TODO: remove placeholder once uploading ref image fixed
-      const refImage = "http://localhost:5000/api/static/example2.png"
+      const refImage = "http://localhost:5001/api/static/example2.png"
       const response = await postImagePositionsKmeans({
         inputImages,
         refImage
