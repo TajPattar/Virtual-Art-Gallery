@@ -12,6 +12,7 @@ import { updateGalleryImages, updateGalleryBg } from "@/features/userGalleries/g
 import UserLabel from "./UserLabel";
 import BackButton from "./BackButton";
 import { BasicConfirm } from "./BasicConfirm";
+import { toStaticUrl } from "../api/urls.ts";
 
 const { ACTION } = CameraControlsImpl;
 
@@ -320,7 +321,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
               <span class="screen-reader-text">Back to top</span>
             </a> */}
 
-            <button
+            {/* <button
               className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-3"
               onClick={scrollToTop}
             >
@@ -332,9 +333,19 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
               >
                 <path d="M12 8l6 6H6l6-6z" />
               </svg>
+            </button> */}
+
+            {/* <input type="image" src="toStaticUrl" onClick={scrollToTop}/> */}
+            <button
+                className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-3"
+                onClick={scrollToTop}
+              >
+                <img
+                  src={toStaticUrl("backToTopIcon.png")}
+                  alt="Back to top"
+                  className="tw:w-4 tw:h-4"
+                />
             </button>
-
-
           </div>
         </div>
     </>
