@@ -57,8 +57,7 @@ const EditGalleryDetailsPage: React.FC = () => {
         const changes = {
             name: title,
             description: description,
-            image: thumbnail,
-            posterId: gallery.posterId
+            image: thumbnail
         };
 
         try {

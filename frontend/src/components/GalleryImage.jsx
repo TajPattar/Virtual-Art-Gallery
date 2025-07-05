@@ -137,7 +137,7 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
     const height = Math.abs(vertices[0+1] - vertices[9+1])
     imageRef.current.getWorldPosition(worldPosition)
     return {
-      id: 0,
+      imageId: 0,
       positionX: worldPosition.x,
       positionY: worldPosition.y,
       width: width,

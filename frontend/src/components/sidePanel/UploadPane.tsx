@@ -4,7 +4,6 @@ import { useGetImagesByUserIdQuery } from "@/features/userImages/imagesApi"
 
 export const UploadPane = ({currentUser, images} : {currentUser:string | null, images:Image[]}) => {
     const thumbnails: Thumbnail[] = images.map(image => {
-        console.log(image)
         const thumbnail: Thumbnail = {
             id: image._id,
             title: image.title,

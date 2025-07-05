@@ -131,9 +131,12 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   // }
 
   async function saveGallery() {
-    let newImages = [];
+    let newImages = []
     for (let i = 0; i < images.length; i++) {
-      newImages.push(images[i]);
+      newImages.push(imageRefs.current[i].getImageDetails())
+      newImages[i].imageId = images[i].imageId._id
+      console.log(images[i])
+      console.log(newImages[i])
     }
 
     const galleryChanges = {
