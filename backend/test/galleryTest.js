@@ -5,26 +5,22 @@ import { makeSuite } from './setupTests.js';
 
 const expect = chai.expect;
 
-makeSuite('Test Galleries API', function () {
+makeSuite('Test Galleries', function () {
     let userId;
     let galleryId;
     let nonOwnerUserId;
 
+    before(async () => {
+        const userRes = await request(app).get('/api/users/');
+        const user1 = userRes.body.find(u => u.username === 'username1');
+        userId = user1._id;
 
-     before(async () => {
+        const user2 = userRes.body.find(u => u.username === 'foobar');
+        nonOwnerUserId = user2._id;
 
-         const userRes = await request(app).get('/api/users/');
-         const user1 = userRes.body.find(u => u.username === 'username1');
-         userId = user1._id;
-
-
-         const user2 = userRes.body.find(u => u.username === 'username2');
-         nonOwnerUserId = user2._id;
-
-
-         const galleryRes = await request(app).get(`/api/users/${userId}/galleries`);
-         galleryId = galleryRes.body[0]._id;
-     });
+        const galleryRes = await request(app).get(`/api/users/${userId}/galleries`);
+        galleryId = galleryRes.body[0]._id;
+    });
 
 
     describe('GET /api/galleries', () => {
@@ -42,11 +38,23 @@ makeSuite('Test Galleries API', function () {
             expect(res.body).to.have.property('name');
         });
 
-        it('should get all unique tags from a gallery', async function() {
+        it('should get all unique tags from a gallery', async function () {
             const res = await request(app).get(`/api/galleries/${galleryId}/tags`);
             expect(res.status).to.equal(200);
             expect(res.body).to.be.an('array');
-            expect(res.body).to.have.members(['tag1', 'tag2']);
+            expect(res.body).to.have.members([
+                "mock",
+                "image",
+                "quick brown fox",
+                "brown fox",
+                "quick fox",
+                "fox",
+                "lazy dog",
+                "dog",
+                "jump",
+                "tag1",
+                "tag2"
+            ]);
         });
     });
 
