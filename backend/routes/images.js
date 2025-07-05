@@ -27,7 +27,7 @@ export const queryImages = async (req, res, next) => {
     const filter = {}
     const userId = req.params.userId
     const userIdFavourites = req.params.userIdFavourites
-    const inPlatformGallery = req.params.inPlatformGallery
+    const inPlatformGallery = (req.params.inPlatformGallery ? req.params.inPlatformGallery : req.query.inPlatformGallery) 
     if (userIdFavourites) filter.userLikes = { $in: [userId] };
     else if (userId) filter.posterId = userId;
     if (inPlatformGallery) filter.inPlatformGallery = true;

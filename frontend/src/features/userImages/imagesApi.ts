@@ -26,7 +26,10 @@ export const ImagesApi = createApi({
         ...image,
         imageUrl: toStaticUrl(image.imageUrl)
         })),
-      providesTags: (result, error) => [{ type: "Image"}],
+      providesTags: (result) => [
+        { type: "Image", id: "LIST" },
+        ...(result?.map((image) => ({ type: "Image" as const, id: image._id })) || [])
+      ]
     }),
     getImagesByUserId: build.query<Image[], string>({
       query: (userId) => `/users/${userId}/images`,

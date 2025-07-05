@@ -9,7 +9,7 @@ export interface Auth {
 
 // is user id a string or number??
 // should other user info be loaded too?
-const initialState: Auth = { user: "6868635d3d3b33958834ea6e" }
+const initialState: Auth = { user: "68689dc5a1920e6bbd454155" }
 
 // create the slice and pass in the initial state
 // REMINDER: because createSlice uses Immer
