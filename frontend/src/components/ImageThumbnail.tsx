@@ -90,7 +90,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
             onClick={handleImageClick}
             style={{ cursor: 'pointer' }}
             onDragStart={(e) => {
-                e.dataTransfer.setData('text/plain', thumbnail.id + "")
+                e.dataTransfer.setData('text/plain', thumbnail.id)
             }}
             draggable="true"
         >

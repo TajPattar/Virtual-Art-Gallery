@@ -51,11 +51,11 @@ export interface Gallery {
   comments: Comment[];
   userLikes: string[];
   images: GalleryImage[]
-  bgColor: string;
-  bgEffects: GalleryEffects
-  bgImage: string;
-  bgRepeatRows: number;
-  bgRepeatColumns: number;
+  backgroundColor: string;
+  backgroundEffects: {stars:boolean}
+  backgroundImage: string;
+  backgroundImageRows: number;
+  backgroundImageCols: number;
   lightingColor: string;
   lightingIntensity: number;
 };

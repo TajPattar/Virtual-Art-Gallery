@@ -11,6 +11,7 @@ import { GalleryImage } from "./GalleryImage";
 //import { updateGalleryImages, updateGalleryBg } from "@/features/userGalleries/galleriesSlice";
 import UserLabel from "./UserLabel";
 import BackButton from "./BackButton";
+import { toStaticUrl } from "@/api/urls";
 
 import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galleriesAPI";
 import { BasicConfirm } from "./BasicConfirm";
@@ -48,11 +49,13 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [visible, setVisible] = useState(false);
 
   // gallery cosmetics
-  const [color, setColor] = useState(gallery.bgColor)
-  const [stars, setStars] = useState(gallery.bgEffects.stars)
-  const [rows, setRows] = useState(gallery.bgRepeatRows)
-  const [cols, setCols] = useState(gallery.bgRepeatColumns)
-  const [bgImg, setBgImg] = useState(gallery.bgImage)
+  const [color, setColor] = useState(gallery.backgroundColor)
+  const [stars, setStars] = useState(gallery.backgroundEffects.stars)
+  const [rows, setRows] = useState(gallery.backgroundImageRows)
+  const [cols, setCols] = useState(gallery.backgroundImageCols)
+  const [bgImg, setBgImg] = useState(gallery.backgroundImage)
+  const [lightingColor, setLightingColor] = useState(gallery.lightingColor)
+  const [lightingIntensity, setLightingIntensity] = useState(gallery.lightingIntensity)
 
   const [updateGallery, { isLoading: isSaving }] = useUpdateGalleryDetailsMutation();
 
@@ -77,7 +80,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   // which causes delays and still resizes AFTER letting go!
   function handleResizeEnd() {
     if (currImgId && dragging) {
-      const index = images.findIndex(img => img._id === currImgId)
+      const index = images.findIndex(img => img.imageId._id === currImgId)
       transformEndRefs.current[index].handleResizeEnd(dragging)
     }
     setDragging(0)
@@ -85,7 +88,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
 
   function handleMouseMove(event) {
     if (currImgId && dragging) {
-      const index = images.findIndex(img => img._id === currImgId)
+      const index = images.findIndex(img => img.imageId._id === currImgId)
       clientToCanvasCoord(event)
       transformRefs.current[index].handleResize(vector)
     }
@@ -106,7 +109,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   // doesn't actually remove from gallery
   function handleRemove() {
     let newImages = images.slice()
-    newImages.splice(images.findIndex(img => img._id === currImgId), 1)
+    newImages.splice(images.findIndex(img => img.imageId._id === currImgId), 1)
     setImages([...newImages])
     setCurrImgId(null)
     setVisible(false)
@@ -131,20 +134,20 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       newImages.push(images[i]);
     }
 
-
     const galleryChanges = {
       images: newImages,
       backgroundColor: color,
-      bgEffects: { stars: stars },
+      backgroundEffects: { stars: stars },
       backgroundImage: bgImg,
-      bgRepeatRows: rows,
-      bgRepeatColumns: cols
+      backgroundImageRows: rows,
+      backgroundImageCols: cols,
+      lightingColor: lightingColor,
+      lightingIntensity: lightingIntensity
     };
 
     try {
 
       await updateGallery({ galleryId: gallery._id, changes: galleryChanges }).unwrap();
-
 
       navigate(`/galleries/${gallery._id}`, { replace: true, state: { from } });
     } catch (err) {
@@ -189,13 +192,13 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   function addNewImage(event) {
     const imageId = event.dataTransfer.getData("text/plain");
     // make sure we don't already have this image; can consider allowing dupes?
-    if (!images.find(img => img._id == imageId)) {
+    if (!images.find(img => img.imageId._id == imageId)) {
       console.log("adding new image: " + imageId)
       clientToCanvasCoord(event)
       let newImages = images.slice()
       console.log(event)
       newImages.push({
-          _id: imageId,
+          imageId: imageId,
           rotation: 0,
           positionX: vector.x,
           positionY: vector.y,
@@ -209,10 +212,10 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   }
 
   function handleNextImage(index) {
-    const currIndex = images.findIndex(img => img._id === currImgId)
+    const currIndex = images.findIndex(img => img.imageId._id === currImgId)
     // clamp ref: https://www.omarileon.me/blog/javascript-clamp
     const newIndex = Math.min(Math.max(currIndex + index, 0), images.length - 1);
-    setCurrImgId(images[newIndex]._id)
+    setCurrImgId(images[newIndex].imageId)
     const details = imageRefs.current[newIndex].getImageDetails()
     cameraControlRef.current._targetEnd = new THREE.Vector3(details.positionX, details.positionY,0)
   }
@@ -225,13 +228,14 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const sceneControlRef = useRef()
 
   const renderedImages = images.map((img, index) => {
+    console.log(img)
     return (
       <GalleryImage
         position={[img.positionX, img.positionY, 0]}
         size={[img.width, img.height]}
-        image={img._id}
-        handleClick={() => handleClick(img._id)}
-        key={img._id}
+        imageUrl={toStaticUrl(img.imageId.imageUrl)}
+        handleClick={() => handleClick(img.imageId._id)}
+        key={img.imageId._id}
         handleDragStart={handleResizeStart}
         ref={(e) => transformRefs.current.splice(index, 1, e)}
         resizeEndRef={(e) => transformEndRefs.current.splice(index, 1, e)}

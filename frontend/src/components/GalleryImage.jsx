@@ -5,6 +5,7 @@ import * as THREE from "three"
 
 import { useAppSelector } from "@/app/hooks";
 import { selectImageById } from "@/features/userImages/imagesslice";
+import { useAddCommentToImageMutation, useGetImageDetailByIdQuery, useToggleImageLikeMutation, useUpdateImageByIdMutation } from '@/features/userImages/imagesApi'
 
 const TransformBox = {
   NONE: 0,
@@ -64,33 +65,59 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
 }
 
 // ref for drawing a box: https://stackoverflow.com/questions/68061538/difficulty-creating-basic-line-react-three-fiber-and-typescript 
-export const GalleryImage = ({ position, size, image, handleClick, ref, 
+export const GalleryImage = ({ position, size, imageUrl, handleClick, ref, 
   handleDragStart, resizeEndRef, isEditing, rotation, imageDetailsRef }) => {
   const [hovered, setHovered] = useState(false);
   const [clicked, setClicked] = useState(false)
   const [mode, setMode] = useState(TransformBox.NONE)
   const [dragStartVertices, setDragStartVertices] = useState(null)
-  const imageObj = useAppSelector(state => selectImageById(state, image))
-
-  if (!imageObj) {
-    console.log("image id " + image + " is not valid")
-    return(
-      <>
-      </>
-    )
-  }
 
   // set once and reuse
   const worldPosition = new THREE.Vector3();
+  const imageRef = useRef()
+  
+    // consider managing these better
+  useImperativeHandle(ref, () => ({ handleResize }));
+  useImperativeHandle(resizeEndRef, () => ({ handleResizeEnd }));
+  useImperativeHandle(imageDetailsRef, () => ({ getImageDetails }));
+
+  const borderRef = useRef()
+
+  // surely there's a better way to handle the corners
+  const topLeftRef = useRef()
+  const topRightRef = useRef()
+  const bottomLeftRef = useRef()
+  const bottomRightRef = useRef()
+  const rotateRef = useRef()
+  // const rotateLineRef = useRef()
+
+  // ref: https://codesandbox.io/p/sandbox/btsbj?file=%2Fsrc%2Fstyles.css%3A10%2C13 
+  // Feed hover state into useCursor, which sets document.body.style.cursor to pointer|auto
+  // use e.stop propogation so that remain "hovered" when hovering overlapping objects
+  useCursor(hovered && isEditing, 'move', 'auto')
+  useCursor(hovered && !isEditing, 'pointer', 'auto')
+
+  const bottomLeft = [-size[0]/2, -size[1]/2, 10]
+  const bottomRight = [size[0]/2, -size[1]/2, 10]
+  const topRight = [size[0]/2, size[1]/2, 10]
+  const topLeft = [-size[0]/2, size[1]/2, 10]
+
+  const points = [bottomLeft,bottomRight, topRight,topLeft,bottomLeft]
+  // const linePoints = [[0, size[0] / 2 + 5, -1], [0, size[0] / 2, -1]]
+
+  const img = useLoader(THREE.TextureLoader, imageUrl);
+  img.colorSpace = THREE.SRGBColorSpace;
 
   // move image latently into the right spot
   // this is because I want to keep (local) position = 0
   // so that box scales well with it
   useEffect(() => {
-    imageRef.current.getWorldPosition(worldPosition)
-    translateXY(imageRef, position[0] - worldPosition.x, position[1] - worldPosition.y)
-    imageRef.current.rotation.z = rotation
-  }, []); // empty here will make it only run once (tho it runs twice in dev)
+    if (imageRef.current) {
+      imageRef.current.getWorldPosition(worldPosition)
+      translateXY(imageRef, position[0] - worldPosition.x, position[1] - worldPosition.y)
+      imageRef.current.rotation.z = rotation
+    }
+  }, [imageRef]); // empty here will make it only run once (tho it runs twice in dev)
 
   const defaultControls = useThree(
     (state) => state.controls,
@@ -220,39 +247,6 @@ export const GalleryImage = ({ position, size, image, handleClick, ref,
     // this lets three know the positions have been changed, need to update them
     imageRef.current.geometry.attributes.position.needsUpdate = true
   }
-
-  // consider managing these better
-  useImperativeHandle(ref, () => ({ handleResize }));
-  useImperativeHandle(resizeEndRef, () => ({ handleResizeEnd }));
-  useImperativeHandle(imageDetailsRef, () => ({ getImageDetails }));
-
-  const imageRef = useRef()
-  const borderRef = useRef()
-
-  // surely there's a better way to handle the corners
-  const topLeftRef = useRef()
-  const topRightRef = useRef()
-  const bottomLeftRef = useRef()
-  const bottomRightRef = useRef()
-  const rotateRef = useRef()
-  // const rotateLineRef = useRef()
-
-  // ref: https://codesandbox.io/p/sandbox/btsbj?file=%2Fsrc%2Fstyles.css%3A10%2C13 
-  // Feed hover state into useCursor, which sets document.body.style.cursor to pointer|auto
-  // use e.stop propogation so that remain "hovered" when hovering overlapping objects
-  useCursor(hovered && isEditing, 'move', 'auto')
-  useCursor(hovered && !isEditing, 'pointer', 'auto')
-
-  const bottomLeft = [-size[0]/2, -size[1]/2, 10]
-  const bottomRight = [size[0]/2, -size[1]/2, 10]
-  const topRight = [size[0]/2, size[1]/2, 10]
-  const topLeft = [-size[0]/2, size[1]/2, 10]
-
-  const points = [bottomLeft,bottomRight, topRight,topLeft,bottomLeft]
-  // const linePoints = [[0, size[0] / 2 + 5, -1], [0, size[0] / 2, -1]]
-
-  const img = useLoader(THREE.TextureLoader, imageObj.imageUrl);
-  img.colorSpace = THREE.SRGBColorSpace;
 
   // drag controls: to not let it interfere with camera controls, set camera controls to default!
   // also interesting property of stacking images if dragging one on top of another (?)

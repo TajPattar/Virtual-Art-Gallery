@@ -17,7 +17,7 @@ export const PlatformGalleryMapPage = () => {
     const galleryImages = images.map((img) => {
         pos += 10
         return({
-            id: img._id,
+            imageId: img._id,
             rotation: 0,
             positionX: pos,
             positionY: 0,
@@ -35,7 +35,7 @@ export const PlatformGalleryMapPage = () => {
         userLikes: [],
         images: galleryImages,
         bgColor: "#272730",
-        bgEffects: {"stars": false},
+        backgroundEffects: {"stars": false},
         bgImage: "",
         bgRepeatRows: 1,
         bgRepeatColumns: 1,

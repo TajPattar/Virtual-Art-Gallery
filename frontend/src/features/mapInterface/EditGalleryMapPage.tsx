@@ -32,6 +32,8 @@ export const EditGalleryMapPage = () => {
         return(<p>Gallery does not exist</p>)
     }
 
+    console.log(gallery)
+
     return (
         <>
             <GalleryMapInterface currentUser={currUser} isEditing={true} gallery={gallery}/>

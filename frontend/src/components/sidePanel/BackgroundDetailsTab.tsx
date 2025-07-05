@@ -10,9 +10,9 @@ export const BackgroundDetailsTab = ({isEditing, gallery, handleBgColor, handleB
         handleBgImg: (img:string) => void, handleNumRows: (rows:number) => void, handleNumCols: (rows:number) => void,
         handleLighting: (color:string, intensity:number) => void
      }) => {
-    const [color, setColor] = useState(gallery.bgColor)
-    const [rows, setRows] = useState(gallery.bgRepeatRows)
-    const [cols, setCols] = useState(gallery.bgRepeatColumns)
+    const [color, setColor] = useState(gallery.backgroundColor)
+    const [rows, setRows] = useState(gallery.backgroundImageRows)
+    const [cols, setCols] = useState(gallery.backgroundImageCols)
     const [lightingColor, setLightingColor] = useState(gallery.lightingColor)
     const [lightingIntensity, setLightingIntensity] = useState(gallery.lightingIntensity)
 
@@ -64,7 +64,7 @@ export const BackgroundDetailsTab = ({isEditing, gallery, handleBgColor, handleB
             </Form.Group>
             <Form.Group className="p-3">
                 <Form.Label>Background Effects</Form.Label>
-                <Form.Check type="checkbox" id="stars" label="Stars" disabled={!isEditing} defaultChecked={gallery.bgEffects.stars} onChange={() => handleBgEffects()}/>
+                <Form.Check type="checkbox" id="stars" label="Stars" disabled={!isEditing} defaultChecked={gallery.backgroundEffects.stars} onChange={() => handleBgEffects()}/>
             </Form.Group>
             <Form.Group className="p-3" controlId="formFile">
                 <Form.Label>Background Image</Form.Label>

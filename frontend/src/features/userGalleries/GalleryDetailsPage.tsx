@@ -38,10 +38,6 @@ function GalleryDetailsPage() {
     const [addComment] = useAddCommentToGalleryMutation();
     const [deleteGallery, { isLoading: isDeleting }] = useDeleteGalleryMutation();
 
-
-
-
-
     if (isLoading) return <Container><p>Loading Gallery...</p></Container>;
     if (isError) return <Container><p>Error loading gallery: {JSON.stringify(error)}</p></Container>;
     if (!gallery) return <Container><p>Gallery not found.</p></Container>;
