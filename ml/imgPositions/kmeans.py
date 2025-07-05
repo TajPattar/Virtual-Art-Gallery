@@ -107,8 +107,9 @@ def computePositionsKmeans(refImageUrl, inputImages):
                 if groupCounters[square] >= len(kmeans_groups_ranked[square]):
                     print("Ran out of colour: " + str(square))
                     continue
-                x, y = j * inputImages[i]['height'], i * inputImages[i]['width'] # remember organized by rows -> cols, so need to flip here
-                outputPositions.append(OutImage(inputImages[i]['imageId'], inputImages[i]['width'], inputImages[i]['height'], x, y))
+                currentImage = inputImages[kmeans_groups_ranked[square][groupCounters[square]]]
+                x, y = j * currentImage['height'], i * currentImage['width'] # remember organized by rows -> cols, so need to flip here
+                outputPositions.append(OutImage(currentImage['imageId'], currentImage['width'], currentImage['height'], x, y))
                 groupCounters[square] += 1
 
     return outputPositions

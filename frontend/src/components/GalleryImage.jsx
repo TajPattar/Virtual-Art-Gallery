@@ -66,7 +66,7 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
 
 // ref for drawing a box: https://stackoverflow.com/questions/68061538/difficulty-creating-basic-line-react-three-fiber-and-typescript 
 export const GalleryImage = ({ position, size, imageUrl, handleClick, ref, 
-  handleDragStart, resizeEndRef, isEditing, rotation, imageDetailsRef, updatedPositions }) => {
+  handleDragStart, resizeEndRef, isEditing, rotation, imageDetailsRef, updatePositionRef }) => {
   const [hovered, setHovered] = useState(false);
   const [clicked, setClicked] = useState(false)
   const [mode, setMode] = useState(TransformBox.NONE)
@@ -76,10 +76,11 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
   const worldPosition = new THREE.Vector3();
   const imageRef = useRef()
   
-    // consider managing these better
+  // consider managing these better
   useImperativeHandle(ref, () => ({ handleResize }));
   useImperativeHandle(resizeEndRef, () => ({ handleResizeEnd }));
   useImperativeHandle(imageDetailsRef, () => ({ getImageDetails }));
+  useImperativeHandle(updatePositionRef, () => ({ updateImagePosition }));
 
   const borderRef = useRef()
 
@@ -144,6 +145,11 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
       height: height,
       rotation: imageRef.current.rotation.z
     }
+  }
+
+  function updateImagePosition(x, y) {
+    imageRef.current.getWorldPosition(worldPosition)
+    translateXY(imageRef, x, y)
   }
 
   // can't directly disable drag controls

@@ -64,6 +64,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
 
   useEffect(() => {
     console.log(images)
+    if (positionRefs.current && positionRefs.current.at(0)) {
+      applyMLOutput()
+    } 
   }, [images]); // empty here will make it only run once (tho it runs twice in dev)
 
   const vector = new THREE.Vector3();
@@ -211,6 +214,31 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     cameraControlRef.current._targetEnd = new THREE.Vector3(details.positionX, details.positionY,0)
   }
 
+  function prepareMLInput() {
+    let updatedImgs = []
+    for (let i = 0; i < images.length; i++) {
+      updatedImgs.push(imageRefs.current[i].getImageDetails())
+      updatedImgs[i].imageId = images[i].imageId
+    }
+    const inputImages = updatedImgs.map(img => (
+      {
+        imageId: img.imageId._id,
+        imageUrl: img.imageId.imageUrl,
+        width: img.width,
+        height: img.height
+      }
+    ))
+    return inputImages
+  }
+
+  // very inefficient, need a better method
+  function applyMLOutput() {
+    images.map(image => {
+      const index = images.findIndex(img => img.imageId._id === image.imageId._id)
+      positionRefs.current[index].updateImagePosition(image.positionX, image.positionY)
+    })
+  }
+
   const postImagePositionsKmeans = async (data) => {
     const response = await fetch(
       `http://127.0.0.1:8000/imgPositionsKmeans/`,
@@ -227,14 +255,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
 
    const fetchImgPositionsKmeans = async (ref) => {
     try {
-      const inputImages = images.map(img => (
-        {
-          imageId: img.imageId._id,
-          imageUrl: img.imageId.imageUrl,
-          width: img.width,
-          height: img.height
-        }
-      ))
+      const inputImages = prepareMLInput()
       // const refImage = ref
       // TODO: remove placeholder once uploading ref image fixed
       const refImage = "http://localhost:5001/api/static/example2.png"
@@ -271,14 +292,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
 
    const fetchImgPositionsTheme = async () => {
     try {
-      const inputImages = images.map(img => (
-        {
-          imageId: img.imageId._id,
-          imageUrl: img.imageId.imageUrl,
-          width: img.width,
-          height: img.height
-        }
-      ))
+      const inputImages = prepareMLInput()
       const response = await postImagePositionsTheme({
         inputImages
       });
@@ -310,6 +324,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   const imageRefs = useRef(new Array(images.length))
   const transformEndRefs = useRef(new Array(images.length))
   const transformRefs = useRef(new Array(images.length))
+  const positionRefs = useRef(new Array(images.length))
   const cameraControlRef = useRef()
   const sceneControlRef = useRef()
 
@@ -327,6 +342,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
         isEditing={isEditing}
         rotation={img.rotation}
         imageDetailsRef={(e) => imageRefs.current.splice(index, 1, e)}
+        updatePositionRef={(e) => positionRefs.current.splice(index, 1, e)}
       />
     )
   })
