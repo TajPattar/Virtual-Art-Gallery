@@ -82,6 +82,7 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                                 handleNextImage={handleNextImage}
                             />
                         </Tab.Pane>
+                        {isRealGallery && <>
                         <Tab.Pane eventKey="Image Effects">
                             <ImageEffectsPane />
                         </Tab.Pane>
@@ -112,6 +113,7 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                         <Tab.Pane eventKey="Position Images">
                             <PositionPane />
                         </Tab.Pane>
+                        </>}
                     </Tab.Content>
                     </Col>
                 </div>

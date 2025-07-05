@@ -20,6 +20,14 @@ export const ImagesApi = createApi({
       }),
       providesTags: (result, error, id) => [{ type: "Image", id }],
     }),
+    getPlatformImages: build.query<Image[], void>({
+      query: () => `/images?inPlatformGallery=true`,
+      transformResponse: (response: Image[]): Image[] => response.map(image => ({
+        ...image,
+        imageUrl: toStaticUrl(image.imageUrl)
+        })),
+      providesTags: (result, error) => [{ type: "Image"}],
+    }),
     getImagesByUserId: build.query<Image[], string>({
       query: (userId) => `/users/${userId}/images`,
       transformResponse: (response: Image[]): Image[] => response.map(image => ({
@@ -114,5 +122,6 @@ export const {
   useToggleImageInPlatformGalleryMutation,
   useAddCommentToImageMutation,
   useDeleteCommentFromImageMutation,
-  useDeleteImageByIdMutation
+  useDeleteImageByIdMutation,
+  useGetPlatformImagesQuery
 } = ImagesApi

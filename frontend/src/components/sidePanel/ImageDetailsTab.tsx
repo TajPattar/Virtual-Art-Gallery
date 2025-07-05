@@ -20,6 +20,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
     const [toggleLike] = useToggleImageLikeMutation()
     const [addComment] = useAddCommentToImageMutation()
 
+    // TODO: fix this so it doesn't query when the id is null
     const { data, error, isLoading } = useGetImageDetailByIdQuery(imageId!)
     const image = data
 

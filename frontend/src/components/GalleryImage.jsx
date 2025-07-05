@@ -7,62 +7,62 @@ import { useAppSelector } from "@/app/hooks";
 import { selectImageById } from "@/features/userImages/imagesslice";
 import { useAddCommentToImageMutation, useGetImageDetailByIdQuery, useToggleImageLikeMutation, useUpdateImageByIdMutation } from '@/features/userImages/imagesApi'
 
-// const TransformBox = {
-//   NONE: 0,
-//   TOP_LEFT: 1,
-//   TOP_RIGHT: 2,
-//   BOTTOM_LEFT: 3,
-//   BOTTOM_RIGHT: 4,
-//   ROTATE: 5
-// }
+const TransformBox = {
+  NONE: 0,
+  TOP_LEFT: 1,
+  TOP_RIGHT: 2,
+  BOTTOM_LEFT: 3,
+  BOTTOM_RIGHT: 4,
+  ROTATE: 5
+}
 
-// // cursor styles: https://developer.mozilla.org/en-US/docs/Web/CSS/cursor 
-// function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
-//   const [hovered, setHovered] = useState(false);
+// cursor styles: https://developer.mozilla.org/en-US/docs/Web/CSS/cursor 
+function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
+  const [hovered, setHovered] = useState(false);
 
-//   const linePoints = [[0, 0, 0], [0, -5, 0]]
+  const linePoints = [[0, 0, 0], [0, -5, 0]]
 
-//   const defaultControls = useThree(
-//     (state) => state.controls,
-//   );
+  const defaultControls = useThree(
+    (state) => state.controls,
+  );
 
-//   function handleDragStart() {
-//     defaultControls.enabled = false
-//     handleResizeStart()
-//   }
+  function handleDragStart() {
+    defaultControls.enabled = false
+    handleResizeStart()
+  }
 
-//   // bad: fix this later
-//   // note that line is rotatable, maybe should move outside so it's not 
-//   // -> but then repositioning is a pain
-//   useCursor(hovered, style, 'auto')
-//   return (
-//     <mesh position={pos} 
-//         onPointerOver={(e) => {
-//           if (visible) {
-//               (e.stopPropagation(), setHovered(true))
-//           }
-//         }}
-//         onPointerOut={(e) => {setHovered(false)}}
-//         visible={visible}
-//         ref={ref}
-//         onPointerDown={handleDragStart}
-//     >
-//       {style==='crosshair' && 
-//       <>
-//         <circleGeometry args={[0.5, 30]} />
-//         <Line
-//           // visible={clicked && !mode} 
-//           points={linePoints}                  
-//           color={"#23aaff"}
-//           lineWidth={2}
-//           // ref={rotateLineRef}
-//         />
-//       </>}
-//       {style!=='crosshair' && <planeGeometry size={[0.25,0.25]} />}
-//       <meshBasicMaterial color={"#23aaff"} />
-//     </mesh>
-//   )
-// }
+  // bad: fix this later
+  // note that line is rotatable, maybe should move outside so it's not 
+  // -> but then repositioning is a pain
+  useCursor(hovered, style, 'auto')
+  return (
+    <mesh position={pos} 
+        onPointerOver={(e) => {
+          if (visible) {
+              (e.stopPropagation(), setHovered(true))
+          }
+        }}
+        onPointerOut={(e) => {setHovered(false)}}
+        visible={visible}
+        ref={ref}
+        onPointerDown={handleDragStart}
+    >
+      {style==='crosshair' && 
+      <>
+        <circleGeometry args={[0.5, 30]} />
+        <Line
+          // visible={clicked && !mode} 
+          points={linePoints}                  
+          color={"#23aaff"}
+          lineWidth={2}
+          // ref={rotateLineRef}
+        />
+      </>}
+      {style!=='crosshair' && <planeGeometry size={[0.25,0.25]} />}
+      <meshBasicMaterial color={"#23aaff"} />
+    </mesh>
+  )
+}
 
 // ref for drawing a box: https://stackoverflow.com/questions/68061538/difficulty-creating-basic-line-react-three-fiber-and-typescript 
 export const GalleryImage = ({ position, size, imageUrl, handleClick, ref, 
