@@ -53,11 +53,12 @@ const EditGalleryDetailsPage: React.FC = () => {
     };
 
     const handleSave = async () => {
-
+        console.log(gallery)
         const changes = {
             name: title,
             description: description,
             image: thumbnail,
+            posterId: gallery.posterId
         };
 
         try {

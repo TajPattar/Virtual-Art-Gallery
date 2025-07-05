@@ -31,7 +31,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
     if (error) return <Error error={error} />
     if (!image) return "NULL DATA"
 
-    const isOwner = (currentUser === image.posterId)
+    const isOwner = (currentUser === image.posterId._id)
 
     function handleGoToImage() {
         // pass current location path so button in image details go back to gallery map
