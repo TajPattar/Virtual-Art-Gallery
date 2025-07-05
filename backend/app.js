@@ -9,6 +9,7 @@ import indexRouter from './routes/index.js';
 import usersRouter from './routes/users.js';
 import searchRouter from './routes/search.js';
 import imagesRouter from './routes/images.js';
+import authRouter from './routes/auth.js';
 import galleriesRouter from './routes/galleries.js';
 
 var app = express();
@@ -28,6 +29,7 @@ apiRouter.use('/', indexRouter);
 apiRouter.use('/users', usersRouter);
 apiRouter.use('/search', searchRouter);
 apiRouter.use('/images', imagesRouter);
+apiRouter.use('/auth', authRouter);
 apiRouter.use('/galleries', galleriesRouter);
 
 app.use("/api", apiRouter)

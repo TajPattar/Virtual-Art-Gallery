@@ -235,4 +235,8 @@ makeSuite('Test Users', function () {
     });
   })
 
+<<<<<<< HEAD
 });
+=======
+});
+>>>>>>> bugfix-auth-api

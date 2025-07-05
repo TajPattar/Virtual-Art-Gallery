@@ -17,6 +17,15 @@ const userSchema = new mongoose.Schema({
     unique: false,
     default: ""
   }
-});
+})
 
 export const User = model("User", userSchema);
+
+const userPasswordSchema = new mongoose.Schema({
+  user: {type: mongoose.Types.ObjectId, ref: "User", required: true},
+  password: {
+    type: String, required: true,
+  }
+})
+
+export const UserPassword = model("UserPassword", userPasswordSchema);

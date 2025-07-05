@@ -26,11 +26,9 @@ const EditGalleryDetailsPage: React.FC = () => {
 
     const [updateGallery, { isLoading: isUpdating }] = useUpdateGalleryDetailsMutation();
 
-
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
     const [thumbnail, setThumbnail] = useState('');
-
 
     useEffect(() => {
         if (gallery) {
@@ -48,7 +46,6 @@ const EditGalleryDetailsPage: React.FC = () => {
     // const isGalleryOwner = currentUser === gallery.posterId.toString() // posterId is number, currentUser is string? -> username?
     const isGalleryOwner = currentUser === gallery.posterId;
     if (!isAuthenticated || !isGalleryOwner) return <h3>You do not have permission to edit this gallery.</h3>
-
 
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];

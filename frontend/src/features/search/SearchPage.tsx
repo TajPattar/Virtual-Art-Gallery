@@ -166,7 +166,7 @@ function SearchPage() {
     if (!hasResults && searchParams.get("query") === searchText) {
       return (
         <h3 className="text-center m-4">
-          Your search for “{searchText}” didn't return any results.
+          Your search for "{searchText}" didn't return any results.
         </h3>
       )
     }

@@ -10,6 +10,7 @@ import { useGetGalleriesByUserIdQuery } from "./galleriesAPI"
 import Loading from "@/components/Loading"
 import Error from "@/components/Error"
 
+
 // https://redux-toolkit.js.org/rtk-query/usage/queries
 
 
