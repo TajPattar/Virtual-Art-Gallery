@@ -4,6 +4,7 @@ from django.shortcuts import render
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from rest_framework.parsers import JSONParser
+from urllib.error import HTTPError
 from imgPositions.serializers import InputImageSerializer, RefImageSerializer, OutputImageSerializer
 from imgPositions.mlTest import computePositionsTheme
 from imgPositions.kmeans import computePositionsKmeans
@@ -17,12 +18,19 @@ from imgPositions.kmeans import computePositionsKmeans
 def imagePositions_theme(request):
     if request.method == 'POST':
         data = JSONParser().parse(request)
+        print(data)
         serializer = InputImageSerializer(data=data['inputImages'], many=True)
-        if serializer.is_valid() and len(serializer.data) > 1:
+        if not serializer.is_valid():
+            return JsonResponse({"message":serializer.errors}, status=400)
+        if not len(serializer.data) > 1:
+            return JsonResponse({"message": "Input images length must be greater than 1."}, status=400)
+        try:
             result = computePositionsTheme(serializer.data)
             serializedResults = OutputImageSerializer(result, many=True)
             return JsonResponse(serializedResults.data, status=200, safe=False)
-        return JsonResponse(serializer.errors, status=400, safe=False)
+        except HTTPError as error:
+            return JsonResponse({"message":error.reason}, status=404)
+
 
 # expected input: refImage: img Url, images: [{img id, img url, img width, img height}]
 # expected output: galleryImages: [{img id, img width, img height, img x, img y, rotation=0}]
@@ -33,8 +41,13 @@ def imagePositions_kmeans(request):
         print(data)
         serializerInput = InputImageSerializer(data=data['inputImages'], many=True)
         seralizerRef = RefImageSerializer(data=data)
-        if serializerInput.is_valid() and seralizerRef.is_valid() and len(serializerInput.data) > 1:
+        if not serializerInput.is_valid():
+            return JsonResponse({"message":serializerInput.errors}, status=400)
+        if not seralizerRef.is_valid():
+            return JsonResponse({"message":seralizerRef.errors}, status=400)
+        try:
             result = computePositionsKmeans(seralizerRef.data, serializerInput.data)
             serializedResults = OutputImageSerializer(result, many=True)
             return JsonResponse(serializedResults.data, status=200, safe=False)
-        return JsonResponse(serializerInput.errors, status=400, safe=False)
+        except HTTPError as error:
+            return JsonResponse({"message":error.reason}, status=404)

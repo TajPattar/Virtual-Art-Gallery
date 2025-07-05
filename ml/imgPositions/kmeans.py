@@ -7,7 +7,7 @@ import numpy as np
 import math
 import urllib.request
 from imgPositions.models import OutImage
-from ml.env.dockerenv import urlToDockerVersion
+from ml.dockerEnv.dockerenv import urlToDockerVersion
 
 # TODO: fix problem where ref image is somehow very noisy + low quality?? -> leds to incorrect colour assumptions
 # TEMP FIX: read reference images in "PNG", somehow leads to much better quality

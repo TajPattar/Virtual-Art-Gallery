@@ -207,6 +207,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     }
   }
 
+  // TODO: make it so the newly selected image is highlighted
   function handleNextImage(index) {
     const currIndex = images.findIndex(img => img.imageId._id === currImgId)
     // clamp ref: https://www.omarileon.me/blog/javascript-clamp
@@ -265,6 +266,10 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
         inputImages,
         refImage
       });
+      if (response.message) {
+        throw new Error(response.message)
+      }
+      // let positions = await response.json();
       let newImages = response.map((res, index) => ({
         ... images[index],
         positionX: res.positionX,
@@ -302,10 +307,12 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
       // TODO: http responses don't seem to be very standard? Don't have all the commented out stuff
       // console.log(response)
       // if (!response.ok) {
-      //   // throw new Error(`HTTP error: Status ${response.status}`);
+      //   throw new Error(`HTTP error`);
       // }
       // let positions = await response.json();
-      // console.log(positions)
+      if (response.message) {
+        throw new Error(response.message)
+      }
       let newImages = response.map((res, index) => ({
         ... images[index],
         positionX: res.positionX,
@@ -313,7 +320,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
         width: res.width,
         height: res.height
       }))
-      // console.log(newImages)
       setImages(newImages)
       setNeedUpdatePositions(true)
     } catch (err) {

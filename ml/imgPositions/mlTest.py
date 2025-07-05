@@ -22,7 +22,7 @@ def computePositionsTheme(inputImages):
     # note: use host.docker.internal rather than localhost if using docker! https://stackoverflow.com/questions/55311465/what-url-can-docker-container-a-use-to-access-another-docker-container-b-same-d
 
     for img in inputImages:
-        print(urlToDockerVersion(img['imageUrl']))
+        
         with urllib.request.urlopen(urlToDockerVersion(img['imageUrl'])) as url:
             openedImg = Image.open(url)
             if (openedImg.width > maxImageSize):
