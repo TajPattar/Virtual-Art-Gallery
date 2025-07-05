@@ -54,13 +54,15 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                                         <Nav.Item>
                                             <Nav.Link eventKey="Background">Background</Nav.Link>
                                         </Nav.Item>
-                                        <Nav.Item>
-                                            <Nav.Link eventKey="Add Images">Add Images</Nav.Link>
-                                        </Nav.Item>
                                         {isEditing &&
+                                        <>
+                                            <Nav.Item>
+                                                <Nav.Link eventKey="Add Images">Add Images</Nav.Link>
+                                            </Nav.Item>
                                             <Nav.Item>
                                                 <Nav.Link eventKey="Position Images">Position<br></br>Images</Nav.Link>
                                             </Nav.Item>
+                                            </>
                                         }
                                     </>
                                 }
@@ -107,6 +109,7 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                                 handleLighting={handleLighting}
                             />
                         </Tab.Pane>
+                        {<>
                         <Tab.Pane eventKey="Add Images">
                             <UploadPane 
                                 currentUser={currentUser}
@@ -119,6 +122,7 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                             getImgPositionsTheme={getImgPositionsTheme}
                             />
                         </Tab.Pane>
+                            </>}
                         </>}
                     </Tab.Content>
                     </Col>

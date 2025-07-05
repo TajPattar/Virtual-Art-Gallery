@@ -11,11 +11,9 @@ import { GalleryImage } from "./GalleryImage";
 //import { updateGalleryImages, updateGalleryBg } from "@/features/userGalleries/galleriesSlice";
 import UserLabel from "./UserLabel";
 import BackButton from "./BackButton";
-import { toStaticUrl } from "@/api/urls";
 
 import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galleriesAPI";
 import { BasicConfirm } from "./BasicConfirm";
-import { useGetImageDetailByIdQuery } from "@/features/userImages/imagesApi";
 
 const { ACTION } = CameraControlsImpl;
 
@@ -178,6 +176,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   function handleLighting(color, intensity) {
     setLightingColor(color)
     setLightingIntensity(intensity)
+    console.log(intensity)
   }
 
   // ref: https://stackblitz.com/edit/js-q39ien?file=index.js
