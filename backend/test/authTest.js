@@ -87,4 +87,9 @@ makeSuite('Test Auth', function () {
     expect(response2.status).to.equal(409); // 409 = Conflict - reference: https://stackoverflow.com/a/9270432
     expect(response2.body).to.have.property('message').and.include(`Username taken. Please choose another username.`);
   });
+
+  it('login to seed account 1', async function () {
+    const response = await request(app).post(`/api/auth/login`).send({ username: "username1", password: "user1password"});
+    expect(response.status).to.equal(200);
+  });
 });

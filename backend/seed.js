@@ -1,22 +1,26 @@
 import { User } from "./schemas/user.js";
 import { Gallery } from "./schemas/gallery.js";
 import { Image } from "./schemas/image.js";
+import { UserPassword } from "./schemas/user.js";
 import db from "./data/mockdb.json" with { type: "json" };
 
 const users = []
 const galleries = []
 const images = []
+const userPasswords = []
 
 export async function seed() {
     const usersPopulated = await User.exists()
     const galleriesPopulated = await Gallery.exists()
     const imagePopulated = await Image.exists()
+    const userPasswordsPopulated = await UserPassword.exists()
 
     // populate db if it doesn't already exist; these should be populated all at once
-    if (!usersPopulated && !imagePopulated && !galleriesPopulated) {
+    if (!usersPopulated && !imagePopulated && !galleriesPopulated && !userPasswordsPopulated) {
         await populateUsers();
         await populateImages();
         await populateGalleries();
+        await populateUserPasswords();
         console.log("Finished seeding.")
     } else {
         console.log("Tables already exist, no seeding needs to be done.")
@@ -27,6 +31,25 @@ async function populateUsers() {
     console.log("populating users")
     await Promise.all(db.users.map(async (user, index) => {
         await createUser(index, user)
+    }));
+}
+
+async function populateUserPasswords() {
+    console.log("populating userPasswords");
+    await Promise.all(db.userPasswords.map(async (pwData, index) => {
+        const user = users[pwData.id - 1];
+        if (!user) {
+            console.warn(`No user found for password entry at index ${index}`);
+            return;
+        }
+
+        const userPassword = new UserPassword({
+            user: user._id,
+            password: pwData.password
+        });
+
+        await userPassword.save();
+        userPasswords[index] = userPassword;
     }));
 }
 
@@ -48,6 +71,12 @@ async function createUser(index, userData) {
     const user = new User(userData);
     await user.save();
     users[index] = user;
+}
+
+async function createUserPassword(index, userPasswordData) {
+    const userPassword = new User(UserPasswordData);
+    await userPassword.save();
+    userPasswords[index] = userPassword;
 }
 
 async function createImage(index, imageData) {
