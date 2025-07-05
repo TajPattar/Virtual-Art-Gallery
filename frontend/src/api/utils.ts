@@ -1,3 +1,4 @@
+// TODO: many of these are outdated, remove later
 export interface Image {
   _id: string;
   posterId: string;
@@ -46,7 +47,7 @@ export interface Gallery {
   _id: string;
   name: string;
   imageUrl: string;
-  posterId: string;
+  posterId: string | User;
   description: string;
   comments: Comment[];
   userLikes: string[];

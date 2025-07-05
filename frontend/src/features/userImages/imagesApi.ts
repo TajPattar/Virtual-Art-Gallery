@@ -22,10 +22,6 @@ export const ImagesApi = createApi({
     }),
     getPlatformImages: build.query<Image[], void>({
       query: () => `/images?inPlatformGallery=true`,
-      transformResponse: (response: Image[]): Image[] => response.map(image => ({
-        ...image,
-        imageUrl: toStaticUrl(image.imageUrl)
-        })),
       providesTags: (result, error) => [{ type: "Image"}],
     }),
     getImagesByUserId: build.query<Image[], string>({

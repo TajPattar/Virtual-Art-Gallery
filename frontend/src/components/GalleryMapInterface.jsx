@@ -232,7 +232,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       <GalleryImage
         position={[img.positionX, img.positionY, 0]}
         size={[img.width, img.height]}
-        imageUrl={img.imageId.imageUrl}
+        imageUrl={toStaticUrl(img.imageId.imageUrl)}
         handleClick={() => handleClick(img.imageId._id)}
         key={img.imageId._id}
         handleDragStart={handleResizeStart}

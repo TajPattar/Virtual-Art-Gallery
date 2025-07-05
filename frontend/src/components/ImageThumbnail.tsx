@@ -3,7 +3,7 @@ import { useState, useEffect, RefAttributes } from "react";
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip, { TooltipProps } from 'react-bootstrap/Tooltip';
 
-import { type Image } from '@/api/utils';
+import { User, type Image } from '@/api/utils';
 import { useAppSelector, useAppDispatch } from '@/app/hooks';
 import { selectCurrentUsername } from '@/features/auth/authslice';
 import { selectImageById, toggleInPlatformGallery } from '@/features/userImages/imagesslice';
@@ -12,7 +12,7 @@ import { useToggleImageInPlatformGalleryMutation } from '@/features/userImages/i
 import { isUser } from '@/features/userImages/imagesTypes';
 
 export interface Thumbnail {
-    posterId: string;
+    posterId: string
     title: string;
     imageUrl: string;
     id: string;

@@ -35,8 +35,6 @@ export const galleriesApi = createApi({
             providesTags: (result, error, id) => [{ type: 'Gallery', id }],
         }),
 
-
-
         // get all tags from a gallery's images
         getGalleryTags: builder.query<string[], string>({
             query: (galleryId) => `galleries/${galleryId}/tags`,
@@ -68,6 +66,10 @@ export const galleriesApi = createApi({
                 url: 'galleries',
                 method: 'POST',
                 body: newGallery,
+            }),
+            transformResponse: (response: Gallery): Gallery => ({
+            ...response,
+            imageUrl: toStaticUrl(response.imageUrl)
             }),
             invalidatesTags: [{ type: 'Gallery', id: 'LIST' }],
         }),

@@ -46,7 +46,7 @@ const EditGalleryDetailsPage: React.FC = () => {
 
     const isAuthenticated = currentUser !== null
     // const isGalleryOwner = currentUser === gallery.posterId.toString() // posterId is number, currentUser is string? -> username?
-    const isGalleryOwner = currentUser === gallery.posterId;
+    const isGalleryOwner = currentUser === gallery.posterId._id;
     if (!isAuthenticated || !isGalleryOwner) return <h3>You do not have permission to edit this gallery.</h3>
 
 

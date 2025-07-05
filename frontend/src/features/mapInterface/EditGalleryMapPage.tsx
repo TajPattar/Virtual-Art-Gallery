@@ -1,7 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks.js';
 import { selectCurrentUsername } from '../auth/authslice';
-import { selectGalleryById } from '../userGalleries/galleriesSlice';
 import { GalleryMapInterface } from "../../components/GalleryMapInterface"
 
 import { useGetGalleryByIdQuery } from '../userGalleries/galleriesAPI';
@@ -31,8 +30,6 @@ export const EditGalleryMapPage = () => {
     if (!gallery) {
         return(<p>Gallery does not exist</p>)
     }
-
-    console.log(gallery)
 
     return (
         <>
