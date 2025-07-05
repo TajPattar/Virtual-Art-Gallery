@@ -42,14 +42,9 @@ function GalleryDetailsPage() {
     if (isLoading) return <Loading />
     if (error) return <Error error={error} />
     if (!gallery) return <p>Gallery does not exist</p>
-
-    console.log(gallery.posterId);
-    console.log(isUser(gallery.posterId))
     const posterIdString = isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId;
     const isAuthenticated = currentUserId !== null;
-    console.log(posterIdString)
     const isGalleryOwner = isAuthenticated && currentUserId === posterIdString;
-    console.log(isGalleryOwner)
 
 
     const handleDelete = async () => {

@@ -103,10 +103,10 @@ router.patch('/:galleryId', upload.single('image'), async (req, res, next) => {
     try {
 
         // AUTH
-        // const { userId } = req.body;
-        // if (!userId) {
-        //     return next(createHttpError(401, "A userId must be provided to update."));
-        // }
+        const { userId } = req.body;
+        if (!userId) {
+            return next(createHttpError(401, "A userId must be provided to update."));
+        }
 
         const gallery = await Gallery.findById(req.params.galleryId);
         if (!gallery) {
@@ -114,14 +114,14 @@ router.patch('/:galleryId', upload.single('image'), async (req, res, next) => {
         }
 
         // AUTH
-        // if (gallery.posterId.toString() !== userId) {
-        //     return next(createHttpError(403, "Forbidden: You do not have permission to edit this gallery."));
-        // }
+        if (gallery.posterId.toString() !== userId) {
+            return next(createHttpError(403, "Forbidden: You do not have permission to edit this gallery."));
+        }
         
-        if (req.file) {
-            if (req.body.background) {
+        if (req.file && req.body.thumbnail) {
+            if (req.body.thumbnail == "background") {
                 req.body.backgroundImage = req.file.filename;
-            } else if (req.body.thumbnail) {
+            } else if (req.body.thumbnail == "thumbnail") {
                 req.body.imageUrl = req.file.filename;
             }
         }
@@ -147,10 +147,10 @@ router.delete('/:galleryId', async (req, res, next) => {
     try {
         // AUTH
 
-        // const { userId } = req.body;
-        // if (!userId) {
-        //     return next(createHttpError(401, "A userId must be provided to delete."));
-        // }
+        const { userId } = req.body;
+        if (!userId) {
+            return next(createHttpError(401, "A userId must be provided to delete."));
+        }
 
         const gallery = await Gallery.findById(req.params.galleryId);
         if (!gallery) {
@@ -158,9 +158,9 @@ router.delete('/:galleryId', async (req, res, next) => {
         }
 
         // AUTH
-        // if (gallery.posterId.toString() !== userId) {
-        //     return next(createHttpError(403, "Forbidden: You do not have permission to delete this gallery."));
-        // }
+        if (gallery.posterId.toString() !== userId) {
+            return next(createHttpError(403, "Forbidden: You do not have permission to delete this gallery."));
+        }
 
         await Gallery.findByIdAndDelete(req.params.galleryId);
         res.sendStatus(204);
@@ -201,11 +201,11 @@ router.delete('/:galleryId/comments/:commentId', async (req, res, next) => {
     try {
         const { galleryId, commentId } = req.params;
        // AUTH
-        // const { userId } = req.body;
+        const { userId } = req.body;
 
-        // if (!userId) {
-        //     return next(createHttpError(401, "A userId must be provided to delete this comment."));
-        // }
+        if (!userId) {
+            return next(createHttpError(401, "A userId must be provided to delete this comment."));
+        }
 
         const gallery = await Gallery.findById(galleryId);
         if (!gallery) {

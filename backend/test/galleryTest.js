@@ -98,11 +98,12 @@ makeSuite('Test Galleries', function () {
             const res = await request(app)
                 .patch(`/api/galleries/${galleryId}`)
                 .set('Content-Type', 'multipart/form-data')
-                .attach('image', Buffer.from('image'))
-                .field("thumbnail", "true")
+                .attach('image', Buffer.from('image'), "image.jpg")
+                .field("thumbnail", "thumbnail")
+                .field("userId", userId.toString())
                 .expect(200);
 
-            expect(res.body.imageUrl).to.not.equal('UBCLOGO.jpg')
+            expect(res.body.imageUrl).to.not.equal('/UBCLOGO.jpg')
 
         });
         
@@ -116,8 +117,9 @@ makeSuite('Test Galleries', function () {
             const res = await request(app)
                 .patch(`/api/galleries/${galleryId}`)
                 .set('Content-Type', 'multipart/form-data')
-                .field("background", "true")
-                .attach('image', Buffer.from('image'))
+                .attach('image', Buffer.from('image'), "image.jpg")
+                .field("thumbnail", "background")
+                .field("userId", userId.toString())
                 .expect(200);
 
             expect(res.body.backgroundImage).to.not.equal('')
