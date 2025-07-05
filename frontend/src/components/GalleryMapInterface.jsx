@@ -46,6 +46,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   const [currImgId, setCurrImgId] = useState(null)
   const [dragging, setDragging] = useState(0)
   const [visible, setVisible] = useState(false);
+  const [needUpdatePositions, setNeedUpdatePositions] = useState(false)
 
   // gallery cosmetics
   const [color, setColor] = useState(gallery.backgroundColor)
@@ -63,9 +64,10 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   const from = useLocation().state?.from
 
   useEffect(() => {
-    console.log(images)
-    if (positionRefs.current && positionRefs.current.at(0)) {
+    if (needUpdatePositions) {
+      console.log(images)
       applyMLOutput()
+      setNeedUpdatePositions(false)
     } 
   }, [images]); // empty here will make it only run once (tho it runs twice in dev)
 
@@ -271,6 +273,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
         height: res.height
       }))
       setImages(newImages)
+      setNeedUpdatePositions(true)
     } catch (err) {
       console.log(err)
     } 
@@ -311,6 +314,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
       }))
       // console.log(newImages)
       setImages(newImages)
+      setNeedUpdatePositions(true)
     } catch (err) {
       console.log(err)
       // setError(err.message);
