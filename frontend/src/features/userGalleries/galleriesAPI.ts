@@ -76,7 +76,7 @@ export const galleriesApi = createApi({
         }),
 
         // TODO: change this to update gallery background
-        updateGalleryDetails: builder.mutation<Gallery, { galleryId: string; changes: Partial<Gallery> }>({
+        updateGalleryDetails: builder.mutation<Gallery, { galleryId: string; changes: FormData }>({
             query: ({ galleryId, changes }) => ({
                 url: `galleries/${galleryId}`,
                 method: 'PATCH',
