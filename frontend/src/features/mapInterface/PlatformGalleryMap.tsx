@@ -28,17 +28,17 @@ export const PlatformGalleryMapPage = () => {
     const gallery = {
         id: 0,
         name: "Platform-Wide Gallery",
-        image: "",
+        imageUrl: "",
         posterId: -1,
         description: "",
         comments: [],
         userLikes: [],
         images: galleryImages,
-        bgColor: "#272730",
+        backgroundColor: "#272730",
         backgroundEffects: {"stars": false},
-        bgImage: "",
-        bgRepeatRows: 1,
-        bgRepeatColumns: 1,
+        backgroundImage: "",
+        backgroundImageRows: 1,
+        backgroundImageCols: 1,
         lightingColor: "#ffffff",
         lightingIntensity: 2.75
     }

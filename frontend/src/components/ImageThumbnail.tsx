@@ -28,7 +28,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
     // item needs to be updated once Image API is complete
-    const item = useAppSelector((state) => !isGallery ? selectImageById(state, thumbnail.id) : selectGalleryById(state, thumbnail.id));
+    // const item = useAppSelector((state) => !isGallery ? selectImageById(state, thumbnail.id) : selectGalleryById(state, thumbnail.id));
     const currentUser = useAppSelector(selectCurrentUsername);
     const location = useLocation();
     const [toggleInPlatformGallery] = useToggleImageInPlatformGalleryMutation()
