@@ -149,7 +149,7 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
 
   function updateImagePosition(x, y) {
     imageRef.current.getWorldPosition(worldPosition)
-    translateXY(imageRef, x, y)
+    translateXY(imageRef, x - worldPosition.x, y - worldPosition.y)
   }
 
   // can't directly disable drag controls

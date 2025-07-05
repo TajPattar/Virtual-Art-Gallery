@@ -299,6 +299,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
       const response = await postImagePositionsTheme({
         inputImages
       });
+      // TODO: http responses don't seem to be very standard? Don't have all the commented out stuff
       // console.log(response)
       // if (!response.ok) {
       //   // throw new Error(`HTTP error: Status ${response.status}`);
