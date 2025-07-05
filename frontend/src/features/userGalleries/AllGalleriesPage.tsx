@@ -7,6 +7,8 @@ import { Container } from "react-bootstrap"
 import { isUser } from "../userImages/imagesTypes"
 
 import { useGetGalleriesByUserIdQuery } from "./galleriesAPI"
+import Loading from "@/components/Loading"
+import Error from "@/components/Error"
 
 // https://redux-toolkit.js.org/rtk-query/usage/queries
 
@@ -18,18 +20,15 @@ export const AllGalleriesPage = () => {
         data: userGalleries = [],
         isLoading,
         isSuccess,
-        isError,
+        error,
     } = useGetGalleriesByUserIdQuery(userId!, { skip: !userId });
 
     let content;
 
-    if (isLoading) {
-        content = <p>Loading galleries...</p>;
-    }
-    else if (isError) {
-        content = <p>Error loading galleries.</p>;
-    }
-    else if (isSuccess) {
+    if (isLoading) return <Loading />
+    if (error) return <Error error={error} />
+    if (!userGalleries) return <p>Gallery does not exist</p>
+    if (isSuccess) {
         const thumbnails: Thumbnail[] = userGalleries.map(gallery => ({
             posterId: isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId,
             id: gallery._id,
