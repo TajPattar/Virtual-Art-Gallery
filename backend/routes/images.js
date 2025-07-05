@@ -4,10 +4,22 @@ import createHttpError from 'http-errors';
 import { Gallery } from '../schemas/gallery.js';
 import { User } from '../schemas/user.js';
 import { isObjectIdOrHexString } from 'mongoose';
+import multer from 'multer';
 
 var router = Router();
 
 // endpoint for /images
+const storage = multer.diskStorage({
+  destination: (req, file, callBack) => {
+    callBack(null, 'public');
+  },
+  filename: (req, file, callBack) => {
+    callBack(null, file.filename);
+  }
+})
+
+let upload = multer({ dest: 'public/' })
+
 
 // query group of images
 export const queryImages = async (req, res, next) => {
@@ -202,11 +214,17 @@ router.delete("/:imageId/comments/:commentId", async (req, res, next) => {
 })
 
 // add images
-router.post('/upload', async (req, res, next) => {
+router.post('/upload', upload.single('image'), async (req, res, next) => {
   try {
+    console.log(
+      "WOKR"
+    )
+    console.log(req.body)
+    console.log(req.file);
     // TODO: save actual images to backend
-    const { posterId, imageUrl, title, description, tags, width, height } = req.body;
-    if (!posterId || !imageUrl || !title || !description || !tags || !width || !height) {
+    const { posterId, title, description, tags, width, height } = req.body;
+    // console.log(posterId)
+    if (!posterId || !title || !description || !tags || !width || !height) {
       return next(createHttpError(400, 'Missing required fields'));
     }
     if (typeof posterId === 'string' && !isObjectIdOrHexString(posterId)) {
@@ -216,9 +234,10 @@ router.post('/upload', async (req, res, next) => {
     if (!userExists) {
       return next(createHttpError(404, 'User not found.'));
     }
-    const newImage = new Image({
+
+    let newImage = new Image({
       posterId: userExists,
-      imageUrl,
+      imageUrl: null,
       title,
       description,
       tags,
@@ -228,6 +247,11 @@ router.post('/upload', async (req, res, next) => {
       height,
       inPlatformGallery: false
     });
+
+    if (req.file) {
+      newImage.imageUrl = req.file.filename;
+    }
+
     const savedImage = await newImage.save();
 
     res.status(200).json(savedImage);
