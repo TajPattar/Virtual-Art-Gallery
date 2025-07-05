@@ -7,6 +7,7 @@ import { User } from '../schemas/user.js';
 import { Gallery } from '../schemas/gallery.js';
 import { seed } from '../seed.js';
 import sinon from 'sinon';
+import mongoose from "mongoose";
 
 const expect = chai.expect;
 
@@ -38,6 +39,10 @@ makeSuite('Test Images', function () {
         // test uploading images
         it("Valid user upload", async function () {
 
+            sinon.stub().callsFake(async function () {
+                this.image = Buffer.from('image');
+                return this;
+            });
 
             let response = await request(app)
                 .post(`/api/images/upload`)
