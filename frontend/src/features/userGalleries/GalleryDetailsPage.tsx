@@ -1,9 +1,9 @@
-import { useAppDispatch, useAppSelector } from '@/app/hooks';
+import { useAppSelector } from '@/app/hooks';
 import BackButton from '@/components/BackButton';
 import CommentsList from '@/components/CommentsList';
 import LikeButton from '@/components/LikeButton';
 import UserLabel from '@/components/UserLabel';
-import { selectCurrentUserId, selectCurrentUsername } from '@/features/auth/authslice';
+import { selectCurrentUserId } from '@/features/auth/authslice';
 import { Button, Container } from 'react-bootstrap';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { User, isUser } from '../userImages/imagesTypes';
@@ -113,7 +113,7 @@ function GalleryDetailsPage() {
                             <div>
                                 <LikeButton
                                     isAuthenticated={isAuthenticated}
-                                    currentUser={currentUserId}
+                                    currentUserId={currentUserId}
                                     isOwner={isGalleryOwner}
                                     entityId={gallery._id}
                                     numberLikes={gallery.userLikes.length}
@@ -130,7 +130,7 @@ function GalleryDetailsPage() {
                     <div className="col">
                         <CommentsList
                             isAuthenticated={isAuthenticated}
-                            currentUser={currentUserId}
+                            currentUserId={currentUserId}
                             comments={gallery.comments}
                             entityId={gallery._id}
                             onAddComment={handleAddComment}

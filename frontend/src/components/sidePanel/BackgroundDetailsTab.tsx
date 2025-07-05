@@ -3,7 +3,7 @@ import { useState } from 'react';
 import Form from 'react-bootstrap/Form';
 import Button from 'react-bootstrap/Button';
 
-import {type Gallery} from '@/api/utils'
+import { Gallery } from '@/features/userImages/imagesTypes';
 
 export const BackgroundDetailsTab = ({isEditing, gallery, handleBgColor, handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleLighting} : 
     {isEditing:boolean, gallery:Gallery, handleBgColor: (newColor:string) => void, handleBgEffects: () => void,

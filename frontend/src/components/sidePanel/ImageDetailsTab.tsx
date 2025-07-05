@@ -8,6 +8,7 @@ import CommentsList from '../CommentsList'
 import Loading from '../Loading'
 import Error from '../Error'
 import { useAddCommentToImageMutation, useGetImageDetailByIdQuery, useToggleImageLikeMutation, useUpdateImageByIdMutation } from '@/features/userImages/imagesApi'
+import { isUser } from '@/features/userImages/imagesTypes'
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove, handleNextImage }:
@@ -31,7 +32,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
     if (error) return <Error error={error} />
     if (!image) return "NULL DATA"
 
-    const isOwner = (currentUser === image.posterId._id)
+    const isOwner = (currentUser === (isUser(image.posterId) ? image.posterId._id : image.posterId))
 
     function handleGoToImage() {
         // pass current location path so button in image details go back to gallery map
@@ -106,7 +107,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
                             <>
                                 <LikeButton
                                     isAuthenticated={isAuthenticated}
-                                    currentUser={currentUser}
+                                    currentUserId={currentUser}
                                     isOwner={isOwner}
                                     entityId={image._id}
                                     numberLikes={data.userLikes.length}
@@ -128,7 +129,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
                         <>
                             <CommentsList
                                 isAuthenticated={isAuthenticated}
-                                currentUser={currentUser}
+                                currentUserId={currentUser}
                                 comments={image.comments}
                                 entityId={image._id}
                                 onAddComment={handleAddComment}

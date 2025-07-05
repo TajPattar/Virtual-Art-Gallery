@@ -1,8 +1,15 @@
 import { Image, isUser } from "@/features/userImages/imagesTypes";
 import { ImageThumbnail, Thumbnail } from "../ImageThumbnail"
-import { useGetImagesByUserIdQuery } from "@/features/userImages/imagesApi"
 
-export const UploadPane = ({currentUser, images} : {currentUser:string | null, images:Image[]}) => {
+export const UploadPane = ({currentUser, images} : {currentUser:string | null, images: Image[]}) => {
+    if (images.length === 0) {
+        return(
+            <div className="p-3">
+                You don't have any images to add! Why not go upload some?
+            </div>
+        )
+    }
+
     const thumbnails: Thumbnail[] = images.map(image => {
         const thumbnail: Thumbnail = {
             id: image._id,
@@ -19,7 +26,7 @@ export const UploadPane = ({currentUser, images} : {currentUser:string | null, i
         
         return (
             <div className="col-sm-8" key={`${thumbnail.id}-${index}`}>
-                <ImageThumbnail thumbnail={thumbnail} selecting={false} handleSelect={() => {}} isGallery={false}/>
+                <ImageThumbnail thumbnail={thumbnail} selecting={false} handleSelect={() => {}} isGallery={false} isSimpleMode={true}/>
             </div>
         )
     })

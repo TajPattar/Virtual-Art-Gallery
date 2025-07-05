@@ -19,8 +19,8 @@ export interface Thumbnail {
     inPlatformGallery?: boolean;
 }
 
-export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }:
-    { thumbnail: Thumbnail, selecting: boolean, handleSelect: (img: Thumbnail) => void, isGallery: boolean }) => {
+export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, isSimpleMode }:
+    { thumbnail: Thumbnail, selecting: boolean, handleSelect: (img: Thumbnail) => void, isGallery: boolean, isSimpleMode: boolean }) => {
     const [selected, setSelected] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
     const navigate = useNavigate();
@@ -41,6 +41,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
     const isStarred = isGallery ? false : thumbnail.inPlatformGallery;
 
     function handleImageClick() {
+        if (isSimpleMode) return
         if (selecting) {
             handleSelect(thumbnail);
             setSelected(!selected);
@@ -60,6 +61,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
     }
 
     function handleTagClick(tag: string, event: React.MouseEvent) {
+        if (isSimpleMode) return
         event.stopPropagation();
         navigate(`/search?query=${encodeURIComponent(tag)}&category=Images`);
     }
@@ -92,7 +94,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery }
             }}
             draggable="true"
         >
-            {!selecting && !isGallery && isOwner &&
+            {!selecting && !isGallery && isOwner && !isSimpleMode &&
                 // overlay trigger is what controls tooltip on star hover
                 <OverlayTrigger
                     placement='right'

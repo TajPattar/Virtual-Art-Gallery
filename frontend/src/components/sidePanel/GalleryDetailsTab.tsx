@@ -1,4 +1,4 @@
-import { type Gallery } from '@/api/utils'
+import { Gallery, isUser } from '@/features/userImages/imagesTypes';
 import LikeButton from '../LikeButton';
 import UserLabel from '../UserLabel';
 import CommentsList from '../CommentsList';
@@ -8,7 +8,8 @@ export const GalleryDetailsTab = ({ isEditing, gallery, currentUser}:
     { isEditing: boolean, gallery: Gallery, currentUser: string | null }) => {
 
     const isAuthenticated = currentUser !== null;
-    const isOwner = (gallery && currentUser === gallery.posterId)
+    const posterId = (isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId)
+    const isOwner = (gallery && currentUser === posterId)
     const [toggleLike] = useToggleGalleryLikeMutation()
     const [addComment] = useAddCommentToGalleryMutation()
 
@@ -38,7 +39,7 @@ export const GalleryDetailsTab = ({ isEditing, gallery, currentUser}:
             {!isEditing &&
                 <LikeButton
                     isAuthenticated={isAuthenticated}
-                    currentUser={currentUser}
+                    currentUserId={currentUser}
                     isOwner={isOwner}
                     entityId={gallery._id}
                     numberLikes={gallery.userLikes.length}
@@ -48,7 +49,7 @@ export const GalleryDetailsTab = ({ isEditing, gallery, currentUser}:
             {/* fix this formatting later, ideally looks like image details tabs */}
             <div className="p-3">
                 <div>
-                    <UserLabel userId={gallery.posterId} />
+                    <UserLabel userId={posterId} />
                 </div>
                 <div>
                     <h2 className="mb-3">{gallery.name}</h2>
@@ -60,7 +61,7 @@ export const GalleryDetailsTab = ({ isEditing, gallery, currentUser}:
             {!isEditing &&
                 <CommentsList
                     isAuthenticated={isAuthenticated}
-                    currentUser={currentUser}
+                    currentUserId={currentUser}
                     comments={gallery.comments}
                     entityId={gallery._id}
                     onAddComment={handleAddComment}

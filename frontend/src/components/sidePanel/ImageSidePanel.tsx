@@ -4,7 +4,7 @@ import Col from 'react-bootstrap/Col';
 import Nav from 'react-bootstrap/Nav';
 import { Button } from 'react-bootstrap';
 
-import {type Gallery} from '@/api/utils'
+import { Gallery } from '@/features/userImages/imagesTypes';
 
 import { ImageDetailsTab } from './ImageDetailsTab';
 import { GalleryDetailsTab } from './GalleryDetailsTab';

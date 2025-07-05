@@ -3,10 +3,6 @@ import { DragControls, useCursor, Line } from "@react-three/drei";
 import { useState, useRef, useImperativeHandle, useEffect } from "react";
 import * as THREE from "three"
 
-import { useAppSelector } from "@/app/hooks";
-import { selectImageById } from "@/features/userImages/imagesslice";
-import { useAddCommentToImageMutation, useGetImageDetailByIdQuery, useToggleImageLikeMutation, useUpdateImageByIdMutation } from '@/features/userImages/imagesApi'
-
 const TransformBox = {
   NONE: 0,
   TOP_LEFT: 1,
