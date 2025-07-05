@@ -44,17 +44,15 @@ export const NavBar = () => {
                   <>
                     <img
                       className='rounded-circle'
-                      // src={'http://localhost:5001/api/static/default.jpg'}
                       src={currentUser.image}
                       width="30"
                       height="30"
                     />
                     {` ${currentUser.username}`}
-                    {/* {` ${currentUser.image}`} */}
                   </>
                 }
                 id="collapsible-nav-dropdown" className="tw:ml-5">
-                  <NavDropdown.Item as={Link} to={`/users/${currentUser.username}/images`} eventKey={1}>Profile</NavDropdown.Item>
+                  <NavDropdown.Item as={Link} to={`/users/${currentUser._id}/images`} eventKey={1}>Profile</NavDropdown.Item>
                   <NavDropdown.Item as={Link} to={`/upload`} eventKey={2}>Upload Images</NavDropdown.Item>
                   <NavDropdown.Item
                     onClick={() => {
