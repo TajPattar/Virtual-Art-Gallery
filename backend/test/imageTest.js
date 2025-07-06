@@ -35,6 +35,13 @@ makeSuite('Test Images', function () {
                 width: 800,
                 height: 600
             };
+
+            // generate jwt:
+            const loginResponse = await request(app)
+                .post('/api/auth/login')
+                .send({ username: 'username1', password: 'user1password' });
+            expect(loginResponse.status).to.equal(200);
+            username1JwtToken = loginResponse.body.token;
         });
 
         // test uploading images
@@ -319,10 +326,12 @@ makeSuite('Test Images', function () {
 
             const image = await Image.create(imagePayload)
             testImageId = image._id
+
+            
         })
 
         it("should delete an existing image", async () => {
-            const response = await request(app).delete(`/api/images/${testImageId}`)
+            const response = await (await request(app).delete(`/api/images/${testImageId}`)).setEncoding('Authorization', `Bearer ${username1JwtToken}`)
             expect(response.status).to.equal(204)
             const deletedImage = await Image.findById(testImageId)
             expect(deletedImage).to.be.null
