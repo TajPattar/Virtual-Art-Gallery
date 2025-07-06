@@ -7,17 +7,10 @@ Virtual Art Gallery is a platform for users to upload their images and display t
 
 ## Installation
 
-- Start service with hot reload
+- Start service
 ```sh
 docker compose up
 docker compose up --build # when dependencies change
-```
-
-- Start service without hot reload
-```sh
-cd frontend
-docker build -t frontend .
-docker run -p 3000:3000 frontend
 ```
 
 - Clean up
@@ -25,13 +18,30 @@ docker run -p 3000:3000 frontend
 docker compose down --volumes
 ```
 
-
-
-
+- If there are any issues, which is unlikely
+```sh
+# remove node_modules & package-lock.json from frontend/backend
+docker compose down --volumes
+docker system prune -a
+docker compose up --build
+```
 
 ## Milestone 3 - Alpha release
 In this milestone, we setup Node and Express. We also created backend APIs and connected our frontend to our backend via RTK query. All data is now stored in MongoDB (which also involved creating schemas and overall setting up MongoDB). We also added tests (mocha/chai) for our backend APIs. The test results are converted into an html file using mochawesome.
 
+### Application Requirements:
+
+- We have used MongoDB to store our data
+- Our Node and Express is connected to our React and Redux frontend using RTK query.
+- Our Express API endpoints calls our DB, so the frontend does not directly call the DB.
+- We have included inputs/form elements that sends data to database. These can be found in the api files in the features folder. Some examples, but not limited to:
+  - Clicking the like button on a gallery/image details page
+  - Clicking the star button on an image thumbnail
+  - Clicking edit image details, then changing title, description, tags, then save changes
+- We have been tracking bugs (classifying, adding notes, providing updates, resolving) on GitHub Issues.
+
+
+### Changes From Previous Milestone
 We have added APIs and tests to handle the following:
 - Authentication
 - Images
@@ -49,27 +59,23 @@ We have also made these changes in response to feedback:
 - Change lighting effects of gallery
 - Position images using machine learning
 
-
-
-### Bug tracking
-We have been tracking bugs (classifying, adding notes, providing updates, resolving) on GitHub Issues.
-
-## Test suite
+### Test Suite
 - To run tests
+  - Be sure to have docker running by calling `docker compose up` in the root folder
+  - Then open a separate terminal and run:
 ```sh
 cd backend
-npm install
 npm test
 ```
-- To view test results.
-```sh
-First, please run the tests (please see instructions above).
-Go to the root folder of the project and run:
-docker compose up
-Then go to:
-http://localhost:5001/api/test/mochawesome.html
-```
+
+- To view test results
+  - First, run the tests (see above)
+  - Be sure to have docker running by calling `docker compose up` in the root folder
+  - Go to http://localhost:5001/api/test/mochawesome.html
+
+
 Tests can be found at: https://github.students.cs.ubc.ca/CPSC455-2025S/team03/tree/main/backend/test
+
 
 ## Milestone 2 - Back end release
 In this milestone, we added redux to our app and also focused on revising our frontend based on cross play feedback.
