@@ -111,7 +111,7 @@ npm test
 ```
 - To view test result, navigate to `http://localhost:5001/api/test/mochawesome.html`
 
-Tests can be found at: https://github.students.cs.ubc.ca/CPSC455-2025S/team03/tree/main/backend/test
+Tests can be found at: https://github.students.cs.ubc.ca/CPSC455-2025S/team03/tree/Milestone3/backend/test
 
 ## Milestone 2 - Back end release
 In this milestone, we added redux to our app and also focused on revising our frontend based on cross play feedback.
