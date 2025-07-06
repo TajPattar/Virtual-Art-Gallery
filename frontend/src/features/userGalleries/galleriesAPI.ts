@@ -91,7 +91,7 @@ export const galleriesApi = createApi({
                 method: 'DELETE',
                 body: { userId }
             }),
-            invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }],
+            invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }, { type: 'Gallery', id: `gallery-list` }],
         }),
 
         addCommentToGallery: builder.mutation<Comment, { galleryId: string; comment: Partial<Comment> }>({
