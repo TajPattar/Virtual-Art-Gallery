@@ -32,6 +32,25 @@ docker compose down --volumes
 ## Milestone 3 - Alpha release
 In this milestone, we setup Node and Express. We also created backend APIs and connected our frontend to our backend via RTK query. All data is now stored in MongoDB (which also involved creating schemas and overall setting up MongoDB). We also added tests (mocha/chai) for our backend APIs. The test results are converted into an html file using mochawesome.
 
+We have added APIs and tests to handle the following:
+- Authentication
+- Images
+- Galleries
+- Searching
+- Users
+- Positioning Images via Machine Learning
+
+We have also made these changes in response to feedback:
+- More responsive search updating upon change in input
+- Button to go back to top for platform gallery
+- Hideable nav bar in gallery maps
+- Gallery map editing additions:
+- Can add new images (via drag and drop)
+- Change lighting effects of gallery
+- Position images using machine learning
+
+
+
 ### Bug tracking
 We have been tracking bugs (classifying, adding notes, providing updates, resolving) on GitHub Issues.
 
@@ -39,6 +58,7 @@ We have been tracking bugs (classifying, adding notes, providing updates, resolv
 - To run tests
 ```sh
 cd backend
+npm install
 npm test
 ```
 - To view test results.
