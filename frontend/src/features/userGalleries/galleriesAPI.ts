@@ -48,7 +48,7 @@ export const galleriesApi = createApi({
             ...gallery,
             imageUrl: toStaticUrl(gallery.imageUrl)
             })),
-            providesTags: (result, error, userId) => [{ type: 'Gallery', id: `LIST-FOR-${userId}` }],
+            providesTags: (result, error, userId) => [{ type: 'Gallery', id: `gallery-list` }],
         }),
         
         
@@ -58,7 +58,7 @@ export const galleriesApi = createApi({
             ...gallery,
             imageUrl: toStaticUrl(gallery.imageUrl)
             })),
-            providesTags: (result, error, userId) => [{ type: 'Gallery', id: `LIST-FOR-${userId}` }],
+            providesTags: (result, error, userId) => [{ type: 'Gallery', id: `gallery-favorites` }],
         }),
 
 
@@ -118,7 +118,7 @@ export const galleriesApi = createApi({
                 method: 'POST',
                 body: { userId },
             }),
-            invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }],
+            invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }, { type: 'Gallery', id: `gallery-favorites` }],
         }),
     }),
 });
