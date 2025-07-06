@@ -46,7 +46,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   const [currImgId, setCurrImgId] = useState(null)
   const [dragging, setDragging] = useState(0)
   const [visible, setVisible] = useState(false);
-  const [needUpdatePositions, setNeedUpdatePositions] = useState(false)
 
   // gallery cosmetics
   const [color, setColor] = useState(gallery.backgroundColor)
@@ -62,14 +61,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
  // const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const from = useLocation().state?.from
-
-  useEffect(() => {
-    if (needUpdatePositions) {
-      console.log(images)
-      applyMLOutput()
-      setNeedUpdatePositions(false)
-    } 
-  }, [images]); // empty here will make it only run once (tho it runs twice in dev)
 
   const vector = new THREE.Vector3();
 
@@ -116,9 +107,12 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
 
   // doesn't actually remove from gallery
   function handleRemove() {
+    const index = images.findIndex(img => img.imageId._id === currImgId)
+
     let newImages = images.slice()
-    newImages.splice(images.findIndex(img => img.imageId._id === currImgId), 1)
+    newImages.splice(index, 1)
     setImages([...newImages])
+    
     setCurrImgId(null)
     setVisible(false)
   }
@@ -128,8 +122,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     for (let i = 0; i < images.length; i++) {
       newImages.push(imageRefs.current[i].getImageDetails())
       newImages[i].imageId = images[i].imageId._id
-      console.log(images[i])
-      console.log(newImages[i])
     }
 
     const galleryChanges = {
@@ -182,7 +174,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   function handleLighting(color, intensity) {
     setLightingColor(color)
     setLightingIntensity(intensity)
-    console.log(intensity)
   }
 
   // ref: https://stackblitz.com/edit/js-q39ien?file=index.js
@@ -244,12 +235,26 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     return inputImages
   }
 
-  // very inefficient, need a better method
-  function applyMLOutput() {
-    images.map(image => {
-      const index = images.findIndex(img => img.imageId._id === image.imageId._id)
-      positionRefs.current[index].updateImagePosition(image.positionX, image.positionY)
+  function applyMLOutput(output) {
+    let toBeRemoved = []
+    let outputIndex = 0
+
+    console.log(output)
+    images.map((image, index) => {
+      if (outputIndex >= output.length || !output[outputIndex] || output[outputIndex].imageId !== image.imageId._id) {
+        toBeRemoved.push(index)
+      } else {
+        positionRefs.current[index].updateImagePosition(image.positionX, image.positionY, image.rotation)
+        outputIndex++
+      }
     })
+
+    let newImages = images.slice()
+    toBeRemoved.map(index => {
+      newImages.splice(index, 1)
+    })
+    setImages([...newImages])
+    console.log(newImages)
   }
 
   const postImagePositionsKmeans = async (data) => {
@@ -279,16 +284,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
       if (response.message) {
         throw new Error(response.message)
       }
-      // let positions = await response.json();
-      let newImages = response.map((res, index) => ({
-        ... images[index],
-        positionX: res.positionX,
-        positionY: res.positionY,
-        width: res.width,
-        height: res.height
-      }))
-      setImages(newImages)
-      setNeedUpdatePositions(true)
+      applyMLOutput(response)
     } catch (err) {
       console.log(err)
     } 
@@ -323,15 +319,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
       if (response.message) {
         throw new Error(response.message)
       }
-      let newImages = response.map((res, index) => ({
-        ... images[index],
-        positionX: res.positionX,
-        positionY: res.positionY,
-        width: res.width,
-        height: res.height
-      }))
-      setImages(newImages)
-      setNeedUpdatePositions(true)
+      applyMLOutput(response)
     } catch (err) {
       console.log(err)
       // setError(err.message);
