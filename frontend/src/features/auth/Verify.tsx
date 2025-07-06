@@ -4,12 +4,14 @@ import type { FetchBaseQueryError } from '@reduxjs/toolkit/query';
 
 const ProtectedRouteTest: React.FC = () => {
   const { data, error, isLoading, isSuccess, isError, refetch } = useVerifyTokenQuery();
+  // if authMiddleware is added to a backend route, then the backend route will return isSuccess = true if everything goes well (including valid token).
+  // if the token is invalid, then it will return isError = true
 
   if (isLoading) {
     return <p>Checking login status</p>;
   }
 
-  if (isSuccess && data?.valid) {
+  if (isSuccess) { // optional add data?.valid if your backend route also returns valid: true
     return <p>You are logged in.</p>;
   }
 
