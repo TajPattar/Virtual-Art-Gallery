@@ -136,7 +136,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     }
 
     const formData = new FormData();
-    console.log(bgFile);
     if (bgImg != originalBgImg) {
       if (bgFile) {
         formData.append('image', bgFile);
