@@ -58,10 +58,9 @@ export const AuthApi = createApi({
             }
         })}),
 
-    // Optional: Add a token verification endpoint
     verifyToken: build.query<{ valid: boolean; user?: User }, void>({
         query: () => ({
-            url: `/auth/protectedroutetest`,
+            url: `/auth/verify`,
             method: "GET",
         }),
     }),

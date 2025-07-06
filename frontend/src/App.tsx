@@ -21,7 +21,7 @@ import { PlatformGalleryMapPage } from './features/mapInterface/PlatformGalleryM
 import { EditGalleryMapPage } from './features/mapInterface/EditGalleryMapPage';
 import { PlatformImagesPage } from './features/userImages/PlatformImagesPage'
 import SearchPage from './features/search/SearchPage';
-import ProtectedRouteTest from './features/auth/ProtectedRouteTest';
+import Verify from './features/auth/Verify';
 
 function App() {
   // const dispatch = useAppDispatch()
@@ -46,7 +46,7 @@ function App() {
         <Route path="/" element={<PlatformGalleryMapPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/protectedroutetest" element={<ProtectedRouteTest />} />
+        <Route path="/verify" element={<Verify />} />
         <Route path="/users/:userId/images" element={<AllImagesPage />} />
         <Route path="/users/:userId/galleries" element={<AllGalleriesPage />} />
         <Route path="/users/:userId/favorite-images" element={<AllFavouriteImagesPage />} />
