@@ -18,10 +18,31 @@ docker compose up --build # when dependencies change
 docker compose down --volumes
 ```
 
+- If there are any issues, which is unlikely
+```sh
+# remove node_modules & package-lock.json from frontend/backend
+docker compose down --volumes
+docker system prune -a
+docker compose up --build
+```
+
 ## Milestone 3 - Alpha release
 In this milestone, we setup our Node and Express backend. We also created backend APIs and connected our frontend to our backend via RTK query. All data is now stored in MongoDB (which also involved creating schemas and setting up MongoDB). We also added tests (mocha/chai) for our backend APIs. The test results are converted into an html file using mochawesome. 
 We additionally added a small API for calculating new image positions using machine learning.
 
+### Application Requirements:
+
+- We have used MongoDB to store our data
+- Our Node and Express is connected to our React and Redux frontend using RTK query.
+- Our Express API endpoints calls our DB, so the frontend does not directly call the DB.
+- We have included inputs/form elements that sends data to database. These can be found in the api files in the features folder. Some examples, but not limited to:
+  - Clicking the like button on a gallery/image details page
+  - Clicking the star button on an image thumbnail
+  - Clicking edit image details, then changing title, description, tags, then save changes
+- We have been tracking bugs (classifying, adding notes, providing updates, resolving) on GitHub Issues.
+
+
+### Changes From Previous Milestone
 We have added APIs and tests to handle the following:
 - Authentication
 - Images
@@ -46,15 +67,24 @@ Gallery map editing additions:
 We have been tracking bugs (classifying, adding notes, providing updates, resolving) on GitHub Issues. Our bugs are ranked by priority (p0 = critical, p3 = minor).
 
 ## Test suite
-- To run tests in the docker container, navigate to the "backend" docker container and run the following command in the "exec" tab:
+- Option 1: To run tests in the docker container, navigate to the "backend" docker container and run the following command in the "exec" tab:
 ```sh
 npm test
 ```
-- To view test results, go to the following link:
+- Option2: can also open another terminal and run tests within the project folder:
 ```sh
+cd backend
+npm test
+```
+- To view test results.
+```sh
+First, please run the tests (please see instructions above).
+Go to the root folder of the project and run:
+docker compose up
+Then go to:
 http://localhost:5001/api/test/mochawesome.html
 ```
-Tests can be found at: https://github.students.cs.ubc.ca/CPSC455-2025S/team03/tree/Assignment3/backend/test
+Tests can be found at: https://github.students.cs.ubc.ca/CPSC455-2025S/team03/tree/main/backend/test
 
 ## Milestone 2 - Back end release
 In this milestone, we added redux to our app and also focused on revising our frontend based on cross play feedback.
