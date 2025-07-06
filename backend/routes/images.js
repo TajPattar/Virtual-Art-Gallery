@@ -28,7 +28,7 @@ export const queryImages = async (req, res, next) => {
         
     const images = await Image.find(filter)
       .populate("posterId")
-      .select(["posterId", "imageUrl", "title", "description", "tags", "inPlatformGallery"])
+      .select(["posterId", "imageUrl", "title", "description", "tags", "inPlatformGallery", "width", "height"])
       .lean()
 
     res.status(200).json(images)

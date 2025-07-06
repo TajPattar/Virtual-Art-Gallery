@@ -5,10 +5,8 @@ import { seed } from '../seed.js';
 export function makeSuite(name, tests) {
   describe(name, function() {
     before(async function() {
-      // const MONGO_URI = "mongodb://mongodb:27017/virtualartgallery-test";
-      const MONGO_URI = "mongodb://localhost:27017/virtualartgallery-test" // this is running with local db
       try {
-        await mongoose.connect(MONGO_URI)
+        await mongoose.connect(process.env.MONGO_URI_TEST)
         console.log("connected to db")
         await seed()
       } catch (error) {

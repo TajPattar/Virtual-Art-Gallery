@@ -31,6 +31,7 @@ export const galleriesApi = createApi({
             transformResponse: (response: Gallery): Gallery => ({
             ...response,
             imageUrl: toStaticUrl(response.imageUrl),
+            backgroundImage: toStaticUrl(response.backgroundImage),
             images: response.images.map(img => ({...img, imageId: {...img.imageId, imageUrl: toStaticUrl(img.imageId.imageUrl)}}))
             }),
             providesTags: (result, error, id) => [{ type: 'Gallery', id }],
@@ -48,7 +49,7 @@ export const galleriesApi = createApi({
             ...gallery,
             imageUrl: toStaticUrl(gallery.imageUrl)
             })),
-            providesTags: (result, error, userId) => [{ type: 'Gallery', id: `LIST-FOR-${userId}` }],
+            providesTags: (result, error, userId) => [{ type: 'Gallery', id: `gallery-list` }],
         }),
         
         
@@ -58,7 +59,7 @@ export const galleriesApi = createApi({
             ...gallery,
             imageUrl: toStaticUrl(gallery.imageUrl)
             })),
-            providesTags: (result, error, userId) => [{ type: 'Gallery', id: `LIST-FOR-${userId}` }],
+            providesTags: (result, error, userId) => [{ type: 'Gallery', id: `gallery-favorites` }],
         }),
 
 
@@ -91,7 +92,7 @@ export const galleriesApi = createApi({
                 method: 'DELETE',
                 body: { userId }
             }),
-            invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }],
+            invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }, { type: 'Gallery', id: `gallery-list` }],
         }),
 
         addCommentToGallery: builder.mutation<Comment, { galleryId: string; comment: Partial<Comment> }>({
@@ -118,7 +119,7 @@ export const galleriesApi = createApi({
                 method: 'POST',
                 body: { userId },
             }),
-            invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }],
+            invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }, { type: 'Gallery', id: `gallery-favorites` }],
         }),
     }),
 });

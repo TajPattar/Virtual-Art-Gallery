@@ -4,11 +4,10 @@ import request from 'supertest';
 import { makeSuite } from './setupTests.js';
 
 const expect = chai.expect;
+const mlBackendUrl = process.env.TEST_ML_URL
 
-// TODO: make sure this still works in docker
+// TODO: declare this in a better way
 const staticImageUrl = "http://localhost:5001/api/static"
-// const mlBackendUrl = 'http://host.docker.internal:8000' // this is for mongo
-const mlBackendUrl = 'http://localhost:8000' // this is for local
 
 makeSuite('Test getImagePositions', function () {
     let inputImages;
@@ -39,7 +38,6 @@ makeSuite('Test getImagePositions', function () {
     });
 
     // NOTE: extra fields are ignored by api as per standard of most requests
-    // TODO: backend should check that image id actually exists? Or does it not matter?
     describe('POST imgPositionsTheme', () => {
         // NOTE: this may take a while if there are many images and potentially exceed timeout; try to minimize number of images
         it("Valid input images", async function () {
