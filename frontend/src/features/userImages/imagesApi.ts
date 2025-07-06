@@ -17,7 +17,7 @@ export const ImagesApi = createApi({
         method: "POST",
         body: changes
       }),
-      invalidatesTags: (result, error, arg) => [{ type: 'Image', id: arg.userId }],
+      invalidatesTags: (result, error, arg) => [{ type: 'Image', id: "LIST" }],
     }),
     getImageDetailById: build.query<Image, string>({
       query: (id) => `/images/${id}`,
