@@ -142,6 +142,7 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
   }
 
   function updateImagePosition(x, y, rotation) {
+    console.log("updating!!")
     imageRef.current.getWorldPosition(worldPosition)
     translateXY(imageRef, x - worldPosition.x, y - worldPosition.y)
     imageRef.current.rotation.z = rotation

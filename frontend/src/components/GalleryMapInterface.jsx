@@ -180,17 +180,21 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   // ref: https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API 
   function addNewImage(event) {
     const imageId = event.dataTransfer.getData("text/plain");
+    const newImage = userImages.find(img => img._id === imageId)
     // make sure we don't already have this image; can consider allowing dupes?
-    if (!images.find(img => img.imageId._id == imageId)) {
+    if (!images.find(img => img.imageId._id == imageId) && newImage) {
       console.log("adding new image: " + imageId)
       clientToCanvasCoord(event)
       let newImages = images.slice()
+      const ratio = newImage.width / newImage.height
+      // console.log(newImage)
+      // console.log(ratio)
       newImages.push({
-          imageId: userImages.find(i => i._id === imageId),
+          imageId: newImage,
           rotation: 0,
           positionX: vector.x,
           positionY: vector.y,
-          width: 10,
+          width: ratio * 10 ,
           height: 10
       })
       setImages(newImages)
@@ -244,7 +248,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
       if (outputIndex >= output.length || !output[outputIndex] || output[outputIndex].imageId !== image.imageId._id) {
         toBeRemoved.push(index)
       } else {
-        positionRefs.current[index].updateImagePosition(image.positionX, image.positionY, image.rotation)
+        console.log("updating")
+        positionRefs.current[index].updateImagePosition(output[outputIndex].positionX, 
+          output[outputIndex].positionY, output[outputIndex].rotation)
         outputIndex++
       }
     })

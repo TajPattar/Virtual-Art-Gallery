@@ -9,7 +9,7 @@ from sklearn import decomposition
 import numpy as np
 import urllib.request
 from imgPositions.models import OutImage
-from ml.dockerEnv.dockerenv import urlToDockerVersion
+from ml.utils import urlToDockerVersion
 
 def computePositionsTheme(inputImages):
     model, _, preprocess = open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k')
