@@ -44,10 +44,43 @@ In this milestone, we setup Node and Express. We also created backend APIs and c
 ### Changes From Previous Milestone
 We have added APIs and tests to handle the following:
 - Authentication
+  - Authenticate login
+  - Register account
 - Images
+  - Create/Upload an image
+  - Get image info (imageUrl, id, title)
+  - Get detailed info (id, posterId, imageUrl, title, description, tags, comments, userLikes)
+  - Update image info (imageUrl, title, description, tags)
+  - Delete an image (image id)
+  - Create a comment on an image
+  - Delete a comment on an image (have to be original comment poster)
+  - Update number of likes
+  - Get images by filter (title, description, tags)
+  - Toggle image in platform wide gallery
 - Galleries
+  - Update gallery images
+  - Update gallery background
+  - Create gallery
+  - Delete gallery
+  - Get detailed info (id, posterId, imageUrl, title, description, comments, userLikes)
+  - View Gallery
+  - update gallery info (description, image thumbnail, name/title)
+  - Get all tags of all images in gallery (for gallery image filtering)
+  - Create a comment on a gallery
+  - Delete comment on gallery (have to be original comment poster)
+  - Update number of likes
+  - Get Galleries by filter (title, description)
 - Searching
+  - Getting images/galleries/users based on their text fields defined in schemas
+  - Filter by default or most likes
 - Users
+  - Get public user info (id, username, bio, image)
+  - Change profile info and bio on profile page
+  - Get all liked images/galleries
+  - Get all posted images/galleries
+  - Add/remove image to liked
+  - Add/remove gallery to liked
+  - Get Users by filter
 - Positioning Images via Machine Learning
 
 We have also made these changes in response to feedback:
