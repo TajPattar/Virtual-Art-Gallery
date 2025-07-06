@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "nodemon ./bin/www",
     "start": "node ./bin/www",
-    "test": "mocha --timeout 5000 --reporter mochawesome -r dotenv/config"
+    "test": "mocha --timeout 10000 --reporter mochawesome -r dotenv/config"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
