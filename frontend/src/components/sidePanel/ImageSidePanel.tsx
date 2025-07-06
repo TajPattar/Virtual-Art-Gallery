@@ -19,7 +19,7 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
     handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans }:
     { imageId:string | null, currentUser:string | null , gallery: Gallery, isEditing: boolean, visible: boolean, userImages: Image[], handlePanelVisible: () => void,
         handleRemove: () => void, handleBgColor: (newColor:string) => void, handleBgEffects: () => void, handleNextImage: (index:number) => void,
-        handleBgImg: (img:string) => void, handleNumRows: (rows:number) => void, handleNumCols: (rows:number) => void, handleLighting: (color:string, intensity:number) => void,
+        handleBgImg: (img:string, file:File | null) => void, handleNumRows: (rows:number) => void, handleNumCols: (rows:number) => void, handleLighting: (color:string, intensity:number) => void,
         getImgPositionsTheme: () => void, getImgPositionsKmeans: (refImg:string) => void }) => {
     
     const [key, setKey] = useState<string>('Image');

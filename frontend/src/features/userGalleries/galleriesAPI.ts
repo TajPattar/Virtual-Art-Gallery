@@ -31,6 +31,7 @@ export const galleriesApi = createApi({
             transformResponse: (response: Gallery): Gallery => ({
             ...response,
             imageUrl: toStaticUrl(response.imageUrl),
+            backgroundImage: toStaticUrl(response.backgroundImage),
             images: response.images.map(img => ({...img, imageId: {...img.imageId, imageUrl: toStaticUrl(img.imageId.imageUrl)}}))
             }),
             providesTags: (result, error, id) => [{ type: 'Gallery', id }],

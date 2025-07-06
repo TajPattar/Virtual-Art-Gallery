@@ -7,7 +7,7 @@ import { Gallery } from '@/features/userImages/imagesTypes';
 
 export const BackgroundDetailsTab = ({isEditing, gallery, handleBgColor, handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleLighting} : 
     {isEditing:boolean, gallery:Gallery, handleBgColor: (newColor:string) => void, handleBgEffects: () => void,
-        handleBgImg: (img:string) => void, handleNumRows: (rows:number) => void, handleNumCols: (rows:number) => void,
+        handleBgImg: (img:string, file:File | null) => void, handleNumRows: (rows:number) => void, handleNumCols: (rows:number) => void,
         handleLighting: (color:string, intensity:number) => void
      }) => {
     const [color, setColor] = useState(gallery.backgroundColor)
@@ -21,7 +21,7 @@ export const BackgroundDetailsTab = ({isEditing, gallery, handleBgColor, handleB
         const file = e.target.files?.[0];
         if (file) {
             const imageUrl = URL.createObjectURL(file);
-            handleBgImg(imageUrl)
+            handleBgImg(imageUrl, file)
         }
     }
 
@@ -70,7 +70,7 @@ export const BackgroundDetailsTab = ({isEditing, gallery, handleBgColor, handleB
                 <Form.Label>Background Image</Form.Label>
                     <Form.Control type="file" disabled={!isEditing} onChange={changeBackgroundImage}/>
                     <div className="py-2">
-                        <Button variant="primary" disabled={!isEditing} onClick={() => {handleBgImg("")}}>
+                        <Button variant="primary" disabled={!isEditing} onClick={() => {handleBgImg("", null)}}>
                             Remove Image
                         </Button>
                     </div>

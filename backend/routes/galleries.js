@@ -115,9 +115,15 @@ router.patch('/:galleryId', upload.single('image'), async (req, res, next) => {
                 gallery.imageUrl = req.file.filename;
             }
         }
+        if (req.body.imaging) {
+            gallery.images = JSON.parse(req.body.imaging)
+        }
+        if (req.body.backgroundEffecting) {
+            gallery.backgroundEffects = JSON.parse(req.body.backgroundEffecting)
+        }
         gallery.set(req.body);
         await gallery.save();
-
+        console.log(gallery.backgroundImage)
         res.status(200).json(gallery);
     } catch (err) {
         next(createHttpError(500, err.message));
