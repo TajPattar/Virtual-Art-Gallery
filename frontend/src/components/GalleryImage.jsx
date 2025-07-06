@@ -110,9 +110,7 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
   // so that box scales well with it
   useEffect(() => {
     if (imageRef.current) {
-      imageRef.current.getWorldPosition(worldPosition)
-      translateXY(imageRef, position[0] - worldPosition.x, position[1] - worldPosition.y)
-      imageRef.current.rotation.z = rotation
+      updateImagePosition(position[0], position[1], rotation)
     }
   }, [imageRef]); // empty here will make it only run once (tho it runs twice in dev)
 
@@ -143,9 +141,11 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
     }
   }
 
-  function updateImagePosition(x, y) {
+  function updateImagePosition(x, y, rotation) {
+    console.log("updating!!")
     imageRef.current.getWorldPosition(worldPosition)
     translateXY(imageRef, x - worldPosition.x, y - worldPosition.y)
+    imageRef.current.rotation.z = rotation
   }
 
   // can't directly disable drag controls

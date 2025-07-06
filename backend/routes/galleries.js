@@ -7,15 +7,6 @@ import multer from 'multer';
 
 var router = Router();
 
-const storage = multer.diskStorage({
-  destination: (req, file, callBack) => {
-    callBack(null, 'public');
-  },
-  filename: (req, file, callBack) => {
-    callBack(null, file.filename);
-  }
-})
-
 let upload = multer({ dest: 'public/' })
 
 
@@ -108,7 +99,7 @@ router.patch('/:galleryId', upload.single('image'), async (req, res, next) => {
             return next(createHttpError(401, "A userId must be provided to update."));
         }
 
-        const gallery = await Gallery.findById(req.params.galleryId);
+        let gallery = await Gallery.findById(req.params.galleryId);
         if (!gallery) {
             return next(createHttpError(404, `Gallery with id ${req.params.galleryId} not found.`));
         }
@@ -117,26 +108,23 @@ router.patch('/:galleryId', upload.single('image'), async (req, res, next) => {
         if (gallery.posterId.toString() !== userId) {
             return next(createHttpError(403, "Forbidden: You do not have permission to edit this gallery."));
         }
-        
         if (req.file && req.body.thumbnail) {
             if (req.body.thumbnail == "background") {
-                req.body.backgroundImage = req.file.filename;
+                gallery.backgroundImage = req.file.filename;
             } else if (req.body.thumbnail == "thumbnail") {
-                req.body.imageUrl = req.file.filename;
+                gallery.imageUrl = req.file.filename;
             }
         }
-
-        const updatedGallery = await Gallery.findByIdAndUpdate(
-            req.params.galleryId,
-            req.body,
-            { new: true, runValidators: true }
-        );
-
-        if (!updatedGallery) {
-            return next(createHttpError(404, `Gallery with id ${req.params.galleryId} not found.`));
+        if (req.body.imaging) {
+            gallery.images = JSON.parse(req.body.imaging)
         }
-
-        res.status(200).json(updatedGallery);
+        if (req.body.backgroundEffecting) {
+            gallery.backgroundEffects = JSON.parse(req.body.backgroundEffecting)
+        }
+        gallery.set(req.body);
+        await gallery.save();
+        console.log(gallery.backgroundImage)
+        res.status(200).json(gallery);
     } catch (err) {
         next(createHttpError(500, err.message));
     }
@@ -200,7 +188,7 @@ router.post('/:galleryId/comments', async (req, res, next) => {
 router.delete('/:galleryId/comments/:commentId', async (req, res, next) => {
     try {
         const { galleryId, commentId } = req.params;
-       // AUTH
+        // AUTH
         const { userId } = req.body;
 
         if (!userId) {
@@ -293,22 +281,22 @@ router.get('/:galleryId/tags', async (req, res, next) => {
 
 // query group of galleries
 export const queryGalleries = async (req, res, next) => {
-  try {
-    const filter = {}
-    const userId = req.params.userId
-    const userIdFavourites = req.params.userIdFavourites
-    if (userIdFavourites) filter.userLikes = { $in: [userId] };
-    else if (userId) filter.posterId = userId;
+    try {
+        const filter = {}
+        const userId = req.params.userId
+        const userIdFavourites = req.params.userIdFavourites
+        if (userIdFavourites) filter.userLikes = { $in: [userId] };
+        else if (userId) filter.posterId = userId;
 
-    const galleries = await Gallery.find(filter)
-      .populate("posterId")
-      .select(["posterId", "imageUrl", "name", "description"])
-      .lean()
+        const galleries = await Gallery.find(filter)
+            .populate("posterId")
+            .select(["posterId", "imageUrl", "name", "description"])
+            .lean()
 
-    res.status(200).json(galleries);
-  } catch (err) {
-    next(createHttpError(500, err.message))
-  }
+        res.status(200).json(galleries);
+    } catch (err) {
+        next(createHttpError(500, err.message))
+    }
 }
 
 

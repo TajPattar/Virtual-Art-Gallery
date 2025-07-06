@@ -1,4 +1,4 @@
-import { Gallery, isUser } from '@/features/userImages/imagesTypes';
+import { Gallery, isUser, User } from '@/features/userImages/imagesTypes';
 import LikeButton from '../LikeButton';
 import UserLabel from '../UserLabel';
 import CommentsList from '../CommentsList';
@@ -49,7 +49,7 @@ export const GalleryDetailsTab = ({ isEditing, gallery, currentUser}:
             {/* fix this formatting later, ideally looks like image details tabs */}
             <div className="p-3">
                 <div>
-                    <UserLabel userId={posterId} />
+                    <UserLabel userId={gallery.posterId as User} />
                 </div>
                 <div>
                     <h2 className="mb-3">{gallery.name}</h2>
