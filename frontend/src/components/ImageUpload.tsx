@@ -81,23 +81,30 @@ export const ImageUpload = () => {
         });
     };
 
-    const handleImageSaving = () => {
-        imageInfos.forEach((info, index) => {
+    const handleImageSaving = async () => {
+        // upload all images
+        const uploadPromises = imageInfos.map((info) => {
             if (currentUserId) {
                 const formData = new FormData();
-                
                 formData.append('image', info.file, info.file.name);
                 formData.append('posterId', currentUserId);
                 formData.append('description', info.description);
                 formData.append('title', info.title);
                 formData.append('tags', info.tags.join(','));
                 formData.append('width', info.width.toString());
-                formData.append('height', info.width.toString());
+                formData.append('height', info.height.toString());
 
-                uploadImage({ userId: currentUserId, changes: formData });
+                return uploadImage({ userId: currentUserId, changes: formData }).unwrap();
             }
-        })
-        navigate(`/users/${currentUserId}/images`)
+        });
+        try {
+            await Promise.all(uploadPromises);
+            alert("images have been uploaded")
+            navigate(`/users/${currentUserId}/images`)
+        } catch (err) {
+            alert("failed to upload images")
+            console.error('Failed to upload one or more images:', err);
+        }
     };
 
     // Handle clicking an image to view it in the modal to make changes

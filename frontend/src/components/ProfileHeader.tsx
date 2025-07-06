@@ -1,15 +1,17 @@
 import { useAppSelector } from "@/app/hooks";
-import { selectCurrentUserId, selectCurrentUsername } from "@/features/auth/authslice";
+import { selectCurrentUserId, selectCurrentUsername, userProfileUpdated } from "@/features/auth/authslice";
 import { useRef, useState } from "react";
 import { Container } from "react-bootstrap"
 import { Link, useParams } from "react-router-dom"
 import { useGetUserDetailsByIdQuery, useUpdateUserDetailsMutation } from "@/features/users/usersApi";
 import Loading from "@/components/Loading"
 import Error from "@/components/Error"
+import { useAppDispatch } from "@/app/hooks";
 
 function ProfileHeader() {
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const currentUserId = useAppSelector(selectCurrentUserId);
+  const dispatch = useAppDispatch();
 
   // check if user info exists
   const { userId } = useParams()
@@ -20,7 +22,7 @@ function ProfileHeader() {
   if (error) return <Error error={error} />
   if (!data) return "NULL DATA"
 
-  const [updateUser] = useUpdateUserDetailsMutation()
+  const [updateUser] = useUpdateUserDetailsMutation();
 
   const [previewBio, setPreviewBio] = useState(data.bio);
   const [bio, setBio] = useState(data.bio);
@@ -44,8 +46,8 @@ function ProfileHeader() {
     setFile(file);
   }
 
-  const handleSaveChanges = (previewBio: string, previewImage: string | null) => {
-    
+  const handleSaveChanges = async (previewBio: string, previewImage: string | null) => {
+
     const formData = new FormData();
     formData.append("bio", previewBio);
     setIsEditingProfile(false);
@@ -53,7 +55,13 @@ function ProfileHeader() {
       formData.append("image", newFile);
       setPreviewImage(null);
     }
-    updateUser({ userId: userId, changes: formData })
+    try {
+      const result = await updateUser({ userId: userId, changes: formData }).unwrap();
+      dispatch(userProfileUpdated(result));
+    } catch (err) {
+      console.error('Failed to update user:', err);
+    }
+
     setBio(previewBio);
     setFile(null)
   };
