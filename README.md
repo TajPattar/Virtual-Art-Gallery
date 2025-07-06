@@ -71,19 +71,13 @@ We have been tracking bugs (classifying, adding notes, providing updates, resolv
 ```sh
 npm test
 ```
-- Option2: can also open another terminal and run tests within the project folder:
+- Option 2: can also open another terminal and run tests within the project folder:
 ```sh
 cd backend
 npm test
 ```
-- To view test results.
-```sh
-First, please run the tests (please see instructions above).
-Go to the root folder of the project and run:
-docker compose up
-Then go to:
-http://localhost:5001/api/test/mochawesome.html
-```
+- To view test result, navigate to `http://localhost:5001/api/test/mochawesome.html`
+
 Tests can be found at: https://github.students.cs.ubc.ca/CPSC455-2025S/team03/tree/main/backend/test
 
 ## Milestone 2 - Back end release
