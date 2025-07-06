@@ -62,7 +62,7 @@ const EditGalleryDetailsPage: React.FC = () => {
 
         if (selectedFile) {
             formData.append('image', selectedFile);
-            formData.append('thumbnail', 'true');
+            formData.append('thumbnail', 'thumbnail');
         }
 
         try {
