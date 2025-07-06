@@ -3,7 +3,7 @@ import chai from 'chai';
 import request from 'supertest';
 import { makeSuite } from './setupTests.js';
 import { Image } from '../schemas/image.js';
-import { User } from '../schemas/user.js';
+import { User, UserPassword } from '../schemas/user.js';
 import { Gallery } from '../schemas/gallery.js';
 import { seed } from '../seed.js';
 import sinon from 'sinon';
@@ -36,12 +36,7 @@ makeSuite('Test Images', function () {
                 height: 600
             };
 
-            // generate jwt:
-            const loginResponse = await request(app)
-                .post('/api/auth/login')
-                .send({ username: 'username1', password: 'user1password' });
-            expect(loginResponse.status).to.equal(200);
-            username1JwtToken = loginResponse.body.token;
+            
         });
 
         // test uploading images
@@ -300,6 +295,8 @@ makeSuite('Test Images', function () {
         let testImageId
         let imagePayload
         let userPayload
+        let userPasswordPayload
+        let testUserJwtToken
 
         beforeEach(async () => {
             await resetDatabaseNoSeed()
@@ -309,6 +306,24 @@ makeSuite('Test Images', function () {
                 bio: "just testing"
             }
             const user = await User.create(userPayload)
+
+            const theUser = await User.findOne({username: userPayload.username}) // not really necessary, but I added it to make this a more comprehensive example
+            userPasswordPayload = {
+                user: theUser,
+                password: "$2b$10$isjsPPCo/mibTIwn8AQ4QuvRds3fw3xm8Sm57NMhWIMPXOoztcSve" // hash of "user1password"
+            }
+
+            const userPassword = await UserPassword.create(userPasswordPayload)
+
+            // generate jwt:
+            const loginResponse = await request(app)
+                .post('/api/auth/login')
+                .send({ username: user.username, password: 'user1password' });
+            expect(loginResponse.status).to.equal(200);
+            testUserJwtToken = loginResponse.body.token;
+
+
+
             testUserId = user._id
 
             imagePayload = {
@@ -331,7 +346,7 @@ makeSuite('Test Images', function () {
         })
 
         it("should delete an existing image", async () => {
-            const response = await (await request(app).delete(`/api/images/${testImageId}`)).setEncoding('Authorization', `Bearer ${username1JwtToken}`)
+            const response = await request(app).delete(`/api/images/${testImageId}`).set('Authorization', `Bearer ${testUserJwtToken}`)
             expect(response.status).to.equal(204)
             const deletedImage = await Image.findById(testImageId)
             expect(deletedImage).to.be.null
@@ -388,6 +403,7 @@ makeSuite('Test Images', function () {
         let imagePayload
         let userPayload
         let commentPayload
+
 
         beforeEach(async () => {
             await resetDatabaseNoSeed()
