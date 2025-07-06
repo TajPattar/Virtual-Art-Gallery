@@ -8,6 +8,8 @@ import math
 import urllib.request
 from imgPositions.models import OutImage
 from ml.utils import urlToDockerVersion
+import base64
+from io import BytesIO
 
 # NOTE: refimage should be of png quality, because jpg suffers image compression/noisiness issues
 def computePositionsKmeans(refImageUrl, inputImages):
@@ -15,8 +17,13 @@ def computePositionsKmeans(refImageUrl, inputImages):
     model.eval()  # model in train mode by default, impacts some models with BatchNorm or stochastic depth active
 
     # --- 1: identify the different number of groups in the reference image (diff colour = diff group)
-    with urllib.request.urlopen(urlToDockerVersion(refImageUrl.get('refImage'))) as url:
-        refImage = Image.open(url)
+    # with urllib.request.urlopen(urlToDockerVersion(refImageUrl.get('refImage'))) as url:
+    with open(refImageUrl.get("refImage").split(",")[1], "rb") as f:
+        im_b64 = base64.b64encode(f.read())
+
+    im_bytes = base64.b64decode(im_b64)   # im_bytes is a binary image
+    im_file = BytesIO(im_bytes)  # convert image to file-like object
+    img = Image.open(im_file)   # img is now PIL Image object
 
     refImage = refImage.convert('RGB')
 

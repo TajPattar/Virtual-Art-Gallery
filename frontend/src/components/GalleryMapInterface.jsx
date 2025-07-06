@@ -286,15 +286,44 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     return response.json();
   };
 
+  const postRefImage = async (data, name) => {
+    const response = await fetch(
+      `http://127.0.0.1:8000/upload/${data}`,
+      {
+        method: 'PUT',
+        headers: {
+          'content-type': 'image/png',
+        },
+        body: JSON.stringify({data}),
+      }
+    );
+    // return response.json();
+  };
+
+  const sendImage = async (ref) => {
+    try {
+      const formData = new FormData();
+      formData.append('refImage', ref);
+      const fileResponse = await postRefImage(
+        ref
+      );
+    } catch (err) {
+      console.log(err)
+    }
+  }
+
   const fetchImgPositionsKmeans = async (ref) => {
     try {
       const inputImages = prepareMLInput()
-      // const refImage = ref
+      const refImage = ref
+      const formData = new FormData();
+      formData.append('refImage', refImage);
+      formData.append('inputImages', JSON.stringify(inputImages));
       // TODO: remove placeholder once uploading ref image fixed
-      const refImage = "http://localhost:5001/api/static/example2.png"
+      // const refImage = "http://localhost:5001/api/static/example2.png"
+      await postRefImage(ref)
       const response = await postImagePositionsKmeans({
-        inputImages,
-        refImage
+        inputImages, refImage: "file.png"
       });
       if (response.message) {
         throw new Error(response.message)
