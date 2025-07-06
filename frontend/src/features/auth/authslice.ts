@@ -75,6 +75,7 @@ const authSlice = createSlice({
         userProfileUpdated(state, action: PayloadAction<User>) {
             if (state.user && state.token) {
                 state.user = { ...state.user, ...action.payload }
+                state.user = injectStaticUrlToUser(state.user)
                 // Update localStorage with new user data
                 saveAuthToStorage(state.user, state.token)
             }
