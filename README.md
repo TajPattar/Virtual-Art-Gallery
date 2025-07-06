@@ -6,8 +6,8 @@ Amanda Tian, William Ho, Alex Zhang, Sean Xu, Taj Pattar, Kevin Huang
 Virtual Art Gallery is a platform for users to upload their images and display them in gallery maps. The placement of images in the galleries can be clustered using machine learning, or determined by the users themselves, with options to scale, rotate, and add filters to images. 
 
 ## Installation
-
-- Start service
+Run the following commands after having started Docker Desktop and while in the project root folder:
+- Start service with hot reload
 ```sh
 docker compose up
 docker compose up --build # when dependencies change
@@ -27,7 +27,8 @@ docker compose up --build
 ```
 
 ## Milestone 3 - Alpha release
-In this milestone, we setup Node and Express. We also created backend APIs and connected our frontend to our backend via RTK query. All data is now stored in MongoDB (which also involved creating schemas and overall setting up MongoDB). We also added tests (mocha/chai) for our backend APIs. The test results are converted into an html file using mochawesome.
+In this milestone, we setup our Node and Express backend. We also created backend APIs and connected our frontend to our backend via RTK query. All data is now stored in MongoDB (which also involved creating schemas and setting up MongoDB). We also added tests (mocha/chai) for our backend APIs. The test results are converted into an html file using mochawesome. 
+We additionally added a small API for calculating new image positions using machine learning.
 
 ### Application Requirements:
 
@@ -81,34 +82,42 @@ We have added APIs and tests to handle the following:
   - Add/remove image to liked
   - Add/remove gallery to liked
   - Get Users by filter
-- Positioning Images via Machine Learning
+- Positioning Images in Gallery via Machine Learning
 
 We have also made these changes in response to feedback:
 - More responsive search updating upon change in input
 - Button to go back to top for platform gallery
 - Hideable nav bar in gallery maps
-- Gallery map editing additions:
+- remove "search" text and keep only the button for clarity 
+
+Gallery map editing additions:
 - Can add new images (via drag and drop)
 - Change lighting effects of gallery
 - Position images using machine learning
 
-### Test Suite
-- To run tests
-  - Be sure to have docker running by calling `docker compose up` in the root folder
-  - Then open a separate terminal and run:
+
+### Bug tracking
+We have been tracking bugs (classifying, adding notes, providing updates, resolving) on GitHub Issues. Our bugs are ranked by priority (p0 = critical, p3 = minor).
+
+## Test suite
+- Option 1: To run tests in the docker container, navigate to the "backend" docker container and run the following command in the "exec" tab:
+```sh
+npm test
+```
+- Option2: can also open another terminal and run tests within the project folder:
 ```sh
 cd backend
 npm test
 ```
-
-- To view test results
-  - First, run the tests (see above)
-  - Be sure to have docker running by calling `docker compose up` in the root folder
-  - Go to http://localhost:5001/api/test/mochawesome.html
-
-
+- To view test results.
+```sh
+First, please run the tests (please see instructions above).
+Go to the root folder of the project and run:
+docker compose up
+Then go to:
+http://localhost:5001/api/test/mochawesome.html
+```
 Tests can be found at: https://github.students.cs.ubc.ca/CPSC455-2025S/team03/tree/main/backend/test
-
 
 ## Milestone 2 - Back end release
 In this milestone, we added redux to our app and also focused on revising our frontend based on cross play feedback.
