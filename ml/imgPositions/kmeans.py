@@ -7,7 +7,7 @@ import numpy as np
 import math
 import urllib.request
 from imgPositions.models import OutImage
-from ml.dockerEnv.dockerenv import urlToDockerVersion
+from ml.utils import urlToDockerVersion
 
 # NOTE: refimage should be of png quality, because jpg suffers image compression/noisiness issues
 def computePositionsKmeans(refImageUrl, inputImages):

@@ -40,8 +40,6 @@ const EditGalleryDetailsPage: React.FC = () => {
     if (!gallery || !galleryId) return <h3>Gallery does not exist.</h3>
 
     const isAuthenticated = currentUserId !== null
-    // const isGalleryOwner = currentUserId === gallery.posterId.toString() // posterId is number, currentUserId is string? -> username?
-    
     const posterIdString = isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId;
     const isGalleryOwner = currentUserId === posterIdString;
     if (!isAuthenticated || !isGalleryOwner) return <h3>You do not have permission to edit this gallery.</h3>
@@ -59,11 +57,12 @@ const EditGalleryDetailsPage: React.FC = () => {
         const formData = new FormData();
         formData.append('name', title);
         formData.append('description', description);
+        formData.append('userId', currentUserId)
 
 
         if (selectedFile) {
             formData.append('image', selectedFile);
-            formData.append('thumbnail', 'true');
+            formData.append('thumbnail', 'thumbnail');
         }
 
         try {
@@ -120,7 +119,7 @@ const EditGalleryDetailsPage: React.FC = () => {
                     {/* Right: Editable Details */}
                     <div className="col-md-4 d-flex flex-column justify-content-start pt-4">
                         <div className="d-flex align-items-center mb-3">
-                            <UserLabel userId={gallery.posterId} />
+                            <UserLabel userId={gallery.posterId as User} />
 
                         </div>
 
