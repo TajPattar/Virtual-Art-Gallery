@@ -14,7 +14,13 @@ const saltRounds = 10;
 
 // https://embed17.medium.com/protect-your-express-js-routes-a-simple-authentication-middleware-tutoria-cd720ef19cb3
 router.get('/protectedroutetest', authMiddleware, (req, res) => { // auth-part2
-    res.status(200).json("Your token is valid.");
+    console.log("auth protectedroutetest");
+    res.status(200).json({valid: true});
+})
+
+router.get('/verify', (req, res, next) => { // auth-part2 // to reach this route through postman, send a GET request to localhost:5001/api/auth/verify
+    console.log("auth verify");
+    res.status(200).json("You have successfully connected to the verify route.");
 })
 
 // Login to an account
