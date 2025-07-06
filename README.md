@@ -25,6 +25,15 @@ docker run -p 3000:3000 frontend
 docker compose down --volumes
 ```
 
+- To run tests
+```sh
+npx npx mocha backend/test/
+```
+
+
+## Milestone 3 - Alpha release
+In this milestone, we created backend APIs and connected our frontend to our backend via RTK query. All data is now stored in MongoDB (which also involved creating schemas and overall setting up MongoDB). We also added tests for our backend APIs.
+
 ## Milestone 2 - Back end release
 In this milestone, we added redux to our app and also focused on revising our frontend based on cross play feedback.
 
