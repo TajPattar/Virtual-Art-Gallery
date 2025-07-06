@@ -68,7 +68,7 @@ export const ImagesApi = createApi({
         imageUrl: toStaticUrl(image.imageUrl)
       })),
       providesTags: (result) => [
-        { type: "Image", id: "LIST" },
+        { type: "Image", id: "platform-gallery-list" },
         ...(result?.map((image) => ({ type: "Image" as const, id: image._id })) || [])
       ]
     }),
@@ -101,7 +101,7 @@ export const ImagesApi = createApi({
         method: "PATCH",
         body: { userId, togglePlatformGallery: true }
       }),
-      invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }],
+      invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }, { type: "Image", id: "platform-gallery-list" }],
     }),
     addCommentToImage: build.mutation<Comment, { imageId: string, userId: string, comment: string }>({
       query: ({ imageId, userId, comment }) => ({
