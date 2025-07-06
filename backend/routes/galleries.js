@@ -108,16 +108,26 @@ router.patch('/:galleryId', upload.single('image'), async (req, res, next) => {
         if (gallery.posterId.toString() !== userId) {
             return next(createHttpError(403, "Forbidden: You do not have permission to edit this gallery."));
         }
+        console.log(req.body)
         if (req.file && req.body.thumbnail) {
             if (req.body.thumbnail == "background") {
+                console.log("background")
+                console.log(req.file)
                 gallery.backgroundImage = req.file.filename;
+                console.log(gallery.backgroundImage)
             } else if (req.body.thumbnail == "thumbnail") {
                 gallery.imageUrl = req.file.filename;
             }
         }
+        if (req.body.imaging) {
+            gallery.images = JSON.parse(req.body.imaging)
+        }
+        if (req.body.backgroundEffecting) {
+            gallery.backgroundEffects = JSON.parse(req.body.backgroundEffecting)
+        }
         gallery.set(req.body);
         await gallery.save();
-
+        console.log(gallery.backgroundImage)
         res.status(200).json(gallery);
     } catch (err) {
         next(createHttpError(500, err.message));
