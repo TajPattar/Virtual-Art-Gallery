@@ -15,6 +15,13 @@ interface AuthRequest {
     password: string;
 }
 
+interface JwtUserPayload {
+  userId: string;
+  user: string;
+  iat: number;
+  exp: number;
+}
+
 export const AuthApi = createApi({
   reducerPath: 'AuthApi',
   baseQuery: fetchBaseQuery({ 
@@ -58,7 +65,7 @@ export const AuthApi = createApi({
             }
         })}),
 
-    verifyToken: build.query<{ valid: boolean; user?: User }, void>({
+    verifyToken: build.query<{ valid: boolean; jwtUserPayload: JwtUserPayload }, void>({
         query: () => ({
             url: `/auth/verify`,
             method: "GET",

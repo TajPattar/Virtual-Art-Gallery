@@ -2,6 +2,7 @@ import React from 'react';
 import { useVerifyTokenQuery } from '@/features/auth/authApi';
 import type { FetchBaseQueryError } from '@reduxjs/toolkit/query';
 
+
 const ProtectedRouteTest: React.FC = () => {
   const { data, error, isLoading, isSuccess, isError, refetch } = useVerifyTokenQuery();
   // if authMiddleware is added to a backend route, then the backend route will return isSuccess = true if everything goes well (including valid token).
@@ -11,8 +12,18 @@ const ProtectedRouteTest: React.FC = () => {
     return <p>Checking login status</p>;
   }
 
-  if (isSuccess) { // optional add data?.valid if your backend route also returns valid: true
-    return <p>You are logged in.</p>;
+  if (isSuccess && data?.valid && data.jwtUserPayload && data.jwtUserPayload.userId && data.jwtUserPayload.user) { // optional add data?.valid if your backend route also returns valid: true
+    return (
+      <div>
+        <p>You are logged in.</p>
+        <p>User ID: {data.jwtUserPayload.userId}</p>
+        <p>Username: {data.jwtUserPayload.user}</p>
+        <p>iat: {data.jwtUserPayload.iat}</p>
+        <p>exp: {data.jwtUserPayload.exp}</p>
+      </div>
+    )
+  } else if (isSuccess) {
+    return <p>You are logged in. No user data available</p>;
   }
 
   if (isError) {
