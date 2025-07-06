@@ -25,14 +25,31 @@ docker run -p 3000:3000 frontend
 docker compose down --volumes
 ```
 
-- To run tests
-```sh
-npx npx mocha backend/test/
-```
+
+
 
 
 ## Milestone 3 - Alpha release
-In this milestone, we created backend APIs and connected our frontend to our backend via RTK query. All data is now stored in MongoDB (which also involved creating schemas and overall setting up MongoDB). We also added tests for our backend APIs.
+In this milestone, we setup Node and Express. We also created backend APIs and connected our frontend to our backend via RTK query. All data is now stored in MongoDB (which also involved creating schemas and overall setting up MongoDB). We also added tests (mocha/chai) for our backend APIs. The test results are converted into an html file using mochawesome.
+
+### Bug tracking
+We have been tracking bugs (classifying, adding notes, providing updates, resolving) on GitHub Issues.
+
+## Test suite
+- To run tests
+```sh
+cd backend
+npm test
+```
+- To view test results.
+```sh
+First, please run the tests (please see instructions above).
+Go to the root folder of the project and run:
+docker compose up
+Then go to:
+http://localhost:5001/api/test/mochawesome.html
+```
+Tests can be found at: https://github.students.cs.ubc.ca/CPSC455-2025S/team03/tree/main/backend/test
 
 ## Milestone 2 - Back end release
 In this milestone, we added redux to our app and also focused on revising our frontend based on cross play feedback.
