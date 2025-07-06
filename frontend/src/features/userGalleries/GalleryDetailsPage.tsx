@@ -102,7 +102,7 @@ function GalleryDetailsPage() {
                         </div>
                         <div className="d-flex flex-column justify-content-start pt-4">
                             <div className="d-flex align-items-center mb-3">
-                                <UserLabel userId={posterIdString} />
+                                <UserLabel userId={gallery.posterId as User} />
                             </div>
                             <h2 className="mb-3">{gallery.name}</h2>
                             <p className="text-secondary mb-4 tw:whitespace-pre-wrap">

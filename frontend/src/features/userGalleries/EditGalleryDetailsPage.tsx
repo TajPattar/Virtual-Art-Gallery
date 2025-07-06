@@ -59,11 +59,12 @@ const EditGalleryDetailsPage: React.FC = () => {
         const formData = new FormData();
         formData.append('name', title);
         formData.append('description', description);
+        formData.append('userId', posterIdString.toString());
 
 
         if (selectedFile) {
             formData.append('image', selectedFile);
-            formData.append('thumbnail', 'true');
+            formData.append('thumbnail', 'thumbnail');
         }
 
         try {
