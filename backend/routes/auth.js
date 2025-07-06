@@ -6,7 +6,7 @@ import { User, UserPassword } from '../schemas/user.js';
 import { isObjectIdOrHexString } from 'mongoose';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
-import 'dotenv/config'; // https://www.npmjs.com/package/dotenv#how-do-i-use-dotenv-with-import
+// import 'dotenv/config'; // https://www.npmjs.com/package/dotenv#how-do-i-use-dotenv-with-import
 import authMiddleware from '../middlewares/authMiddleware.js'; // auth-part1
 
 var router = Router();
@@ -47,7 +47,7 @@ router.post('/login', async (req, res, next) => { // the json web token isn't se
         // // Reference: https://stackoverflow.com/a/40077486
         const same = await bcrypt.compare(req.body.password, userPassword.password);
         if (!same) return next(createHttpError(401, '!same - Username or password is incorrect'));
-        var token = jwt.sign({ userId: user._id, user: username}, `secret-key-will-be-changed`, {expiresIn: '1h'});
+        var token = jwt.sign({ userId: user._id, user: username}, process.env.JWT_SECRET, {expiresIn: '1h'});
         console.log("/auth/login issued this token: " + token);
         res.status(200).json({
             token: token,
@@ -100,8 +100,7 @@ router.post('/register', async (req, res, next) => {
 
     console.log("/auth/register, saved user, now generating jwt token")
 
-    // var token = jwt.sign({ userId: user._id, user: username}, ${process.env.JWT_SECRET}, {expiresIn: '1h'});
-    var token = jwt.sign({ userId: user._id, user: username}, `secret-key-will-be-changed`, {expiresIn: '1h'});
+    var token = jwt.sign({ userId: user._id, user: username}, process.env.JWT_SECRET, {expiresIn: '1h'});
     console.log("/auth/register - token generated, now returning 201");
     console.log("register: User saved:", user);
     console.log("register: UserPassword saved:", userPassword);
