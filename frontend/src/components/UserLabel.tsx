@@ -4,11 +4,9 @@ import { useMemo } from "react";
 import { Image, Stack } from "react-bootstrap";
 import { Link } from "react-router-dom";
 
-function UserLabel({ userId }: { userId: string }) {
+function UserLabel({ userId }: { userId: User }) {
   // TODO: note: parent component should fetch the user object, not here
   // TODO: when deleting a user, make sure everything else is deleted so this never shows
-  
-
 
   return (
     <>

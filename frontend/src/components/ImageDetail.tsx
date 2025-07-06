@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Button, Card, Stack, Form, Badge, CloseButton, InputGroup } from "react-bootstrap";
 import UserLabel from "./UserLabel";
 import TagList from "./TagList";
-import { type Image } from "@/features/userImages/imagesTypes";
+import { User, type Image } from "@/features/userImages/imagesTypes";
 
 // NOTE: parent should provide handle function for calling api
 // TODO: move authentication to parent, this component should only care about editing
@@ -76,7 +76,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
     <Card className="mb-3">
       <Card.Body>
         <div className="d-flex justify-content-between">
-          <UserLabel userId={image.posterId} />
+          <UserLabel userId={image.posterId as User} />
           {isAuthenticated && isImageOwner &&
             <>
               {!isEditing ?
