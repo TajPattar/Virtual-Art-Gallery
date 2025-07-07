@@ -5,7 +5,7 @@ from django.shortcuts import render
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from rest_framework.parsers import JSONParser
-from rest_framework.parsers import MultiPartParser, FileUploadParser
+from rest_framework.parsers import MultiPartParser, FileUploadParser, FormParser
 from rest_framework.views import APIView
 from urllib.error import HTTPError
 from imgPositions.serializers import InputImageSerializer, RefImageSerializer, OutputImageSerializer
@@ -27,17 +27,28 @@ from PIL import Image
 #         return JsonResponse(serializer.errors, status=400)
 
 class UserUploadedPicture(APIView):
-    parser_classes = (MultiPartParser, )
+    parser_classes = (MultiPartParser, FormParser )
 
     def post(self, request, format=None):
         print(request.data)
-        # print("\n\n\n")
-        # serializer = RefImageSerializer(data=request.data)
-        # if serializer.is_valid():
-        #     # serializer.save()
-        #     return JsonResponse(serializer.data)
-        # return JsonResponse(serializer.errors, status=400)
-        return JsonResponse({"message": "ok"}, status=204)
+        data=request.data
+        try:
+            serializerInput = InputImageSerializer(data=data['inputImages'], many=True)
+            seralizerRef = RefImageSerializer(data=data)
+            if not serializerInput.is_valid():
+                return JsonResponse({"message":serializerInput.errors}, status=400)
+            if not seralizerRef.is_valid():
+                print(seralizerRef.errors)
+                return JsonResponse({"message":seralizerRef.errors}, status=400)
+            result = computePositionsKmeans(seralizerRef.data, serializerInput.data)
+            serializedResults = OutputImageSerializer(result, many=True)
+            return JsonResponse(serializedResults.data, status=200, safe=False)
+        except HTTPError as error:
+            return JsonResponse({"message":error.reason}, status=404)
+        except KeyError:
+            return JsonResponse({"message": "Request body must contain field(s): `inputImages`, `refImage`"}, status=400)
+        except UnidentifiedImageError:
+            return JsonResponse({"message": "Cannot open and read refImage. Make sure it is in the correct format."}, status=400)
 
 class FileUploadView(APIView):
     parser_classes = [FileUploadParser]
