@@ -181,7 +181,7 @@ export const ImageUpload = () => {
                     </div>
                 )}
 
-                <div className="mt-1 mb-5">
+                <div className="mt-1 mb-5 sticky-bottom pb-3">
                     <button className="btn btn-primary" onClick={handleImageSaving} disabled={imageInfos.length === 0}>
                         Save Uploaded Images
                     </button>
