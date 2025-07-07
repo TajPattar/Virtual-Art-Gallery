@@ -9,7 +9,6 @@ import { ThumbnailList } from "./ThumbnailList"
 import { useCreateNewGalleryMutation, useDeleteGalleryMutation } from "@/features/userGalleries/galleriesAPI"
 import { useDeleteImageByIdMutation } from "@/features/userImages/imagesApi"
 
-
 export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalleryList: boolean, thumbnails: Thumbnail[] }) => {
     const [selecting, setSelecting] = useState(false)
     const [selectedImages, setSelectedImages] = useState<Thumbnail[]>([]);
@@ -77,7 +76,6 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
         });
 
         try {
-
             const newGallery = await createNewGallery({
                 name: "Untitled",
                 imageUrl: "/UBCLOGO.jpg",
@@ -87,57 +85,65 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
             }).unwrap();
 
             navigate(`/galleries/${newGallery._id}/map/edit`);
-
         } catch (err) {
             console.error('Failed to create the gallery: ', err);
         }
     }
 
+    const renderActiveButtons = () => {
+        if (!isProfileOwner) return
+
+        return selecting ?
+            <div className="d-flex justify-content-between p-3">
+                <button className="btn btn-primary tw:pointer-events-auto" onClick={cancelSelecting}>Cancel</button>
+                {!isGalleryList &&
+                    <>
+                        <BasicConfirm
+                            body={"Make a new gallery" +
+                                (selectedImages.length > 0 ? (" with " + selectedImages.length + " images")
+                                    : "") + "?"}
+                            title={"Create New Gallery"}
+                            disabled={selectedImages.length === 0}
+                            handleConfirm={handleNewGallery}
+                        />
+                    </>
+                }
+                <ConfirmDelete numDeleting={selectedImages.length} handleDelete={handleDelete} />
+            </div>
+            :
+            <div className="d-flex justify-content-between p-3">
+                {!isGalleryList ?
+                    <>
+                        <button className="btn btn-primary tw:pointer-events-auto" onClick={() => setSelecting(true)}>Select Images</button>
+                        <button className="btn btn-primary tw:pointer-events-auto" onClick={handleUpload}>Upload Images</button>
+                    </>
+                    :
+                    <>
+                        <button className="btn btn-primary tw:pointer-events-auto" onClick={() => setSelecting(true)}>Select Galleries</button>
+                        <BasicConfirm
+                            body={"Make a new empty gallery?"}
+                            title={"Create New Gallery"}
+                            disabled={false}
+                            handleConfirm={handleNewGallery}
+                        />
+                    </>
+                }
+            </div>
+    }
+
     // ref for selecting: https://codesandbox.io/p/sandbox/react-multiple-select-images-y9vzx1?file=%2Fsrc%2FApp.js%3A25%2C48-25%2C75
     return (
         <>
-            <ThumbnailList thumbnails={thumbnails} selecting={selecting} handleSelect={handleSelect} isGallery={isGalleryList} />
-            {isProfileOwner &&
-                <div className="sticky-bottom bg-transparent tw:pointer-events-none">
-                    {!selecting ?
-                        <div className="d-flex justify-content-between p-3">
-                            {!isGalleryList ?
-                                <>
-                                    <button className="btn btn-primary tw:pointer-events-auto" onClick={() => setSelecting(true)}>Select Images</button>
-                                    <button className="btn btn-primary tw:pointer-events-auto" onClick={handleUpload}>Upload Images</button>
-                                </>
-                                :
-                                <>
-                                    <button className="btn btn-primary tw:pointer-events-auto" onClick={() => setSelecting(true)}>Select Galleries</button>
-                                    <BasicConfirm
-                                        body={"Make a new empty gallery?"}
-                                        title={"Create New Gallery"}
-                                        disabled={false}
-                                        handleConfirm={handleNewGallery}
-                                    />
-                                </>
-                            }
-                        </div>
-                        :
-                        <div className="d-flex justify-content-between p-3">
-                            <button className="btn btn-primary tw:pointer-events-auto" onClick={cancelSelecting}>Cancel</button>
-                            {!isGalleryList &&
-                                <>
-                                    <BasicConfirm
-                                        body={"Make a new gallery" +
-                                            (selectedImages.length > 0 ? (" with " + selectedImages.length + " images")
-                                                : "") + "?"}
-                                        title={"Create New Gallery"}
-                                        disabled={selectedImages.length === 0}
-                                        handleConfirm={handleNewGallery}
-                                    />
-                                </>
-                            }
-                            <ConfirmDelete numDeleting={selectedImages.length} handleDelete={handleDelete} />
-                        </div>
-                    }
+            {thumbnails.length === 0 ?
+                <div className="text-center mt-4">
+                    <p className="text-muted">No items to display.</p>
                 </div>
+                :
+                <ThumbnailList thumbnails={thumbnails} selecting={selecting} handleSelect={handleSelect} isGallery={isGalleryList} />
             }
+            <div className="sticky-bottom bg-transparent tw:pointer-events-none">
+                {renderActiveButtons()}
+            </div>
         </>
     )
 }

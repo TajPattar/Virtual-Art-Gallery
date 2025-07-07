@@ -28,7 +28,10 @@ export const AllFavouriteImages = () => {
         inPlatformGallery: image.inPlatformGallery,
     }))
 
-    return (
+    return thumbnails.length === 0 ?
+        <div className="text-center mt-4">
+            <p className="text-muted">No items to display.</p>
+        </div>
+        :
         <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={() => { }} isGallery={false} />
-    )
 }

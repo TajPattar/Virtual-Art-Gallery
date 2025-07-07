@@ -6,7 +6,7 @@ import { AllGalleries } from './features/profile/AllGalleries';
 import { NavBar } from './components/NavBar';
 import ImageDetailsPage from './features/userImages/ImageDetailsPage';
 import './App.css'
-import { UserAbout } from './features/users/UserAbout'
+import { UserAbout } from './features/profile/UserAbout'
 import { ImageUpload } from './components/ImageUpload'
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './tailwind.css'

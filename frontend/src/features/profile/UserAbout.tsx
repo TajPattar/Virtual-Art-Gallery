@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom'
-import { useGetUserDetailsByIdQuery } from './usersApi'
+import { useGetUserDetailsByIdQuery } from '../users/usersApi'
 import Loading from "@/components/Loading"
 import Error from "@/components/Error"
 
