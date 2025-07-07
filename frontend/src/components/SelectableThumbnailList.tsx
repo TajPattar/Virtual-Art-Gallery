@@ -8,6 +8,7 @@ import { BasicConfirm } from "@/components/BasicConfirm"
 import { ThumbnailList } from "./ThumbnailList"
 import { useCreateNewGalleryMutation, useDeleteGalleryMutation } from "@/features/userGalleries/galleriesAPI"
 import { useDeleteImageByIdMutation } from "@/features/userImages/imagesApi"
+import { Container } from "react-bootstrap"
 
 export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalleryList: boolean, thumbnails: Thumbnail[] }) => {
     const [selecting, setSelecting] = useState(false)
@@ -141,8 +142,10 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                 :
                 <ThumbnailList thumbnails={thumbnails} selecting={selecting} handleSelect={handleSelect} isGallery={isGalleryList} />
             }
-            <div className="sticky-bottom bg-transparent tw:pointer-events-none">
-                {renderActiveButtons()}
+            <div className="sticky-bottom bg-transparent tw:pointer-events-none tw:mt-auto">
+                <Container>
+                    {renderActiveButtons()}
+                </Container>
             </div>
         </>
     )

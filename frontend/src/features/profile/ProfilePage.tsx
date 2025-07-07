@@ -17,12 +17,12 @@ export const ProfilePage = () => {
   if (!data) return "NULL DATA"
 
   return (
-    <Container>
-      <div className="container-fluid" style={{ minHeight: '100vh' }}>
+    <Container className="d-flex flex-column tw:min-h-screen">
+      <Container>
         <ProfileHeader />
         <ProfileTabs user={data} />
-        <Outlet />
-      </div>
+      </Container>
+      <Outlet />
     </Container>
   )
 }
