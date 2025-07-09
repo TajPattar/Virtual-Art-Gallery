@@ -5,8 +5,6 @@ import { makeSuite } from './setupTests.js';
 import { Image } from '../schemas/image.js';
 import { User } from '../schemas/user.js';
 import { Gallery } from '../schemas/gallery.js';
-import { seed } from '../seed.js';
-import sinon from 'sinon';
 import mongoose from 'mongoose';
 import { resetDatabase, resetDatabaseNoSeed } from './testUtils.js';
 
@@ -39,12 +37,6 @@ makeSuite('Test Images', function () {
 
         // test uploading images
         it("Valid user upload", async function () {
-
-            sinon.stub().callsFake(async function () {
-                this.image = Buffer.from('image');
-                return this;
-            });
-
             let response = await request(app)
                 .post(`/api/images/upload`)
                 .field('posterId', id)
@@ -61,7 +53,7 @@ makeSuite('Test Images', function () {
                 _id: imageId,
                 comments: [],
                 description: "test description",
-                imageUrl: response.body.imageUrl,
+                imageUrl: "image.jpg",
                 inPlatformGallery: false,
                 posterId: user,
                 tags: ["test", "upload"],
