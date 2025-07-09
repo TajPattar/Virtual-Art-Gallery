@@ -2,6 +2,7 @@ import app from '../app.js';
 import chai from 'chai';
 import request from 'supertest';
 import { makeSuite } from './setupTests.js';
+import { User, UserPassword } from '../schemas/user.js';
 
 const expect = chai.expect;
 
@@ -23,6 +24,7 @@ makeSuite('Test Users', function () {
     expect(foundUser).to.exist;
 
     id = foundUser._id;
+
   });
 
   it("test invalid request location", async function () {
@@ -85,7 +87,7 @@ makeSuite('Test Users', function () {
       expect(response.status).to.equal(200);
       expect(response.body).to.be.an('array').and.have.lengthOf(2);
     });
-    
+
     it('invalid ID format error for favorite images', async function () {
       const response = await request(app).get(`/api/users/${invalidUserId}/favorite-images`);
       expect(response.status).to.equal(404);
@@ -105,7 +107,7 @@ makeSuite('Test Users', function () {
       expect(response.status).to.equal(200);
       expect(response.body).to.be.an('array').and.have.lengthOf(2);
     });
-    
+
     it('invalid ID format error for platform images', async function () {
       const response = await request(app).get(`/api/users/${invalidUserId}/platform-images`);
       expect(response.status).to.equal(404);
@@ -126,7 +128,7 @@ makeSuite('Test Users', function () {
       expect(response.status).to.equal(200);
       expect(response.body).to.be.an('array').and.have.lengthOf(1);
     });
-    
+
     it('invalid ID format error for galleries', async function () {
       const response = await request(app).get(`/api/users/${invalidUserId}/galleries`);
       expect(response.status).to.equal(404);
@@ -161,30 +163,63 @@ makeSuite('Test Users', function () {
 
   // test update bio
   describe('PATCH /api/:userId', () => {
+    let newId;
+    let userPayload;
+    let userPasswordPayload;
+    let testUserJwtToken
+
+    before(async () => {
+
+      userPayload = {
+        username: "test user",
+        image: "/default.jpg",
+        bio: "just testing"
+      }
+      const user = await User.create(userPayload)
+      newId = user._id.toString()
+
+      userPasswordPayload = {
+        user: user,
+        password: "$2b$10$isjsPPCo/mibTIwn8AQ4QuvRds3fw3xm8Sm57NMhWIMPXOoztcSve" // hash of "user1password"
+      }
+
+      await UserPassword.create(userPasswordPayload)
+
+      // generate jwt:
+      const loginResponse = await request(app)
+        .post('/api/auth/login')
+        .send({ username: user.username, password: 'user1password' });
+      expect(loginResponse.status).to.equal(200);
+      testUserJwtToken = loginResponse.body.token;
+    });
+
     it('update profile bio test', async () => {
-      const patchResponse = await request(app).patch(`/api/users/${id}`).send({ bio: newBio, image: newImage });
+      const patchResponse = await request(app).patch(`/api/users/${newId}`)
+        .send({ bio: newBio, image: newImage })
+        .set('Authorization', `Bearer ${testUserJwtToken}`);
       expect(patchResponse.status).to.equal(200);
 
-      const response = await request(app).get(`/api/users/${id}`)
+      const response = await request(app).get(`/api/users/${newId}`)
       expect(response.status).to.equal(200);
       expect(response.body).to.deep.equal({
-        _id: id,
-        username: 'username1',
-        image: '/mockImage.png',
+        _id: newId,
+        username: 'test user',
+        image: '/default.jpg',
         bio: newBio,
         "__v": 0
       });
     });
-    
+
     it('should update image successfully', async () => {
       const response = await request(app)
-        .patch(`/api/users/${id}`)
+        .patch(`/api/users/${newId}`)
         .set('Content-Type', 'multipart/form-data')
         .attach('image', Buffer.from('image'), "image.jpg")
+        .set('Authorization', `Bearer ${testUserJwtToken}`)
         .expect(200);
       expect(response.body).to.deep.equal({
-        _id: id,
-        username: 'username1',
+        _id: newId,
+        username: 'test user',
         image: "image.jpg",
         bio: newBio,
         "__v": 0
@@ -192,18 +227,19 @@ makeSuite('Test Users', function () {
     })
 
     it('should update bio and image successfully', async () => {
-      
+
       const newBio = 'Updated bio!';
       const response = await request(app)
-        .patch(`/api/users/${id}`)
+        .patch(`/api/users/${newId}`)
         .set('Content-Type', 'multipart/form-data')
         .attach('image', Buffer.from('image'), "image.jpg")
         .field('bio', newBio)
+        .set('Authorization', `Bearer ${testUserJwtToken}`)
         .expect(200);
-        
+
       expect(response.body).to.deep.equal({
-        _id: id,
-        username: 'username1',
+        _id: newId,
+        username: 'test user',
         image: "image.jpg",
         bio: newBio,
         "__v": 0
@@ -212,16 +248,34 @@ makeSuite('Test Users', function () {
 
 
     it('invalid id update profile', async () => {
-      const patchResponse = await request(app).patch(`/api/users/${invalidUserId}`).send({ bio: newBio, image: newImage });
+      const patchResponse = await request(app).patch(`/api/users/${invalidUserId}`)
+        .send({ bio: newBio, image: newImage })
+        .set('Authorization', `Bearer ${testUserJwtToken}`);
       expect(patchResponse.status).to.equal(404);
       expect(patchResponse.body).to.have.property('message').and.include(`Invalid user id: ${invalidUserId}`);
     });
 
     it('non-existent id update profile', async () => {
-      const patchResponse = await request(app).patch(`/api/users/${nonExistentUserId}`).send({ bio: newBio, image: newImage });
+      const patchResponse = await request(app).patch(`/api/users/${nonExistentUserId}`)
+        .send({ bio: newBio, image: newImage })
+        .set('Authorization', `Bearer ${testUserJwtToken}`)
       expect(patchResponse.status).to.equal(404);
       expect(patchResponse.body).to.have.property('message').and.include(`Cannot find user with id: ${nonExistentUserId}`);
     });
+    
+    it('should fail to update profile when not logged in', async () => {
+      const patchResponse = await request(app).patch(`/api/users/${newId}`)
+        .send({ bio: newBio, image: newImage })
+      expect(patchResponse.status).to.equal(403);
+      expect(patchResponse.body).to.have.property('message').and.include(`No token provided`);
+    });
+    
+    it('should fail to update profile when updating a different account from the one logged in from', async () => {
+      const patchResponse = await request(app).patch(`/api/users/${id}`)
+        .send({ bio: newBio, image: newImage })
+        .set('Authorization', `Bearer ${testUserJwtToken}`);
+      expect(patchResponse.status).to.equal(403);
+      expect(patchResponse.body).to.have.property('message').and.include(`You need to be the owner of this profile to make changes.`);
+    });
   })
-
 });
