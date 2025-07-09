@@ -28,12 +28,6 @@ makeSuite("Test Search", () => {
       image: "/default.jpg"
     })
 
-    testUser1password = await User.create({
-      username: "u1",
-      bio: "u1b1",
-      image: "/default.jpg"
-    })
-
     testUser2 = await User.create({
       username: "u2",
       bio: "u2b2",

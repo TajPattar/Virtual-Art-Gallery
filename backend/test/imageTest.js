@@ -307,13 +307,12 @@ makeSuite('Test Images', function () {
             }
             const user = await User.create(userPayload)
 
-            const theUser = await User.findOne({username: userPayload.username}) // not really necessary, but I added it to make this a more comprehensive example
             userPasswordPayload = {
-                user: theUser,
+                user: user,
                 password: "$2b$10$isjsPPCo/mibTIwn8AQ4QuvRds3fw3xm8Sm57NMhWIMPXOoztcSve" // hash of "user1password"
             }
 
-            const userPassword = await UserPassword.create(userPasswordPayload)
+            await UserPassword.create(userPasswordPayload)
 
             // generate jwt:
             const loginResponse = await request(app)
@@ -321,8 +320,6 @@ makeSuite('Test Images', function () {
                 .send({ username: user.username, password: 'user1password' });
             expect(loginResponse.status).to.equal(200);
             testUserJwtToken = loginResponse.body.token;
-
-
 
             testUserId = user._id
 
