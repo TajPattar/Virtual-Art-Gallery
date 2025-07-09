@@ -368,7 +368,7 @@ makeSuite('Test Images', function () {
             }
             const gallery1 = await Gallery.create(galleryPayload)
             const gallery2 = await Gallery.create(galleryPayload)
-            const response = await request(app).delete(`/api/images/${testImageId}`)
+            const response = await request(app).delete(`/api/images/${testImageId}`).set('Authorization', `Bearer ${testUserJwtToken}`)
             expect(response.status).to.equal(204)
             const updatedGallery1 = await Gallery.findById(gallery1._id)
             const updatedGallery2 = await Gallery.findById(gallery2._id)
@@ -377,21 +377,21 @@ makeSuite('Test Images', function () {
         })
 
         it("should not delete an invalid image", async () => {
-            const response = await request(app).delete(`/api/images/invalidId`)
+            const response = await request(app).delete(`/api/images/invalidId`).set('Authorization', `Bearer ${testUserJwtToken}`)
             expect(response.status).to.equal(404)
             expect(response.body.message).to.include(`Invalid image id: invalidId`)
         })
 
         it("should not delete an nonexistent image", async () => {
             const nonexistentImageId = new mongoose.Types.ObjectId()
-            const response = await request(app).delete(`/api/images/${nonexistentImageId}`)
+            const response = await request(app).delete(`/api/images/${nonexistentImageId}`).set('Authorization', `Bearer ${testUserJwtToken}`)
             expect(response.status).to.equal(404)
             expect(response.body.message).to.include(`Cannot find and delete image with id: ${nonexistentImageId}`)
         })
 
         it("should not delete an nonexistent image", async () => {
             const nonexistentImageId = new mongoose.Types.ObjectId()
-            const response = await request(app).delete(`/api/images/${nonexistentImageId}`)
+            const response = await request(app).delete(`/api/images/${nonexistentImageId}`).set('Authorization', `Bearer ${testUserJwtToken}`)
             expect(response.status).to.equal(404)
             expect(response.body.message).to.include(`Cannot find and delete image with id: ${nonexistentImageId}`)
         })

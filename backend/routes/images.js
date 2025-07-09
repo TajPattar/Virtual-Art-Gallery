@@ -119,6 +119,10 @@ router.delete("/:imageId", authMiddleware, async (req, res, next) => {
 
     const imageToDelete = await Image.findById(req.params.imageId)
 
+    if (!imageToDelete) {
+      return next(createHttpError(404, `Cannot find and delete image with id: ${req.params.imageId}`))
+    }
+
     if (req.user.userId != imageToDelete.posterId) {
       return next(createHttpError(403, `You cannot delete image with id: ${req.params.imageId} because you are not the owner of this image.`))
     }
