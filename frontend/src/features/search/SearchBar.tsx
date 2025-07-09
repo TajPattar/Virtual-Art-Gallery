@@ -71,12 +71,12 @@ export default function SearchBar() {
             title={category}
           >
             {
-              (Object.keys(Category) as Array<keyof typeof Category>).map(categoryKey => (
+              Object.values(Category).map(c => (
                 <Dropdown.Item
-                  key={categoryKey}
-                  onClick={() => setCategory(Category[categoryKey])}
+                  key={c}
+                  onClick={() => setCategory(c)}
                 >
-                  {Category[categoryKey]}
+                  {c}
                 </Dropdown.Item>
               ))
             }
@@ -95,17 +95,17 @@ export default function SearchBar() {
         <div className="text-center mb-3">
           <span className="me-2">Sort by:</span>
           <div className="btn-group btn-group-sm" role="group">
-            {(Object.keys(Filter) as Array<keyof typeof Filter>).map(filterKey => (
-              <Fragment key={filterKey}>
+            {Object.values(Filter).map(f => (
+              <Fragment key={f}>
                 <input
                   type="radio"
                   className="btn-check"
-                  id={filterKey}
-                  checked={filter === Filter[filterKey]}
-                  onChange={() => setFilter(Filter[filterKey])}
+                  id={f}
+                  checked={filter === f}
+                  onChange={() => setFilter(f)}
                 />
-                <label className="btn btn-outline-primary" htmlFor={filterKey}>
-                  {Filter[filterKey]}
+                <label className="btn btn-outline-primary" htmlFor={f}>
+                  {f}
                 </label>
               </Fragment>
             ))}

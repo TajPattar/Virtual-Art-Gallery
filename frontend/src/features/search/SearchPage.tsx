@@ -1,5 +1,4 @@
-import { Fragment, useEffect, useState } from "react"
-import { InputGroup, DropdownButton, Dropdown, Form, Button, Container } from "react-bootstrap"
+import { Container } from "react-bootstrap"
 import { useSearchParams } from "react-router-dom"
 import { Thumbnail } from "@/components/ImageThumbnail"
 import { ThumbnailList } from "@/components/ThumbnailList"
@@ -58,26 +57,12 @@ function SearchPage() {
     userThumbnails = data.results as User[]
   }
 
-  const isUrlCategory = (urlCategory: string): boolean => {
-    return searchParams.get("category") === urlCategory
-  }
-
-  const isUrlFilter = (urlFilter: string): boolean => {
-    return searchParams.get("filter") === urlFilter
-  }
-
   const renderThumbnails = () => {
     if (searchParams.size !== 0) {
-      if (isUrlCategory(Category.IMAGES) || isUrlCategory(Category.GALLERY)) {
-        return (
-          <div>
-            <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={() => { }} isGallery={isUrlCategory(Category.GALLERY)} />
-          </div>
-        )
-      } else if (isUrlCategory(Category.USERS)) {
-        return (
-          <UserThumbnailList userThumbnails={userThumbnails} />
-        )
+      if (category === Category.IMAGES || category === Category.GALLERY) {
+        return <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={() => { }} isGallery={category === Category.GALLERY} />
+      } else if (category === Category.USERS) {
+        return <UserThumbnailList userThumbnails={userThumbnails} />
       } else {
         // other
         return <h3 className="text-center m-4">Category "{searchParams.get("category")}" does not exist.</h3>
@@ -95,8 +80,8 @@ function SearchPage() {
       )
     }
 
-    const isUserCategory = isUrlCategory(Category.USERS);
-    const isImageCategory = isUrlCategory(Category.IMAGES) || isUrlCategory(Category.GALLERY);
+    const isUserCategory = category === Category.USERS;
+    const isImageCategory = category === Category.IMAGES || category === Category.GALLERY;
     const hasResults = isUserCategory
       ? userThumbnails.length > 0
       : isImageCategory
@@ -117,7 +102,7 @@ function SearchPage() {
   return (
     <Container>
       <SearchBar />
-      
+
       {renderThumbnails()}
       {renderNotFound()}
     </Container>
