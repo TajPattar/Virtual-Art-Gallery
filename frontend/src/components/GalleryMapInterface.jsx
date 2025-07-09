@@ -55,7 +55,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   const [bgImg, setBgImg] = useState(gallery.backgroundImage)
   const [bgFile, setBgFile] = useState(null);
 
-  const originalBgImg = useState(gallery.backgroundImage);
+  const originalBgImg = gallery.backgroundImage;
   const [lightingColor, setLightingColor] = useState(gallery.lightingColor)
   const [lightingIntensity, setLightingIntensity] = useState(gallery.lightingIntensity)
 
