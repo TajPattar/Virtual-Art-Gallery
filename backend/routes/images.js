@@ -4,9 +4,9 @@ import createHttpError from 'http-errors';
 import { Gallery } from '../schemas/gallery.js';
 import { User } from '../schemas/user.js';
 import { isObjectIdOrHexString } from 'mongoose';
-import multer from 'multer';
 import mongoose from 'mongoose'
 import upload from '../middlewares/uploadMiddleware.js';
+import authMiddleware from '../middlewares/authMiddleware.js';
 
 var router = Router();
 
@@ -107,16 +107,32 @@ router.patch("/:imageId", async (req, res, next) => {
   }
 })
 
-router.delete("/:imageId", async (req, res, next) => {
+router.delete("/:imageId", authMiddleware, async (req, res, next) => {
   try {
+
+    
     if (!isObjectIdOrHexString(req.params.imageId)) {
       return next(createHttpError(404, `Invalid image id: ${req.params.imageId}`))
     }
+
+    const imageToDelete = await Image.findById(req.params.imageId)
+
+    if (!imageToDelete) {
+      return next(createHttpError(404, `Cannot find and delete image with id: ${req.params.imageId}`))
+    }
+
+    if (req.user.userId != imageToDelete.posterId) {
+      return next(createHttpError(403, `You cannot delete image with id: ${req.params.imageId} because you are not the owner of this image.`))
+    }
     const deletedImage = await Image.findByIdAndDelete(req.params.imageId)
+
+    
 
     if (!deletedImage) {
       return next(createHttpError(404, `Cannot find and delete image with id: ${req.params.imageId}`))
     }
+
+    
 
     await Gallery.updateMany(
       { "images.imageId": deletedImage._id },
