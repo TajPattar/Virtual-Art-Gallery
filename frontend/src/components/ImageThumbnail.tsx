@@ -2,12 +2,9 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useState, useEffect, RefAttributes } from "react";
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip, { TooltipProps } from 'react-bootstrap/Tooltip';
-
-import { User, type Image } from '@/api/utils';
-import { useAppSelector, useAppDispatch } from '@/app/hooks';
-import { selectCurrentUserId, selectCurrentUsername } from '@/features/auth/authslice';
+import { useAppSelector } from '@/app/hooks';
+import { selectCurrentUserId } from '@/features/auth/authslice';
 import { useToggleImageInPlatformGalleryMutation } from '@/features/userImages/imagesApi';
-import { isUser } from '@/features/userImages/imagesTypes';
 
 export interface Thumbnail {
     posterId: string
@@ -24,9 +21,6 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
     const [selected, setSelected] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
     const navigate = useNavigate();
-    const dispatch = useAppDispatch();
-    // item needs to be updated once Image API is complete
-    // const item = useAppSelector((state) => !isGallery ? selectImageById(state, thumbnail.id) : selectGalleryById(state, thumbnail.id));
     const currentUserId = useAppSelector(selectCurrentUserId);
     const location = useLocation();
     const [toggleInPlatformGallery] = useToggleImageInPlatformGalleryMutation()
