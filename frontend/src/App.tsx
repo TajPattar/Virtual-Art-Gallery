@@ -19,6 +19,7 @@ import { PlatformGalleryMapPage } from './features/mapInterface/PlatformGalleryM
 import { EditGalleryMapPage } from './features/mapInterface/EditGalleryMapPage';
 import { PlatformGalleryImages } from './features/profile/PlatformGalleryImages'
 import SearchPage from './features/search/SearchPage';
+import Verify from './features/auth/Verify';
 import { ProfilePage } from './features/profile/ProfilePage';
 
 function App() {
@@ -29,6 +30,7 @@ function App() {
         <Route path="/" element={<PlatformGalleryMapPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/verify" element={<Verify />} />
         <Route path="/users/:userId" element={<ProfilePage />} >
           <Route index element={<AllImages />} />
           <Route path="images" element={<AllImages />} />

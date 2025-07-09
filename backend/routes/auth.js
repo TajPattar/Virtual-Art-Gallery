@@ -13,8 +13,22 @@ var router = Router();
 const saltRounds = 10;
 
 // https://embed17.medium.com/protect-your-express-js-routes-a-simple-authentication-middleware-tutoria-cd720ef19cb3
-router.get('/protectedroutetest', authMiddleware, (req, res) => { // auth-part2
-    res.status(200).json("Your token is valid.");
+router.get('/verify', authMiddleware, (req, res) => { // adding "authMiddleware" here AUTHENTICATES the user, ie. it ensures that only logged in users can access this route
+    console.log("auth verify rout started"); // this line will not run if user is not logged in, instead the authMiddleware.js file will return 403 (no token provided) or 401 (invalid token).
+    console.log("auth.js req.user: ", req.user);
+    console.log("auth.js req.user.id: ", req.user.userId);
+
+    // If your route needs to check if a logged in user should be allowed to perform an action, add something like this:
+    // For example, if your route needs to check if a user is the owner of an image before allowing the user to delete the image, add something like this:
+    // Sample authorization:
+    // if (req.user.userId === image.ownerId) { // you are the owner
+    //     // delete the image
+    // } else { // you are not the owner
+    //     // return (do not delete the image).
+    // }
+
+
+    res.status(200).json({valid: true, jwtUserPayload: req.user});
 })
 
 // Login to an account

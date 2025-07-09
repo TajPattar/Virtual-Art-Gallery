@@ -3,7 +3,7 @@ import chai from 'chai';
 import request from 'supertest';
 import { makeSuite } from './setupTests.js';
 import { Image } from '../schemas/image.js';
-import { User } from '../schemas/user.js';
+import { User, UserPassword } from '../schemas/user.js';
 import { Gallery } from '../schemas/gallery.js';
 import { seed } from '../seed.js';
 import sinon from 'sinon';
@@ -35,6 +35,8 @@ makeSuite('Test Images', function () {
                 width: 800,
                 height: 600
             };
+
+            
         });
 
         // test uploading images
@@ -293,6 +295,8 @@ makeSuite('Test Images', function () {
         let testImageId
         let imagePayload
         let userPayload
+        let userPasswordPayload
+        let testUserJwtToken
 
         beforeEach(async () => {
             await resetDatabaseNoSeed()
@@ -302,6 +306,21 @@ makeSuite('Test Images', function () {
                 bio: "just testing"
             }
             const user = await User.create(userPayload)
+
+            userPasswordPayload = {
+                user: user,
+                password: "$2b$10$isjsPPCo/mibTIwn8AQ4QuvRds3fw3xm8Sm57NMhWIMPXOoztcSve" // hash of "user1password"
+            }
+
+            await UserPassword.create(userPasswordPayload)
+
+            // generate jwt:
+            const loginResponse = await request(app)
+                .post('/api/auth/login')
+                .send({ username: user.username, password: 'user1password' });
+            expect(loginResponse.status).to.equal(200);
+            testUserJwtToken = loginResponse.body.token;
+
             testUserId = user._id
 
             imagePayload = {
@@ -319,10 +338,12 @@ makeSuite('Test Images', function () {
 
             const image = await Image.create(imagePayload)
             testImageId = image._id
+
+            
         })
 
         it("should delete an existing image", async () => {
-            const response = await request(app).delete(`/api/images/${testImageId}`)
+            const response = await request(app).delete(`/api/images/${testImageId}`).set('Authorization', `Bearer ${testUserJwtToken}`)
             expect(response.status).to.equal(204)
             const deletedImage = await Image.findById(testImageId)
             expect(deletedImage).to.be.null
@@ -344,7 +365,7 @@ makeSuite('Test Images', function () {
             }
             const gallery1 = await Gallery.create(galleryPayload)
             const gallery2 = await Gallery.create(galleryPayload)
-            const response = await request(app).delete(`/api/images/${testImageId}`)
+            const response = await request(app).delete(`/api/images/${testImageId}`).set('Authorization', `Bearer ${testUserJwtToken}`)
             expect(response.status).to.equal(204)
             const updatedGallery1 = await Gallery.findById(gallery1._id)
             const updatedGallery2 = await Gallery.findById(gallery2._id)
@@ -353,21 +374,21 @@ makeSuite('Test Images', function () {
         })
 
         it("should not delete an invalid image", async () => {
-            const response = await request(app).delete(`/api/images/invalidId`)
+            const response = await request(app).delete(`/api/images/invalidId`).set('Authorization', `Bearer ${testUserJwtToken}`)
             expect(response.status).to.equal(404)
             expect(response.body.message).to.include(`Invalid image id: invalidId`)
         })
 
         it("should not delete an nonexistent image", async () => {
             const nonexistentImageId = new mongoose.Types.ObjectId()
-            const response = await request(app).delete(`/api/images/${nonexistentImageId}`)
+            const response = await request(app).delete(`/api/images/${nonexistentImageId}`).set('Authorization', `Bearer ${testUserJwtToken}`)
             expect(response.status).to.equal(404)
             expect(response.body.message).to.include(`Cannot find and delete image with id: ${nonexistentImageId}`)
         })
 
         it("should not delete an nonexistent image", async () => {
             const nonexistentImageId = new mongoose.Types.ObjectId()
-            const response = await request(app).delete(`/api/images/${nonexistentImageId}`)
+            const response = await request(app).delete(`/api/images/${nonexistentImageId}`).set('Authorization', `Bearer ${testUserJwtToken}`)
             expect(response.status).to.equal(404)
             expect(response.body.message).to.include(`Cannot find and delete image with id: ${nonexistentImageId}`)
         })
@@ -379,6 +400,7 @@ makeSuite('Test Images', function () {
         let imagePayload
         let userPayload
         let commentPayload
+
 
         beforeEach(async () => {
             await resetDatabaseNoSeed()
