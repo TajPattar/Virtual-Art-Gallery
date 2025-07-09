@@ -1,11 +1,10 @@
 import { Router } from 'express';
 import createHttpError from 'http-errors';
 import { User } from '../schemas/user.js';
-import { Gallery } from '../schemas/gallery.js';
 import { isObjectIdOrHexString } from 'mongoose';
 import { queryImages } from './images.js';
 import { queryGalleries } from './galleries.js';
-import multer from "multer";
+import upload from '../middlewares/uploadMiddleware.js';
 
 
 var router = Router();
@@ -91,10 +90,6 @@ router.get("/:userId/platform-images", async (req, res, next) => {
   }
 })
 
-let upload = multer({ dest: 'public/' })
-
-////// let upload = multer({ storage: storage });
-
 // update user info
 router.patch("/:userId", upload.single('image'), async (req, res, next) => {
   try {
@@ -102,10 +97,7 @@ router.patch("/:userId", upload.single('image'), async (req, res, next) => {
     const user = await validateUser(req.params.userId);
     if (bio) user.bio = bio;
     if (req.file) {
-      user.image = req.file.filename;
-    }
-    if (req.file) {
-      user.image = req.file.filename;
+      user.image = req.file.filename || req.file.originalname;
     }
     await user.save();
     res.status(200).json(user);

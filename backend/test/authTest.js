@@ -82,7 +82,6 @@ makeSuite('Test Auth', function () {
   it('Create account with repeat username should be rejected', async function () {
     const response = await request(app).post(`/api/auth/register`).send({ username: "user1001", password: "user10001pass"});
     expect(response.status).to.equal(201);
-    console.log("test6", response.body);
     const response2 = await request(app).post(`/api/auth/register`).send({ username: "user1001", password: "user10001pass2"});
     expect(response2.status).to.equal(409); // 409 = Conflict - reference: https://stackoverflow.com/a/9270432
     expect(response2.body).to.have.property('message').and.include(`Username taken. Please choose another username.`);
