@@ -4,7 +4,6 @@ import createHttpError from 'http-errors';
 import { Gallery } from '../schemas/gallery.js';
 import { User } from '../schemas/user.js';
 import { isObjectIdOrHexString } from 'mongoose';
-import mongoose from 'mongoose'
 import upload from '../middlewares/uploadMiddleware.js';
 import authMiddleware from '../middlewares/authMiddleware.js';
 
