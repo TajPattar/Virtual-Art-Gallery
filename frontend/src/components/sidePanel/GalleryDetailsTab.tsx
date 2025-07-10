@@ -1,5 +1,5 @@
 import { Gallery, isUser, User } from '@/features/userImages/imagesTypes';
-import LikeButton from '../LikeButton';
+import LikeButton from '../buttons/LikeButton';
 import UserLabel from '../UserLabel';
 import CommentsList from '../CommentsList';
 import { useAddCommentToGalleryMutation, useToggleGalleryLikeMutation } from '@/features/userGalleries/galleriesAPI';

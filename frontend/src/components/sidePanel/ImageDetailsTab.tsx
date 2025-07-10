@@ -3,7 +3,7 @@ import { Button } from 'react-bootstrap'
 
 import { BasicConfirm } from '../BasicConfirm'
 import ImageDetail from '../ImageDetail'
-import LikeButton from '../LikeButton'
+import LikeButton from '../buttons/LikeButton'
 import CommentsList from '../CommentsList'
 import Loading from '../Loading'
 import Error from '../Error'

@@ -1,7 +1,7 @@
 import { useState } from "react"
 import Modal from 'react-bootstrap/Modal';
 import Button from 'react-bootstrap/Button'
-import LoadingButton from "./LoadingButton";
+import LoadingButton from "./buttons/LoadingButton";
 
 interface ConfirmDeleteFormFields extends HTMLFormControlsCollection {
     searchFor: HTMLInputElement

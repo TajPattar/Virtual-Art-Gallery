@@ -2,7 +2,7 @@ import { Button, Card, FloatingLabel, Form } from "react-bootstrap";
 import CommentCard from "./CommentCard";
 import { useState } from "react";
 import { Comment } from "@/features/userImages/imagesTypes";
-import LoadingButton from "./LoadingButton";
+import LoadingButton from "./buttons/LoadingButton";
 
 // TODO: refactor comments list to let the parent handle the authentication/permissions
 

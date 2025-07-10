@@ -7,7 +7,7 @@ import { userLoggedIn, selectIsAuthenticated } from '@/features/auth/authslice'
 import { Link, useNavigate } from "react-router-dom";
 import { useAppSelector, useAppDispatch } from "@/app/hooks";
 import { useLoginMutation } from "./authApi";
-import LoadingButton from "@/components/LoadingButton";
+import LoadingButton from "@/components/buttons/LoadingButton";
 
 const debugModeOn = false;
 const API_BASE_URL = (import.meta as any).env.VITE_API_BASE_URL || "http://localhost:5001";

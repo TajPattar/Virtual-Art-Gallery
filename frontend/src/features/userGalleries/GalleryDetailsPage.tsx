@@ -1,7 +1,7 @@
 import { useAppSelector } from '@/app/hooks';
-import BackButton from '@/components/BackButton';
+import BackButton from '@/components/buttons/BackButton';
 import CommentsList from '@/components/CommentsList';
-import LikeButton from '@/components/LikeButton';
+import LikeButton from '@/components/buttons/LikeButton';
 import UserLabel from '@/components/UserLabel';
 import { selectCurrentUserId } from '@/features/auth/authslice';
 import { Button, Container } from 'react-bootstrap';

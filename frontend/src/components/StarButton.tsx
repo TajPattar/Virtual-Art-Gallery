@@ -1,4 +1,4 @@
-import LoadingButton from "./LoadingButton"
+import LoadingButton from "./buttons/LoadingButton"
 
 
 export const StarButton = ({ isStarred, onStar, isLoading }:

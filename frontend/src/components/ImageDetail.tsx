@@ -5,7 +5,7 @@ import { Button, Card, Stack, Form, Badge, CloseButton, InputGroup } from "react
 import UserLabel from "./UserLabel";
 import TagList from "./TagList";
 import { User, type Image } from "@/features/userImages/imagesTypes";
-import LoadingButton from "./LoadingButton";
+import LoadingButton from "./buttons/LoadingButton";
 
 // NOTE: parent should provide handle function for calling api
 // TODO: move authentication to parent, this component should only care about editing

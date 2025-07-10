@@ -7,7 +7,7 @@ import { useGetUserDetailsByIdQuery, useUpdateUserDetailsMutation } from "@/feat
 import Loading from "@/components/Loading"
 import Error from "@/components/Error"
 import { useAppDispatch } from "@/app/hooks";
-import LoadingButton from "./LoadingButton";
+import LoadingButton from "./buttons/LoadingButton";
 
 function ProfileHeader() {
   const [isEditingProfile, setIsEditingProfile] = useState(false);

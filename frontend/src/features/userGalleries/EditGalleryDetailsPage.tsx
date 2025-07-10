@@ -9,7 +9,7 @@ import { Container } from 'react-bootstrap';
 import { useGetGalleryByIdQuery, useUpdateGalleryDetailsMutation } from './galleriesAPI';
 
 import { User, isUser } from '../userImages/imagesTypes';
-import LoadingButton from '@/components/LoadingButton';
+import LoadingButton from '@/components/buttons/LoadingButton';
 
 const EditGalleryDetailsPage: React.FC = () => {
     const { galleryId } = useParams();

@@ -9,7 +9,7 @@ import { Button } from "react-bootstrap";
 import { ImageSidePanel } from "./sidePanel/ImageSidePanel";
 import { GalleryImage } from "./GalleryImage";
 import UserLabel from "./UserLabel";
-import BackButton from "./BackButton";
+import BackButton from "./buttons/BackButton";
 
 import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galleriesAPI";
 import { BasicConfirm } from "./BasicConfirm";

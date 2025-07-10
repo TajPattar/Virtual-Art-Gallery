@@ -3,7 +3,7 @@ import { selectCurrentUserId } from "../features/auth/authslice"
 import { useAppSelector } from '@/app/hooks'
 import { useUploadImageMutation } from '@/features/userImages/imagesApi';
 import { useNavigate } from 'react-router-dom';
-import LoadingButton from './LoadingButton';
+import LoadingButton from './buttons/LoadingButton';
 
 export const ImageUpload = () => {
 
