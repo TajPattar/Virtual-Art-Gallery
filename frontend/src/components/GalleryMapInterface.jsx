@@ -222,11 +222,12 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
   }
 
-  // TODO: make it so the newly selected image is highlighted
   function handleNextImage(index) {
     const currIndex = images.findIndex(img => img.imageId._id === currImgId)
+    setActiveRefs.current[currIndex].setActive(false)
     // clamp ref: https://www.omarileon.me/blog/javascript-clamp
     const newIndex = Math.min(Math.max(currIndex + index, 0), images.length - 1);
+    setActiveRefs.current[newIndex].setActive(true)
     setCurrImgId(images[newIndex].imageId._id)
     const details = imageRefs.current[newIndex].getImageDetails()
     cameraControlRef.current._targetEnd = new THREE.Vector3(details.positionX, details.positionY, 0)
@@ -350,11 +351,13 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     }
   }
 
+  // TODO: need a better way to manage this. maybe create an object in GalleryImage to call these actions on?
   // ref for refs: https://mattclaffey.medium.com/adding-react-refs-to-an-array-of-items-96e9a12ab40c
   const imageRefs = useRef(new Array(images.length))
   const transformEndRefs = useRef(new Array(images.length))
   const transformRefs = useRef(new Array(images.length))
   const positionRefs = useRef(new Array(images.length))
+  const setActiveRefs = useRef(new Array(images.length))
   const cameraControlRef = useRef()
   const sceneControlRef = useRef()
 
@@ -373,6 +376,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
         rotation={img.rotation}
         imageDetailsRef={(e) => imageRefs.current.splice(index, 1, e)}
         updatePositionRef={(e) => positionRefs.current.splice(index, 1, e)}
+        setActiveRef={(e) => setActiveRefs.current.splice(index, 1, e)}
       />
     )
   })
