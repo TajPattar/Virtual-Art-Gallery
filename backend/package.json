@@ -6,13 +6,14 @@
   "scripts": {
     "dev": "nodemon ./bin/www",
     "start": "node ./bin/www",
-    "test": "mocha --timeout 10000 --reporter mochawesome -r dotenv/config"
+    "test": "cross-env NODE_ENV=test mocha --timeout 10000 --reporter mochawesome -r dotenv/config"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
     "chai": "^4.5.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
+    "cross-env": "^7.0.3",
     "dotenv": "^17.0.1",
     "express": "^5.1.0",
     "http-errors": "^2.0.0",
@@ -22,8 +23,8 @@
     "mongoose": "^8.16.0",
     "morgan": "^1.10.0",
     "multer": "^2.0.1",
-    "sinon": "^21.0.0",
-    "supertest": "^7.1.1"
+    "supertest": "^7.1.1",
+    "uuid": "^11.1.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.10"

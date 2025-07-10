@@ -2,7 +2,6 @@ import app from '../app.js';
 import chai from 'chai';
 import request from 'supertest';
 import { makeSuite } from './setupTests.js';
-import sinon from 'sinon';
 const expect = chai.expect;
 
 makeSuite('Test Galleries', function () {
@@ -91,10 +90,6 @@ makeSuite('Test Galleries', function () {
         
         it('should allow the owner to update the gallery thumbnail', async () => {
             
-            sinon.stub().callsFake(async function () {
-                this.image =  Buffer.from('image');
-                return this;
-            });
             const res = await request(app)
                 .patch(`/api/galleries/${galleryId}`)
                 .set('Content-Type', 'multipart/form-data')
@@ -103,26 +98,22 @@ makeSuite('Test Galleries', function () {
                 .field("userId", userId.toString())
                 .expect(200);
 
-            expect(res.body.imageUrl).to.not.equal('/UBCLOGO.jpg')
+            expect(res.body.imageUrl).to.equal('image.jpg')
 
         });
         
         
         it('should allow the owner to update the gallery background', async () => {
             
-            sinon.stub().callsFake(async function () {
-                this.image =  Buffer.from('image');
-                return this;
-            });
             const res = await request(app)
                 .patch(`/api/galleries/${galleryId}`)
                 .set('Content-Type', 'multipart/form-data')
-                .attach('image', Buffer.from('image'), "image.jpg")
+                .attach('image', Buffer.from('image'), "new_image.jpg")
                 .field("thumbnail", "background")
                 .field("userId", userId.toString())
                 .expect(200);
 
-            expect(res.body.backgroundImage).to.not.equal('')
+            expect(res.body.backgroundImage).to.equal('new_image.jpg')
 
         });
 

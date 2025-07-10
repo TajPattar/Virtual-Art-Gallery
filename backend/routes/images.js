@@ -4,15 +4,13 @@ import createHttpError from 'http-errors';
 import { Gallery } from '../schemas/gallery.js';
 import { User } from '../schemas/user.js';
 import { isObjectIdOrHexString } from 'mongoose';
-import multer from 'multer';
 import mongoose from 'mongoose'
+import upload from '../middlewares/uploadMiddleware.js';
 import authMiddleware from '../middlewares/authMiddleware.js';
 
 var router = Router();
 
 // endpoint for /images
-
-let upload = multer({ dest: 'public/' })
 
 // TODO: remove, for testing
 export function sleep(ms) {
@@ -254,7 +252,7 @@ router.post('/upload', upload.single('image'), async (req, res, next) => {
     });
 
     if (req.file) {
-      newImage.imageUrl = req.file.filename;
+      newImage.imageUrl = req.file.filename || req.file.originalname;
     }
 
     const savedImage = await newImage.save();

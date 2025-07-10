@@ -1,13 +1,10 @@
 import { Router } from 'express';
 import { Gallery } from '../schemas/gallery.js';
-import { User } from '../schemas/user.js';
 import createHttpError from 'http-errors';
 import mongoose from 'mongoose';
-import multer from 'multer';
+import upload from '../middlewares/uploadMiddleware.js';
 
 var router = Router();
-
-let upload = multer({ dest: 'public/' })
 
 
 // Creating a gallery
@@ -109,21 +106,14 @@ router.patch('/:galleryId', upload.single('image'), async (req, res, next) => {
             return next(createHttpError(403, "Forbidden: You do not have permission to edit this gallery."));
         }
         if (req.file && req.body.thumbnail) {
-            if (req.body.thumbnail == "background") {
-                gallery.backgroundImage = req.file.filename;
-            } else if (req.body.thumbnail == "thumbnail") {
-                gallery.imageUrl = req.file.filename;
-            }
+            const field = req.body.thumbnail === 'background' ? 'backgroundImage' : 'imageUrl';
+            gallery[field] = req.file.filename || req.file.originalname;
         }
-        if (req.body.imaging) {
-            gallery.images = JSON.parse(req.body.imaging)
-        }
-        if (req.body.backgroundEffecting) {
-            gallery.backgroundEffects = JSON.parse(req.body.backgroundEffecting)
-        }
+        if (req.body.imaging) gallery.images = JSON.parse(req.body.imaging);
+        if (req.body.backgroundEffecting) gallery.backgroundEffects = JSON.parse(req.body.backgroundEffecting);
+
         gallery.set(req.body);
         await gallery.save();
-        console.log(gallery.backgroundImage)
         res.status(200).json(gallery);
     } catch (err) {
         next(createHttpError(500, err.message));
