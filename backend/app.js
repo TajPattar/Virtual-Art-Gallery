@@ -23,6 +23,12 @@ app.use('/api/static', express.static(path.resolve('public')));
 // go to /api/test/mochawesome.html, only works after running "npm test" otherwise you will get "API route not found."
 app.use('/api/test', express.static(path.resolve('mochawesome-report')))
 
+// TODO: remove, for testing
+app.use(async (req, res, next) => {
+  await new Promise(resolve => setTimeout(resolve, 500))
+  next()
+})
+
 // IMPORTANT: define your routes here!
 // Note: apiRouter.use('/example', exampleRouter); you can access these routes via /api/example
 apiRouter.use('/', indexRouter);
