@@ -3,6 +3,7 @@ import { injectStaticUrlToUser, toStaticUrl } from '@/api/urls'
 import { SERVER_URL } from '@/api/dockerenv'
 import type { RootState } from '@/app/store'
 import { User } from '@/api/utils';
+import { baseQueryWithAuth } from '@/api/baseQueryWithAuth';
 
 // Define the response types for your auth endpoints
 interface AuthResponse {
@@ -24,17 +25,7 @@ interface JwtUserPayload {
 
 export const AuthApi = createApi({
   reducerPath: 'AuthApi',
-  baseQuery: fetchBaseQuery({ 
-    baseUrl: SERVER_URL, // TODO: docker env
-    prepareHeaders: (headers, { getState }) => {
-      // Get token from Redux state
-      const token = (getState() as RootState).auth.token
-      if (token) {
-        headers.set('authorization', `Bearer ${token}`)
-      }
-      return headers
-    },
-  }),
+  baseQuery: baseQueryWithAuth,
   endpoints: (build) => ({
 
     register: build.mutation<AuthResponse, AuthRequest>({
