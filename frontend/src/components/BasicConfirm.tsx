@@ -1,14 +1,26 @@
 import { useState } from "react"
 import Modal from 'react-bootstrap/Modal';
 import Button from 'react-bootstrap/Button'
+import LoadingButton from "./LoadingButton";
 
-export const BasicConfirm = ({ title, body, disabled, handleConfirm }:
-    { title: string, body: string, disabled: boolean, handleConfirm: () => void }) => {
+export const BasicConfirm = ({ title, body, disabled, handleConfirm, isConfirming }:
+    {
+        title: string,
+        body: string,
+        disabled: boolean,
+        handleConfirm: () => void | Promise<void>,
+        isConfirming?: boolean
+    }) => {
     const [show, setShow] = useState(false)
     const [err, setErr] = useState("")
 
     function handleClose() {
         setErr("")
+        setShow(false)
+    }
+
+    const handleConfirmClick = async () => {
+        await handleConfirm()
         setShow(false)
     }
 
@@ -28,12 +40,13 @@ export const BasicConfirm = ({ title, body, disabled, handleConfirm }:
                     <Button variant="secondary" onClick={handleClose}>
                         Close
                     </Button>
-                    <Button variant="primary" onClick={() => {
-                        setShow(false)
-                        handleConfirm()
-                    }}>
+                    <LoadingButton
+                        variant="primary"
+                        onClick={handleConfirmClick}
+                        isLoading={isConfirming}
+                    >
                         Confirm
-                    </Button>
+                    </LoadingButton>
                 </Modal.Footer>
             </Modal>
         </>

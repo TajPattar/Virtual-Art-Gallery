@@ -392,6 +392,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
               body="Save changes made to gallery? You will be sent back to the Gallery Details Page afterwards."
               disabled={false}
               handleConfirm={saveGallery}
+              isConfirming={isSaving}
             />
             &nbsp; &nbsp;
             <Button onClick={handleSidePanel}>

@@ -161,7 +161,7 @@ router.post('/:galleryId/comments', async (req, res, next) => {
         }
 
         const newComment = { userId, comment };
-        gallery.comments.push(newComment);
+        gallery.comments.unshift(newComment);
         await gallery.save();
 
 

@@ -113,10 +113,15 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                             title={"Create New Gallery"}
                             disabled={selectedImages.length === 0}
                             handleConfirm={handleNewGallery}
+                            isConfirming={isCreating}
                         />
                     </>
                 }
-                <ConfirmDelete numDeleting={selectedImages.length} handleDelete={handleDelete} isDeleting={isDeletingGallery || isDeletingImage} />
+                <ConfirmDelete
+                    numDeleting={selectedImages.length}
+                    handleDelete={handleDelete}
+                    isDeleting={isDeletingGallery || isDeletingImage}
+                />
             </div>
             :
             <div className="d-flex justify-content-between p-3">
@@ -133,6 +138,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                             title={"Create New Gallery"}
                             disabled={false}
                             handleConfirm={handleNewGallery}
+                            isConfirming={isCreating}
                         />
                     </>
                 }

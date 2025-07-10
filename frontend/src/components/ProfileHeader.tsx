@@ -61,7 +61,7 @@ function ProfileHeader() {
     } catch (err) {
       console.error('Failed to update user:', err);
     }
-    
+
     setBio(previewBio);
     setFile(null)
     setIsEditingProfile(false);
@@ -144,7 +144,9 @@ function ProfileHeader() {
             <div className="bg-yellow-500">
               <button className="btn btn-secondary mt-2 ml-2" onClick={handleCancelChanges}>Cancel</button>
               &nbsp;
-              <LoadingButton className="btn btn-success mt-2" onClick={() => handleSaveChanges(previewBio, previewImage)} isLoading={isUpdating}>Save Changes</LoadingButton>
+              <LoadingButton className="btn btn-success mt-2" onClick={() => handleSaveChanges(previewBio, previewImage)} isLoading={isUpdating}>
+                Save Changes
+              </LoadingButton>
             </div>
           }
         </div>
