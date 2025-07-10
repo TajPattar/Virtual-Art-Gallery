@@ -10,6 +10,7 @@ import { ImageSidePanel } from "./sidePanel/ImageSidePanel";
 import { GalleryImage } from "./GalleryImage";
 import UserLabel from "./UserLabel";
 import BackButton from "./BackButton";
+import { TransformBox } from "@/api/constants";
 
 import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galleriesAPI";
 import { BasicConfirm } from "./BasicConfirm";
@@ -46,8 +47,9 @@ const SceneController = ({ ref, bgImg, rows, cols }) => {
 export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImages }) => {
   const [images, setImages] = useState(gallery.images)
   const [currImgId, setCurrImgId] = useState(null)
-  const [dragging, setDragging] = useState(0)
+  const [dragging, setDragging] = useState(TransformBox.COUNT)
   const [visible, setVisible] = useState(false);
+  const [keepAspectRatio, setKeepAspectRatio] = useState(false)
 
   // gallery cosmetics
   const [color, setColor] = useState(gallery.backgroundColor)
@@ -62,7 +64,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   const [lightingIntensity, setLightingIntensity] = useState(gallery.lightingIntensity)
 
   const [updateGallery, { isLoading: isSaving }] = useUpdateGalleryDetailsMutation();
-  const [getPositionsKmeans, {data: positionsKmeans, error: kmeansError}] = useGetPositionsKmeansMutation();
 
   // const dispatch = useAppDispatch()
   const navigate = useNavigate()
@@ -84,18 +85,18 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   // than waiting for it to propogate from children ->
   // which causes delays and still resizes AFTER letting go!
   function handleResizeEnd() {
-    if (currImgId && dragging) {
+    if (currImgId && dragging !== TransformBox.COUNT) {
       const index = images.findIndex(img => img.imageId._id === currImgId)
       transformEndRefs.current[index].handleResizeEnd(dragging)
     }
-    setDragging(0)
+    setDragging(TransformBox.COUNT)
   }
 
   function handleMouseMove(event) {
-    if (currImgId && dragging) {
+    if (currImgId && dragging !== TransformBox.COUNT) {
       const index = images.findIndex(img => img.imageId._id === currImgId)
       clientToCanvasCoord(event)
-      transformRefs.current[index].handleResize(vector)
+      transformRefs.current[index].handleResize(vector, keepAspectRatio)
     }
   }
 
@@ -188,8 +189,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     setLightingIntensity(intensity)
   }
 
-  // ref: https://stackblitz.com/edit/js-q39ien?file=index.js
-  // ref: https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API 
+  // drag and drop to canvas example ref: https://stackblitz.com/edit/js-q39ien?file=index.js
+  // drag and drop ref: https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API 
   function addNewImage(event) {
     const imageId = event.dataTransfer.getData("text/plain");
     const newImage = userImages.find(img => img._id === imageId)
@@ -207,7 +208,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
           width: ratio * 10 ,
           height: 10
       })
-      setImages(newImages)
+      setImages([...newImages])
     } else {
       console.log("already have image " + imageId + " in the gallery.")
     }
@@ -414,7 +415,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
         }
       </div>
       <div className="box" style={{ height: '100vh' }}>
+        {/* To make canvas focusable and receive keydown events: https://stackoverflow.com/questions/12886286/addeventlistener-for-keydown-on-canvas */}
         <Canvas orthographic camera={{ zoom: 10, position: [0, 0, 100] }}
+          tabindex='1'
           style={{ background: color }}
           onPointerMissed={() => { setCurrImgId(null), setVisible(false) }}
           onMouseMove={(e) => handleMouseMove(e)}
@@ -422,6 +425,12 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
           onDragEnter={(e) => e.preventDefault()}
           onDrop={(e) => addNewImage(e)}
           onDragOver={(e) => e.preventDefault()}
+          onKeyDown={(e) => {
+            if (e.code === "ShiftLeft") setKeepAspectRatio(true)
+          }}
+          onKeyUp={(e) => {
+            if (e.code === "ShiftLeft") setKeepAspectRatio(false)
+          }}
         >
           {stars && <Stars radius={1} depth={50} count={500} factor={1} saturation={0} fade speed={1} />}
           <SceneController ref={sceneControlRef}

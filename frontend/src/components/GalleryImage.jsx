@@ -3,14 +3,7 @@ import { DragControls, useCursor, Line } from "@react-three/drei";
 import { useState, useRef, useImperativeHandle, useEffect } from "react";
 import * as THREE from "three"
 
-const TransformBox = {
-  NONE: 0,
-  TOP_LEFT: 1,
-  TOP_RIGHT: 2,
-  BOTTOM_LEFT: 3,
-  BOTTOM_RIGHT: 4,
-  ROTATE: 5
-}
+import { TransformBox } from "@/api/constants";
 
 // cursor styles: https://developer.mozilla.org/en-US/docs/Web/CSS/cursor 
 function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
@@ -47,11 +40,9 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
       <>
         <circleGeometry args={[0.5, 30]} />
         <Line
-          // visible={clicked && !mode} 
           points={linePoints}                  
           color={"#23aaff"}
           lineWidth={2}
-          // ref={rotateLineRef}
         />
       </>}
       {style!=='crosshair' && <planeGeometry size={[0.25,0.25]} />}
@@ -65,7 +56,7 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
   handleDragStart, resizeEndRef, isEditing, rotation, imageDetailsRef, updatePositionRef, setActiveRef }) => {
   const [hovered, setHovered] = useState(false);
   const [clicked, setClicked] = useState(false)
-  const [mode, setMode] = useState(TransformBox.NONE)
+  const [mode, setMode] = useState(TransformBox.COUNT)
   const [dragStartVertices, setDragStartVertices] = useState(null)
 
   // set once and reuse
@@ -81,13 +72,55 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
 
   const borderRef = useRef()
 
-  // surely there's a better way to handle the corners
-  const topLeftRef = useRef()
-  const topRightRef = useRef()
-  const bottomLeftRef = useRef()
-  const bottomRightRef = useRef()
-  const rotateRef = useRef()
-  // const rotateLineRef = useRef()
+  const cornerRefs = useRef(new Array(TransformBox.COUNT))
+  // NOTE: map won't run if it's empty, so just fill it with something
+  const boxPositions = new Array(TransformBox.COUNT).fill(1)
+  const corners = boxPositions.map((pos, index) => {
+    let style;
+    switch (index) {
+      case TransformBox.TOP_LEFT:
+        style = "nwse-resize"
+        boxPositions[index] = function (width, height) { return [-width / 2, height / 2, 10]; }
+        break
+      case TransformBox.TOP_RIGHT:
+        style = "nesw-resize"
+        boxPositions[index] = function (width, height) { return [width / 2, height / 2, 10]; }
+        break
+      case TransformBox.BOTTOM_RIGHT:
+        style = "nwse-resize"
+        boxPositions[index] = function (width, height) { return [width / 2, -height / 2, 10]; }
+        break
+      case TransformBox.BOTTOM_LEFT:
+        style = "nesw-resize"
+        boxPositions[index] = function (width, height) { return [-width / 2, -height / 2, 10]; }
+        break
+      case TransformBox.ROTATE:
+        style = "crosshair"
+        boxPositions[index] = function (width, height) { return [0, height / 2 + 5, 10]; }
+        break
+      case TransformBox.LEFT:
+        style = "ew-resize"
+        boxPositions[index] = function (width, height) { return [-width / 2, 0, 10]; }
+        break
+      case TransformBox.RIGHT:
+        style = "ew-resize"
+        boxPositions[index] = function (width, height) { return [width / 2, 0, 10]; }
+        break
+      case TransformBox.TOP:
+        style = "ns-resize"
+        boxPositions[index] = function (width, height) { return [0, height / 2, 10]; }
+        break
+      case TransformBox.BOTTOM:
+        style = "ns-resize"
+        boxPositions[index] = function (width, height) { return [0, -height / 2, 10]; }
+        break
+    }
+    const position = boxPositions[index](size[0], size[1])
+    return (
+      <BoxPoint ref={(e) => cornerRefs.current.splice(index, 1, e)} pos={position} visible={clicked && mode === TransformBox.COUNT}
+        style={style} handleDrag={handleResize} handleResizeStart={() => handleResizeStart(index)} key={index}/>
+    )
+  })
 
   // ref: https://codesandbox.io/p/sandbox/btsbj?file=%2Fsrc%2Fstyles.css%3A10%2C13 
   // Feed hover state into useCursor, which sets document.body.style.cursor to pointer|auto
@@ -95,13 +128,11 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
   useCursor(hovered && isEditing, 'move', 'auto')
   useCursor(hovered && !isEditing, 'pointer', 'auto')
 
-  const bottomLeft = [-size[0]/2, -size[1]/2, 10]
-  const bottomRight = [size[0]/2, -size[1]/2, 10]
-  const topRight = [size[0]/2, size[1]/2, 10]
-  const topLeft = [-size[0]/2, size[1]/2, 10]
-
-  const points = [bottomLeft,bottomRight, topRight,topLeft,bottomLeft]
-  // const linePoints = [[0, size[0] / 2 + 5, -1], [0, size[0] / 2, -1]]
+  let newPoints = []
+  for (let i = 0; i < 4; i++) {
+    newPoints.push(boxPositions[i](size[0], size[1]))
+  }
+  const points = [...newPoints, newPoints[0]]
 
   const img = useLoader(THREE.TextureLoader, imageUrl);
   img.colorSpace = THREE.SRGBColorSpace;
@@ -152,7 +183,6 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
   }
 
   function updateImagePosition(x, y, rotation) {
-    console.log("updating!!")
     imageRef.current.getWorldPosition(worldPosition)
     translateXY(imageRef, x - worldPosition.x, y - worldPosition.y)
     imageRef.current.rotation.z = rotation
@@ -173,7 +203,7 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
   }
 
   function handleResizeEnd(mode) {
-    if (mode !== TransformBox.NONE &&  mode !== TransformBox.ROTATE) {
+    if (mode !== TransformBox.COUNT && mode !== TransformBox.ROTATE) {
       const vertices = imageRef.current.geometry.attributes.position.array
       const xDiff = (vertices[0] - dragStartVertices[0] + (vertices[3] - dragStartVertices[3])) / 2
       const yDiff = (vertices[0+1] - dragStartVertices[0+1] + (vertices[9+1] - dragStartVertices[9+1])) / 2
@@ -195,21 +225,19 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
         // note: don't use the "box3 around object" method! it is inaccurate and screws up raycasting!!
         // maybe forming a box around -> sets as bounding box, interfere with pre-existing sphere somehow?
         // using relative positioning is the simplest way to reposition corner boxes...
-        topRightRef.current.position.set(width / 2, height / 2, 10)
-        topLeftRef.current.position.set(- width / 2, height / 2, 10)
-        bottomRightRef.current.position.set(width / 2, - height / 2, 10)
-        bottomLeftRef.current.position.set(- width / 2, - height / 2, 10)
-        rotateRef.current.position.set(0, height / 2 + 5, 10)
-        // translateXY(rotateLineRef, 0, yDiff)
+        cornerRefs.current.map((corner, index) => {
+          const pos = boxPositions[index](width, height)
+          corner.position.set(pos[0], pos[1], pos[2])
+        })
       }
     }
     setDragStartVertices(null)
-    setMode(TransformBox.NONE)
+    setMode(TransformBox.COUNT)
     defaultControls.enabled = true
   }
 
-  function handleResize(mousePos) {
-    if(!mode) return
+  function handleResize(mousePos, keepAspectRatio) {
+    if(mode === TransformBox.COUNT) return
 
     const vertices = imageRef.current.geometry.attributes.position.array
     const angle = imageRef.current.rotation.z
@@ -218,10 +246,9 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
     const rawDiffX = mousePos.x - worldPosition.x
     const rawDiffY = mousePos.y - worldPosition.y
 
-    // this is a way to ensure uniform scaling, may be useful later (then take cos/sin)
-    const hyp = Math.sqrt(rawDiffX * rawDiffX + rawDiffY * rawDiffY)
-
     // this ensures images scale nicely even when rotated
+    // note: the formula is no different from the usual "rotate vector by angle" formula
+    // EXCEPT that angle needs to be negative (?)
     const diffX = rawDiffX * Math.cos(-angle) - rawDiffY * Math.sin(-angle)
     const diffY = rawDiffX * Math.sin(-angle) + rawDiffY * Math.cos(-angle)
 
@@ -231,26 +258,38 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
     // there should be a better way to manage this...
     // note: offset caused by whether scrolled up or not! should change mousePos -> screenPos? Is that even possible??
     switch (mode) {
-      case TransformBox.TOP_RIGHT:
+      case TransformBox.RIGHT:
         // update vertex positions of corners, use max to prevent setting img scale to negative
         vertices[3] = vertices[9] = Math.max(diffX, vertices[6] + 0.1)
-        vertices[3+1] = vertices[0+1] = Math.max(diffY, vertices[6 + 1] + 0.1)
         break;
-      case TransformBox.TOP_LEFT: // control top left and bottom left
-        vertices[0] = vertices[6] = Math.min(diffX, vertices[9] - 0.1)
+      case TransformBox.TOP:
         vertices[0+1] = vertices[3+1] = Math.max(diffY, vertices[9 + 1] + 0.1)
         break;
-      case TransformBox.BOTTOM_RIGHT:
-        vertices[9] = vertices[3] = Math.max(diffX, vertices[0] + 0.1)
+      case TransformBox.BOTTOM:
         vertices[9+1] = vertices[6+1] = Math.min(diffY, vertices[0 + 1] - 0.1)
         break;
-      case TransformBox.BOTTOM_LEFT:
+      case TransformBox.LEFT:
         vertices[6] = vertices[0] = Math.min(diffX, vertices[3] - 0.1)
-        vertices[6+1] = vertices[9+1] = Math.min(diffY, vertices[3 + 1] - 0.1)
         break;
       case TransformBox.ROTATE:
         imageRef.current.rotation.z = Math.atan2(rawDiffY, rawDiffX) - Math.PI / 2
         break
+      case TransformBox.TOP_RIGHT:
+        vertices[3] = vertices[9] = Math.max(diffX, vertices[6] + 0.1)
+        vertices[3+1] = vertices[0+1] = Math.max(keepAspectRatio ? (diffX + diffY) / 2: diffY, vertices[6 + 1] + 0.1)
+        break;
+      case TransformBox.TOP_LEFT:
+        vertices[0] = vertices[6] = Math.min(diffX, vertices[9] - 0.1)
+        vertices[0+1] = vertices[3+1] = Math.max(keepAspectRatio ? -diffX : diffY, vertices[9 + 1] + 0.1)
+        break;
+      case TransformBox.BOTTOM_RIGHT:
+        vertices[9] = vertices[3] = Math.max(diffX, vertices[0] + 0.1)
+        vertices[9+1] = vertices[6+1] = Math.min(keepAspectRatio ? -diffX : diffY, vertices[0 + 1] - 0.1)
+        break;
+      case TransformBox.BOTTOM_LEFT:
+        vertices[6] = vertices[0] = Math.min(diffX, vertices[3] - 0.1)
+        vertices[6+1] = vertices[9+1] = Math.min(keepAspectRatio ? diffX : diffY, vertices[3 + 1] - 0.1)
+        break;
       default:
         console.log('ERROR: This transform box label does not exist: ' + mode)
         return
@@ -264,7 +303,7 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
   // also interesting property of stacking images if dragging one on top of another (?)
   return (
     <>
-      <DragControls autoTransform={!mode && isEditing}>
+      <DragControls autoTransform={mode === TransformBox.COUNT && isEditing && clicked}>
         <mesh position={[0,0,0]}
           onClick={handleImageClick}
           onPointerMissed={(e) => e.type === 'click' && (setClicked(false))}
@@ -284,16 +323,7 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
           />
         {isEditing && 
         <>
-          <BoxPoint ref={topLeftRef} pos={topLeft} visible={clicked && !mode}
-          style="nwse-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.TOP_LEFT)}/>
-          <BoxPoint ref={bottomRightRef} pos={bottomRight} visible={clicked && !mode} 
-          style="nwse-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.BOTTOM_RIGHT)}/>
-          <BoxPoint ref={topRightRef} pos={topRight} visible={clicked && !mode} 
-          style="nesw-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.TOP_RIGHT)}/>
-          <BoxPoint ref={bottomLeftRef} pos={bottomLeft} visible={clicked && !mode} 
-          style="nesw-resize" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.BOTTOM_LEFT)}/>
-          <BoxPoint ref={rotateRef} pos={[0, size[1] / 2 + 5, 10]} visible={clicked && !mode} 
-          style="crosshair" handleDrag={handleResize} handleResizeStart={() => handleResizeStart(TransformBox.ROTATE)}/>
+        {corners}
         </>}
         </mesh>
       </DragControls>
