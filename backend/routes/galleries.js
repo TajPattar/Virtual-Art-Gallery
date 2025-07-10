@@ -91,6 +91,7 @@ router.get('/:galleryId', async (req, res, next) => {
 // Updating Gallery Info
 // !!! This can also handle updating gallery image and background
 router.patch('/:galleryId', upload.single('image'), async (req, res, next) => {
+    console.log(req.body)
     try {
 
         // AUTH

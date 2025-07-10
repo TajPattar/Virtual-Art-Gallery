@@ -4,8 +4,7 @@ from django.shortcuts import render
 # Create your views here.
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
-from rest_framework.parsers import JSONParser
-from rest_framework.parsers import MultiPartParser, FileUploadParser, FormParser
+from rest_framework.parsers import MultiPartParser, FileUploadParser, FormParser, JSONParser
 from rest_framework.views import APIView
 from urllib.error import HTTPError
 from imgPositions.serializers import InputImageSerializer, RefImageSerializer, OutputImageSerializer
@@ -13,28 +12,20 @@ from imgPositions.mlTest import computePositionsTheme
 from imgPositions.kmeans import computePositionsKmeans
 from PIL import UnidentifiedImageError
 from PIL import Image
-
-# class UserUploadedPicture(views.APIView):
-#     parser_classes = (MultiPartParser, )
-
-#     def post(self, request, format=None):
-#         print(request.data)
-#         print("\n\n\n")
-#         serializer = RefImageSerializer(data=request.data)
-#         if serializer.is_valid():
-#             serializer.save()
-#             return JsonResponse(serializer.data)
-#         return JsonResponse(serializer.errors, status=400)
+from io import StringIO
+from sklearn.utils import _param_validation
 
 class UserUploadedPicture(APIView):
-    parser_classes = (MultiPartParser, FormParser )
+    parser_classes = (MultiPartParser,FormParser,JSONParser)
 
     def post(self, request, format=None):
         print(request.data)
+        print(request.FILES )
         data=request.data
+        imageData = JSONParser().parse(StringIO(request.data['inputImages']))
         try:
-            serializerInput = InputImageSerializer(data=data['inputImages'], many=True)
             seralizerRef = RefImageSerializer(data=data)
+            serializerInput = InputImageSerializer(data=imageData, many=True)
             if not serializerInput.is_valid():
                 return JsonResponse({"message":serializerInput.errors}, status=400)
             if not seralizerRef.is_valid():
@@ -49,22 +40,6 @@ class UserUploadedPicture(APIView):
             return JsonResponse({"message": "Request body must contain field(s): `inputImages`, `refImage`"}, status=400)
         except UnidentifiedImageError:
             return JsonResponse({"message": "Cannot open and read refImage. Make sure it is in the correct format."}, status=400)
-
-class FileUploadView(APIView):
-    parser_classes = [FileUploadParser]
-
-    def put(self, request, filename, format=None):
-        print(request.data)
-        file_obj = request.data['file']
-        # print(file_obj)
-        # img = Image.open(file_obj)
-        # ...
-        # do some stuff with uploaded file
-        # ...
-        return JsonResponse({"message": "ok"}, status=204)
-
-# not sure what verb to use? post??
-# should this even be rest api?
 
 # expected input: images: [{img id, img url, img width, img height}]
 # expected output: galleryImages: [{img id, img width, img height, img x, img y, rotation=0}]
@@ -112,3 +87,5 @@ def imagePositions_kmeans(request):
             return JsonResponse({"message": "Request body must contain field(s): `inputImages`, `refImage`"}, status=400)
         except UnidentifiedImageError:
             return JsonResponse({"message": "Cannot open and read refImage. Make sure it is in the correct format."}, status=400)
+        except _param_validation.InvalidParameterError:
+            return JsonResponse({"message": "Must have at least 1 colour on the canvas (other than white)."}, status=400)

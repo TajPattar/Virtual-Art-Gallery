@@ -24,7 +24,8 @@ class InputImageSerializer(serializers.Serializer):
         return value
 
 class RefImageSerializer(serializers.Serializer):
-    refImage = serializers.ImageField()
-    # refImage = serializers.CharField()
+    # refImage = serializers.ImageField()
+    refImage = serializers.CharField()
+    # refImage = serializers.BoundField
 
 
