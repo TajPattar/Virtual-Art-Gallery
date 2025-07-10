@@ -11,7 +11,6 @@ import { useAppDispatch } from "@/app/hooks";
 function ProfileHeader() {
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const currentUserId = useAppSelector(selectCurrentUserId);
-  const token = useAppSelector(selectAuthToken)
   const dispatch = useAppDispatch();
 
   // check if user info exists
@@ -57,7 +56,7 @@ function ProfileHeader() {
       setPreviewImage(null);
     }
     try {
-      const result = await updateUser({ userId: userId, changes: formData, token: token }).unwrap();
+      const result = await updateUser({ userId: userId, changes: formData }).unwrap();
       dispatch(userProfileUpdated(result));
     } catch (err) {
       console.error('Failed to update user:', err);

@@ -4,11 +4,11 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import type { Comment, Image } from './imagesTypes'
 import { toStaticUrl } from '@/api/urls'
-import { SERVER_URL } from '@/api/dockerenv'
+import { baseQueryWithAuth } from '@/api/baseQueryWithAuth'
 
 export const ImagesApi = createApi({
   reducerPath: 'ImagesApi',
-  baseQuery: fetchBaseQuery({ baseUrl: SERVER_URL }),
+  baseQuery: baseQueryWithAuth,
   tagTypes: ["Image"],
   endpoints: (build) => ({
     uploadImage: build.mutation<Image, { userId: string, changes: FormData }>({
