@@ -3,7 +3,7 @@ import createHttpError from 'http-errors';
 import { User } from '../schemas/user.js';
 import { Gallery } from '../schemas/gallery.js';
 import { isObjectIdOrHexString } from 'mongoose';
-import { queryImages } from './images.js';
+import { queryImages, sleep } from './images.js';
 import { queryGalleries } from './galleries.js';
 import multer from "multer";
 
@@ -97,6 +97,8 @@ let upload = multer({ dest: 'public/' })
 
 // update user info
 router.patch("/:userId", upload.single('image'), async (req, res, next) => {
+  await sleep(1000)
+
   try {
     const { bio } = req.body;
     const user = await validateUser(req.params.userId);

@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from "react-router-dom"
-import { selectCurrentUserId, selectCurrentUsername, userLoggedIn } from "../auth/authslice";
+import { selectCurrentUserId } from "../auth/authslice";
 import { useAppSelector } from "../../app/hooks";
 import { Container, Row } from "react-bootstrap";
 import CommentsList from "../../components/CommentsList";
@@ -11,8 +11,6 @@ import BackButton from "@/components/BackButton";
 import { useAddCommentToImageMutation, useDeleteImageByIdMutation, useGetImageDetailByIdQuery, useToggleImageInPlatformGalleryMutation, useToggleImageLikeMutation, useUpdateImageByIdMutation } from "./imagesApi";
 import Loading from "@/components/Loading";
 import Error from "@/components/Error";
-import { useDispatch } from "react-redux";
-import { useEffect } from "react";
 import { isUser } from "./imagesTypes";
 
 /*
@@ -27,7 +25,6 @@ Individual image page
 */
 
 function ImageDetailsPage() {
-
   const { imageId } = useParams()
   const currentUserId = useAppSelector(selectCurrentUserId)
 
@@ -36,22 +33,18 @@ function ImageDetailsPage() {
   if (!imageId) return "imageId not provided"
 
   const { data, error, isLoading } = useGetImageDetailByIdQuery(imageId)
-  const [addComment] = useAddCommentToImageMutation()
-  const [toggleLike] = useToggleImageLikeMutation()
-  const [toggleInPlatformGallery] = useToggleImageInPlatformGalleryMutation()
-  const [deleteImage] = useDeleteImageByIdMutation()
-  const [updateImage] = useUpdateImageByIdMutation()
+  const [addComment, { isLoading: isAddingComment }] = useAddCommentToImageMutation()
+  const [toggleLike, { isLoading: isTogglingLike }] = useToggleImageLikeMutation()
+  const [toggleInPlatformGallery, { isLoading: isTogglingPlatformGallery }] = useToggleImageInPlatformGalleryMutation()
+  const [deleteImage, { isLoading: isDeleting }] = useDeleteImageByIdMutation()
+  const [updateImage, { isLoading: isUpdating }] = useUpdateImageByIdMutation()
 
   if (isLoading) return <Loading />
   if (error) return <Error error={error} />
   if (!data) return "NULL DATA"
 
-  // TODO: user auth
   const isAuthenticated = currentUserId !== null
   const isImageOwner = currentUserId === (isUser(data.posterId) ? data.posterId._id : data.posterId)
-
-  // const isAuthenticated = true
-  // const isImageOwner = true
 
   const handleDelete = () => {
     if (!isAuthenticated || !isImageOwner) return
@@ -60,10 +53,14 @@ function ImageDetailsPage() {
     navigate(`/users/${currentUserId}/images`)
   }
 
-  const handleAddComment = (id: string, comment: { userId: string, comment: string }) => {
+  const handleAddComment = async (id: string, comment: { userId: string, comment: string }) => {
     if (!isAuthenticated || !currentUserId) return
     // TODO: refactor comments list to let the parent handle the authentication/permissions
-    addComment({ imageId: id, userId: comment.userId, comment: comment.comment })
+    try {
+      await addComment({ imageId: id, userId: comment.userId, comment: comment.comment }).unwrap()
+    } catch (err) {
+      console.error(err)
+    }
   }
 
   const handleLike = () => {
@@ -77,9 +74,13 @@ function ImageDetailsPage() {
     toggleInPlatformGallery({ userId: currentUserId, imageId })
   }
 
-  const handleEdit = (imageId: string, title: string, description: string, tags: string[]) => {
+  const handleEdit = async (imageId: string, title: string, description: string, tags: string[]) => {
     if (!isAuthenticated || !isImageOwner || !currentUserId) return
-    updateImage({ userId: currentUserId, imageId, title, description, tags })
+    try {
+      await updateImage({ userId: currentUserId, imageId, title, description, tags }).unwrap()
+    } catch (err) {
+      console.error(err);
+    }
   }
 
   return (
@@ -99,18 +100,24 @@ function ImageDetailsPage() {
               numberLikes={data.userLikes.length}
               onLike={handleLike}
               hasLiked={() => currentUserId ? data.userLikes.includes(currentUserId) : false}
+              isLoading={isTogglingLike}
             />
             &nbsp;
             {isImageOwner &&
               <StarButton
                 isStarred={data.inPlatformGallery}
                 onStar={handleStar}
+                isLoading={isTogglingPlatformGallery}
               />
             }
           </div>
           {isAuthenticated && isImageOwner &&
             <>
-              <ConfirmDelete numDeleting={-1} handleDelete={handleDelete} />
+              <ConfirmDelete
+                numDeleting={-1}
+                handleDelete={handleDelete}
+                isDeleting={isDeleting}
+              />
             </>
           }
         </div>
@@ -121,6 +128,7 @@ function ImageDetailsPage() {
           isImageOwner={isImageOwner}
           imageId={imageId}
           onSubmitEditChanges={handleEdit}
+          isUpdating={isUpdating}
         />
 
         <CommentsList
@@ -129,6 +137,7 @@ function ImageDetailsPage() {
           comments={data.comments}
           entityId={data._id}
           onAddComment={handleAddComment}
+          isAddingComment={isAddingComment}
         />
 
       </Row>

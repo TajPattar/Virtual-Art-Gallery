@@ -14,10 +14,16 @@ var router = Router();
 
 let upload = multer({ dest: 'public/' })
 
+// TODO: remove, for testing
+export function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
 
 // query group of images
 export const queryImages = async (req, res, next) => {
   try {
+    await sleep(1000)
+
     const filter = {}
     const userId = req.params.userId
     const userIdFavourites = req.params.userIdFavourites
@@ -68,6 +74,8 @@ router.get("/:imageId", async (req, res, next) => {
 // all fields can be optional, only provided ones are updated
 router.patch("/:imageId", async (req, res, next) => {
   try {
+    await sleep(1000)
+
     const { title, description, tags, userId, toggleLike, togglePlatformGallery } = req.body
 
     if (!isObjectIdOrHexString(req.params.imageId) || !isObjectIdOrHexString(userId)) {
@@ -111,7 +119,7 @@ router.patch("/:imageId", async (req, res, next) => {
 
 router.delete("/:imageId", authMiddleware, async (req, res, next) => {
   try {
-
+    await sleep(1000)
     
     if (!isObjectIdOrHexString(req.params.imageId)) {
       return next(createHttpError(404, `Invalid image id: ${req.params.imageId}`))
@@ -128,14 +136,6 @@ router.delete("/:imageId", authMiddleware, async (req, res, next) => {
     }
     const deletedImage = await Image.findByIdAndDelete(req.params.imageId)
 
-    
-
-    if (!deletedImage) {
-      return next(createHttpError(404, `Cannot find and delete image with id: ${req.params.imageId}`))
-    }
-
-    
-
     await Gallery.updateMany(
       { "images.imageId": deletedImage._id },
       { $pull: { images: { imageId: deletedImage._id } } },
@@ -149,6 +149,8 @@ router.delete("/:imageId", authMiddleware, async (req, res, next) => {
 
 router.post("/:imageId/comments", async (req, res, next) => {
   try {
+    await sleep(1000)
+
     // TODO: check if user is authenticated, use middleware
     const { userId, comment } = req.body
 

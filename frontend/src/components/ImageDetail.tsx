@@ -5,13 +5,21 @@ import { Button, Card, Stack, Form, Badge, CloseButton, InputGroup } from "react
 import UserLabel from "./UserLabel";
 import TagList from "./TagList";
 import { User, type Image } from "@/features/userImages/imagesTypes";
+import LoadingButton from "./LoadingButton";
 
 // NOTE: parent should provide handle function for calling api
 // TODO: move authentication to parent, this component should only care about editing
 // TODO: refactor duplicate id such as imageId and image._id in the parameters
 
-function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEditChanges }:
-  { image: Image, isAuthenticated: boolean, isImageOwner: boolean, imageId: string, onSubmitEditChanges: (imageId: string, title: string, description: string, tags: string[]) => void }
+function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEditChanges, isUpdating }:
+  {
+    image: Image,
+    isAuthenticated: boolean,
+    isImageOwner: boolean,
+    imageId: string,
+    onSubmitEditChanges: (imageId: string, title: string, description: string, tags: string[]) => Promise<void>,
+    isUpdating?: boolean
+  }
 ) {
   const [isEditing, setIsEditing] = useState(false)
   const [title, setTitle] = useState("")
@@ -23,18 +31,18 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
     resetEditFields()
   }, [])
 
-  const handleSubmitEditChanges = () => {
+  const handleSubmitEditChanges = async () => {
     // since description and title are required in schema, do not submit empty strings
     if (description === "") setDescription(image.description)
-    if (title === "") setTitle(image.title)     
+    if (title === "") setTitle(image.title)
 
     // check here if values changed to prevent a redundant request
     if (image.description === description && image.title === title && image.tags === tags) {
       setIsEditing(false)
       return
     }
-    
-    onSubmitEditChanges(imageId, title, description, tags)
+
+    await onSubmitEditChanges(imageId, title, description, tags)
 
     setIsEditing(false)
   }
@@ -84,7 +92,9 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
                 :
                 <div>
                   <Stack direction="horizontal">
-                    <Button variant="success" onClick={handleSubmitEditChanges} className="mx-3">Confirm Changes</Button>
+                    <LoadingButton variant="success" onClick={handleSubmitEditChanges} className="mx-3" isLoading={isUpdating}>
+                      Confirm Changes
+                    </LoadingButton>
                     <Button variant="secondary" onClick={handleCancelEditChanges}>Cancel</Button>
                   </Stack>
                 </div>

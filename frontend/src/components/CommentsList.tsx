@@ -2,25 +2,31 @@ import { Button, Card, FloatingLabel, Form } from "react-bootstrap";
 import CommentCard from "./CommentCard";
 import { useState } from "react";
 import { Comment } from "@/features/userImages/imagesTypes";
+import LoadingButton from "./LoadingButton";
 
 // TODO: refactor comments list to let the parent handle the authentication/permissions
 
-function CommentsList({ isAuthenticated, currentUserId, comments, onAddComment, entityId }:
-  { isAuthenticated: boolean, currentUserId: string | null, comments: Comment[], onAddComment: (entityId: string, comment: { userId: string, comment: string }) => void, entityId: string }) {
+function CommentsList({ isAuthenticated, currentUserId, comments, onAddComment, entityId, isAddingComment }:
+  {
+    isAuthenticated: boolean,
+    currentUserId: string | null,
+    comments: Comment[],
+    onAddComment: (entityId: string, comment: { userId: string, comment: string }) => Promise<void>,
+    entityId: string,
+    isAddingComment?: boolean
+  }) {
   const [comment, setComment] = useState("")
 
-  const handleComment = () => {
+  const handleComment = async () => {
     if (!currentUserId || comment === "") return
 
-    // call server endpoint to submit a comment
-    // on success response, update the comment locally
-    setComment("")
     const commentPayload = {
       userId: currentUserId,
       comment: comment
     }
     // entityId is of Comment.id or Gallery.id
-    onAddComment(entityId, commentPayload)
+    await onAddComment(entityId, commentPayload)
+    setComment("")
   }
 
   return (
@@ -40,7 +46,9 @@ function CommentsList({ isAuthenticated, currentUserId, comments, onAddComment, 
                 value={comment}
                 onChange={e => setComment(e.target.value)} />
             </FloatingLabel>
-            <Button variant="primary" className="my-2" onClick={handleComment}>Comment</Button>
+            <LoadingButton variant="primary" className="my-2" onClick={handleComment} isLoading={isAddingComment}>
+              Comment
+            </LoadingButton>
           </>
           :
           <p>Please login to comment.</p>}

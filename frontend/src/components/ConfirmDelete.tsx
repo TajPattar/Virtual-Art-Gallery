@@ -1,6 +1,7 @@
 import { useState } from "react"
 import Modal from 'react-bootstrap/Modal';
 import Button from 'react-bootstrap/Button'
+import LoadingButton from "./LoadingButton";
 
 interface ConfirmDeleteFormFields extends HTMLFormControlsCollection {
     searchFor: HTMLInputElement
@@ -10,7 +11,7 @@ interface ConfirmDeleteFormElements extends HTMLFormElement {
 }
 
 // for deleting a single item in single image/gallery page, enter "-1" as numDeleting
-export const ConfirmDelete = ({ numDeleting, handleDelete }: { numDeleting: number, handleDelete: () => void }) => {
+export const ConfirmDelete = ({ numDeleting, handleDelete, isDeleting }: { numDeleting: number, handleDelete: () => void, isDeleting?: boolean }) => {
     const [deleting, setDeleting] = useState(false)
     const [err, setErr] = useState("")
 
@@ -64,9 +65,9 @@ export const ConfirmDelete = ({ numDeleting, handleDelete }: { numDeleting: numb
                         <Button variant="secondary" onClick={handleClose}>
                             Close
                         </Button>
-                        <Button variant="primary" type="submit">
+                        <LoadingButton variant="primary" type="submit" isLoading={isDeleting}>
                             Confirm
-                        </Button>
+                        </LoadingButton>
                     </Modal.Footer>
                 </form>
             </Modal>
