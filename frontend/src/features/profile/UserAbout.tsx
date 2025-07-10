@@ -8,7 +8,7 @@ export const UserAbout = () => {
     if (!userId) return "userId not provided"
     // check if user info exists
     const { data, error, isLoading } = useGetUserDetailsByIdQuery(userId);
-    if (isLoading) return <Loading />
+    if (isLoading) return <Loading margin_top={0} />
     if (error) return <Error error={error} />
     if (!data) return "NULL DATA"
 

@@ -1,9 +1,9 @@
-function Loading() {
+function Loading({ margin_top = 50 }: { margin_top?: number }) {
   const color = "#0d6dfd"
   const size = "4em"
 
   return (
-    <div className="tw:flex tw:justify-center tw:mt-50">
+    <div className={`tw:flex tw:justify-center tw:mt-${margin_top}`}>
       {/* <!-- Icon from SVG Spinners by Utkarsh Verma - https://github.com/n3r4zzurr0/svg-spinners/blob/main/LICENSE --> */}
       {/* https://icones.js.org/collection/svg-spinners?icon=svg-spinners:blocks-wave */}
       {/* Feel free to change the loading icon */}
