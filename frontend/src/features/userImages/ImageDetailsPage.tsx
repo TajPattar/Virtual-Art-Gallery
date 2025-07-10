@@ -46,11 +46,15 @@ function ImageDetailsPage() {
   const isAuthenticated = currentUserId !== null
   const isImageOwner = currentUserId === (isUser(data.posterId) ? data.posterId._id : data.posterId)
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!isAuthenticated || !isImageOwner) return
 
-    deleteImage({ imageId })
-    navigate(`/users/${currentUserId}/images`)
+    try {
+      await deleteImage({ imageId }).unwrap()
+      navigate(`/users/${currentUserId}/images`)
+    } catch (err) {
+      console.error(err);
+    }
   }
 
   const handleAddComment = async (id: string, comment: { userId: string, comment: string }) => {

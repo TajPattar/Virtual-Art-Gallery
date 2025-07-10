@@ -11,16 +11,21 @@ interface ConfirmDeleteFormElements extends HTMLFormElement {
 }
 
 // for deleting a single item in single image/gallery page, enter "-1" as numDeleting
-export const ConfirmDelete = ({ numDeleting, handleDelete, isDeleting }: { numDeleting: number, handleDelete: () => void, isDeleting?: boolean }) => {
+export const ConfirmDelete = ({ numDeleting, handleDelete, isDeleting }:
+    {
+        numDeleting: number,
+        handleDelete: () => Promise<void>,
+        isDeleting?: boolean
+    }) => {
     const [deleting, setDeleting] = useState(false)
     const [err, setErr] = useState("")
 
-    const handleConfirmDelete = (e: React.FormEvent<ConfirmDeleteFormElements>) => {
+    const handleConfirmDelete = async (e: React.FormEvent<ConfirmDeleteFormElements>) => {
         e.preventDefault()
         const { elements } = e.currentTarget
         const input = elements.searchFor.value
         if (input === 'delete') {
-            handleDelete()
+            await handleDelete()
             setDeleting(false)
             setErr("")
         } else {

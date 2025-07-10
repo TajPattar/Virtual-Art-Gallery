@@ -19,8 +19,8 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
     const navigate = useNavigate()
 
     const [createNewGallery, { isLoading: isCreating }] = useCreateNewGalleryMutation();
-    const [deleteGallery, { isLoading: isDeleting }] = useDeleteGalleryMutation();
-    const [deleteImage] = useDeleteImageByIdMutation()
+    const [deleteGallery, { isLoading: isDeletingGallery }] = useDeleteGalleryMutation();
+    const [deleteImage, { isLoading: isDeletingImage }] = useDeleteImageByIdMutation()
 
     // find user here to check user exists
     if (!userId) return "userId not provided"
@@ -41,18 +41,25 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
         }
     }
 
-    function handleDelete() {
-        cancelSelecting();
-        if (isGalleryList) {
-            if (isProfileOwner) {
-                selectedImages.forEach(gallery => {
-                    deleteGallery({ galleryId: gallery.id, userId: currentUserId });
-                });
+    async function handleDelete() {
+        if (!isProfileOwner) return
+        try {
+            if (isGalleryList) {
+                await Promise.all(
+                    selectedImages.map(gallery => {
+                        return deleteGallery({ galleryId: gallery.id, userId: currentUserId }).unwrap()
+                    })
+                )
+            } else {
+                await Promise.all(
+                    selectedImages.map(image => {
+                        return deleteImage({ imageId: image.id }).unwrap()
+                    })
+                )
             }
-        } else {
-            selectedImages.forEach(img => {
-                deleteImage({ imageId: img.id });
-            });
+            cancelSelecting();
+        } catch (err) {
+            console.error(err);
         }
     }
 
@@ -109,7 +116,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                         />
                     </>
                 }
-                <ConfirmDelete numDeleting={selectedImages.length} handleDelete={handleDelete} />
+                <ConfirmDelete numDeleting={selectedImages.length} handleDelete={handleDelete} isDeleting={isDeletingGallery || isDeletingImage} />
             </div>
             :
             <div className="d-flex justify-content-between p-3">
