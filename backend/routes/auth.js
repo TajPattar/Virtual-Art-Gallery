@@ -35,7 +35,6 @@ router.get('/verify', authMiddleware, (req, res) => { // adding "authMiddleware"
 router.post('/login', async (req, res, next) => { // the json web token isn't sent here right? this needs to return a jwt token
     try {
         const { username, password }  = req.body;
-        console.log("Looking for user:", username);
 
 
         if (!username || !password ) {
@@ -47,22 +46,17 @@ router.post('/login', async (req, res, next) => { // the json web token isn't se
         if (!user) {
             return next(createHttpError(401, '!user therefore Username or password is incorrect.'));
         }
-        console.log("Found user:", user);
-        console.log("Looking for userPassword with user ID:", user._id);
 
 
         const userPassword = await UserPassword.findOne({user: user._id});
-        console.log("Found userPassword:", userPassword);
         if (!userPassword || !userPassword.password) {
             return next(createHttpError(401, '!userPassword or !userPassword.password therefore username or password is incorrect.')); // User does not exist, however, for security reasons, do not tell the frontend that.
         }
-        console.log("user.password (in db)" + userPassword.password);
 
         // // Reference: https://stackoverflow.com/a/40077486
         const same = await bcrypt.compare(req.body.password, userPassword.password);
         if (!same) return next(createHttpError(401, '!same - Username or password is incorrect'));
         var token = jwt.sign({ userId: user._id, user: username}, process.env.JWT_SECRET, {expiresIn: '1h'});
-        console.log("/auth/login issued this token: " + token);
         res.status(200).json({
             token: token,
             user: {
@@ -82,8 +76,6 @@ router.post('/login', async (req, res, next) => { // the json web token isn't se
 // Create account
 router.post('/register', async (req, res, next) => {
   try {
-    console.log("/auth/register start");
-    console.log(req.body);
     const { username, password } = req.body;
     if (!username || !password ) {
         return next(createHttpError(400, 'Missing required fields'));
@@ -91,10 +83,8 @@ router.post('/register', async (req, res, next) => {
 
     const usernameTaken = await User.findOne({username});
     if (usernameTaken) {
-        console.log("/auth/register - Username taken. Please choose another username.");
         return next(createHttpError(409, 'Username taken. Please choose another username.'));
     }
-    console.log("/auth/register - username not taken, continuing [success]")
 
     // Reference: https://stackoverflow.com/a/48800914
     const hashedAndSaltedPassword = await bcrypt.hash(password, saltRounds)
@@ -112,13 +102,7 @@ router.post('/register', async (req, res, next) => {
     });
     const userPassword = await newUserPassword.save();
 
-    console.log("/auth/register, saved user, now generating jwt token")
-
     var token = jwt.sign({ userId: user._id, user: username}, process.env.JWT_SECRET, {expiresIn: '1h'});
-    console.log("/auth/register - token generated, now returning 201");
-    console.log("register: User saved:", user);
-    console.log("register: UserPassword saved:", userPassword);
-    console.log("token: " + token);
 
     res.status(201).json({
         token: token,
