@@ -15,6 +15,7 @@ import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galler
 import { BasicConfirm } from "./BasicConfirm";
 import { toStaticUrl } from "../api/urls.ts";
 import { useGetPositionsKmeansMutation } from "@/features/userImages/getPositionsApi";
+import { ML_URL } from "@/api/dockerenv"
 
 const { ACTION } = CameraControlsImpl;
 
@@ -276,12 +277,11 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
 
   const postImagePositionsKmeans = async (data) => {
     const response = await fetch(
-      `http://127.0.0.1:8000/imgPositionsKmeans/`,
+      ML_URL + `/imgPositionsKmeans/`,
       {
         method: 'POST',
         headers: {
           'Accept': 'application/json',
-            // 'Content-Type': 'multipart/form-data; boundary=--------------------------531504049739664137917366'
         },
         body: JSON.stringify(data),
       }
@@ -289,54 +289,18 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     return response.json();
   };
 
-  // const postRefImage = async (data, name) => {
-  //   const response = await fetch(
-  //     `http://127.0.0.1:8000/upload/${data}`,
-  //     {
-  //       method: 'PUT',
-  //       headers: {
-  //         'Content-Type': 'multipart/form-data' 
-  //       },
-  //       body: JSON.stringify({data}),
-  //     }
-  //   );
-  //   // return response.json();
-  // };
-
-  const sendImage = async (ref) => {
-    try {
-      const formData = new FormData();
-      formData.append('refImage', ref);
-      const fileResponse = await postRefImage(
-        ref
-      );
-    } catch (err) {
-      console.log(err)
-    }
-  }
-
   const fetchImgPositionsKmeans = async (ref) => {
     const inputImages = prepareMLInput()
     const formData = new FormData();
     formData.append('refImage', ref);
     formData.append('inputImages', JSON.stringify(inputImages));
 
-    // try {
-    //     const result = await getPositionsKmeans({input: formData}).unwrap();
-    //     console.log(result)
-    // } catch (err) {
-    //     console.error('Failed to fetch positions:', err);
-    // }
     try {
       const inputImages = prepareMLInput()
       const refImage = ref
       const formData = new FormData();
       formData.append('refImage', refImage);
       formData.append('inputImages', JSON.stringify(inputImages));
-      // console.log(Object.fromEntries(formData.entries()))
-      // TODO: remove placeholder once uploading ref image fixed
-      // const refImage = "http://localhost:5001/api/static/example2.png"
-      // await postRefImage(ref)
       const response = await postImagePositionsKmeans({
         inputImages, refImage
       });
@@ -351,7 +315,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
 
   const postImagePositionsTheme = async (data) => {
     const response = await fetch(
-      `http://127.0.0.1:8000/imgPositionsTheme/`,
+      ML_URL + `/imgPositionsTheme/`,
       {
         method: 'POST',
         headers: {
@@ -491,7 +455,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
           handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={userImages}
           getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans}
         />
-        <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
+        {!isRealGallery && <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
           {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}
           <input
             type="image"
@@ -500,7 +464,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
             className="tw:w-16 tw:h-10 me-2"
             onClick={scrollToTop}
           />
-        </div>
+        </div>}
         <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10 }}>
           <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-2" onClick={() => cameraControlRef.current.zoom(-1, true)}>
             <span className="tw:text-2xl tw:-translate-y-0.5">-</span>

@@ -69,7 +69,7 @@ def imagePositions_theme(request):
 def imagePositions_kmeans(request):
     if request.method == 'POST':
         data = JSONParser().parse(request)
-        print(data)
+        # print(data)
         try:
             serializerInput = InputImageSerializer(data=data['inputImages'], many=True)
             seralizerRef = RefImageSerializer(data=data)
@@ -89,3 +89,6 @@ def imagePositions_kmeans(request):
             return JsonResponse({"message": "Cannot open and read refImage. Make sure it is in the correct format."}, status=400)
         except _param_validation.InvalidParameterError:
             return JsonResponse({"message": "Must have at least 1 colour on the canvas (other than white)."}, status=400)
+        except ValueError:
+            return JsonResponse({"message": "Must have at least 1 input image."}, status=400)
+        
