@@ -270,6 +270,14 @@ makeSuite('Test Users', function () {
       expect(patchResponse.body).to.have.property('message').and.include(`No token provided`);
     });
     
+    it('should fail to update profile when using an invalid token', async () => {
+      const patchResponse = await request(app).patch(`/api/users/${newId}`)
+        .send({ bio: newBio, image: newImage })
+        .set('Authorization', `Bearer ${null}`);
+      expect(patchResponse.status).to.equal(401);
+      expect(patchResponse.body).to.have.property('message').and.include(`Invalid or expired token`);
+    });
+
     it('should fail to update profile when updating a different account from the one logged in from', async () => {
       const patchResponse = await request(app).patch(`/api/users/${id}`)
         .send({ bio: newBio, image: newImage })
@@ -277,5 +285,6 @@ makeSuite('Test Users', function () {
       expect(patchResponse.status).to.equal(403);
       expect(patchResponse.body).to.have.property('message').and.include(`You need to be the owner of this profile to make changes.`);
     });
+    
   })
 });

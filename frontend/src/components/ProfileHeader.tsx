@@ -1,5 +1,5 @@
 import { useAppSelector } from "@/app/hooks";
-import { selectCurrentUserId, selectCurrentUsername, userProfileUpdated } from "@/features/auth/authslice";
+import { selectAuthToken, selectCurrentUserId, selectCurrentUsername, userProfileUpdated } from "@/features/auth/authslice";
 import { useRef, useState } from "react";
 import { Container } from "react-bootstrap"
 import { Link, useParams } from "react-router-dom"
@@ -11,6 +11,7 @@ import { useAppDispatch } from "@/app/hooks";
 function ProfileHeader() {
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const currentUserId = useAppSelector(selectCurrentUserId);
+  const token = useAppSelector(selectAuthToken)
   const dispatch = useAppDispatch();
 
   // check if user info exists
@@ -56,7 +57,7 @@ function ProfileHeader() {
       setPreviewImage(null);
     }
     try {
-      const result = await updateUser({ userId: userId, changes: formData }).unwrap();
+      const result = await updateUser({ userId: userId, changes: formData, token: token }).unwrap();
       dispatch(userProfileUpdated(result));
     } catch (err) {
       console.error('Failed to update user:', err);

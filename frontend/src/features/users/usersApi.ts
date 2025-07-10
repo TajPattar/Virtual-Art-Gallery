@@ -16,11 +16,14 @@ export const UsersApi = createApi({
             }),
             providesTags: (result, error, id) => [{ type: 'User', id }],
         }),
-        updateUserDetails: builder.mutation<User, { userId: string; changes: FormData }>({
-            query: ({ userId, changes }) => ({
+        updateUserDetails: builder.mutation<User, { userId: string; changes: FormData, token: String | null }>({
+            query: ({ userId, changes, token }) => ({
                 url: `users/${userId}`,
                 method: 'PATCH',
                 body: changes,
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                },
             }),
             invalidatesTags: (result, error, arg) => [{ type: 'User', id: arg.userId }],
         }),
