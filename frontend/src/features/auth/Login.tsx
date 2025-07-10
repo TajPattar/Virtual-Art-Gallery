@@ -7,6 +7,7 @@ import { userLoggedIn, selectIsAuthenticated } from '@/features/auth/authslice'
 import { Link, useNavigate } from "react-router-dom";
 import { useAppSelector, useAppDispatch } from "@/app/hooks";
 import { useLoginMutation } from "./authApi";
+import ToastNotification from "@/components/ToastNotification";
 
 const debugModeOn = false;
 const API_BASE_URL = (import.meta as any).env.VITE_API_BASE_URL || "http://localhost:5001";
@@ -14,6 +15,9 @@ const API_BASE_URL = (import.meta as any).env.VITE_API_BASE_URL || "http://local
 function Login(): any {
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
+    const [toastVisible, setToastVisible] = useState<boolean>(false);
+    const [toastMessage, setToastMessage] = useState<string>("");
+    const [toastHeader, setToastHeader] = useState<string>("");
 
     // const [loggedIn, setLoggedIn] = useState(false);
     const isAuthenticated = useAppSelector(selectIsAuthenticated); // Referenced NavBar.tsx
@@ -41,14 +45,21 @@ function Login(): any {
                     token: token
                 }))
 
-                alert("You are now logged in.");
+                // alert("You are now logged in.");
                 navigate(`/users/${user._id}/images`);
             } catch (err) {
                 console.error('Login failed', err);
-                alert("Username or password is incorrect");
+                // alert("Username or password is incorrect");
+                setToastMessage("Username or password is incorrect");
+                setToastHeader("Login failed");
+                setToastVisible(true);
             }
         }
 
+    };
+
+    const onClose = (): void => {
+        setToastVisible(false);
     };
 
     return (
@@ -82,6 +93,13 @@ function Login(): any {
             ) : (
             <p>You are already logged in. <Link to="/">Go to home page</Link></p>
             )}
+            <ToastNotification
+                header={toastHeader}
+                body={toastMessage}
+                variant="danger"
+                visible={toastVisible}
+                onClose={onClose}
+            />
         </div>
     );
 }
