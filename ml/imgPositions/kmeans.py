@@ -8,6 +8,8 @@ import math
 import urllib.request
 from imgPositions.models import OutImage
 from ml.utils import urlToDockerVersion
+import base64
+from io import BytesIO
 
 # NOTE: refimage should be of png quality, because jpg suffers image compression/noisiness issues
 def computePositionsKmeans(refImageUrl, inputImages):
@@ -15,13 +17,26 @@ def computePositionsKmeans(refImageUrl, inputImages):
     model.eval()  # model in train mode by default, impacts some models with BatchNorm or stochastic depth active
 
     # --- 1: identify the different number of groups in the reference image (diff colour = diff group)
-    with urllib.request.urlopen(urlToDockerVersion(refImageUrl.get('refImage'))) as url:
-        refImage = Image.open(url)
+    # with urllib.request.urlopen(urlToDockerVersion(refImageUrl.get('refImage'))) as url:
+    # with open(refImageUrl.get("refImage").split(",")[1], "rb") as f:
+        # im_b64 = base64.b64encode(f.read())
 
+    # make sure to remove extra stuff attached by canvas.to_url()!!!
+    # ref: https://stackoverflow.com/questions/15685698/getting-binary-base64-data-from-html5-canvas-readasbinarystring
+    # ref: https://stackoverflow.com/questions/26070547/decoding-base64-from-post-to-use-in-pil
+    im_bytes = base64.b64decode(refImageUrl.get("refImage").split(';base64,')[1] + '==', validate=False)   # im_bytes is a binary image
+    im_file = BytesIO(im_bytes)  # convert image to file-like object
+    refImage = Image.open(im_file)   # img is now PIL Image object
     refImage = refImage.convert('RGB')
 
+    # figure out diff number of colours -- necessary 
+    baseColors = refImage.getcolors()
+    totalPixels = refImage.width * refImage.height
+    numUniqueColors = sum(1 for c in baseColors if c[0] / totalPixels > 0.1 ) # very naive algorithm: discard color if less than 10%
+
     # preprocess image - simplify to 3 different colours + white bg for now
-    refImage = refImage.quantize(4, dither=Image.Dither.NONE)
+    refImage = refImage.quantize(numUniqueColors, dither=Image.Dither.NONE)
+    refImage.save("img.png")
 
     # grab colour freq and the simplified palette
     colors = refImage.getcolors()
@@ -29,7 +44,8 @@ def computePositionsKmeans(refImageUrl, inputImages):
     numGroups = len(colors) - 1
 
     print(colors)
-    print(numGroups)
+    print(palette)
+    # print(numGroups)
 
     # --- 2: perform k-means -> group small photos into k groups
     # read in input images

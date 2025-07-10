@@ -14,6 +14,7 @@ import BackButton from "./BackButton";
 import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galleriesAPI";
 import { BasicConfirm } from "./BasicConfirm";
 import { toStaticUrl } from "../api/urls.ts";
+import { useGetPositionsKmeansMutation } from "@/features/userImages/getPositionsApi";
 
 const { ACTION } = CameraControlsImpl;
 
@@ -60,6 +61,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   const [lightingIntensity, setLightingIntensity] = useState(gallery.lightingIntensity)
 
   const [updateGallery, { isLoading: isSaving }] = useUpdateGalleryDetailsMutation();
+  const [getPositionsKmeans, {data: positionsKmeans, error: kmeansError}] = useGetPositionsKmeansMutation();
 
   // const dispatch = useAppDispatch()
   const navigate = useNavigate()
@@ -278,7 +280,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
       {
         method: 'POST',
         headers: {
-          'content-type': 'application/json',
+          'Accept': 'application/json',
+            // 'Content-Type': 'multipart/form-data; boundary=--------------------------531504049739664137917366'
         },
         body: JSON.stringify(data),
       }
@@ -286,15 +289,56 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     return response.json();
   };
 
+  // const postRefImage = async (data, name) => {
+  //   const response = await fetch(
+  //     `http://127.0.0.1:8000/upload/${data}`,
+  //     {
+  //       method: 'PUT',
+  //       headers: {
+  //         'Content-Type': 'multipart/form-data' 
+  //       },
+  //       body: JSON.stringify({data}),
+  //     }
+  //   );
+  //   // return response.json();
+  // };
+
+  const sendImage = async (ref) => {
+    try {
+      const formData = new FormData();
+      formData.append('refImage', ref);
+      const fileResponse = await postRefImage(
+        ref
+      );
+    } catch (err) {
+      console.log(err)
+    }
+  }
+
   const fetchImgPositionsKmeans = async (ref) => {
+    const inputImages = prepareMLInput()
+    const formData = new FormData();
+    formData.append('refImage', ref);
+    formData.append('inputImages', JSON.stringify(inputImages));
+
+    // try {
+    //     const result = await getPositionsKmeans({input: formData}).unwrap();
+    //     console.log(result)
+    // } catch (err) {
+    //     console.error('Failed to fetch positions:', err);
+    // }
     try {
       const inputImages = prepareMLInput()
-      // const refImage = ref
+      const refImage = ref
+      const formData = new FormData();
+      formData.append('refImage', refImage);
+      formData.append('inputImages', JSON.stringify(inputImages));
+      // console.log(Object.fromEntries(formData.entries()))
       // TODO: remove placeholder once uploading ref image fixed
-      const refImage = "http://localhost:5001/api/static/example2.png"
+      // const refImage = "http://localhost:5001/api/static/example2.png"
+      // await postRefImage(ref)
       const response = await postImagePositionsKmeans({
-        inputImages,
-        refImage
+        inputImages, refImage
       });
       if (response.message) {
         throw new Error(response.message)
