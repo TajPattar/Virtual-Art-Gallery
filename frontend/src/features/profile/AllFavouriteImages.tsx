@@ -26,6 +26,8 @@ export const AllFavouriteImages = () => {
         description: image.description,
         ...(image.tags ? { tags: image.tags } : {}),
         inPlatformGallery: image.inPlatformGallery,
+        width: image.width,
+        height: image.height
     }))
 
     return thumbnails.length === 0 ?

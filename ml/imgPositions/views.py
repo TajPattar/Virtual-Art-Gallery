@@ -86,9 +86,9 @@ def imagePositions_kmeans(request):
         except KeyError:
             return JsonResponse({"message": "Request body must contain field(s): `inputImages`, `refImage`"}, status=400)
         except UnidentifiedImageError:
-            return JsonResponse({"message": "Cannot open and read refImage. Make sure it is in the correct format."}, status=400)
+            return JsonResponse({"message": "Cannot open and read refImage. Make sure it is in the correct format (base 64 encoding)."}, status=400)
         except _param_validation.InvalidParameterError:
-            return JsonResponse({"message": "Must have at least 1 colour on the canvas (other than white)."}, status=400)
+            return JsonResponse({"message": "Must have at least 1 colour in ref image (other than white)."}, status=400)
         except ValueError:
-            return JsonResponse({"message": "Must have at least 1 input image."}, status=400)
+            return JsonResponse({"message": "Make sure the number of input images is greater than or equal to the number of distinct colours in the ref image."}, status=400)
         

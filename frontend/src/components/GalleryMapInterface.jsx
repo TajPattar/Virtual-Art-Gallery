@@ -199,8 +199,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
       clientToCanvasCoord(event)
       let newImages = images.slice()
       const ratio = newImage.width / newImage.height
-      // console.log(newImage)
-      // console.log(ratio)
       newImages.push({
           imageId: newImage,
           rotation: 0,
@@ -304,7 +302,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
       const response = await postImagePositionsKmeans({
         inputImages, refImage
       });
-      if (response.message) {
+      if (response.message) { // message field only for errors
         throw new Error(response.message)
       }
       applyMLOutput(response)

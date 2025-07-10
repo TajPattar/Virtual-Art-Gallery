@@ -33,7 +33,7 @@ def computePositionsKmeans(refImageUrl, inputImages):
     # figure out diff number of colours -- necessary 
     baseColors = refImage.getcolors()
     totalPixels = refImage.width * refImage.height
-    numUniqueColors = sum(1 for c in baseColors if c[0] / totalPixels > 0.1 ) # very naive algorithm: discard color if less than 10%
+    numUniqueColors = sum(1 for c in baseColors if c[0] / totalPixels > 0.05 ) # very naive algorithm: discard color if less than 5% presence
 
     # preprocess image - simplify to 3 different colours + white bg for now
     refImage = refImage.quantize(numUniqueColors, dither=Image.Dither.NONE)
@@ -43,8 +43,8 @@ def computePositionsKmeans(refImageUrl, inputImages):
     palette = refImage.palette.colors
     numGroups = len(colors) - 1
 
-    print(colors)
-    print(palette)
+    # print(colors)
+    # print(palette)
     # print(numGroups)
 
     # --- 2: perform k-means -> group small photos into k groups

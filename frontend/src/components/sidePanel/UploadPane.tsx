@@ -17,7 +17,9 @@ export const UploadPane = ({currentUser, images} : {currentUser:string | null, i
             imageUrl: image.imageUrl,
             description: image.description,
             posterId: isUser(image.posterId) ? image.posterId._id : image.posterId,
-            ...(image.tags ? { tags: image.tags } : {})
+            ...(image.tags ? { tags: image.tags } : {}),
+            width: image.width,
+            height: image.height
         }
         return thumbnail
     })

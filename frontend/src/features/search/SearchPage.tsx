@@ -42,6 +42,8 @@ function SearchPage() {
         description: image.description,
         ...(image.tags ? { tags: image.tags } : {}),
         inPlatformGallery: image.inPlatformGallery,
+        width: image.width,
+        height: image.height
       }
       return thumbnail
     })
@@ -51,7 +53,9 @@ function SearchPage() {
       id: gallery._id,
       title: gallery.name,
       imageUrl: gallery.imageUrl,
-      description: gallery.description
+      description: gallery.description,
+      width: 0,
+      height: 0
     }));
   } else {
     userThumbnails = data.results as User[]

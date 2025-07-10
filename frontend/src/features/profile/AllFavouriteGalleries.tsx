@@ -25,6 +25,8 @@ export const AllFavouriteGalleries = () => {
             title: gallery.name,
             imageUrl: gallery.imageUrl,
             description: gallery.description,
+            width: 0,
+            height: 0
         }
         return thumbnail
     })
