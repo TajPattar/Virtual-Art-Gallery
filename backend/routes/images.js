@@ -83,8 +83,10 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
     }
 
     // NOTE: posterId is populated above!
-    if (userId.toString() !== image.posterId._id.toString()) {
-      return next(createHttpError(403, `You cannot delete image with id: ${req.params.imageId} because you are not the owner of this image.`))
+    // this only applies to changing an image detail such as title, description, tags, and in platform gallery
+    if ((title || description || tags || togglePlatformGallery) &&
+      userId.toString() !== image.posterId._id.toString()) {
+      return next(createHttpError(403, `You cannot update image with id: ${req.params.imageId} because you are not the owner of this image.`))
     }
 
     // TODO: validate req body types - e.g. title must be string

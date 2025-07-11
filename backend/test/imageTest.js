@@ -299,7 +299,30 @@ makeSuite('Test Images', function () {
             })
             const response = await agent.patch(`/api/images/${otherImage._id}`).send(updatePayload)
             expect(response.status).to.equal(403)
-            expect(response.body.message).to.include(`You cannot delete image with id: ${otherImage._id} because you are not the owner of this image.`)
+            expect(response.body.message).to.include(`You cannot update image with id: ${otherImage._id} because you are not the owner of this image.`)
+        })
+
+        it("should accept non-owner like request", async () => {
+            const otherUser = await User.create({
+                username: "other test user",
+                image: "/default.jpg",
+                bio: "just testing"
+            })
+            const otherImage = await Image.create({
+                posterId: otherUser._id,
+                imageUrl: "/default.jpg",
+                title: "test image",
+                description: "just a test description",
+                tags: ["tag1", "tag2"],
+                comments: [],
+                userLikes: [],
+                width: 100,
+                height: 100,
+                inPlatformGallery: false
+            })
+            const response = await agent.patch(`/api/images/${otherImage._id}`).send({ toggleLike: true })
+            expect(response.status).to.equal(200)
+            expect(response.body.userLikes).to.include(testUserId.toString())
         })
     })
 
