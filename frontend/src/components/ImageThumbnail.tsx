@@ -51,7 +51,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
     // This needs to be updated once image api is done
     function handleStarClick() {
         if (!isOwner || !currentUserId) return
-        toggleInPlatformGallery({ userId: currentUserId, imageId: thumbnail.id })
+        toggleInPlatformGallery({ imageId: thumbnail.id })
     }
 
     function handleTagClick(tag: string, event: React.MouseEvent) {

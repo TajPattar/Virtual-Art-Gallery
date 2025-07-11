@@ -49,7 +49,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
     const handleEdit = async (imageId: string, title: string, description: string, tags: string[]) => {
         if (!isAuthenticated || !isOwner || !currentUser) return
         try {
-            await updateImage({ userId: currentUser, imageId, title, description, tags }).unwrap()
+            await updateImage({ imageId, title, description, tags }).unwrap()
         } catch (err) {
             console.error(err);
         }
@@ -57,13 +57,13 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
 
     const handleLike = () => {
         if (!isAuthenticated || !currentUser || isOwner) return
-        toggleLike({ userId: currentUser, imageId })
+        toggleLike({ imageId })
     }
 
     const handleAddComment = async (id: string, comment: { userId: string, comment: string }) => {
         if (!isAuthenticated || !currentUser) return
         try {
-            await addComment({ imageId: id, userId: comment.userId, comment: comment.comment }).unwrap()
+            await addComment({ imageId: id, comment: comment.comment }).unwrap()
         } catch (err) {
             console.error(err);
         }

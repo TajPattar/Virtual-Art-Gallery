@@ -61,7 +61,7 @@ function ImageDetailsPage() {
     if (!isAuthenticated || !currentUserId) return
     // TODO: refactor comments list to let the parent handle the authentication/permissions
     try {
-      await addComment({ imageId: id, userId: comment.userId, comment: comment.comment }).unwrap()
+      await addComment({ imageId: id, comment: comment.comment }).unwrap()
     } catch (err) {
       console.error(err)
     }
@@ -70,18 +70,18 @@ function ImageDetailsPage() {
   const handleLike = () => {
     if (!isAuthenticated || !currentUserId || isImageOwner) return
     // TODO: refactor like button to let the parent handle the authentication/permissions
-    toggleLike({ userId: currentUserId, imageId })
+    toggleLike({ imageId })
   }
 
   const handleStar = () => {
     if (!isAuthenticated || !isImageOwner || !currentUserId) return
-    toggleInPlatformGallery({ userId: currentUserId, imageId })
+    toggleInPlatformGallery({ imageId })
   }
 
   const handleEdit = async (imageId: string, title: string, description: string, tags: string[]) => {
     if (!isAuthenticated || !isImageOwner || !currentUserId) return
     try {
-      await updateImage({ userId: currentUserId, imageId, title, description, tags }).unwrap()
+      await updateImage({ imageId, title, description, tags }).unwrap()
     } catch (err) {
       console.error(err);
     }

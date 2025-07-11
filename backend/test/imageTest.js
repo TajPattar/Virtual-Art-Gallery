@@ -34,7 +34,7 @@ makeSuite('Test Images', function () {
                 height: 600
             };
 
-            
+
         });
 
         // test uploading images
@@ -182,10 +182,12 @@ makeSuite('Test Images', function () {
             title: "Updated Title",
             description: "Updated description",
             tags: ["updated"],
-            userId: null,
             toggleLike: true,
             togglePlatformGallery: true
         }
+        let userPasswordPayload
+        let testUserJwtToken
+        let agent
 
         beforeEach(async () => {
             await resetDatabaseNoSeed()
@@ -196,6 +198,22 @@ makeSuite('Test Images', function () {
             }
             const user = await User.create(userPayload)
             testUserId = user._id
+
+            userPasswordPayload = {
+                user: user,
+                password: "$2b$10$isjsPPCo/mibTIwn8AQ4QuvRds3fw3xm8Sm57NMhWIMPXOoztcSve" // hash of "user1password"
+            }
+
+            await UserPassword.create(userPasswordPayload)
+
+            // generate jwt:
+            const loginResponse = await request(app)
+                .post('/api/auth/login')
+                .send({ username: user.username, password: 'user1password' });
+            expect(loginResponse.status).to.equal(200);
+            testUserJwtToken = loginResponse.body.token;
+
+            agent = request.agent(app).set("Authorization", `Bearer ${testUserJwtToken}`);
 
             imagePayload = {
                 posterId: user._id,
@@ -215,8 +233,7 @@ makeSuite('Test Images', function () {
         })
 
         it("should update image details", async () => {
-            updatePayload.userId = testUserId
-            const response = await request(app).patch(`/api/images/${testImageId}`).send(updatePayload)
+            const response = await agent.patch(`/api/images/${testImageId}`).send(updatePayload)
             expect(response.status).to.equal(200)
             expect(response.body).to.deep.include({ title: "Updated Title", description: "Updated description" })
             expect(response.body).to.have.property("tags").to.deep.equal(["updated"])
@@ -225,8 +242,7 @@ makeSuite('Test Images', function () {
         })
 
         it("should update image details", async () => {
-            updatePayload.userId = testUserId
-            const response = await request(app).patch(`/api/images/${testImageId}`).send(updatePayload)
+            const response = await agent.patch(`/api/images/${testImageId}`).send(updatePayload)
             expect(response.status).to.equal(200)
             expect(response.body).to.deep.include({ title: "Updated Title", description: "Updated description" })
             expect(response.body).to.have.property("tags").to.deep.equal(["updated"])
@@ -235,50 +251,55 @@ makeSuite('Test Images', function () {
         })
 
         it("should toggle like", async () => {
-            updatePayload.userId = testUserId
-            const likePayload = { userId: testUserId, toggleLike: true }
-            const response = await request(app).patch(`/api/images/${testImageId}`).send(likePayload)
+            const likePayload = { toggleLike: true }
+            const response = await agent.patch(`/api/images/${testImageId}`).send(likePayload)
             expect(response.body.userLikes).to.include(testUserId.toString())
-            const response2 = await request(app).patch(`/api/images/${testImageId}`).send(likePayload)
+            const response2 = await agent.patch(`/api/images/${testImageId}`).send(likePayload)
             expect(response2.body.userLikes).to.not.include(testUserId.toString())
         })
 
         it("should toggle in platform gallery", async () => {
-            updatePayload.userId = testUserId
-            const platformPayload = { userId: testUserId, togglePlatformGallery: true }
-            const response = await request(app).patch(`/api/images/${testImageId}`).send(platformPayload)
+            const platformPayload = { togglePlatformGallery: true }
+            const response = await agent.patch(`/api/images/${testImageId}`).send(platformPayload)
             expect(response.body).to.have.property("inPlatformGallery").to.be.true
-            const response2 = await request(app).patch(`/api/images/${testImageId}`).send(platformPayload)
+            const response2 = await agent.patch(`/api/images/${testImageId}`).send(platformPayload)
             expect(response2.body).to.have.property("inPlatformGallery").to.be.false
         })
 
         it("should reject invalid image id", async () => {
-            updatePayload.userId = testUserId
-            const response = await request(app).patch(`/api/images/invalidID`).send(updatePayload)
+            const response = await agent.patch(`/api/images/invalidID`).send(updatePayload)
             expect(response.status).to.equal(404)
             expect(response.body.message).to.include(`Invalid id`)
         })
 
         it("should reject nonexistent image id", async () => {
-            updatePayload.userId = testUserId
             const nonexistentImageId = new mongoose.Types.ObjectId()
-            const response = await request(app).patch(`/api/images/${nonexistentImageId}`).send(updatePayload)
+            const response = await agent.patch(`/api/images/${nonexistentImageId}`).send(updatePayload)
             expect(response.status).to.equal(404)
             expect(response.body.message).to.include(`Cannot find image with id: ${nonexistentImageId}`)
         })
 
-        it("should reject invalid user id", async () => {
-            updatePayload.userId = "invalid user id"
-            const response = await request(app).patch(`/api/images/${testImageId}`).send(updatePayload)
-            expect(response.status).to.equal(404)
-            expect(response.body.message).to.include(`Invalid id`)
-        })
-
-        it("should reject nonexistent user id", async () => {
-            updatePayload.userId = (new mongoose.Types.ObjectId()).toString()
-            const response = await request(app).patch(`/api/images/${testImageId}`).send(updatePayload)
-            expect(response.status).to.equal(404)
-            expect(response.body.message).to.include(`Cannot find user with id: ${updatePayload.userId}`)
+        it("should reject non-owner update request", async () => {
+            const otherUser = await User.create({
+                username: "other test user",
+                image: "/default.jpg",
+                bio: "just testing"
+            })
+            const otherImage = await Image.create({
+                posterId: otherUser._id,
+                imageUrl: "/default.jpg",
+                title: "test image",
+                description: "just a test description",
+                tags: ["tag1", "tag2"],
+                comments: [],
+                userLikes: [],
+                width: 100,
+                height: 100,
+                inPlatformGallery: false
+            })
+            const response = await agent.patch(`/api/images/${otherImage._id}`).send(updatePayload)
+            expect(response.status).to.equal(403)
+            expect(response.body.message).to.include(`You cannot delete image with id: ${otherImage._id} because you are not the owner of this image.`)
         })
     })
 
@@ -289,6 +310,7 @@ makeSuite('Test Images', function () {
         let userPayload
         let userPasswordPayload
         let testUserJwtToken
+        let agent
 
         beforeEach(async () => {
             await resetDatabaseNoSeed()
@@ -313,6 +335,8 @@ makeSuite('Test Images', function () {
             expect(loginResponse.status).to.equal(200);
             testUserJwtToken = loginResponse.body.token;
 
+            agent = request.agent(app).set("Authorization", `Bearer ${testUserJwtToken}`);
+
             testUserId = user._id
 
             imagePayload = {
@@ -330,12 +354,10 @@ makeSuite('Test Images', function () {
 
             const image = await Image.create(imagePayload)
             testImageId = image._id
-
-            
         })
 
         it("should delete an existing image", async () => {
-            const response = await request(app).delete(`/api/images/${testImageId}`).set('Authorization', `Bearer ${testUserJwtToken}`)
+            const response = await agent.delete(`/api/images/${testImageId}`)
             expect(response.status).to.equal(204)
             const deletedImage = await Image.findById(testImageId)
             expect(deletedImage).to.be.null
@@ -357,7 +379,7 @@ makeSuite('Test Images', function () {
             }
             const gallery1 = await Gallery.create(galleryPayload)
             const gallery2 = await Gallery.create(galleryPayload)
-            const response = await request(app).delete(`/api/images/${testImageId}`).set('Authorization', `Bearer ${testUserJwtToken}`)
+            const response = await agent.delete(`/api/images/${testImageId}`)
             expect(response.status).to.equal(204)
             const updatedGallery1 = await Gallery.findById(gallery1._id)
             const updatedGallery2 = await Gallery.findById(gallery2._id)
@@ -366,23 +388,46 @@ makeSuite('Test Images', function () {
         })
 
         it("should not delete an invalid image", async () => {
-            const response = await request(app).delete(`/api/images/invalidId`).set('Authorization', `Bearer ${testUserJwtToken}`)
+            const response = await agent.delete(`/api/images/invalidId`)
             expect(response.status).to.equal(404)
             expect(response.body.message).to.include(`Invalid image id: invalidId`)
         })
 
         it("should not delete an nonexistent image", async () => {
             const nonexistentImageId = new mongoose.Types.ObjectId()
-            const response = await request(app).delete(`/api/images/${nonexistentImageId}`).set('Authorization', `Bearer ${testUserJwtToken}`)
+            const response = await agent.delete(`/api/images/${nonexistentImageId}`)
             expect(response.status).to.equal(404)
             expect(response.body.message).to.include(`Cannot find and delete image with id: ${nonexistentImageId}`)
         })
 
         it("should not delete an nonexistent image", async () => {
             const nonexistentImageId = new mongoose.Types.ObjectId()
-            const response = await request(app).delete(`/api/images/${nonexistentImageId}`).set('Authorization', `Bearer ${testUserJwtToken}`)
+            const response = await agent.delete(`/api/images/${nonexistentImageId}`)
             expect(response.status).to.equal(404)
             expect(response.body.message).to.include(`Cannot find and delete image with id: ${nonexistentImageId}`)
+        })
+
+        it("should reject non-owner delete request", async () => {
+            const otherUser = await User.create({
+                username: "other test user",
+                image: "/default.jpg",
+                bio: "just testing"
+            })
+            const otherImage = await Image.create({
+                posterId: otherUser._id,
+                imageUrl: "/default.jpg",
+                title: "test image",
+                description: "just a test description",
+                tags: ["tag1", "tag2"],
+                comments: [],
+                userLikes: [],
+                width: 100,
+                height: 100,
+                inPlatformGallery: false
+            })
+            const response = await agent.delete(`/api/images/${otherImage._id}`)
+            expect(response.status).to.equal(403)
+            expect(response.body.message).to.include(`You cannot delete image with id: ${otherImage._id} because you are not the owner of this image.`)
         })
     })
 
@@ -392,7 +437,9 @@ makeSuite('Test Images', function () {
         let imagePayload
         let userPayload
         let commentPayload
-
+        let userPasswordPayload
+        let testUserJwtToken
+        let agent
 
         beforeEach(async () => {
             await resetDatabaseNoSeed()
@@ -403,6 +450,22 @@ makeSuite('Test Images', function () {
             }
             const user = await User.create(userPayload)
             testUserId = user._id
+
+            userPasswordPayload = {
+                user: user,
+                password: "$2b$10$isjsPPCo/mibTIwn8AQ4QuvRds3fw3xm8Sm57NMhWIMPXOoztcSve" // hash of "user1password"
+            }
+
+            await UserPassword.create(userPasswordPayload)
+
+            // generate jwt:
+            const loginResponse = await request(app)
+                .post('/api/auth/login')
+                .send({ username: user.username, password: 'user1password' });
+            expect(loginResponse.status).to.equal(200);
+            testUserJwtToken = loginResponse.body.token;
+
+            agent = request.agent(app).set("Authorization", `Bearer ${testUserJwtToken}`);
 
             imagePayload = {
                 posterId: user._id,
@@ -421,14 +484,13 @@ makeSuite('Test Images', function () {
             testImageId = image._id
 
             commentPayload = {
-                userId: testUserId.toString(),
                 comment: "test comment"
             }
         })
 
         describe("Add comment", () => {
             it("should add a comment on an existing image", async () => {
-                const response = await request(app).post(`/api/images/${testImageId}/comments`).send(commentPayload)
+                const response = await agent.post(`/api/images/${testImageId}/comments`).send(commentPayload)
                 expect(response.status).to.equal(201)
                 expect(response.body).to.have.property("_id")
                 const { bio, ...restUserPayload } = userPayload
@@ -443,8 +505,8 @@ makeSuite('Test Images', function () {
             })
 
             it("should add two comments on an existing image", async () => {
-                await request(app).post(`/api/images/${testImageId}/comments`).send(commentPayload)
-                const response = await request(app).post(`/api/images/${testImageId}/comments`).send(commentPayload)
+                await agent.post(`/api/images/${testImageId}/comments`).send(commentPayload)
+                const response = await agent.post(`/api/images/${testImageId}/comments`).send(commentPayload)
                 expect(response.status).to.equal(201)
                 const image = await Image.findById(testImageId)
                 expect(image.comments).to.have.lengthOf(2)
@@ -452,84 +514,90 @@ makeSuite('Test Images', function () {
 
             it("should reject empty comment", async () => {
                 commentPayload.comment = ""
-                const response = await request(app).post(`/api/images/${testImageId}/comments`).send(commentPayload)
+                const response = await agent.post(`/api/images/${testImageId}/comments`).send(commentPayload)
                 expect(response.status).to.equal(400)
-                expect(response.body).to.have.property('message').and.include("userId and comment are all required.");
-            })
-
-            it("should reject invalid user id", async () => {
-                commentPayload.userId = "invalid id"
-                const response = await request(app).post(`/api/images/${testImageId}/comments`).send(commentPayload)
-                expect(response.status).to.equal(404)
-                expect(response.body).to.have.property('message').and.include("Invalid id");
-            })
-
-            it("should reject nonexistent user id", async () => {
-                const nonexistentUserId = new mongoose.Types.ObjectId()
-                commentPayload.userId = nonexistentUserId
-                const response = await request(app).post(`/api/images/${testImageId}/comments`).send(commentPayload)
-                expect(response.status).to.equal(404)
-                expect(response.body).to.have.property('message').and.include(`Cannot find user with id: ${nonexistentUserId}`);
+                expect(response.body).to.have.property('message').and.include("Comment should not be empty.");
             })
 
             it("should reject invalid image id", async () => {
-                const response = await request(app).post(`/api/images/invalidID/comments`).send(commentPayload)
+                const response = await agent.post(`/api/images/invalidID/comments`).send(commentPayload)
                 expect(response.status).to.equal(404)
                 expect(response.body).to.have.property('message').and.include(`Invalid id`);
             })
 
             it("should reject nonexistent image id", async () => {
                 const nonexistentImageId = new mongoose.Types.ObjectId()
-                const response = await request(app).post(`/api/images/${nonexistentImageId}/comments`).send(commentPayload)
+                const response = await agent.post(`/api/images/${nonexistentImageId}/comments`).send(commentPayload)
                 expect(response.status).to.equal(404)
                 expect(response.body).to.have.property('message').and.include(`Cannot find image with id: ${nonexistentImageId}`);
             })
         })
 
         describe("Delete comment", () => {
-            // TODO: we should not include userId in the body of delete, this is placeholder for auth
-
             it("should delete a comment from an existing image", async () => {
-                let response = await request(app).post(`/api/images/${testImageId}/comments`).send(commentPayload)
+                let response = await agent.post(`/api/images/${testImageId}/comments`).send(commentPayload)
                 expect(response.status).to.equal(201)
                 expect(response.body).to.have.property("_id")
                 const commentId = response.body._id
-                response = await request(app).delete(`/api/images/${testImageId}/comments/${commentId}`).send({ userId: testUserId })
+                response = await agent.delete(`/api/images/${testImageId}/comments/${commentId}`)
                 expect(response.status).to.equal(204)
                 const image = await Image.findById(testImageId)
                 expect(image.comments).to.have.lengthOf(0)
             })
 
             it("should reject invalid image id", async () => {
-                const comment = await request(app).post(`/api/images/${testImageId}/comments`).send(commentPayload)
+                const comment = await agent.post(`/api/images/${testImageId}/comments`).send(commentPayload)
                 const commentId = comment.body._id
-                const response = await request(app).delete(`/api/images/invalidID/comments/${commentId}`).send({ userId: testUserId })
+                const response = await agent.delete(`/api/images/invalidID/comments/${commentId}`)
                 expect(response.status).to.equal(404)
                 expect(response.body).to.have.property('message').and.include(`Invalid id`);
             })
 
             it("should reject nonexistent image id", async () => {
-                const comment = await request(app).post(`/api/images/${testImageId}/comments`).send(commentPayload)
+                const comment = await agent.post(`/api/images/${testImageId}/comments`).send(commentPayload)
                 const commentId = comment.body._id
                 const nonexistentImageId = new mongoose.Types.ObjectId()
-                const response = await request(app).delete(`/api/images/${nonexistentImageId}/comments/${commentId}`).send({ userId: testUserId })
+                const response = await agent.delete(`/api/images/${nonexistentImageId}/comments/${commentId}`)
                 expect(response.status).to.equal(404)
                 expect(response.body).to.have.property('message').and.include(`Cannot find image with id: ${nonexistentImageId}`);
             })
 
-            it("should do nothing with nonexistent comment id", async () => {
+            it("should reject nonexistent comment id", async () => {
                 const nonexistentCommentId = new mongoose.Types.ObjectId()
-                const response = await request(app).delete(`/api/images/${testImageId}/comments/${nonexistentCommentId}`).send({ userId: testUserId })
-                expect(response.status).to.equal(204)
+                const response = await agent.delete(`/api/images/${testImageId}/comments/${nonexistentCommentId}`)
+                expect(response.status).to.equal(404)
                 const image = await Image.findById(testImageId)
                 expect(image.comments).to.have.lengthOf(0)
             })
 
             it("should reject with invalid comment id", async () => {
-                const response = await request(app).delete(`/api/images/${testImageId}/comments/invalidCommentId`).send({ userId: testUserId })
+                const response = await agent.delete(`/api/images/${testImageId}/comments/invalidCommentId`)
                 expect(response.status).to.equal(404)
                 expect(response.body).to.have.property('message').and.include(`Invalid id`);
             })
+
+            // it("should reject non-owner delete request", async () => {
+            //     const otherUser = await User.create({
+            //         username: "test user",
+            //         image: "/default.jpg",
+            //         bio: "just testing"
+            //     })
+            //     const otherImage = await Image.create({
+            //         posterId: otherUser._id,
+            //         imageUrl: "/default.jpg",
+            //         title: "test image",
+            //         description: "just a test description",
+            //         tags: ["tag1", "tag2"],
+            //         comments: [],
+            //         userLikes: [],
+            //         width: 100,
+            //         height: 100,
+            //         inPlatformGallery: false
+            //     })
+            //     const response = await agent.delete(`/api/images/${otherImage._id}`)
+            //     expect(response.status).to.equal(403)
+            //     expect(response.body.message).to.include(`You cannot delete image with id: ${otherImage._id} because you are not the owner of this image.`)
+            // })
         })
     })
 });

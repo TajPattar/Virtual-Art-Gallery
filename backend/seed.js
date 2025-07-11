@@ -2,7 +2,7 @@ import { User } from "./schemas/user.js";
 import { Gallery } from "./schemas/gallery.js";
 import { Image } from "./schemas/image.js";
 import { UserPassword } from "./schemas/user.js";
-import db from "./data/mockdb.json" assert { type: "json" };
+import db from "./data/mockdb.json" with { type: "json" };
 
 const users = []
 const galleries = []

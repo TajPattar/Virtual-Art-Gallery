@@ -15,6 +15,7 @@ const authMiddleware = (req, res, next) => {
     tokenToVerify = token;
   }
 
+  // TODO: .env file for secret
   jwt.verify(tokenToVerify, `secret-key-will-be-changed`, (err, decoded) => {
     if (err) {
       console.log('JWT verification error:', err.message);

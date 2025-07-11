@@ -64,7 +64,8 @@ router.get("/:imageId", async (req, res, next) => {
 // all fields can be optional, only provided ones are updated
 router.patch("/:imageId", authMiddleware, async (req, res, next) => {
   try {
-    const { title, description, tags, userId, toggleLike, togglePlatformGallery } = req.body
+    const { title, description, tags, toggleLike, togglePlatformGallery } = req.body
+    const userId = req.user.userId
 
     if (!isObjectIdOrHexString(req.params.imageId) || !isObjectIdOrHexString(userId)) {
       return next(createHttpError(404, `Invalid id`))
@@ -76,16 +77,13 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
       return next(createHttpError(404, `Cannot find user with id: ${userId}`))
     }
 
-    if (req.user.userId !== userId) {
-      return next(createHttpError(403, "UserId request mismatch"))
-    }
-
     const image = await Image.findById(req.params.imageId).populate("posterId")
     if (!image) {
       return next(createHttpError(404, `Cannot find image with id: ${req.params.imageId}`))
     }
-
-    if (req.user.userId !== image.posterId) {
+    
+    // NOTE: posterId is populated above!
+    if (userId.toString() !== image.posterId._id.toString()) {
       return next(createHttpError(403, `You cannot delete image with id: ${req.params.imageId} because you are not the owner of this image.`))
     }
 
@@ -125,7 +123,7 @@ router.delete("/:imageId", authMiddleware, async (req, res, next) => {
       return next(createHttpError(404, `Cannot find and delete image with id: ${req.params.imageId}`))
     }
 
-    if (req.user.userId != imageToDelete.posterId) {
+    if (req.user.userId.toString() !== imageToDelete.posterId.toString()) {
       return next(createHttpError(403, `You cannot delete image with id: ${req.params.imageId} because you are not the owner of this image.`))
     }
     const deletedImage = await Image.findByIdAndDelete(req.params.imageId)
@@ -144,9 +142,10 @@ router.delete("/:imageId", authMiddleware, async (req, res, next) => {
 router.post("/:imageId/comments", authMiddleware, async (req, res, next) => {
   try {
     // TODO: check if user is authenticated, use middleware
-    const { userId, comment } = req.body
+    const { comment } = req.body
+    const userId = req.user.userId
 
-    if (!userId || !userId.trim() || !isObjectIdOrHexString(req.params.imageId) || !isObjectIdOrHexString(userId)) {
+    if (!isObjectIdOrHexString(req.params.imageId) || !isObjectIdOrHexString(userId)) {
       return next(createHttpError(404, `Invalid id`))
     }
 
@@ -166,10 +165,6 @@ router.post("/:imageId/comments", authMiddleware, async (req, res, next) => {
       return next(createHttpError(404, `Cannot find user with id: ${userId}`))
     }
 
-    if (req.user.userId !== userId) {
-      return next(createHttpError(403, "UserId request mismatch"))
-    }
-
     // TODO: probably add a date attribute to image schema to sort comments by most recent
     image.comments.unshift({ userId, comment })
     await image.save()
@@ -177,7 +172,7 @@ router.post("/:imageId/comments", authMiddleware, async (req, res, next) => {
     res.status(201).json({
       _id: image.comments[0]._id,
       userId: user,
-      comment: comment
+      comment
     })
   } catch (err) {
     next(createHttpError(500, err.message))
@@ -191,32 +186,26 @@ router.delete("/:imageId/comments/:commentId", authMiddleware, async (req, res, 
     if (!isObjectIdOrHexString(req.params.imageId) || !isObjectIdOrHexString(req.params.commentId)) {
       return next(createHttpError(404, `Invalid id`))
     }
+    const userId = req.user.userId
 
-    const { userId } = req.body
-    if (!userId || !userId.trim()) {
-      return next(createHttpError(400, "userId required."))
-    }
     if (!User.exists(userId)) {
       return next(createHttpError(404, `Cannot find user with id: ${userId}`))
     }
 
-    if (req.user.userId !== userId) {
-      return next(createHttpError(403, "UserId request mismatch"))
-    }
-
-    // TODO: check if user is authenticated, use middleware
     const image = await Image.findById(req.params.imageId)
     if (!image) {
       return next(createHttpError(404, `Cannot find image with id: ${req.params.imageId}`))
     }
 
-    // TODO: check if image.posterId equals authenticated user
-    const comment = image.comments.find(comment =>
-      (comment._id.toString() === req.params.commentId && comment.userId.toString() === userId))
+    const comment = image.comments.find(comment => comment._id.toString() === req.params.commentId)
     if (!comment) {
-      return next(createHttpError(403, `You cannot delete comment with id: ${req.params.commentId} because you are not the owner of this comment.`))
+      return next(createHttpError(404, `Cannot find image with id: ${req.params.commentId}`))
     }
 
+    if (comment.userId.toString() !== userId.toString()) {
+      return next(createHttpError(403, `You cannot delete comment with id: ${req.params.commentId} because you are not the owner of this comment.`))
+    }
+    
     image.comments.pull(req.params.commentId)
     await image.save()
 
