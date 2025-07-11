@@ -71,7 +71,7 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
       return next(createHttpError(404, `Invalid id`))
     }
 
-    // TODO: check if user is authenticated, use middleware
+    // TODO: remove redundant user check, already checked in auth middleware
     const user = await User.exists({ _id: userId })
     if (!user) {
       return next(createHttpError(404, `Cannot find user with id: ${userId}`))
@@ -81,7 +81,7 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
     if (!image) {
       return next(createHttpError(404, `Cannot find image with id: ${req.params.imageId}`))
     }
-    
+
     // NOTE: posterId is populated above!
     if (userId.toString() !== image.posterId._id.toString()) {
       return next(createHttpError(403, `You cannot delete image with id: ${req.params.imageId} because you are not the owner of this image.`))
@@ -161,6 +161,7 @@ router.post("/:imageId/comments", authMiddleware, async (req, res, next) => {
     const user = await User.findById(userId)
       .select(["username", "image"])
       .lean()
+    // TODO: remove redundant user check, already checked in auth middleware
     if (!user) {
       return next(createHttpError(404, `Cannot find user with id: ${userId}`))
     }
@@ -188,7 +189,9 @@ router.delete("/:imageId/comments/:commentId", authMiddleware, async (req, res, 
     }
     const userId = req.user.userId
 
-    if (!User.exists(userId)) {
+    // TODO: remove redundant user check, already checked in auth middleware
+    const userExists = await User.exists({ _id: userId })
+    if (!userExists) {
       return next(createHttpError(404, `Cannot find user with id: ${userId}`))
     }
 
@@ -199,13 +202,13 @@ router.delete("/:imageId/comments/:commentId", authMiddleware, async (req, res, 
 
     const comment = image.comments.find(comment => comment._id.toString() === req.params.commentId)
     if (!comment) {
-      return next(createHttpError(404, `Cannot find image with id: ${req.params.commentId}`))
+      return next(createHttpError(404, `Cannot find comment with id: ${req.params.commentId}`))
     }
 
     if (comment.userId.toString() !== userId.toString()) {
       return next(createHttpError(403, `You cannot delete comment with id: ${req.params.commentId} because you are not the owner of this comment.`))
     }
-    
+
     image.comments.pull(req.params.commentId)
     await image.save()
 

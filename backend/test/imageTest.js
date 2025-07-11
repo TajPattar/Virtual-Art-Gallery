@@ -576,28 +576,30 @@ makeSuite('Test Images', function () {
                 expect(response.body).to.have.property('message').and.include(`Invalid id`);
             })
 
-            // it("should reject non-owner delete request", async () => {
-            //     const otherUser = await User.create({
-            //         username: "test user",
-            //         image: "/default.jpg",
-            //         bio: "just testing"
-            //     })
-            //     const otherImage = await Image.create({
-            //         posterId: otherUser._id,
-            //         imageUrl: "/default.jpg",
-            //         title: "test image",
-            //         description: "just a test description",
-            //         tags: ["tag1", "tag2"],
-            //         comments: [],
-            //         userLikes: [],
-            //         width: 100,
-            //         height: 100,
-            //         inPlatformGallery: false
-            //     })
-            //     const response = await agent.delete(`/api/images/${otherImage._id}`)
-            //     expect(response.status).to.equal(403)
-            //     expect(response.body.message).to.include(`You cannot delete image with id: ${otherImage._id} because you are not the owner of this image.`)
-            // })
+            it("should reject non-owner delete request", async () => {
+                let response = await agent.post(`/api/images/${testImageId}/comments`).send(commentPayload)
+                expect(response.status).to.equal(201)
+                expect(response.body).to.have.property("_id")
+                const commentId = response.body._id
+                const otherUser = await User.create({
+                    username: "other test user",
+                    image: "/default.jpg",
+                    bio: "just testing"
+                })
+                await UserPassword.create({
+                    user: otherUser,
+                    password: "$2b$10$isjsPPCo/mibTIwn8AQ4QuvRds3fw3xm8Sm57NMhWIMPXOoztcSve" // hash of "user1password"
+                })
+                const loginResponse = await request(app)
+                    .post('/api/auth/login')
+                    .send({ username: otherUser.username, password: 'user1password' });
+                expect(loginResponse.status).to.equal(200);
+                testUserJwtToken = loginResponse.body.token;
+                agent = request.agent(app).set("Authorization", `Bearer ${testUserJwtToken}`);
+                response = await agent.delete(`/api/images/${testImageId}/comments/${commentId}`)
+                expect(response.status).to.equal(403)
+                expect(response.body.message).to.include(`You cannot delete comment with id: ${commentId} because you are not the owner of this comment.`)
+            })
         })
     })
 });
