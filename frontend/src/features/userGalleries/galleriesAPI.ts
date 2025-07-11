@@ -3,13 +3,15 @@ import { Gallery, Comment } from '../userImages/imagesTypes';
 import { toStaticUrl } from '@/api/urls';
 import { SERVER_URL } from '@/api/dockerenv'
 
+import { baseQueryWithAuth } from '@/api/baseQueryWithAuth';
+
 
 // https://www.youtube.com/watch?v=sKJU5_3Vx0A
 
 
 export const galleriesApi = createApi({
     reducerPath: 'galleriesApi',
-    baseQuery: fetchBaseQuery({ baseUrl: SERVER_URL }),
+    baseQuery: baseQueryWithAuth,
     tagTypes: ['Gallery'],
 
     endpoints: (builder) => ({
@@ -90,7 +92,7 @@ export const galleriesApi = createApi({
             query: ({ galleryId, userId }) => ({
                 url: `galleries/${galleryId}`,
                 method: 'DELETE',
-                body: { userId }
+                //body: { userId } // should just get from auth token now
             }),
             invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }, { type: 'Gallery', id: `gallery-list` }],
         }),
@@ -108,7 +110,7 @@ export const galleriesApi = createApi({
             query: ({ galleryId, commentId, userId }) => ({
                 url: `galleries/${galleryId}/comments/${commentId}`,
                 method: 'DELETE',
-                body: { userId }
+                //body: { userId }
             }),
             invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }],
         }),
@@ -117,7 +119,7 @@ export const galleriesApi = createApi({
             query: ({ galleryId, userId }) => ({
                 url: `galleries/${galleryId}/like`,
                 method: 'POST',
-                body: { userId },
+               // body: { userId },
             }),
             invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }, { type: 'Gallery', id: `gallery-favorites` }],
         }),
