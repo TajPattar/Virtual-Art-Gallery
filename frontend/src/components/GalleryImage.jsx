@@ -1,6 +1,6 @@
 import { useThree, useLoader } from "@react-three/fiber";
 import { DragControls, useCursor, Line } from "@react-three/drei";
-import { useState, useRef, useImperativeHandle, useEffect } from "react";
+import { useState, useRef, useImperativeHandle, useEffect, memo } from "react";
 import * as THREE from "three"
 
 import { TransformBox } from "@/api/constants";
@@ -52,7 +52,7 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
 }
 
 // ref for drawing a box: https://stackoverflow.com/questions/68061538/difficulty-creating-basic-line-react-three-fiber-and-typescript 
-export const GalleryImage = ({ position, size, imageUrl, handleClick, ref, 
+export const GalleryImage = memo(({ position, size, imageUrl, handleClick, ref, 
   handleDragStart, resizeEndRef, isEditing, rotation, imageDetailsRef, updatePositionRef, setActiveRef }) => {
   const [hovered, setHovered] = useState(false);
   const [clicked, setClicked] = useState(false)
@@ -142,9 +142,10 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
   // so that box scales well with it
   useEffect(() => {
     if (imageRef.current) {
+      console.log("repositioning")
       updateImagePosition(position[0], position[1], rotation)
     }
-  }, [imageRef]); // empty here will make it only run once (tho it runs twice in dev)
+  }, []); // empty here will make it only run once (tho it runs twice in dev)
 
   const defaultControls = useThree(
     (state) => state.controls,
@@ -240,6 +241,9 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
     if(mode === TransformBox.COUNT) return
 
     const vertices = imageRef.current.geometry.attributes.position.array
+    const width = Math.abs(vertices[0] - vertices[9])
+    const height = Math.abs(vertices[0+1] - vertices[9+1])
+    const ratio = height / width
     const angle = imageRef.current.rotation.z
     // calculate difference between corner position and mouse position
     imageRef.current.getWorldPosition(worldPosition)
@@ -276,19 +280,19 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
         break
       case TransformBox.TOP_RIGHT:
         vertices[3] = vertices[9] = Math.max(diffX, vertices[6] + 0.1)
-        vertices[3+1] = vertices[0+1] = Math.max(keepAspectRatio ? (diffX + diffY) / 2: diffY, vertices[6 + 1] + 0.1)
+        vertices[3+1] = vertices[0+1] = Math.max(keepAspectRatio ? diffX * ratio: diffY, vertices[6 + 1] + 0.1)
         break;
       case TransformBox.TOP_LEFT:
         vertices[0] = vertices[6] = Math.min(diffX, vertices[9] - 0.1)
-        vertices[0+1] = vertices[3+1] = Math.max(keepAspectRatio ? -diffX : diffY, vertices[9 + 1] + 0.1)
+        vertices[0+1] = vertices[3+1] = Math.max(keepAspectRatio ? -diffX * ratio: diffY, vertices[9 + 1] + 0.1)
         break;
       case TransformBox.BOTTOM_RIGHT:
         vertices[9] = vertices[3] = Math.max(diffX, vertices[0] + 0.1)
-        vertices[9+1] = vertices[6+1] = Math.min(keepAspectRatio ? -diffX : diffY, vertices[0 + 1] - 0.1)
+        vertices[9+1] = vertices[6+1] = Math.min(keepAspectRatio ? -diffX * ratio: diffY, vertices[0 + 1] - 0.1)
         break;
       case TransformBox.BOTTOM_LEFT:
         vertices[6] = vertices[0] = Math.min(diffX, vertices[3] - 0.1)
-        vertices[6+1] = vertices[9+1] = Math.min(keepAspectRatio ? diffX : diffY, vertices[3 + 1] - 0.1)
+        vertices[6+1] = vertices[9+1] = Math.min(keepAspectRatio ? diffX * ratio: diffY, vertices[3 + 1] - 0.1)
         break;
       default:
         console.log('ERROR: This transform box label does not exist: ' + mode)
@@ -329,4 +333,4 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
       </DragControls>
     </>
   );
-}
+})

@@ -15,7 +15,6 @@ import { TransformBox } from "@/api/constants";
 import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galleriesAPI";
 import { BasicConfirm } from "./BasicConfirm";
 import { toStaticUrl } from "../api/urls.ts";
-import { useGetPositionsKmeansMutation } from "@/features/userImages/getPositionsApi";
 import { ML_URL } from "@/api/dockerenv"
 
 const { ACTION } = CameraControlsImpl;
@@ -121,7 +120,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     setImages([...newImages])
     
     setCurrImgId(null)
-    setVisible(false)
+    // setVisible(false) // closing the tab repeatedly is actually pretty annoying
   }
 
   async function saveGallery() {
@@ -194,21 +193,21 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   function addNewImage(event) {
     const imageId = event.dataTransfer.getData("text/plain");
     const newImage = userImages.find(img => img._id === imageId)
-    // make sure we don't already have this image; can consider allowing dupes?
+    // make sure we don't already have this image
     if (!images.find(img => img.imageId._id == imageId) && newImage) {
       console.log("adding new image: " + imageId)
       clientToCanvasCoord(event)
       let newImages = images.slice()
       const ratio = newImage.width / newImage.height
-      newImages.push({
-          imageId: newImage,
-          rotation: 0,
-          positionX: vector.x,
-          positionY: vector.y,
-          width: ratio * 10 ,
-          height: 10
-      })
-      setImages([...newImages])
+      const newGalleryImage = {
+        imageId: newImage,
+        rotation: 0,
+        positionX: vector.x,
+        positionY: vector.y,
+        width: ratio * 10 ,
+        height: 10
+      }
+      setImages([...newImages, newGalleryImage])
     } else {
       console.log("already have image " + imageId + " in the gallery.")
     }
@@ -354,11 +353,11 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
 
   // TODO: need a better way to manage this. maybe create an object in GalleryImage to call these actions on?
   // ref for refs: https://mattclaffey.medium.com/adding-react-refs-to-an-array-of-items-96e9a12ab40c
-  const imageRefs = useRef(new Array(images.length))
-  const transformEndRefs = useRef(new Array(images.length))
-  const transformRefs = useRef(new Array(images.length))
-  const positionRefs = useRef(new Array(images.length))
-  const setActiveRefs = useRef(new Array(images.length))
+  const imageRefs = useRef(new Array(userImages.length))
+  const transformEndRefs = useRef(new Array(userImages.length))
+  const transformRefs = useRef(new Array(userImages.length))
+  const positionRefs = useRef(new Array(userImages.length))
+  const setActiveRefs = useRef(new Array(userImages.length))
   const cameraControlRef = useRef()
   const sceneControlRef = useRef()
 
@@ -417,7 +416,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
       <div className="box" style={{ height: '100vh' }}>
         {/* To make canvas focusable and receive keydown events: https://stackoverflow.com/questions/12886286/addeventlistener-for-keydown-on-canvas */}
         <Canvas orthographic camera={{ zoom: 10, position: [0, 0, 100] }}
-          tabindex='1'
+          tabIndex='1'
           style={{ background: color }}
           onPointerMissed={() => { setCurrImgId(null), setVisible(false) }}
           onMouseMove={(e) => handleMouseMove(e)}
