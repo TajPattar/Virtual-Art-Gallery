@@ -9,6 +9,7 @@ import { Container } from 'react-bootstrap';
 import { useGetGalleryByIdQuery, useUpdateGalleryDetailsMutation } from './galleriesAPI';
 
 import { User, isUser } from '../userImages/imagesTypes';
+import LoadingButton from '@/components/buttons/LoadingButton';
 
 const EditGalleryDetailsPage: React.FC = () => {
     const { galleryId } = useParams();
@@ -27,9 +28,6 @@ const EditGalleryDetailsPage: React.FC = () => {
 
     useEffect(() => {
         if (gallery) {
-            setTitle(gallery.name);
-            setDescription(gallery.description || '');
-            setThumbnail(gallery.imageUrl || '');
             setTitle(gallery.name);
             setDescription(gallery.description || '');
             setThumbnail(gallery.imageUrl || '');
@@ -59,7 +57,6 @@ const EditGalleryDetailsPage: React.FC = () => {
         formData.append('description', description);
         formData.append('userId', currentUserId)
 
-
         if (selectedFile) {
             formData.append('image', selectedFile);
             formData.append('thumbnail', 'thumbnail');
@@ -77,13 +74,13 @@ const EditGalleryDetailsPage: React.FC = () => {
         navigate(`/galleries/${galleryId}`, { replace: true, state: { from } });
     }
 
-/*    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        const { name, value } = e.target;
-        setGalleryDetails(prev => ({
-            ...prev,
-            [name]: value
-        }));
-    };*/
+    /*    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+            const { name, value } = e.target;
+            setGalleryDetails(prev => ({
+                ...prev,
+                [name]: value
+            }));
+        };*/
 
     return (
         <Container>
@@ -92,17 +89,19 @@ const EditGalleryDetailsPage: React.FC = () => {
                     {/* Left: Thumbnail */}
                     <div className="col-md-8 d-flex flex-column align-items-center justify-content-start">
                         <label htmlFor="thumbnailInput" className="w-100 h-100 text-center border border-dark p-3 rounded" style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column' }}>
-                            <img
-                                src={thumbnail}
-                                alt="Gallery Thumbnail"
-                                className="img-fluid"
-                                style={{
-                                    maxHeight: '80vh',
-                                    objectFit: 'cover',
-                                    borderRadius: '8px',
-                                    flex: '1 1 auto'
-                                }}
-                            />
+                            {thumbnail &&
+                                <img
+                                    src={thumbnail}
+                                    alt="Gallery Thumbnail"
+                                    className="img-fluid"
+                                    style={{
+                                        maxHeight: '80vh',
+                                        objectFit: 'cover',
+                                        borderRadius: '8px',
+                                        flex: '1 1 auto'
+                                    }}
+                                />
+                            }
                             <p className="text-muted mt-2">Click image to change</p>
                         </label>
                         <input
@@ -149,12 +148,13 @@ const EditGalleryDetailsPage: React.FC = () => {
                                 <button className="btn btn-danger ms-2 w-auto" onClick={goBack}>Cancel Changes</button>
                             </div>
                             <div>
-                                <button
+                                <LoadingButton
                                     className="btn btn-success"
                                     onClick={handleSave}
+                                    isLoading={isUpdating}
                                 >
                                     Save Gallery Details
-                                </button>
+                                </LoadingButton>
                             </div>
                         </div>
                     </div>

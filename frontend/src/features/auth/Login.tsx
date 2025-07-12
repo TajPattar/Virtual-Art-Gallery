@@ -7,6 +7,7 @@ import { userLoggedIn, selectIsAuthenticated } from '@/features/auth/authslice'
 import { Link, useNavigate } from "react-router-dom";
 import { useAppSelector, useAppDispatch } from "@/app/hooks";
 import { useLoginMutation } from "./authApi";
+import LoadingButton from "@/components/buttons/LoadingButton";
 
 const debugModeOn = false;
 const API_BASE_URL = (import.meta as any).env.VITE_API_BASE_URL || "http://localhost:5001";
@@ -19,7 +20,7 @@ function Login(): any {
     const isAuthenticated = useAppSelector(selectIsAuthenticated); // Referenced NavBar.tsx
 
     // Hook
-    const [loginMutation, { data, error, isLoading }] = useLoginMutation(); // where "data" = AuthResponse (if API call successful), "error" = error info if API call fails, "isLoading" = is request in progress?
+    const [loginMutation, { data, error, isLoading: isLoggingIn }] = useLoginMutation(); // where "data" = AuthResponse (if API call successful), "error" = error info if API call fails, "isLoading" = is request in progress?
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -69,18 +70,20 @@ function Login(): any {
                         </div>
                     </div>
                     <div className="mb-2">
-                        <input
+                        <LoadingButton
                             className="btn btn-primary"
                             type="submit"
-                            value="Login"
-                        />
+                            isLoading={isLoggingIn}
+                        >
+                            Login
+                        </LoadingButton>
                     </div>
                     <div>
                         <p>Don't have an account? <Link to="/register">Register here</Link></p>
                     </div>
                 </form>
             ) : (
-            <p>You are already logged in. <Link to="/">Go to home page</Link></p>
+                <p>You are already logged in. <Link to="/">Go to home page</Link></p>
             )}
         </div>
     );

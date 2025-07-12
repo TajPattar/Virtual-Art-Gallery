@@ -1,28 +1,30 @@
 import { Gallery, isUser, User } from '@/features/userImages/imagesTypes';
-import LikeButton from '../LikeButton';
+import LikeButton from '../buttons/LikeButton';
 import UserLabel from '../UserLabel';
 import CommentsList from '../CommentsList';
 import { useAddCommentToGalleryMutation, useToggleGalleryLikeMutation } from '@/features/userGalleries/galleriesAPI';
 
-export const GalleryDetailsTab = ({ isEditing, gallery, currentUser}:
+export const GalleryDetailsTab = ({ isEditing, gallery, currentUser }:
     { isEditing: boolean, gallery: Gallery, currentUser: string | null }) => {
 
     const isAuthenticated = currentUser !== null;
     const posterId = (isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId)
     const isOwner = (gallery && currentUser === posterId)
-    const [toggleLike] = useToggleGalleryLikeMutation()
-    const [addComment] = useAddCommentToGalleryMutation()
+    const [toggleLike, { isLoading: isTogglingLike }] = useToggleGalleryLikeMutation()
+    const [addComment, { isLoading: isAddingComment }] = useAddCommentToGalleryMutation()
 
     const handleLike = () => {
         if (!isAuthenticated || !currentUser || !gallery._id) return;
-
         toggleLike({ galleryId: gallery._id, userId: currentUser });
     };
 
-    const handleAddComment = (id: string, comment: { userId: string, comment: string }) => {
+    const handleAddComment = async (id: string, comment: { userId: string, comment: string }) => {
         if (!isAuthenticated) return;
-
-        addComment({ galleryId: id, comment });
+        try {
+            await addComment({ galleryId: id, comment }).unwrap()
+        } catch (err) {
+            console.error(err);
+        }
     };
 
     return (
@@ -45,6 +47,7 @@ export const GalleryDetailsTab = ({ isEditing, gallery, currentUser}:
                     numberLikes={gallery.userLikes.length}
                     onLike={handleLike}
                     hasLiked={() => currentUser ? gallery.userLikes.includes(currentUser) : false}
+                    isLoading={isTogglingLike}
                 />}
             {/* fix this formatting later, ideally looks like image details tabs */}
             <div className="p-3">
@@ -65,6 +68,7 @@ export const GalleryDetailsTab = ({ isEditing, gallery, currentUser}:
                     comments={gallery.comments}
                     entityId={gallery._id}
                     onAddComment={handleAddComment}
+                    isAddingComment={isAddingComment}
                 />
             }
         </>

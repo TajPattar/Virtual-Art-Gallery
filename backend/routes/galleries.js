@@ -168,11 +168,11 @@ router.post('/:galleryId/comments', authMiddleware, async (req, res, next) => {
         }
 
         const newComment = { userId, comment };
-        gallery.comments.push(newComment);
+        gallery.comments.unshift(newComment);
         await gallery.save();
 
 
-        const addedComment = gallery.comments[gallery.comments.length - 1];
+        const addedComment = gallery.comments[0];
         // await addedComment.populate({ path: 'userId', select: 'username image' });
 
         res.status(201).json(addedComment);

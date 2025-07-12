@@ -3,7 +3,7 @@ import { Button } from 'react-bootstrap'
 
 import { BasicConfirm } from '../BasicConfirm'
 import ImageDetail from '../ImageDetail'
-import LikeButton from '../LikeButton'
+import LikeButton from '../buttons/LikeButton'
 import CommentsList from '../CommentsList'
 import Loading from '../Loading'
 import Error from '../Error'
@@ -12,14 +12,14 @@ import { isUser } from '@/features/userImages/imagesTypes'
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove, handleNextImage }:
-    { imageId:string | null, currentUser:string | null, isEditing:boolean, handleRemove: () => void, handleNextImage: (index:number) => void}) => {
+    { imageId: string | null, currentUser: string | null, isEditing: boolean, handleRemove: () => void, handleNextImage: (index: number) => void }) => {
 
     const navigate = useNavigate();
     const isAuthenticated = currentUser !== null;
 
-    const [updateImage] = useUpdateImageByIdMutation()
-    const [toggleLike] = useToggleImageLikeMutation()
-    const [addComment] = useAddCommentToImageMutation()
+    const [updateImage, { isLoading: isUpdating }] = useUpdateImageByIdMutation()
+    const [toggleLike, { isLoading: isTogglingLike }] = useToggleImageLikeMutation()
+    const [addComment, { isLoading: isAddingComment }] = useAddCommentToImageMutation()
 
     // TODO: fix this so it doesn't query when the id is null
     const { data, error, isLoading } = useGetImageDetailByIdQuery(imageId!)
@@ -46,19 +46,27 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
         handleRemove()
     }
 
-    const handleEdit = (imageId: string, title: string, description: string, tags: string[]) => {
+    const handleEdit = async (imageId: string, title: string, description: string, tags: string[]) => {
         if (!isAuthenticated || !isOwner || !currentUser) return
-        updateImage({ userId: currentUser, imageId, title, description, tags })
+        try {
+            await updateImage({ imageId, title, description, tags }).unwrap()
+        } catch (err) {
+            console.error(err);
+        }
     }
 
     const handleLike = () => {
         if (!isAuthenticated || !currentUser || isOwner) return
-        toggleLike({ userId: currentUser, imageId })
+        toggleLike({ imageId })
     }
 
-    const handleAddComment = (id: string, comment: { userId: string, comment: string }) => {
+    const handleAddComment = async (id: string, comment: { userId: string, comment: string }) => {
         if (!isAuthenticated || !currentUser) return
-        addComment({ imageId: id, userId: comment.userId, comment: comment.comment })
+        try {
+            await addComment({ imageId: id, comment: comment.comment }).unwrap()
+        } catch (err) {
+            console.error(err);
+        }
     }
 
     return (
@@ -66,21 +74,21 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
             {image &&
                 <div className="p-0">
                     <div className='d-flex justify-content-between'>
-                        <div style={{position: 'relative', left:0}}>
+                        <div style={{ position: 'relative', left: 0 }}>
                             <Button onClick={() => handleNextImage(-1)}>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-arrow-left" viewBox="0 0 16 16">
-                                    <path fillRule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
+                                    <path fillRule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8" />
                                 </svg>
                                 &nbsp;
                                 Prev
                             </Button>
                         </div>
-                        <div style={{position: 'relative', right:0}}>
+                        <div style={{ position: 'relative', right: 0 }}>
                             <Button onClick={() => handleNextImage(1)}>
                                 Next
                                 &nbsp;
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-arrow-right" viewBox="0 0 16 16">
-                                    <path fillRule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/>
+                                    <path fillRule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8" />
                                 </svg>
                             </Button>
                         </div>
@@ -113,6 +121,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
                                     numberLikes={data.userLikes.length}
                                     onLike={handleLike}
                                     hasLiked={() => currentUser ? data.userLikes.includes(currentUser) : false}
+                                    isLoading={isTogglingLike}
                                 />
                                 <Button variant="primary" onClick={handleGoToImage}>Image Page</Button>
                             </>
@@ -124,6 +133,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
                         isImageOwner={isOwner}
                         imageId={imageId}
                         onSubmitEditChanges={handleEdit}
+                        isUpdating={isUpdating}
                     />
                     {!isEditing &&
                         <>
@@ -133,6 +143,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
                                 comments={image.comments}
                                 entityId={image._id}
                                 onAddComment={handleAddComment}
+                                isAddingComment={isAddingComment}
                             />
                         </>}
                 </div>

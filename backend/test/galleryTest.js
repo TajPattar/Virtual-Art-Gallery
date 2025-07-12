@@ -153,7 +153,7 @@ makeSuite('Test Galleries', function () {
                 .post(`/api/galleries/${galleryId}/comments`)
                 .set('Authorization', `Bearer ${ownerToken}`)
                 .send(commentPayload);
-
+            
             expect(res.status).to.equal(201);
             expect(res.body).to.have.property('comment', 'This is a new test comment');
             expect(res.body.userId).to.equal(ownerId);

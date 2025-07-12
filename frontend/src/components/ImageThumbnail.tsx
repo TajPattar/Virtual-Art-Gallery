@@ -23,7 +23,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
     const navigate = useNavigate();
     const currentUserId = useAppSelector(selectCurrentUserId);
     const location = useLocation();
-    const [toggleInPlatformGallery] = useToggleImageInPlatformGalleryMutation()
+    const [toggleInPlatformGallery, { isLoading: isTogglingPlatformGallery }] = useToggleImageInPlatformGalleryMutation()
 
     useEffect(() => {
         if (!selecting) {
@@ -51,7 +51,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
     // This needs to be updated once image api is done
     function handleStarClick() {
         if (!isOwner || !currentUserId) return
-        toggleInPlatformGallery({ userId: currentUserId, imageId: thumbnail.id })
+        toggleInPlatformGallery({ imageId: thumbnail.id })
     }
 
     function handleTagClick(tag: string, event: React.MouseEvent) {
@@ -97,7 +97,10 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
                     flip
                 >
                     <div
-                        className={isStarred ? 'platformThumbnailSelected' : 'platformThumbnailUnselected'}
+                        className={`
+                            ${isStarred ? 'platformThumbnailSelected' : 'platformThumbnailUnselected'}
+                            ${isTogglingPlatformGallery ? 'loading' : ''}
+                            `}
                         onClick={(e) => {
                             e.stopPropagation();
                             handleStarClick();

@@ -9,7 +9,7 @@ import { Button } from "react-bootstrap";
 import { ImageSidePanel } from "./sidePanel/ImageSidePanel";
 import { GalleryImage } from "./GalleryImage";
 import UserLabel from "./UserLabel";
-import BackButton from "./BackButton";
+import BackButton from "./buttons/BackButton";
 
 import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galleriesAPI";
 import { BasicConfirm } from "./BasicConfirm";
@@ -392,6 +392,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
               body="Save changes made to gallery? You will be sent back to the Gallery Details Page afterwards."
               disabled={false}
               handleConfirm={saveGallery}
+              isConfirming={isSaving}
             />
             &nbsp; &nbsp;
             <Button onClick={handleSidePanel}>
