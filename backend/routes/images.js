@@ -110,13 +110,20 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
     if (title) image.title = title
     if (description) image.description = description
     if (tags) image.tags = tags
-    
+
     if (visibility != image.visibility) {
       image.visibility = visibility
       if (visibility == "Private") {
         await Gallery.updateMany(
-          { "images.imageId": image._id, visibility: "Public" },
-          { $pull: { images: { imageId: image._id } } },
+          {
+            visibility: "Public",
+            "images.imageId": image._id
+          },
+          {
+            $pull: {
+              images: { imageId: image._id }
+            }
+          }
         )
       }
     }
@@ -130,7 +137,10 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
       }
     }
 
-    if (togglePlatformGallery) image.inPlatformGallery = !image.inPlatformGallery
+    if (togglePlatformGallery) {
+      image.inPlatformGallery = !image.inPlatformGallery
+      image.visibility = "Public"
+    }
 
     await image.save()
     res.status(200).json(image)

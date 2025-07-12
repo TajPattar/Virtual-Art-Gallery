@@ -103,7 +103,25 @@ makeSuite('Test Galleries', function () {
             expect(res.status).to.equal(200);
             expect(res.body.name).to.equal('Updated Gallery Name');
         });
+        
+        it('should allow the owner to update the gallery visibility', async () => {
+            let updatePayload = { visibility: 'Private'};
+            let res = await request(app)
+                .patch(`/api/galleries/${galleryId}`)
+                .set('Authorization', `Bearer ${ownerToken}`)
+                .send(updatePayload);
 
+            expect(res.status).to.equal(200);
+            expect(res.body.visibility).to.equal('Private');
+            updatePayload = { visibility: 'Public'};
+            res = await request(app)
+                .patch(`/api/galleries/${galleryId}`)
+                .set('Authorization', `Bearer ${ownerToken}`)
+                .send(updatePayload);
+
+            expect(res.status).to.equal(200);
+            expect(res.body.visibility).to.equal('Public');
+        });
         
         it('should allow the owner to update the gallery thumbnail', async () => {
             

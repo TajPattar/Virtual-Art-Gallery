@@ -1,31 +1,14 @@
-import React, { useState } from 'react';
-
-// Hook to handle visibility
-function useVisibility(initialVisibility: string) {
-  const [visibility, setVisibility] = useState<string>(initialVisibility);
-
-  const handleVisibilityChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    setVisibility(event.target.value);
-  };
-
-  return {
-    visibility,
-    handleVisibilityChange,
-  };
-}
+import React from 'react';
 
 interface VisibilityDropdownProps {
-  initialVisibility: string;
-  onVisibilityChange: (newVisibility: string) => void;
+  visibility: string;
+  setVisibility: React.Dispatch<React.SetStateAction<string>>;
 }
 
-const VisibilityDropdown: React.FC<VisibilityDropdownProps> = ({ initialVisibility, onVisibilityChange }) => {
-  const { visibility, handleVisibilityChange } = useVisibility(initialVisibility);
-
+const VisibilityDropdown: React.FC<VisibilityDropdownProps> = ({ visibility, setVisibility }) => {
 
   const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    handleVisibilityChange(event);
-    onVisibilityChange(event.target.value);
+    setVisibility(event.target.value);
   };
 
   return (

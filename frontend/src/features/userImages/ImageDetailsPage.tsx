@@ -42,6 +42,7 @@ function ImageDetailsPage() {
   if (isLoading) return <Loading />
   if (error) return <Error error={error} />
   if (!data) return "NULL DATA"
+  console.log(data)
 
   const isAuthenticated = currentUserId !== null
   const isImageOwner = currentUserId === (isUser(data.posterId) ? data.posterId._id : data.posterId)

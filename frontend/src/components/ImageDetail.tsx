@@ -40,7 +40,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
     if (title === "") setTitle(image.title)
 
     // check here if values changed to prevent a redundant request
-    if (image.description === description && image.title === title && image.tags === tags) {
+    if (image.description === description && image.title === title && image.tags === tags && image.visibility == visibility) {
       setIsEditing(false)
       return
     }
@@ -80,6 +80,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
       setDescription(image.description)
       setTags(image.tags)
       setTagField("")
+      setVisibility(image.visibility)
     }
   }
 
@@ -145,7 +146,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
                     ))}
                   </div>
                 </Form.Group>
-                <VisibilityDropdown initialVisibility={visibility} onVisibilityChange={(newVisibility: React.SetStateAction<string>) => setVisibility(newVisibility)} />
+                <VisibilityDropdown visibility={visibility} setVisibility={setVisibility} />
               </Form>
               :
               <h5 className="my-3">You don't have permission to edit this image.</h5>

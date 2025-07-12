@@ -77,7 +77,7 @@ router.get('/:galleryId', async (req, res, next) => {
             // .populate('userLikes', 'username image') // based on frontend, Gallery.userLikes should be string[]
             .populate('images.imageId')
             .lean();
-
+            
         if (!gallery) {
             return next(createHttpError(404, `Gallery with id ${req.params.galleryId} not found.`));
         }
@@ -266,7 +266,6 @@ router.get('/:galleryId/tags', async (req, res, next) => {
         if (!gallery) {
             return next(createHttpError(404, `Gallery with id ${req.params.galleryId} not found.`));
         }
-        console.log(gallery.images)
 
         const allTags = gallery.images.flatMap(image => image.imageId ? image.imageId.tags : []);
         gallery.images.forEach((image, index) => {
@@ -293,7 +292,7 @@ export const queryGalleries = async (req, res, next) => {
         const userIdFavourites = req.params.userIdFavourites
 
         if (!req.user) filter.visibility = "Public"
-        else if (!req.user.userId != userId) filter.visibility = "Public"
+        else if (req.user.userId != userId) filter.visibility = "Public"
 
         if (userIdFavourites) filter.userLikes = { $in: [userId] };
         else if (userId) filter.posterId = userId;

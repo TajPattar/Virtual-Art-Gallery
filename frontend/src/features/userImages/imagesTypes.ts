@@ -24,7 +24,8 @@ export interface Image {
   userLikes: string[]; // if not populated
   width: number;
   height: number;
-  inPlatformGallery: boolean
+  inPlatformGallery: boolean;
+  visibility: string;
 }
 
 export interface GalleryImage {

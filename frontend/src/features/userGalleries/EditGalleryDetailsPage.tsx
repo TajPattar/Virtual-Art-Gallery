@@ -33,7 +33,7 @@ const EditGalleryDetailsPage: React.FC = () => {
             setTitle(gallery.name);
             setDescription(gallery.description || '');
             setThumbnail(gallery.imageUrl || '');
-            setVisibility(gallery.visibility || '');
+            setVisibility(gallery.visibility || 'Public');
         }
     }, [gallery]);
 
@@ -77,6 +77,7 @@ const EditGalleryDetailsPage: React.FC = () => {
     const goBack = () => {
         navigate(`/galleries/${galleryId}`, { replace: true, state: { from } });
     }
+
 
     /*    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
             const { name, value } = e.target;
@@ -125,9 +126,9 @@ const EditGalleryDetailsPage: React.FC = () => {
                             <UserLabel userId={gallery.posterId as User} />
 
                         </div>
-                        
+
                         <label className="form-label">Set Visibility:</label>
-                        <VisibilityDropdown initialVisibility={visibility} onVisibilityChange={(newVisibility: React.SetStateAction<string>) => setVisibility(newVisibility)} />
+                        <VisibilityDropdown visibility={visibility} setVisibility={setVisibility} />
 
                         <div className="mb-3">
                             <label className="form-label">Title</label>

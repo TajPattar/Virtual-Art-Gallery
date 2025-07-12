@@ -150,7 +150,7 @@ export const ImageUpload = () => {
         <div className="container flex-column min-vh-100 mt-4">
             {/* Image Uploading Container */}
             <h2>Upload Images</h2>
-            <VisibilityDropdown initialVisibility={visibility} onVisibilityChange={(newVisibility: React.SetStateAction<string>) => setVisibility(newVisibility)} />
+            <VisibilityDropdown visibility={visibility} setVisibility={setVisibility} />
             {/* Button to Upload Images */}
             <div className="row">
                 <div className="form-group mb-4 mt-3">

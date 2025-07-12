@@ -163,6 +163,13 @@ makeSuite('Test Users', function () {
       expect(response.status).to.equal(200);
       expect(response.body).to.be.an('array').and.have.lengthOf(1);
     });
+    
+    it("Valid owner galleries with private galleries", async function () {
+      const response = await request(app).get(`/api/users/${id}/galleries`)
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(response.status).to.equal(200);
+      expect(response.body).to.be.an('array').and.have.lengthOf(2);
+    });
 
     it('invalid ID format error for galleries', async function () {
       const response = await request(app).get(`/api/users/${invalidUserId}/galleries`);
