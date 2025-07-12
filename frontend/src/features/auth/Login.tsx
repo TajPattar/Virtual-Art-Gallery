@@ -1,23 +1,20 @@
 // Citation: https://www.geeksforgeeks.org/react-hook-form-create-basic-reactjs-registration-and-login-form/
 // Citation: https://www.youtube.com/watch?v=brcHK3P6ChQ
 
-import React, { useState } from "react";
+import React, { JSX } from "react";
 // import { Navigate } from "react-router-dom";
 import { userLoggedIn, selectIsAuthenticated } from '@/features/auth/authslice'
 import { Link, useNavigate } from "react-router-dom";
 import { useAppSelector, useAppDispatch } from "@/app/hooks";
 import { useLoginMutation } from "./authApi";
-import ToastNotification from "@/components/ToastNotification";
+import { Bounce, toast } from "react-toastify";
 
 const debugModeOn = false;
 const API_BASE_URL = (import.meta as any).env.VITE_API_BASE_URL || "http://localhost:5001";
 
-function Login(): any {
+function Login(): JSX.Element {
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
-    const [toastVisible, setToastVisible] = useState<boolean>(false);
-    const [toastMessage, setToastMessage] = useState<string>("");
-    const [toastHeader, setToastHeader] = useState<string>("");
 
     // const [loggedIn, setLoggedIn] = useState(false);
     const isAuthenticated = useAppSelector(selectIsAuthenticated); // Referenced NavBar.tsx
@@ -47,19 +44,33 @@ function Login(): any {
 
                 // alert("You are now logged in.");
                 navigate(`/users/${user._id}/images`);
-            } catch (err) {
+            } catch (err: any) {
                 console.error('Login failed', err);
                 // alert("Username or password is incorrect");
-                setToastMessage("Username or password is incorrect");
-                setToastHeader("Login failed");
-                setToastVisible(true);
+                const statusCode = err.status;
+                let message;
+
+                if (statusCode === 401) {
+                    message = "Username or password is incorrect.";
+                } else {
+                    message = "Unable to log in. Please try again later."
+                }
+
+                toast("Username or password is incorrect.", {
+                    position: "top-right",
+                    autoClose: 5000,
+                    hideProgressBar: false,
+                    closeOnClick: false,
+                    pauseOnHover: true,
+                    draggable: true,
+                    progress: undefined,
+                    type: "error",
+                    theme: "light",
+                    transition: Bounce,
+                });
             }
         }
 
-    };
-
-    const onClose = (): void => {
-        setToastVisible(false);
     };
 
     return (
@@ -93,13 +104,6 @@ function Login(): any {
             ) : (
             <p>You are already logged in. <Link to="/">Go to home page</Link></p>
             )}
-            <ToastNotification
-                header={toastHeader}
-                body={toastMessage}
-                variant="danger"
-                visible={toastVisible}
-                onClose={onClose}
-            />
         </div>
     );
 }
