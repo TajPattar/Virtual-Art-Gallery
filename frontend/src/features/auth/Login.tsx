@@ -59,7 +59,7 @@ function Login(): JSX.Element {
                 }
 
                 setLoggingIn(false);
-                toast("Username or password is incorrect.", {
+                toast(message, {
                     position: "top-right",
                     autoClose: 5000,
                     hideProgressBar: false,
