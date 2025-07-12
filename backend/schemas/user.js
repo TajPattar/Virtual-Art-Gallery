@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 const { model } = mongoose;
+import mongoosePaginate from "mongoose-paginate-v2";
+import aggregatePaginate from "mongoose-aggregate-paginate-v2";
 
 const userSchema = new mongoose.Schema({
   username: {
@@ -18,6 +20,9 @@ const userSchema = new mongoose.Schema({
     default: ""
   }
 })
+
+userSchema.plugin(mongoosePaginate)
+userSchema.plugin(aggregatePaginate)
 
 export const User = model("User", userSchema);
 

@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 import { commentSchema } from "./comment.js";
+import mongoosePaginate from "mongoose-paginate-v2";
+import aggregatePaginate from "mongoose-aggregate-paginate-v2";
 const { model } = mongoose;
 
 const imageSchema = new mongoose.Schema({
@@ -18,5 +20,8 @@ const imageSchema = new mongoose.Schema({
   height: { type: Number, required: true, min: 0 },
   inPlatformGallery: { type: Boolean, default: false }
 });
+
+imageSchema.plugin(mongoosePaginate)
+imageSchema.plugin(aggregatePaginate)
 
 export const Image = model("Image", imageSchema);

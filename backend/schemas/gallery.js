@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
 import { commentSchema } from "./comment.js";
 const { model } = mongoose;
+import mongoosePaginate from "mongoose-paginate-v2";
+import aggregatePaginate from "mongoose-aggregate-paginate-v2";
 
 const galleryImageSchema = new mongoose.Schema({
   imageId: {
@@ -38,5 +40,8 @@ const gallerySchema = new mongoose.Schema({
   lightingColor: { type: String, default: "#ffffff" },
   lightingIntensity: { type: Number, min: 0, default: 2.75 },
 });
+
+gallerySchema.plugin(mongoosePaginate)
+gallerySchema.plugin(aggregatePaginate)
 
 export const Gallery = model("Gallery", gallerySchema);
