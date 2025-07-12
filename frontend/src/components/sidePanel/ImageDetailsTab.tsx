@@ -46,10 +46,10 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
         handleRemove()
     }
 
-    const handleEdit = async (imageId: string, title: string, description: string, tags: string[]) => {
+    const handleEdit = async (imageId: string, title: string, description: string, tags: string[], visibility: string) => {
         if (!isAuthenticated || !isOwner || !currentUser) return
         try {
-            await updateImage({ imageId, title, description, tags }).unwrap()
+            await updateImage({ imageId, title, description, tags, visibility }).unwrap()
         } catch (err) {
             console.error(err);
         }

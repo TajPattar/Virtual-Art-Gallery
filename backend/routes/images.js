@@ -111,7 +111,7 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
     if (description) image.description = description
     if (tags) image.tags = tags
 
-    if (visibility != image.visibility) {
+    if (visibility && visibility != image.visibility) {
       image.visibility = visibility
       if (visibility == "Private") {
         await Gallery.updateMany(
@@ -136,6 +136,8 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
         image.userLikes.splice(likedIndex, 1)
       }
     }
+    console.log(user)
+    console.log(toggleLike)
 
     if (togglePlatformGallery) {
       image.inPlatformGallery = !image.inPlatformGallery

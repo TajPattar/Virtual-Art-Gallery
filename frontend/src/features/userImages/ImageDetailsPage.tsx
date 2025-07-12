@@ -42,7 +42,6 @@ function ImageDetailsPage() {
   if (isLoading) return <Loading />
   if (error) return <Error error={error} />
   if (!data) return "NULL DATA"
-  console.log(data)
 
   const isAuthenticated = currentUserId !== null
   const isImageOwner = currentUserId === (isUser(data.posterId) ? data.posterId._id : data.posterId)
@@ -79,10 +78,10 @@ function ImageDetailsPage() {
     toggleInPlatformGallery({ imageId })
   }
 
-  const handleEdit = async (imageId: string, title: string, description: string, tags: string[]) => {
+  const handleEdit = async (imageId: string, title: string, description: string, tags: string[], visibility: string) => {
     if (!isAuthenticated || !isImageOwner || !currentUserId) return
     try {
-      await updateImage({ imageId, title, description, tags }).unwrap()
+      await updateImage({ imageId, title, description, tags, visibility }).unwrap()
     } catch (err) {
       console.error(err);
     }

@@ -26,7 +26,6 @@ makeSuite('Test Galleries', function () {
         nonOwnerToken = loginRes2.body.token;
 
         const galleryRes = await request(app).get(`/api/users/${ownerId}/galleries`);
-        console.log(galleryRes.body)
         galleryId = galleryRes.body[0]._id;
     });
 
