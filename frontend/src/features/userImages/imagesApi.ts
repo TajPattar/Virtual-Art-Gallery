@@ -79,11 +79,11 @@ export const ImagesApi = createApi({
       }),
       invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }],
     }),
-    updateImageById: build.mutation<Image, { imageId: string, title: string, description: string, tags: string[] }>({
-      query: ({ imageId, title, description, tags }) => ({
+    updateImageById: build.mutation<Image, { imageId: string, title: string, description: string, tags: string[], visibility: string }>({
+      query: ({ imageId, title, description, tags, visibility }) => ({
         url: `/images/${imageId}`,
         method: "PATCH",
-        body: { title, description, tags }
+        body: { title, description, tags, visibility }
       }),
       invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }],
     }),

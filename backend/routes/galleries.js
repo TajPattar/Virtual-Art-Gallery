@@ -130,10 +130,10 @@ router.delete('/:galleryId', authMiddleware, async (req, res, next) => {
         // AUTH
 
         const userId = req.user.userId;
-       /* const { userId } = req.body;
-        if (!userId) {
-            return next(createHttpError(401, "A userId must be provided to delete."));
-        }*/
+        /* const { userId } = req.body;
+         if (!userId) {
+             return next(createHttpError(401, "A userId must be provided to delete."));
+         }*/
 
         const gallery = await Gallery.findById(req.params.galleryId);
         if (!gallery) {
@@ -266,10 +266,16 @@ router.get('/:galleryId/tags', async (req, res, next) => {
         if (!gallery) {
             return next(createHttpError(404, `Gallery with id ${req.params.galleryId} not found.`));
         }
-
+        console.log(gallery.images)
 
         const allTags = gallery.images.flatMap(image => image.imageId ? image.imageId.tags : []);
-
+        gallery.images.forEach((image, index) => {
+            if (image.imageId && image.imageId.tags) {
+                console.log(`Image ${index + 1} tags:`, image.imageId.tags);
+            } else {
+                console.log(`Image ${index + 1} has no tags.`);
+            }
+        });
         // Added this just in case there is overlapping tags, shouldnt be
         const uniqueTags = [...new Set(allTags)];
 
@@ -285,6 +291,10 @@ export const queryGalleries = async (req, res, next) => {
         const filter = {}
         const userId = req.params.userId
         const userIdFavourites = req.params.userIdFavourites
+
+        if (!req.user) filter.visibility = "Public"
+        else if (!req.user.userId != userId) filter.visibility = "Public"
+
         if (userIdFavourites) filter.userLikes = { $in: [userId] };
         else if (userId) filter.posterId = userId;
 

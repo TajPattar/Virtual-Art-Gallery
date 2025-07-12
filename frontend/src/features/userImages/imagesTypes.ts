@@ -55,6 +55,7 @@ export interface Gallery {
   backgroundImageRows: number;
   lightingColor: string;
   lightingIntensity: number;
+  visibility: string;
 }
 
 export const isUser = (user: unknown): user is User => {

@@ -7,6 +7,8 @@ import TagList from "./TagList";
 import { User, type Image } from "@/features/userImages/imagesTypes";
 import LoadingButton from "./buttons/LoadingButton";
 
+import VisibilityDropdown from '@/components/buttons/VisibilityDropdown';
+
 // NOTE: parent should provide handle function for calling api
 // TODO: move authentication to parent, this component should only care about editing
 // TODO: refactor duplicate id such as imageId and image._id in the parameters
@@ -17,7 +19,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
     isAuthenticated: boolean,
     isImageOwner: boolean,
     imageId: string,
-    onSubmitEditChanges: (imageId: string, title: string, description: string, tags: string[]) => Promise<void>,
+    onSubmitEditChanges: (imageId: string, title: string, description: string, tags: string[], visibility: string) => Promise<void>,
     isUpdating?: boolean
   }
 ) {
@@ -26,6 +28,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
   const [description, setDescription] = useState("")
   const [tags, setTags] = useState<string[]>([])
   const [tagField, setTagField] = useState("")
+  const [visibility, setVisibility] = useState('Public');
 
   useEffect(() => {
     resetEditFields()
@@ -42,7 +45,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
       return
     }
 
-    await onSubmitEditChanges(imageId, title, description, tags)
+    await onSubmitEditChanges(imageId, title, description, tags, visibility)
 
     setIsEditing(false)
   }
@@ -142,6 +145,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
                     ))}
                   </div>
                 </Form.Group>
+                <VisibilityDropdown initialVisibility={visibility} onVisibilityChange={(newVisibility: React.SetStateAction<string>) => setVisibility(newVisibility)} />
               </Form>
               :
               <h5 className="my-3">You don't have permission to edit this image.</h5>

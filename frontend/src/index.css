@@ -490,3 +490,7 @@ canvas:active {
 .hiddenNav-container:hover .hiddenNav {
   transform: translateY(0);
 }
+
+.visibility-dropdown {
+  padding: 5px;
+}

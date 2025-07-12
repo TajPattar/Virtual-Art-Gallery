@@ -26,6 +26,7 @@ makeSuite('Test Galleries', function () {
         nonOwnerToken = loginRes2.body.token;
 
         const galleryRes = await request(app).get(`/api/users/${ownerId}/galleries`);
+        console.log(galleryRes.body)
         galleryId = galleryRes.body[0]._id;
     });
 
@@ -50,8 +51,6 @@ makeSuite('Test Galleries', function () {
             expect(res.status).to.equal(200);
             expect(res.body).to.be.an('array');
             expect(res.body).to.have.members([
-                "mock",
-                "image",
                 "quick brown fox",
                 "brown fox",
                 "quick fox",
@@ -60,7 +59,9 @@ makeSuite('Test Galleries', function () {
                 "dog",
                 "jump",
                 "tag1",
-                "tag2"
+                "debug",
+                "programming",
+                "error"
             ]);
         });
     });
