@@ -1,7 +1,7 @@
 // Citation: https://www.geeksforgeeks.org/react-hook-form-create-basic-reactjs-registration-and-login-form/
 // Citation: https://www.youtube.com/watch?v=brcHK3P6ChQ
 
-import React, { JSX } from "react";
+import React, { JSX, useState } from "react";
 // import { Navigate } from "react-router-dom";
 import { userLoggedIn, selectIsAuthenticated } from '@/features/auth/authslice'
 import { Link, useNavigate } from "react-router-dom";
@@ -18,12 +18,14 @@ function Login(): JSX.Element {
 
     // const [loggedIn, setLoggedIn] = useState(false);
     const isAuthenticated = useAppSelector(selectIsAuthenticated); // Referenced NavBar.tsx
+    const [loggingIn, setLoggingIn] = useState<boolean>(false);
 
     // Hook
     const [loginMutation, { data, error, isLoading }] = useLoginMutation(); // where "data" = AuthResponse (if API call successful), "error" = error info if API call fails, "isLoading" = is request in progress?
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        setLoggingIn(true);
 
         const form = e.currentTarget;
         const formData = new FormData(form)
@@ -56,6 +58,7 @@ function Login(): JSX.Element {
                     message = "Unable to log in. Please try again later."
                 }
 
+                setLoggingIn(false);
                 toast("Username or password is incorrect.", {
                     position: "top-right",
                     autoClose: 5000,
@@ -94,7 +97,8 @@ function Login(): JSX.Element {
                         <input
                             className="btn btn-primary"
                             type="submit"
-                            value="Login"
+                            value={loggingIn ? "Logging in..." : "Login"}
+                            disabled={loggingIn}
                         />
                     </div>
                     <div>
