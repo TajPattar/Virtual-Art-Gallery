@@ -36,16 +36,17 @@ export const queryImages = async (req, res, next) => {
 
     // paginate
     const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
-    const page = Math.max(1, parseInt(req.query.limit) || 1)
-    const limit = clamp(parseInt(req.query.page) || 32, 32, 64)
+    const page = Math.max(1, parseInt(req.query.page) || 1)
+    const limit = clamp(parseInt(req.query.limit) || 32, 1, 64)
 
     const options = {
       page,
       limit,
-      sort: { _id: -1 },
+      // sort: { _id: -1 },
       select: selectedFields,
       populate: "posterId",
-      lean: true
+      lean: true,
+      leanWithId: false
     }
 
     /*
@@ -70,7 +71,7 @@ export const queryImages = async (req, res, next) => {
     */
 
     const result = await Image.paginate(filter, options)
-    return result.status(200).json(result)
+    return res.status(200).json(result)
   } catch (err) {
     next(createHttpError(500, err.message))
   }
