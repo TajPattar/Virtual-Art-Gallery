@@ -22,12 +22,55 @@ export const queryImages = async (req, res, next) => {
     else if (userId) filter.posterId = userId;
     if (inPlatformGallery) filter.inPlatformGallery = true;
 
-    const images = await Image.find(filter)
-      .populate("posterId")
-      .select(["posterId", "imageUrl", "title", "description", "tags", "inPlatformGallery", "width", "height"])
-      .lean()
+    const selectedFields = ["posterId", "imageUrl", "title", "description", "tags", "inPlatformGallery", "width", "height"]
 
-    res.status(200).json(images)
+    // if page and limit are not specified -> keep original tests
+    if (!req.query.page && !req.query.limit) {
+      const images = await Image.find(filter)
+        .populate("posterId")
+        .select(selectedFields)
+        .lean()
+
+      res.status(200).json(images)
+    }
+
+    // paginate
+    const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
+    const page = Math.max(1, parseInt(req.query.limit) || 1)
+    const limit = clamp(parseInt(req.query.page) || 32, 32, 64)
+
+    const options = {
+      page,
+      limit,
+      sort: { _id: -1 },
+      select: selectedFields,
+      populate: "posterId",
+      lean: true
+    }
+
+    /*
+    TODO: galleries, search, users
+    Make sure both dependencies have the same return types
+    // https://www.npmjs.com/package/mongoose-paginate-v2
+    // https://www.npmjs.com/package/mongoose-aggregate-paginate-v2
+    result = {
+      docs {Array} - Array of documents
+      totalDocs {Number} - Total number of documents in collection that match a query
+      limit {Number} - Limit that was used
+      hasPrevPage {Bool} - Availability of prev page.
+      hasNextPage {Bool} - Availability of next page.
+      page {Number} - Current page number
+      totalPages {Number} - Total number of pages.
+      offset {Number} - Only if specified or default page/offset values were used
+      prevPage {Number} - Previous page number if available or NULL
+      nextPage {Number} - Next page number if available or NULL
+      pagingCounter {Number} - The starting index/serial/chronological number of first document in current page. (Eg: if page=2 and limit=10, then pagingCounter will be 11)
+      meta {Object} - Object of pagination meta data (Default false).
+    }
+    */
+
+    const result = await Image.paginate(filter, options)
+    return result.status(200).json(result)
   } catch (err) {
     next(createHttpError(500, err.message))
   }
