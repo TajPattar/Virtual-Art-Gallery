@@ -7,7 +7,7 @@ import { userLoggedIn, selectIsAuthenticated } from '@/features/auth/authslice'
 import { Link, useNavigate } from "react-router-dom";
 import { useAppSelector, useAppDispatch } from "@/app/hooks";
 import { useLoginMutation } from "./authApi";
-import { Bounce, toast } from "react-toastify";
+import { toast } from "react-toastify";
 
 const debugModeOn = false;
 const API_BASE_URL = (import.meta as any).env.VITE_API_BASE_URL || "http://localhost:5001";
@@ -60,16 +60,8 @@ function Login(): JSX.Element {
 
                 setLoggingIn(false);
                 toast(message, {
-                    position: "top-right",
-                    autoClose: 5000,
-                    hideProgressBar: false,
-                    closeOnClick: false,
-                    pauseOnHover: true,
-                    draggable: true,
-                    progress: undefined,
                     type: "error",
-                    theme: "light",
-                    transition: Bounce,
+                    theme: "light"
                 });
             }
         }

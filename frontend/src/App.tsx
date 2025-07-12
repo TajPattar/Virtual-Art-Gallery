@@ -21,13 +21,21 @@ import { PlatformGalleryImages } from './features/profile/PlatformGalleryImages'
 import SearchPage from './features/search/SearchPage';
 import Verify from './features/auth/Verify';
 import { ProfilePage } from './features/profile/ProfilePage';
-import { ToastContainer } from 'react-toastify';
+import { Bounce, ToastContainer } from 'react-toastify';
 
 function App() {
   return (
     <Router>
       <NavBar />
-      <ToastContainer />
+      <ToastContainer
+        position="top-right"
+        autoClose={5000}
+        hideProgressBar={false}
+        closeOnClick={false}
+        pauseOnHover={false}
+        draggable={false}
+        transition={Bounce}
+      />
       <Routes>
         <Route path="/" element={<PlatformGalleryMapPage />} />
         <Route path="/login" element={<Login />} />
