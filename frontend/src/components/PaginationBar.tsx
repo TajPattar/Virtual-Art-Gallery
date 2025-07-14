@@ -94,7 +94,7 @@ export const PaginationBar: React.FunctionComponent<PaginationProps> = ({
   const pageNumbers = pagination(page, totalPages, PAGES_SHOWN, PAGES_MINIMUM)
 
   return (
-    <Pagination className="justify-content-center tw:mt-10 tw:mb-20">
+    <Pagination className="justify-content-center tw:mt-10 ">
       <Pagination.Prev disabled={!hasPrevPage} onClick={() => hasPrevPage && onPageChange(page - 1)} />
 
       {pageNumbers.map((pageNumber, index) => {

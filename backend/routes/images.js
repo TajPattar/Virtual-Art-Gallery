@@ -37,7 +37,9 @@ export const queryImages = async (req, res, next) => {
     // paginate
     const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
     const page = Math.max(1, parseInt(req.query.page) || 1)
-    const limit = clamp(parseInt(req.query.limit) || 32, 5, 64)
+    // frontend: const LIMITS = [12, 24, 48, 96, 144]
+    // users can choose their own limits in the url
+    const limit = clamp(parseInt(req.query.limit) || 32, 12, 144)
 
     const options = {
       page,
