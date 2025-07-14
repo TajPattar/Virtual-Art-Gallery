@@ -19,9 +19,9 @@ export const EditGalleryMapPage = () => {
         skip: !galleryId,
     });
 
-    const { data:images, error:imageError, isLoading:loading } = useGetImagesByUserIdQuery(currUser!)
-    if (loading) return <><p>Loading Images...</p></>;
-    if (imageError) return <><p>Error loading Images: {JSON.stringify(error)}</p></>;
+    const { data: images, error: imageError, isLoading: loading } = useGetImagesByUserIdQuery(currUser!)
+    if (loading) return <Loading />;
+    if (imageError) return <Error error={imageError} />;
     if (!images) return <><p>Images not found.</p></>;
 
     if (isLoading) return <Loading />

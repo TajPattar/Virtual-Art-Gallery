@@ -116,6 +116,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
                 className="card-img"
                 alt={thumbnail.title}
                 style={{ height: '18rem', objectFit: 'cover', width: '100%' }}
+                loading="lazy"
             />
 
             {/* Always displayed when selecting or not selecting and hovering, since hovering, the title is repeated information */}

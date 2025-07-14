@@ -130,10 +130,10 @@ router.delete('/:galleryId', authMiddleware, async (req, res, next) => {
         // AUTH
 
         const userId = req.user.userId;
-       /* const { userId } = req.body;
-        if (!userId) {
-            return next(createHttpError(401, "A userId must be provided to delete."));
-        }*/
+        /* const { userId } = req.body;
+         if (!userId) {
+             return next(createHttpError(401, "A userId must be provided to delete."));
+         }*/
 
         const gallery = await Gallery.findById(req.params.galleryId);
         if (!gallery) {
@@ -288,20 +288,40 @@ export const queryGalleries = async (req, res, next) => {
         if (userIdFavourites) filter.userLikes = { $in: [userId] };
         else if (userId) filter.posterId = userId;
 
-        const galleries = await Gallery.find(filter)
-            .populate("posterId")
-            .select(["posterId", "imageUrl", "name", "description"])
-            .lean()
+        const selectedFields = ["posterId", "imageUrl", "name", "description"]
 
-        res.status(200).json(galleries);
+        // if page and limit are not specified -> keep original tests
+        if (!req.query.page && !req.query.limit) {
+            const galleries = await Gallery.find(filter)
+                .populate("posterId")
+                .select(selectedFields)
+                .lean()
+            return res.status(200).json(galleries);
+        }
+
+        // paginate
+        const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
+        const page = Math.max(1, parseInt(req.query.page) || 1)
+        // frontend: const LIMITS = [12, 24, 48, 96, 144]
+        // users can choose their own limits in the url
+        const limit = clamp(parseInt(req.query.limit) || 32, 12, 144)
+
+        const options = {
+            page,
+            limit,
+            // sort: { _id: -1 },
+            select: selectedFields,
+            populate: "posterId",
+            lean: true,
+            leanWithId: false
+        }
+
+        const result = await Gallery.paginate(filter, options)
+        return res.status(200).json(result)
     } catch (err) {
         next(createHttpError(500, err.message))
     }
 }
 
-
-
 export default router;
-
-
 

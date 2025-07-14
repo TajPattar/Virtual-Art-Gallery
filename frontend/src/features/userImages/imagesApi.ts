@@ -78,6 +78,23 @@ export const ImagesApi = createApi({
         ...(result?.map((image) => ({ type: "Image" as const, id: image._id })) || [])
       ]
     }),
+    getFavoriteImagesByUserIdPaginated: build.query<PaginatedResults<Image>, { userId: string, page?: number, limit?: number }>({
+      query: ({ userId, page, limit }) => ({
+        url: `/users/${userId}/favorite-images`,
+        params: { page, limit }
+      }),
+      transformResponse: (response: PaginatedResults<Image>): PaginatedResults<Image> => ({
+        ...response,
+        docs: response.docs.map(img => ({
+          ...img,
+          imageUrl: toStaticUrl(img.imageUrl)
+        }))
+      }),
+      providesTags: (result) => [
+        { type: "Image", id: "liked-images" },
+        ...(result?.docs.map((image) => ({ type: "Image" as const, id: image._id })) || [])
+      ]
+    }),
     getPlatformGalleryImagesByUserId: build.query<Image[], string>({
       query: (userId) => `/users/${userId}/platform-images`,
       transformResponse: (response: Image[]): Image[] => response.map(image => ({
@@ -87,6 +104,23 @@ export const ImagesApi = createApi({
       providesTags: (result) => [
         { type: "Image", id: "platform-gallery-list" },
         ...(result?.map((image) => ({ type: "Image" as const, id: image._id })) || [])
+      ]
+    }),
+    getPlatformGalleryImagesByUserIdPaginated: build.query<PaginatedResults<Image>, { userId: string, page?: number, limit?: number }>({
+      query: ({ userId, page, limit }) => ({
+        url: `/users/${userId}/platform-images`,
+        params: { page, limit }
+      }),
+      transformResponse: (response: PaginatedResults<Image>): PaginatedResults<Image> => ({
+        ...response,
+        docs: response.docs.map(img => ({
+          ...img,
+          imageUrl: toStaticUrl(img.imageUrl)
+        }))
+      }),
+      providesTags: (result) => [
+        { type: "Image", id: "platform-gallery-list" },
+        ...(result?.docs.map((image) => ({ type: "Image" as const, id: image._id })) || [])
       ]
     }),
     deleteImageById: build.mutation<void, { imageId: string }>({
@@ -153,5 +187,7 @@ export const {
   useDeleteCommentFromImageMutation,
   useDeleteImageByIdMutation,
   useGetPlatformImagesQuery,
-  useGetImagesByUserIdPaginatedQuery
+  useGetImagesByUserIdPaginatedQuery,
+  useGetFavoriteImagesByUserIdPaginatedQuery,
+  useGetPlatformGalleryImagesByUserIdPaginatedQuery
 } = ImagesApi

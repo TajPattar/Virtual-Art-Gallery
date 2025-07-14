@@ -45,6 +45,7 @@ export const AllImages = () => {
                 totalPages={data.totalPages}
                 hasPrevPage={data.hasPrevPage}
                 hasNextPage={data.hasNextPage}
+                totalDocs={data.totalDocs}
                 scrollRef={scrollRef}
             />
         </>

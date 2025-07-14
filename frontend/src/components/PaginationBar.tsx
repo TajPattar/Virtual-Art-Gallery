@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Dropdown, DropdownButton, Form, Pagination } from "react-bootstrap";
 
 // inspired from: https://coyleandrew.medium.com/design-better-pagination-a022a3b161e1
@@ -82,6 +82,7 @@ interface PaginationProps {
   totalPages: number;
   hasPrevPage: boolean;
   hasNextPage: boolean;
+  totalDocs: number;
   scrollRef?: React.RefObject<HTMLDivElement | null>;
 }
 
@@ -95,23 +96,24 @@ export const PaginationBar: React.FunctionComponent<PaginationProps> = ({
   totalPages,
   hasPrevPage,
   hasNextPage,
+  totalDocs,
   scrollRef
 }) => {
   const [pageField, setPageField] = useState<string>("")
 
-  useEffect(() => {
-    if (scrollRef?.current) {
-      scrollRef.current.scrollIntoView({ behavior: "smooth" })
-    }
-  }, [page]);
+  if (totalDocs === 0) return
 
   const PAGES_SHOWN = 9
   const PAGES_MINIMUM = 5
+  const DEFAULT_LIMIT = 48
   const pageNumbers = pagination(page, totalPages, PAGES_SHOWN, PAGES_MINIMUM)
 
   const handleSetPage = (pageNumber: number) => {
     setPage(pageNumber)
     setPageField("")
+    if (scrollRef?.current) {
+      scrollRef.current.scrollIntoView({ behavior: "smooth" })
+    }
   }
 
   return (
@@ -142,14 +144,18 @@ export const PaginationBar: React.FunctionComponent<PaginationProps> = ({
       {/* controls - dropdown and input */}
       <div className="d-flex justify-content-center align-items-center tw:space-x-8">
         <div className="d-flex align-items-center tw:space-x-2">
-          <label htmlFor="limit" className="tw:font-medium">Result per page</label>
-          <DropdownButton title={limit} id="limit">
+          <label htmlFor="limit" className="tw:font-medium tw:whitespace-nowrap">Result per page</label>
+          <Form.Select
+            id="limit"
+            value={String(limit)}
+            onChange={(e) => setLimit((parseInt(e.target.value) ?? "") || DEFAULT_LIMIT)}
+          >
             {LIMITS.map((limit, index) => (
-              <Dropdown.Item key={index} onClick={() => setLimit(limit)} >
+              <option key={index} value={limit} >
                 {limit}
-              </Dropdown.Item>
+              </option>
             ))}
-          </DropdownButton>
+          </Form.Select>
         </div>
         <div className="d-flex align-items-center tw:space-x-2">
           <label htmlFor="page" className="tw:font-medium">Page</label>
