@@ -62,10 +62,40 @@ export const isUser = (user: unknown): user is User => {
   if (!("_id" in user) || !("username" in user) || !("image" in user)) return false
   const candidateUser = user as User
   return (
-    typeof candidateUser._id === "string" && 
-    typeof candidateUser.username === "string" && 
+    typeof candidateUser._id === "string" &&
+    typeof candidateUser.username === "string" &&
     typeof candidateUser.image === "string"
   )
+}
+
+/*
+result = {
+  docs {Array} - Array of documents
+  totalDocs {Number} - Total number of documents in collection that match a query
+  limit {Number} - Limit that was used
+  hasPrevPage {Bool} - Availability of prev page.
+  hasNextPage {Bool} - Availability of next page.
+  page {Number} - Current page number
+  totalPages {Number} - Total number of pages.
+  offset {Number} - Only if specified or default page/offset values were used
+  prevPage {Number} - Previous page number if available or NULL
+  nextPage {Number} - Next page number if available or NULL
+  pagingCounter {Number} - The starting index/serial/chronological number of first document in current page. (Eg: if page=2 and limit=10, then pagingCounter will be 11)
+  meta {Object} - Object of pagination meta data (Default false).
+}
+*/
+export interface PaginatedResults<T> {
+  docs: T[];
+  totalDocs: number;
+  limit: number;
+  hasPrevPage: boolean;
+  hasNextPage: boolean;
+  page: number;
+  totalPages: number;
+  offset: number;
+  prevPage: number | null;
+  nextPage: number | null;
+  pagingCounter: number;
 }
 
 /*

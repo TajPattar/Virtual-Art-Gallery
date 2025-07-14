@@ -31,13 +31,13 @@ export const queryImages = async (req, res, next) => {
         .select(selectedFields)
         .lean()
 
-      res.status(200).json(images)
+      return res.status(200).json(images)
     }
 
     // paginate
     const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
     const page = Math.max(1, parseInt(req.query.page) || 1)
-    const limit = clamp(parseInt(req.query.limit) || 32, 1, 64)
+    const limit = clamp(parseInt(req.query.limit) || 32, 5, 64)
 
     const options = {
       page,

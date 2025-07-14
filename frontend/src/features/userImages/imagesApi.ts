@@ -2,7 +2,7 @@
 // https://redux-toolkit.js.org/rtk-query/overview
 
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
-import type { Comment, Image } from './imagesTypes'
+import type { Comment, Image, PaginatedResults } from './imagesTypes'
 import { toStaticUrl } from '@/api/urls'
 import { baseQueryWithAuth } from '@/api/baseQueryWithAuth'
 
@@ -33,7 +33,7 @@ export const ImagesApi = createApi({
       transformResponse: (response: Image[]): Image[] => response.map(image => ({
         ...image,
         imageUrl: toStaticUrl(image.imageUrl)
-        })),
+      })),
       providesTags: (result) => [
         { type: "Image", id: "LIST" },
         ...(result?.map((image) => ({ type: "Image" as const, id: image._id })) || [])
@@ -48,6 +48,23 @@ export const ImagesApi = createApi({
       providesTags: (result) => [
         { type: "Image", id: "LIST" },
         ...(result?.map((image) => ({ type: "Image" as const, id: image._id })) || [])
+      ]
+    }),
+    getImagesByUserIdPaginated: build.query<PaginatedResults<Image>, { userId: string, page?: number, limit?: number }>({
+      query: ({ userId, page, limit }) => ({
+        url: `/users/${userId}/images`,
+        params: { page, limit }
+      }),
+      transformResponse: (response: PaginatedResults<Image>): PaginatedResults<Image> => ({
+        ...response,
+        docs: response.docs.map(img => ({
+          ...img,
+          imageUrl: toStaticUrl(img.imageUrl)
+        }))
+      }),
+      providesTags: (result) => [
+        { type: "Image", id: "LIST" },
+        ...(result?.docs.map(image => ({ type: "Image" as const, id: image._id })) || [])
       ]
     }),
     getFavoriteImagesByUserId: build.query<Image[], string>({
@@ -135,5 +152,6 @@ export const {
   useAddCommentToImageMutation,
   useDeleteCommentFromImageMutation,
   useDeleteImageByIdMutation,
-  useGetPlatformImagesQuery
+  useGetPlatformImagesQuery,
+  useGetImagesByUserIdPaginatedQuery
 } = ImagesApi

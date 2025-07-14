@@ -155,7 +155,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                 :
                 <ThumbnailList thumbnails={thumbnails} selecting={selecting} handleSelect={handleSelect} isGallery={isGalleryList} />
             }
-            <div className="sticky-bottom bg-transparent tw:pointer-events-none tw:mt-auto">
+            <div className="fixed-bottom bg-transparent tw:pointer-events-none">
                 <Container>
                     {renderActiveButtons()}
                 </Container>
