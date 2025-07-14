@@ -1,37 +1,18 @@
 import { type Thumbnail } from "../../components/ImageThumbnail"
 import { SelectableThumbnailList } from "../../components/SelectableThumbnailList"
-import { useParams, useSearchParams } from 'react-router-dom'
-import { useGetImagesByUserIdPaginatedQuery, useGetImagesByUserIdQuery } from "../userImages/imagesApi"
+import { useParams } from 'react-router-dom'
+import { useGetImagesByUserIdPaginatedQuery } from "../userImages/imagesApi"
 import Loading from "@/components/Loading"
 import Error from "@/components/Error"
 import { isUser } from "../userImages/imagesTypes"
-import { useEffect, useState } from "react"
 import { PaginationBar } from "@/components/PaginationBar"
-import { Dropdown, DropdownButton, Form } from "react-bootstrap"
-
-const LIMITS = [12, 24, 48, 96, 144]
+import { usePaginationParams } from "@/hooks/usePaginationParams"
+import { useRef } from "react"
 
 export const AllImages = () => {
     const { userId } = useParams<{ userId: string }>();
-    const [params, setParams] = useSearchParams()
-
-    const initialPage = parseInt(params.get("page") ?? "") || 1
-    const initialLimit = parseInt(params.get("limit") ?? "") || 48
-
-    const [page, setPage] = useState<number>(initialPage)
-    const [limit, setLimit] = useState<number>(initialLimit)
-    const [pageField, setPageField] = useState<string>("")
-
-    const handleUpdateParams = () => {
-        setParams({
-            page: page.toString(),
-            limit: limit.toString()
-        })
-    }
-
-    useEffect(() => {
-        handleUpdateParams()
-    }, [page, limit])
+    const { page, setPage, limit, setLimit } = usePaginationParams()
+    const scrollRef = useRef<HTMLDivElement>(null)
 
     if (!userId) return "userId does not exist"
 
@@ -53,38 +34,19 @@ export const AllImages = () => {
 
     return (
         <>
-            <SelectableThumbnailList isGalleryList={false} thumbnails={thumbnails} />
+            <div ref={scrollRef} className="tw:scroll-mt-25">
+                <SelectableThumbnailList isGalleryList={false} thumbnails={thumbnails} />
+            </div>
             <PaginationBar
                 page={data.page}
+                setPage={setPage}
+                limit={data.limit}
+                setLimit={setLimit}
                 totalPages={data.totalPages}
                 hasPrevPage={data.hasPrevPage}
                 hasNextPage={data.hasNextPage}
-                onPageChange={pageNumber => setPage(pageNumber)}
+                scrollRef={scrollRef}
             />
-            <div className="d-flex justify-content-center align-items-center tw:space-x-6">
-                <div className="d-flex align-items-center tw:space-x-2">
-                    <label htmlFor="limit" className="tw:font-medium">Results per page</label>
-                    <DropdownButton title={data.limit} id="limit">
-                        {LIMITS.map((limit, index) => (
-                            <Dropdown.Item key={index} onClick={() => setLimit(limit)} >
-                                {limit}
-                            </Dropdown.Item>
-                        ))}
-                    </DropdownButton>
-                </div>
-                <div className="d-flex align-items-center tw:space-x-2">
-                    <label htmlFor="page" className="tw:font-medium">Page</label>
-                    <Form.Control
-                        type="number"
-                        min={1}
-                        className="tw:[&::-webkit-inner-spin-button]:appearance-none tw:w-15"
-                        id="page"
-                        value={pageField}
-                        onChange={e => setPageField(e.target.value)}
-                    />
-                    <span className="tw:font-bold tw:hover:cursor-pointer" onClick={() => setPage(parseInt(pageField) || 1)}>Go</span>
-                </div>
-            </div>
         </>
     )
 }

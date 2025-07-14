@@ -1,5 +1,5 @@
-import React from "react";
-import { Pagination } from "react-bootstrap";
+import React, { useEffect, useState } from "react";
+import { Dropdown, DropdownButton, Form, Pagination } from "react-bootstrap";
 
 // inspired from: https://coyleandrew.medium.com/design-better-pagination-a022a3b161e1
 // https://gist.github.com/kottenator/9d936eb3e4e3c3e02598?permalink_comment_id=4215826#gistcomment-4215826
@@ -76,41 +76,89 @@ const pagination = (
 
 interface PaginationProps {
   page: number;
+  setPage: (page: number) => void;
+  limit: number;
+  setLimit: (limit: number) => void;
   totalPages: number;
   hasPrevPage: boolean;
   hasNextPage: boolean;
-  onPageChange: (nextPage: number) => void
+  scrollRef?: React.RefObject<HTMLDivElement | null>;
 }
+
+const LIMITS = [12, 24, 48, 96, 144]
 
 export const PaginationBar: React.FunctionComponent<PaginationProps> = ({
   page,
+  setPage,
+  limit,
+  setLimit,
   totalPages,
   hasPrevPage,
   hasNextPage,
-  onPageChange
+  scrollRef
 }) => {
+  const [pageField, setPageField] = useState<string>("")
+
+  useEffect(() => {
+    if (scrollRef?.current) {
+      scrollRef.current.scrollIntoView({ behavior: "smooth" })
+    }
+  }, [page]);
+
   const PAGES_SHOWN = 9
-  const PAGES_MINIMUM = 7
+  const PAGES_MINIMUM = 5
   const pageNumbers = pagination(page, totalPages, PAGES_SHOWN, PAGES_MINIMUM)
 
   return (
-    <Pagination className="justify-content-center tw:mt-10 ">
-      <Pagination.Prev disabled={!hasPrevPage} onClick={() => hasPrevPage && onPageChange(page - 1)} />
+    <div className="tw:mt-10 tw:mb-20">
+      <Pagination className="justify-content-center">
+        <Pagination.Prev disabled={!hasPrevPage} onClick={() => hasPrevPage && setPage(page - 1)} />
 
-      {pageNumbers.map((pageNumber, index) => {
-        if (typeof pageNumber === "string") {
-          const prev = pageNumbers[index - 1]
-          const ellipseNumber = typeof prev === "number" ? prev + 1 : page + 1
-          return <Pagination.Ellipsis key={index} onClick={() => onPageChange(ellipseNumber)} />
-        }
-        return (
-          <Pagination.Item key={index} active={pageNumber === page} onClick={() => { onPageChange(pageNumber) }}>
-            {pageNumber}
-          </Pagination.Item>
-        )
-      })}
+        {pageNumbers.map((pageNumber, index) => {
+          if (typeof pageNumber === "string") {
+            let ellipsePage: number
+            if (pageNumbers[index - 1] === 1) {
+              ellipsePage = (pageNumbers[index + 1] as number) - 1
+            } else {
+              ellipsePage = (pageNumbers[index - 1] as number) + 1
+            }
+            return <Pagination.Ellipsis key={index} onClick={() => setPage(ellipsePage)} />
+          }
+          return (
+            <Pagination.Item key={index} active={pageNumber === page} onClick={() => { setPage(pageNumber) }}>
+              {pageNumber}
+            </Pagination.Item>
+          )
+        })}
 
-      <Pagination.Next disabled={!hasNextPage} onClick={() => hasNextPage && onPageChange(page + 1)} />
-    </Pagination>
+        <Pagination.Next disabled={!hasNextPage} onClick={() => hasNextPage && setPage(page + 1)} />
+      </Pagination>
+
+      {/* controls - dropdown and input */}
+      <div className="d-flex justify-content-center align-items-center tw:space-x-8">
+        <div className="d-flex align-items-center tw:space-x-2">
+          <label htmlFor="limit" className="tw:font-medium">Result per page</label>
+          <DropdownButton title={limit} id="limit">
+            {LIMITS.map((limit, index) => (
+              <Dropdown.Item key={index} onClick={() => setLimit(limit)} >
+                {limit}
+              </Dropdown.Item>
+            ))}
+          </DropdownButton>
+        </div>
+        <div className="d-flex align-items-center tw:space-x-2">
+          <label htmlFor="page" className="tw:font-medium">Page</label>
+          <Form.Control
+            type="number"
+            min={1}
+            className="tw:[&::-webkit-inner-spin-button]:appearance-none tw:w-15"
+            id="page"
+            value={pageField}
+            onChange={e => setPageField(e.target.value)}
+          />
+          <span className="tw:font-bold tw:hover:cursor-pointer" onClick={() => setPage(parseInt(pageField) || 1)}>Go</span>
+        </div>
+      </div>
+    </div>
   )
 }
