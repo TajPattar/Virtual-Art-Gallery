@@ -109,10 +109,15 @@ export const PaginationBar: React.FunctionComponent<PaginationProps> = ({
   const PAGES_MINIMUM = 5
   const pageNumbers = pagination(page, totalPages, PAGES_SHOWN, PAGES_MINIMUM)
 
+  const handleSetPage = (pageNumber: number) => {
+    setPage(pageNumber)
+    setPageField("")
+  }
+
   return (
     <div className="tw:mt-10 tw:mb-20">
       <Pagination className="justify-content-center">
-        <Pagination.Prev disabled={!hasPrevPage} onClick={() => hasPrevPage && setPage(page - 1)} />
+        <Pagination.Prev disabled={!hasPrevPage} onClick={() => hasPrevPage && handleSetPage(page - 1)} />
 
         {pageNumbers.map((pageNumber, index) => {
           if (typeof pageNumber === "string") {
@@ -122,16 +127,16 @@ export const PaginationBar: React.FunctionComponent<PaginationProps> = ({
             } else {
               ellipsePage = (pageNumbers[index - 1] as number) + 1
             }
-            return <Pagination.Ellipsis key={index} onClick={() => setPage(ellipsePage)} />
+            return <Pagination.Ellipsis key={index} onClick={() => handleSetPage(ellipsePage)} />
           }
           return (
-            <Pagination.Item key={index} active={pageNumber === page} onClick={() => { setPage(pageNumber) }}>
+            <Pagination.Item key={index} active={pageNumber === page} onClick={() => handleSetPage(pageNumber)}>
               {pageNumber}
             </Pagination.Item>
           )
         })}
 
-        <Pagination.Next disabled={!hasNextPage} onClick={() => hasNextPage && setPage(page + 1)} />
+        <Pagination.Next disabled={!hasNextPage} onClick={() => hasNextPage && handleSetPage(page + 1)} />
       </Pagination>
 
       {/* controls - dropdown and input */}
@@ -156,7 +161,7 @@ export const PaginationBar: React.FunctionComponent<PaginationProps> = ({
             value={pageField}
             onChange={e => setPageField(e.target.value)}
           />
-          <span className="tw:font-bold tw:hover:cursor-pointer" onClick={() => setPage(parseInt(pageField) || 1)}>Go</span>
+          <span className="tw:font-bold tw:hover:cursor-pointer" onClick={() => handleSetPage(parseInt(pageField) || 1)}>Go</span>
         </div>
       </div>
     </div>
