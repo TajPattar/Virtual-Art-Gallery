@@ -6,6 +6,7 @@ import { User } from '../schemas/user.js';
 import { isObjectIdOrHexString } from 'mongoose';
 import upload from '../middlewares/uploadMiddleware.js';
 import authMiddleware from '../middlewares/authMiddleware.js';
+import { findGalleriesContainingImage } from './galleries.js';
 
 var router = Router();
 
@@ -111,20 +112,18 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
     if (description) image.description = description
     if (tags) image.tags = tags
 
+    const galleryIds = [];
     if (visibility && visibility != image.visibility) {
       image.visibility = visibility
       if (visibility == "Private") {
-        await Gallery.updateMany(
-          {
-            visibility: "Public",
-            "images.imageId": image._id
-          },
-          {
-            $pull: {
-              images: { imageId: image._id }
-            }
-          }
-        )
+        const galleries = await findGalleriesContainingImage(image, "Public");
+        for (const gallery of galleries) {
+          await Gallery.updateOne(
+            { _id: gallery._id },
+            { $pull: { images: { imageId: image._id } } }
+          );
+          galleryIds.push(gallery._id.toString());
+        }
       }
     }
 
@@ -136,8 +135,6 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
         image.userLikes.splice(likedIndex, 1)
       }
     }
-    console.log(user)
-    console.log(toggleLike)
 
     if (togglePlatformGallery) {
       image.inPlatformGallery = !image.inPlatformGallery
@@ -145,7 +142,11 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
     }
 
     await image.save()
-    res.status(200).json(image)
+    
+    res.status(200).json({
+      ...image.toObject(),
+      galleriesChanged: galleryIds
+    });
   } catch (err) {
     next(createHttpError(500, err.message))
   }
@@ -168,12 +169,18 @@ router.delete("/:imageId", authMiddleware, async (req, res, next) => {
     }
     const deletedImage = await Image.findByIdAndDelete(req.params.imageId)
 
-    await Gallery.updateMany(
-      { "images.imageId": deletedImage._id },
-      { $pull: { images: { imageId: deletedImage._id } } },
-    )
+    const galleries = await findGalleriesContainingImage(deletedImage);
+    const galleryIds = [];
+    for (const gallery of galleries) {
+      await Gallery.updateOne(
+        { _id: gallery._id },
+        { $pull: { images: { imageId: deletedImage._id } } }
+      );
+      galleryIds.push(gallery._id.toString());
+    }
+
     // TODO: respond with deleted image id?
-    res.sendStatus(204)
+    res.status(200).json(galleryIds)
   } catch (err) {
     next(createHttpError(500, err.message))
   }

@@ -14,6 +14,7 @@ export interface Comment {
 }
 
 export interface Image {
+  galleriesChanged: string[];
   _id: string;
   posterId: User | string;
   imageUrl: string;

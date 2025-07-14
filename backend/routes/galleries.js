@@ -308,6 +308,15 @@ export const queryGalleries = async (req, res, next) => {
     }
 }
 
+export async function findGalleriesContainingImage(image, visibility = null) {
+    const filter = { "images.imageId": image._id };
+
+    if (visibility) {
+        filter.visibility = visibility
+    }
+
+    return Gallery.find(filter);
+}
 
 
 export default router;

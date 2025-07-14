@@ -394,7 +394,7 @@ makeSuite('Test Images', function () {
 
         it("should delete an existing image", async () => {
             const response = await agent.delete(`/api/images/${testImageId}`)
-            expect(response.status).to.equal(204)
+            expect(response.status).to.equal(200)
             const deletedImage = await Image.findById(testImageId)
             expect(deletedImage).to.be.null
         })
@@ -416,7 +416,7 @@ makeSuite('Test Images', function () {
             const gallery1 = await Gallery.create(galleryPayload)
             const gallery2 = await Gallery.create(galleryPayload)
             const response = await agent.delete(`/api/images/${testImageId}`)
-            expect(response.status).to.equal(204)
+            expect(response.status).to.equal(200)
             const updatedGallery1 = await Gallery.findById(gallery1._id)
             const updatedGallery2 = await Gallery.findById(gallery2._id)
             expect(updatedGallery1.images).to.not.deep.include({ imageId: testImageId })
