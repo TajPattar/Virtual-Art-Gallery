@@ -1,18 +1,19 @@
 // Citation: https://www.geeksforgeeks.org/react-hook-form-create-basic-reactjs-registration-and-login-form/
 // Citation: https://www.youtube.com/watch?v=brcHK3P6ChQ
 
-import React, { useState } from "react";
+import React, { JSX } from "react";
 // import { Navigate } from "react-router-dom";
 import { userLoggedIn, selectIsAuthenticated } from '@/features/auth/authslice'
 import { Link, useNavigate } from "react-router-dom";
 import { useAppSelector, useAppDispatch } from "@/app/hooks";
 import { useLoginMutation } from "./authApi";
+import { toast } from "react-toastify";
 import LoadingButton from "@/components/buttons/LoadingButton";
 
 const debugModeOn = false;
 const API_BASE_URL = (import.meta as any).env.VITE_API_BASE_URL || "http://localhost:5001";
 
-function Login(): any {
+function Login(): JSX.Element {
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
 
@@ -34,19 +35,26 @@ function Login(): any {
             try {
                 // call the API
                 const response = await loginMutation({ username, password }).unwrap();
-
                 const { token, user } = response; // response is of type AuthResponse
 
                 dispatch(userLoggedIn({
                     user: user,
                     token: token
-                }))
+                }));
 
-                alert("You are now logged in.");
                 navigate(`/users/${user._id}/images`);
-            } catch (err) {
+            } catch (err: any) {
                 console.error('Login failed', err);
-                alert("Username or password is incorrect");
+                const statusCode = err.status;
+                let message;
+
+                if (statusCode === 401) {
+                    message = "Username or password is incorrect.";
+                } else {
+                    message = "Unable to log in. Please try again later."
+                }
+
+                toast(message, { type: "error" });
             }
         }
 
