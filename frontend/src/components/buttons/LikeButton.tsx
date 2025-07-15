@@ -1,16 +1,17 @@
-import { Button } from "react-bootstrap"
+import LoadingButton from "./LoadingButton"
 
 // TODO: refactor like button to let the parent handle the authentication/permissions
 
-function LikeButton({ isAuthenticated, currentUserId, isOwner, numberLikes, entityId, onLike, hasLiked }:
+function LikeButton({ isAuthenticated, currentUserId, isOwner, numberLikes, entityId, onLike, hasLiked, isLoading }:
   {
     isAuthenticated: boolean,
     currentUserId: string | null,
     isOwner: boolean,
     entityId: string,
     numberLikes: number,
-    onLike: () => void
-    hasLiked: () => boolean
+    onLike: () => void,
+    hasLiked: () => boolean,
+    isLoading?: boolean
   }
 ) {
 
@@ -49,11 +50,11 @@ function LikeButton({ isAuthenticated, currentUserId, isOwner, numberLikes, enti
   }
 
   return (
-    <Button variant={getClass()} onClick={handleLike} className="">
+    <LoadingButton variant={getClass()} onClick={handleLike} isLoading={isLoading}>
       {getSvg()}
       <span className="p-2">Like</span>
       {numberLikes}
-    </Button>
+    </LoadingButton>
   )
 }
 

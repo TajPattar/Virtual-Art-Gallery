@@ -4,7 +4,6 @@ import createHttpError from 'http-errors';
 import { Gallery } from '../schemas/gallery.js';
 import { User } from '../schemas/user.js';
 import { isObjectIdOrHexString } from 'mongoose';
-import mongoose from 'mongoose'
 import upload from '../middlewares/uploadMiddleware.js';
 import authMiddleware from '../middlewares/authMiddleware.js';
 
@@ -12,18 +11,17 @@ var router = Router();
 
 // endpoint for /images
 
-
 // query group of images
 export const queryImages = async (req, res, next) => {
   try {
     const filter = {}
     const userId = req.params.userId
     const userIdFavourites = req.params.userIdFavourites
-    const inPlatformGallery = (req.params.inPlatformGallery ? req.params.inPlatformGallery : req.query.inPlatformGallery) 
+    const inPlatformGallery = (req.params.inPlatformGallery ? req.params.inPlatformGallery : req.query.inPlatformGallery)
     if (userIdFavourites) filter.userLikes = { $in: [userId] };
     else if (userId) filter.posterId = userId;
     if (inPlatformGallery) filter.inPlatformGallery = true;
-        
+
     const images = await Image.find(filter)
       .populate("posterId")
       .select(["posterId", "imageUrl", "title", "description", "tags", "inPlatformGallery", "width", "height"])
@@ -64,15 +62,16 @@ router.get("/:imageId", async (req, res, next) => {
 
 // update image details
 // all fields can be optional, only provided ones are updated
-router.patch("/:imageId", async (req, res, next) => {
+router.patch("/:imageId", authMiddleware, async (req, res, next) => {
   try {
-    const { title, description, tags, userId, toggleLike, togglePlatformGallery } = req.body
+    const { title, description, tags, toggleLike, togglePlatformGallery } = req.body
+    const userId = req.user.userId
 
     if (!isObjectIdOrHexString(req.params.imageId) || !isObjectIdOrHexString(userId)) {
       return next(createHttpError(404, `Invalid id`))
     }
 
-    // TODO: check if user is authenticated, use middleware
+    // TODO: remove redundant user check, already checked in auth middleware
     const user = await User.exists({ _id: userId })
     if (!user) {
       return next(createHttpError(404, `Cannot find user with id: ${userId}`))
@@ -81,6 +80,13 @@ router.patch("/:imageId", async (req, res, next) => {
     const image = await Image.findById(req.params.imageId).populate("posterId")
     if (!image) {
       return next(createHttpError(404, `Cannot find image with id: ${req.params.imageId}`))
+    }
+
+    // NOTE: posterId is populated above!
+    // this only applies to changing an image detail such as title, description, tags, and in platform gallery
+    if ((title || description || tags || togglePlatformGallery) &&
+      userId.toString() !== image.posterId._id.toString()) {
+      return next(createHttpError(403, `You cannot update image with id: ${req.params.imageId} because you are not the owner of this image.`))
     }
 
     // TODO: validate req body types - e.g. title must be string
@@ -109,8 +115,6 @@ router.patch("/:imageId", async (req, res, next) => {
 
 router.delete("/:imageId", authMiddleware, async (req, res, next) => {
   try {
-
-    
     if (!isObjectIdOrHexString(req.params.imageId)) {
       return next(createHttpError(404, `Invalid image id: ${req.params.imageId}`))
     }
@@ -121,18 +125,10 @@ router.delete("/:imageId", authMiddleware, async (req, res, next) => {
       return next(createHttpError(404, `Cannot find and delete image with id: ${req.params.imageId}`))
     }
 
-    if (req.user.userId != imageToDelete.posterId) {
+    if (req.user.userId.toString() !== imageToDelete.posterId.toString()) {
       return next(createHttpError(403, `You cannot delete image with id: ${req.params.imageId} because you are not the owner of this image.`))
     }
     const deletedImage = await Image.findByIdAndDelete(req.params.imageId)
-
-    
-
-    if (!deletedImage) {
-      return next(createHttpError(404, `Cannot find and delete image with id: ${req.params.imageId}`))
-    }
-
-    
 
     await Gallery.updateMany(
       { "images.imageId": deletedImage._id },
@@ -145,10 +141,11 @@ router.delete("/:imageId", authMiddleware, async (req, res, next) => {
   }
 })
 
-router.post("/:imageId/comments", async (req, res, next) => {
+router.post("/:imageId/comments", authMiddleware, async (req, res, next) => {
   try {
     // TODO: check if user is authenticated, use middleware
-    const { userId, comment } = req.body
+    const { comment } = req.body
+    const userId = req.user.userId
 
     if (!isObjectIdOrHexString(req.params.imageId) || !isObjectIdOrHexString(userId)) {
       return next(createHttpError(404, `Invalid id`))
@@ -159,13 +156,14 @@ router.post("/:imageId/comments", async (req, res, next) => {
       return next(createHttpError(404, `Cannot find image with id: ${req.params.imageId}`))
     }
 
-    if (!userId || !comment || !comment.trim() || !userId.trim()) {
-      return next(createHttpError(400, "userId and comment are all required."))
+    if (!comment || !comment.trim()) {
+      return next(createHttpError(400, "Comment should not be empty."))
     }
 
     const user = await User.findById(userId)
       .select(["username", "image"])
       .lean()
+    // TODO: remove redundant user check, already checked in auth middleware
     if (!user) {
       return next(createHttpError(404, `Cannot find user with id: ${userId}`))
     }
@@ -177,7 +175,7 @@ router.post("/:imageId/comments", async (req, res, next) => {
     res.status(201).json({
       _id: image.comments[0]._id,
       userId: user,
-      comment: comment
+      comment
     })
   } catch (err) {
     next(createHttpError(500, err.message))
@@ -186,27 +184,32 @@ router.post("/:imageId/comments", async (req, res, next) => {
 
 // Note: removed "{ _id: false }" from comment schema in order to delete a comment
 // otherwise we will need to delete a comment based on exact text matches
-router.delete("/:imageId/comments/:commentId", async (req, res, next) => {
+router.delete("/:imageId/comments/:commentId", authMiddleware, async (req, res, next) => {
   try {
     if (!isObjectIdOrHexString(req.params.imageId) || !isObjectIdOrHexString(req.params.commentId)) {
       return next(createHttpError(404, `Invalid id`))
     }
+    const userId = req.user.userId
 
-    const { userId } = req.body
-    if (!userId || !userId.trim()) {
-      return next(createHttpError(400, "userId required."))
-    }
-    if (!User.exists(userId)) {
+    // TODO: remove redundant user check, already checked in auth middleware
+    const userExists = await User.exists({ _id: userId })
+    if (!userExists) {
       return next(createHttpError(404, `Cannot find user with id: ${userId}`))
     }
 
-    // TODO: check if user is authenticated, use middleware
     const image = await Image.findById(req.params.imageId)
     if (!image) {
       return next(createHttpError(404, `Cannot find image with id: ${req.params.imageId}`))
     }
 
-    // TODO: check if image.posterId equals authenticated user
+    const comment = image.comments.find(comment => comment._id.toString() === req.params.commentId)
+    if (!comment) {
+      return next(createHttpError(404, `Cannot find comment with id: ${req.params.commentId}`))
+    }
+
+    if (comment.userId.toString() !== userId.toString()) {
+      return next(createHttpError(403, `You cannot delete comment with id: ${req.params.commentId} because you are not the owner of this comment.`))
+    }
 
     image.comments.pull(req.params.commentId)
     await image.save()
@@ -222,10 +225,10 @@ router.delete("/:imageId/comments/:commentId", async (req, res, next) => {
 router.post('/upload', upload.single('image'), async (req, res, next) => {
   try {
     const { posterId, title, description, tags, width, height } = req.body;
-    if ( !posterId || !title || !width || !height) {
+    if (!posterId || !title || !width || !height) {
       return next(createHttpError(400, 'Missing required fields'));
     }
-    
+
     const widthNum = Number(width);
     const heightNum = Number(height);
     if (typeof posterId === 'string' && !isObjectIdOrHexString(posterId)) {

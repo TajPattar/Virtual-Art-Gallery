@@ -4,6 +4,7 @@ import { useAppSelector } from '@/app/hooks'
 import { useUploadImageMutation } from '@/features/userImages/imagesApi';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import LoadingButton from './buttons/LoadingButton';
 
 export const ImageUpload = () => {
 
@@ -21,7 +22,7 @@ export const ImageUpload = () => {
         file: File;
     };
 
-    const [uploadImage] = useUploadImageMutation()
+    const [uploadImage, { isLoading: isUploading }] = useUploadImageMutation()
 
     const [editing, setEditing] = useState(false);
     const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
@@ -183,9 +184,14 @@ export const ImageUpload = () => {
                 )}
 
                 <div className="mt-1 mb-5 sticky-bottom pb-3">
-                    <button className="btn btn-primary" onClick={handleImageSaving} disabled={imageInfos.length === 0}>
+                    <LoadingButton
+                        className="btn btn-primary"
+                        onClick={handleImageSaving}
+                        disabled={imageInfos.length === 0}
+                        isLoading={isUploading}
+                    >
                         Save Uploaded Images
-                    </button>
+                    </LoadingButton>
                 </div>
             </div>
 

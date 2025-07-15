@@ -1,8 +1,8 @@
-import { Button } from "react-bootstrap"
+import LoadingButton from "./buttons/LoadingButton"
 
 
-export const StarButton = ({ isStarred, onStar }:
-    {isStarred:boolean, onStar:() => void}) => {
+export const StarButton = ({ isStarred, onStar, isLoading }:
+    {isStarred:boolean, onStar:() => void, isLoading?: boolean}) => {
 
   const handleStarred = () => {
     onStar()
@@ -35,9 +35,9 @@ export const StarButton = ({ isStarred, onStar }:
   }
 
   return (
-    <Button variant={getClass()} onClick={handleStarred}>
+    <LoadingButton variant={getClass()} onClick={handleStarred} isLoading={isLoading}>
       {getSvg()}
       <span className="p-2">Share to Platform Gallery</span>
-    </Button>
+    </LoadingButton>
   )
 }

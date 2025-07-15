@@ -1,5 +1,5 @@
 import { useAppSelector } from "@/app/hooks";
-import { selectCurrentUserId, selectCurrentUsername, userProfileUpdated } from "@/features/auth/authslice";
+import { selectAuthToken, selectCurrentUserId, selectCurrentUsername, userProfileUpdated } from "@/features/auth/authslice";
 import { useRef, useState } from "react";
 import { Container } from "react-bootstrap"
 import { Link, useParams } from "react-router-dom"
@@ -7,6 +7,7 @@ import { useGetUserDetailsByIdQuery, useUpdateUserDetailsMutation } from "@/feat
 import Loading from "@/components/Loading"
 import Error from "@/components/Error"
 import { useAppDispatch } from "@/app/hooks";
+import LoadingButton from "./buttons/LoadingButton";
 
 function ProfileHeader() {
   const [isEditingProfile, setIsEditingProfile] = useState(false);
@@ -22,7 +23,7 @@ function ProfileHeader() {
   if (error) return <Error error={error} />
   if (!data) return "NULL DATA"
 
-  const [updateUser] = useUpdateUserDetailsMutation();
+  const [updateUser, { isLoading: isUpdating }] = useUpdateUserDetailsMutation();
 
   const [previewBio, setPreviewBio] = useState(data.bio);
   const [bio, setBio] = useState(data.bio);
@@ -50,7 +51,6 @@ function ProfileHeader() {
 
     const formData = new FormData();
     formData.append("bio", previewBio);
-    setIsEditingProfile(false);
     if (previewImage && newFile) {
       formData.append("image", newFile);
       setPreviewImage(null);
@@ -64,6 +64,7 @@ function ProfileHeader() {
 
     setBio(previewBio);
     setFile(null)
+    setIsEditingProfile(false);
   };
 
   const handleCancelChanges = () => {
@@ -141,9 +142,11 @@ function ProfileHeader() {
         <div className="tw:flex tw:flex-row tw:items-center tw:justify-end">
           {isProfileOwner && isEditingProfile &&
             <div className="bg-yellow-500">
-              <button className="btn btn-secondary mt-2 ml-2" onClick={handleCancelChanges}> Cancel </button>
+              <button className="btn btn-secondary mt-2 ml-2" onClick={handleCancelChanges}>Cancel</button>
               &nbsp;
-              <button className="btn btn-success mt-2" onClick={() => handleSaveChanges(previewBio, previewImage)}> Save Changes </button>
+              <LoadingButton className="btn btn-success mt-2" onClick={() => handleSaveChanges(previewBio, previewImage)} isLoading={isUpdating}>
+                Save Changes
+              </LoadingButton>
             </div>
           }
         </div>

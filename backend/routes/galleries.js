@@ -3,14 +3,17 @@ import { Gallery } from '../schemas/gallery.js';
 import createHttpError from 'http-errors';
 import mongoose from 'mongoose';
 import upload from '../middlewares/uploadMiddleware.js';
+import authMiddleware from '../middlewares/authMiddleware.js';
 
 var router = Router();
 
 
 // Creating a gallery
-router.post('/', async (req, res, next) => {
+router.post('/', authMiddleware, async (req, res, next) => {
     try {
-        const { name, description, imageUrl, posterId, images } = req.body;
+        const { name, description, imageUrl, images } = req.body;
+
+        const posterId = req.user.userId;
 
         if (!name || !imageUrl || !posterId) {
             return next(createHttpError(400, "Gallery name, imageUrl, and posterId are required."));
@@ -87,15 +90,16 @@ router.get('/:galleryId', async (req, res, next) => {
 
 // Updating Gallery Info
 // !!! This can also handle updating gallery image and background
-router.patch('/:galleryId', upload.single('image'), async (req, res, next) => {
+router.patch('/:galleryId', authMiddleware, upload.single('image'), async (req, res, next) => {
     try {
 
         // AUTH
-        const { userId } = req.body;
+        const userId = req.user.userId;
+        /*const { userId } = req.body;
         if (!userId) {
             return next(createHttpError(401, "A userId must be provided to update."));
         }
-
+*/
         let gallery = await Gallery.findById(req.params.galleryId);
         if (!gallery) {
             return next(createHttpError(404, `Gallery with id ${req.params.galleryId} not found.`));
@@ -121,14 +125,15 @@ router.patch('/:galleryId', upload.single('image'), async (req, res, next) => {
 });
 
 //  Deleting a gallery
-router.delete('/:galleryId', async (req, res, next) => {
+router.delete('/:galleryId', authMiddleware, async (req, res, next) => {
     try {
         // AUTH
 
-        const { userId } = req.body;
+        const userId = req.user.userId;
+       /* const { userId } = req.body;
         if (!userId) {
             return next(createHttpError(401, "A userId must be provided to delete."));
-        }
+        }*/
 
         const gallery = await Gallery.findById(req.params.galleryId);
         if (!gallery) {
@@ -148,9 +153,11 @@ router.delete('/:galleryId', async (req, res, next) => {
 });
 
 // posting a comment on a gallery
-router.post('/:galleryId/comments', async (req, res, next) => {
+router.post('/:galleryId/comments', authMiddleware, async (req, res, next) => {
     try {
-        const { userId, comment } = req.body;
+        // const { userId, comment } = req.body;
+        const { comment } = req.body;
+        const userId = req.user.userId;
         if (!userId || !comment) {
             return next(createHttpError(400, "userId and comment text are required."));
         }
@@ -161,11 +168,11 @@ router.post('/:galleryId/comments', async (req, res, next) => {
         }
 
         const newComment = { userId, comment };
-        gallery.comments.push(newComment);
+        gallery.comments.unshift(newComment);
         await gallery.save();
 
 
-        const addedComment = gallery.comments[gallery.comments.length - 1];
+        const addedComment = gallery.comments[0];
         // await addedComment.populate({ path: 'userId', select: 'username image' });
 
         res.status(201).json(addedComment);
@@ -175,11 +182,12 @@ router.post('/:galleryId/comments', async (req, res, next) => {
 });
 
 // Deleting a comment on the gallery
-router.delete('/:galleryId/comments/:commentId', async (req, res, next) => {
+router.delete('/:galleryId/comments/:commentId', authMiddleware, async (req, res, next) => {
     try {
         const { galleryId, commentId } = req.params;
         // AUTH
-        const { userId } = req.body;
+        // const { userId } = req.body;
+        const userId = req.user.userId;
 
         if (!userId) {
             return next(createHttpError(401, "A userId must be provided to delete this comment."));
@@ -209,12 +217,14 @@ router.delete('/:galleryId/comments/:commentId', async (req, res, next) => {
 });
 
 // Updating likes
-router.post('/:galleryId/like', async (req, res, next) => {
+router.post('/:galleryId/like', authMiddleware, async (req, res, next) => {
     try {
-        const { userId } = req.body;
+        // AUTH
+        const userId = req.user.userId;
+        /*const { userId } = req.body;
         if (!userId) {
             return next(createHttpError(400, "userId is required."));
-        }
+        }*/
 
         const gallery = await Gallery.findById(req.params.galleryId);
         if (!gallery) {

@@ -5,6 +5,7 @@ import { isObjectIdOrHexString } from 'mongoose';
 import { queryImages } from './images.js';
 import { queryGalleries } from './galleries.js';
 import upload from '../middlewares/uploadMiddleware.js';
+import authMiddleware from '../middlewares/authMiddleware.js';
 
 
 var router = Router();
@@ -91,10 +92,13 @@ router.get("/:userId/platform-images", async (req, res, next) => {
 })
 
 // update user info
-router.patch("/:userId", upload.single('image'), async (req, res, next) => {
+router.patch("/:userId", authMiddleware, upload.single('image'), async (req, res, next) => {
   try {
     const { bio } = req.body;
     const user = await validateUser(req.params.userId);
+    if (req.user.userId != user._id.toString()) {
+      return next(createHttpError(403, `You need to be the owner of this profile to make changes.`))
+    }
     if (bio) user.bio = bio;
     if (req.file) {
       user.image = req.file.filename || req.file.originalname;

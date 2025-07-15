@@ -7,6 +7,7 @@ import { userLoggedIn, selectIsAuthenticated } from "./authslice";
 import { Link, useNavigate } from "react-router-dom";
 import { useAppSelector, useAppDispatch } from "@/app/hooks";
 import { useRegisterMutation } from "./authApi";
+import LoadingButton from "@/components/buttons/LoadingButton";
 import { toast } from "react-toastify";
 
 const debugModeOn = false;
@@ -32,7 +33,7 @@ function Register(): any {
     const isAuthenticated = useAppSelector(selectIsAuthenticated); // Referenced NavBar.tsx
 
     // Hook
-    const [registerMutation, { data, error, isLoading }] = useRegisterMutation(); // where "data" = AuthResponse (if API call successful), "error" = error info if API call fails, "isLoading" = is request in progress?
+    const [registerMutation, { data, error, isLoading: isRegistering }] = useRegisterMutation(); // where "data" = AuthResponse (if API call successful), "error" = error info if API call fails, "isLoading" = is request in progress?
 
     const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -82,36 +83,38 @@ function Register(): any {
     return (
         <div className="text-center">
 
-                <h2 className="my-3">Register</h2>
-                    {!isAuthenticated ? (
-                        <form className="Register mx-auto" style={{ maxWidth: "400px" }} onSubmit={handleRegister}>
-                            <div className="form-group row mb-3">
-                                <label htmlFor="username" className="col-4 col-form-label text-start px-5">Username:</label>
-                                <div className="col-8">
-                                    <input type="text" name="username" id="username" required className="form-control" />
-                                </div>
-                            </div>
-                            <div className="form-group row mb-3">
-                                <label htmlFor="password" className="col-4 col-form-label text-start px-5">Password:</label>
-                                <div className="col-8">
-                                    <input type="password" name="password" id="password" required className="form-control" />
-                                </div>
-                            </div>
-                            <div className="mb-2">
-                                <input
-                                    className="btn btn-primary"
-                                    type="submit"
-                                    value="Register"
-                                />
-                            </div>
+            <h2 className="my-3">Register</h2>
+            {!isAuthenticated ? (
+                <form className="Register mx-auto" style={{ maxWidth: "400px" }} onSubmit={handleRegister}>
+                    <div className="form-group row mb-3">
+                        <label htmlFor="username" className="col-4 col-form-label text-start px-5">Username:</label>
+                        <div className="col-8">
+                            <input type="text" name="username" id="username" required className="form-control" />
+                        </div>
+                    </div>
+                    <div className="form-group row mb-3">
+                        <label htmlFor="password" className="col-4 col-form-label text-start px-5">Password:</label>
+                        <div className="col-8">
+                            <input type="password" name="password" id="password" required className="form-control" />
+                        </div>
+                    </div>
+                    <div className="mb-2">
+                        <LoadingButton
+                            className="btn btn-primary"
+                            type="submit"
+                            isLoading={isRegistering}
+                        >
+                            Register
+                        </LoadingButton>
+                    </div>
 
-                            <div>
-                                <p>Already have an account? <Link to="/login">Login here</Link></p>
-                            </div>
-                        </form>
-                        ) : (
-                    <p>You are already logged in. <Link to="/">Go to home page</Link></p>
-                )}
+                    <div>
+                        <p>Already have an account? <Link to="/login">Login here</Link></p>
+                    </div>
+                </form>
+            ) : (
+                <p>You are already logged in. <Link to="/">Go to home page</Link></p>
+            )}
         </div>
     );
 }
