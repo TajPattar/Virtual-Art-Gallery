@@ -1,17 +1,25 @@
 import { useSearchParams } from "react-router-dom"
 
 export function usePaginationParams(defaultPage = 1, defaultLimit = 48) {
-  const [params, setParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
 
-  const page = parseInt(params.get("page") ?? "") || defaultPage
-  const limit = parseInt(params.get("limit") ?? "") || defaultLimit
+  const page = parseInt(searchParams.get("page") ?? "") || defaultPage
+  const limit = parseInt(searchParams.get("limit") ?? "") || defaultLimit
 
   const setPage = (newPage: number) => {
-    setParams({ page: newPage.toString(), limit: limit.toString() })
+    setSearchParams(prev => {
+      prev.set("page", newPage.toString())
+      prev.set("limit", limit.toString())
+      return prev
+    })
   }
 
   const setLimit = (newLimit: number) => {
-    setParams({ page: "1", limit: newLimit.toString() })
+    setSearchParams(prev => {
+      prev.set("page", "1")
+      prev.set("limit", newLimit.toString())
+      return prev
+    })
   }
 
   return { page, setPage, limit, setLimit }

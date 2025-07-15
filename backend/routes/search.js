@@ -24,74 +24,107 @@ const Filter = {
 // TODO: pagination or limits
 router.get("/", async (req, res, next) => {
   // validation goes here, TODO: zod
-  const query = req.query.query
+  const query = req.query.query || ""
   const category = req.query.category || Category.IMAGE
   const filter = req.query.filter || Filter.DEFAULT
+  let page = req.query.page || ""
+  let limit = req.query.limit || ""
 
   // TODO: empty query === all results?
   if (!query || query.trim() === "") {
-    return res.status(200).json({
-      category,
-      results: []
-    })
+    if (!page && !limit) {
+      return res.status(200).json({ category, results: [] })
+    } else {
+      return res.status(200).json({
+        category,
+        docs: [],
+        totalDocs: 0,
+        limit,
+        totalPages: 1,
+        page,
+        pagingCounter: 1,
+        hasPrevPage: false,
+        hasNextPage: false,
+        prevPage: null,
+        nextPage: null
+      })
+    }
   }
 
+  let model
+  let fields
+  switch (category) {
+    case Category.IMAGE:
+      model = Image;
+      fields = ["title", "description", "tags"]
+      break;
+    case Category.GALLERY:
+      model = Gallery;
+      fields = ["name", "description"]
+      break;
+    case Category.USER:
+      model = User;
+      fields = ["username", "bio"]
+      break;
+    default:
+      return next(createHttpError(404, "Invalid category"));
+  }
+
+  const escapeSpecialChars = term => term.replace(/[.*+?^${}()|+,\[\]\\<>_-]/g, '\\$&')
+  const terms = query.trim().split(/\s+/).map(term => new RegExp(escapeSpecialChars(term), "i"))
+  // using logical AND from assignment 3
+  const match = {
+    $and: terms.map(termRegex => ({
+      $or: fields.map(field => ({ [field]: { $regex: termRegex } }))
+    }))
+  }
+
+  let aggregate = model.aggregate()
+  if (filter === Filter.MOSTLIKES && category !== Category.USER) {
+    aggregate
+      .match(match)
+      .addFields({ likeCount: { $size: "$userLikes" } })
+      .sort({ likeCount: "desc" })
+      .project({ likeCount: 0 })
+  } else {
+    aggregate
+      .match(match)
+      .sort({ _id: -1 }) // TODO: we don't have date created so we can't sort by most recent
+  }
+
+  // make sure tests still pass with original query
+  if (!page && !limit) {
+    try {
+      const results = await aggregate.exec()
+      return res.status(200).json({ category, results })
+    } catch (err) {
+      return next(createHttpError(500, err.message));
+    }
+  }
+
+  // stuff from queryImages / queryGalleries
   try {
-    let model
-    let fields
-    switch (category) {
-      case Category.IMAGE:
-        model = Image;
-        fields = ["title", "description", "tags"]
-        break;
-      case Category.GALLERY:
-        model = Gallery;
-        fields = ["name", "description"]
-        break;
-      case Category.USER:
-        model = User;
-        fields = ["username", "bio"]
-        break;
-      default:
-        return next(createHttpError(404, "Invalid category"));
+    const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
+    page = Math.max(1, parseInt(page) || 1)
+    // frontend: const LIMITS = [12, 24, 48, 96, 144]
+    // users can choose their own limits in the url
+    limit = clamp(parseInt(limit) || 48, 12, 144)
+
+    const options = {
+      page,
+      limit,
+      // sort: { _id: -1 },
+      lean: true,
+      leanWithId: false
     }
 
-    // escape special characters
-    const escapeSpecialChars = term => {
-      return term.replace(/[.*+?^${}()|+,\[\]\\<>_-]/g, '\\$&')
-    }
-
-    const terms = query.trim().split(/\s+/).map(term => new RegExp(escapeSpecialChars(term), "i"))
-    // using logical AND from assignment 3
-    const searchQuery = {
-      $and:
-        terms.map(termRegex => ({
-          $or:
-            fields.map(field => ({
-              [field]: { $regex: termRegex }
-            }))
-        }))
-    }
-
-    let results
-    if (filter === Filter.MOSTLIKES && category !== Category.USER) {
-      results = await model.aggregate()
-        .match(searchQuery)
-        .addFields({ likeCount: { $size: "$userLikes" } })
-        .sort({ likeCount: "desc" })
-        .project({ likeCount: 0 })
-    } else {
-      results = await model.find(searchQuery)
-        .sort({ _id: -1 }) // TODO: we don't have date created so we can't sort by most recent
-        .lean()
-    }
-
-    res.status(200).json({
+    const result = await model.aggregatePaginate(aggregate, options)
+    return res.status(200).json({
       category,
-      results
+      ...result
     })
   } catch (err) {
-    return next(createHttpError(500, err.message));
+    return next(createHttpError(500, err.message))
   }
 })
 

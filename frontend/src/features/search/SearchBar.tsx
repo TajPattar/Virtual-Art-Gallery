@@ -27,38 +27,32 @@ export default function SearchBar() {
 
   useEffect(() => { // dynamically re-run search when category or filter changes.
     if (searchText.trim() !== "") {
-      setSearchParams({
-        query: searchText,
-        category: category,
-        filter: filter
-      });
+      handleSearch()
     }
   }, [category, filter]); // run when category or filter changes
 
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
-      setSearchParams({
-        query: searchText,
-        category,
-        filter
-      });
+      handleSearch()
     }, 300);
 
     return () => clearTimeout(delayDebounce);
   }, [searchText]);
 
-  const handleSearchClick = () => {
-    setSearchParams({
-      query: searchText,
-      category: category,
-      filter: filter
+  const handleSearch = () => {
+    setSearchParams(prev => {
+      prev.set("query", searchText)
+      prev.set("category", category)
+      prev.set("filter", filter)
+      prev.set("page", "1")
+      return prev
     })
   }
 
   const handleSearchFieldKeyDown = (event: any) => {
     if (event.key === "Enter") {
       event.preventDefault()
-      handleSearchClick()
+      handleSearch()
     }
   }
 
@@ -82,7 +76,7 @@ export default function SearchBar() {
             }
           </DropdownButton>
           <Form.Control autoFocus placeholder={`Search in ${category}`} value={searchText} onChange={e => setSearchText(e.target.value)} onKeyDown={handleSearchFieldKeyDown} />
-          <Button variant="success" onClick={handleSearchClick}>
+          <Button variant="success" onClick={handleSearch}>
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-search" viewBox="0 0 16 16">
               <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
             </svg>

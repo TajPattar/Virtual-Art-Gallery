@@ -299,12 +299,14 @@ export const queryGalleries = async (req, res, next) => {
             return res.status(200).json(galleries);
         }
 
+        // TODO: refactor, pagination part is similar to queryImages
+
         // paginate
         const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
         const page = Math.max(1, parseInt(req.query.page) || 1)
         // frontend: const LIMITS = [12, 24, 48, 96, 144]
         // users can choose their own limits in the url
-        const limit = clamp(parseInt(req.query.limit) || 32, 12, 144)
+        const limit = clamp(parseInt(req.query.limit) || 48, 12, 144)
 
         const options = {
             page,

@@ -1,5 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { Gallery, Image, User } from "../userImages/imagesTypes";
+import { Gallery, Image, PaginatedResults, User } from "../userImages/imagesTypes";
 import { toStaticUrl } from "@/api/urls";
 import { SERVER_URL } from "@/api/dockerenv";
 
@@ -8,6 +8,10 @@ type Categories = "Image" | "Gallery" | "User"
 type SearchResult = {
   category: Categories,
   results: User[] | Image[] | Gallery[]
+}
+
+interface SearchPaginatedResults<T> extends PaginatedResults<T> {
+  category: Categories
 }
 
 // TODO: caching
@@ -23,7 +27,6 @@ export const SearchApi = createApi({
         params: { query, category, filter },
       }),
       transformResponse: (response: SearchResult): SearchResult => {
-        // Handle each category separately
         switch (response.category) {
           case "User":
             return {
@@ -54,7 +57,48 @@ export const SearchApi = createApi({
         }
       },
     }),
+
+    searchPaginated: build.query<SearchPaginatedResults<Image | Gallery | User>, { query?: string, category: string, filter?: string, page?: number, limit?: number }>({
+      query: ({ query, category, filter, page, limit }) => ({
+        url: "/search",
+        // https://redux-toolkit.js.org/rtk-query/api/fetchBaseQuery#setting-the-query-string
+        params: { query, category, filter, page, limit },
+      }),
+      transformResponse: (response: SearchPaginatedResults<Image | Gallery | User>): SearchPaginatedResults<Image | Gallery | User> => {
+        switch (response.category) {
+          case "User":
+            return {
+              ...response,
+              docs: (response.docs as User[]).map((user) => ({
+                ...user,
+                image: toStaticUrl(user.image),
+              })),
+            };
+          case "Image":
+            return {
+              ...response,
+              docs: (response.docs as Image[]).map((image) => ({
+                ...image,
+                imageUrl: toStaticUrl(image.imageUrl),
+              })),
+            };
+          case "Gallery":
+            return {
+              ...response,
+              docs: (response.docs as Gallery[]).map((gallery) => ({
+                ...gallery,
+                imageUrl: toStaticUrl(gallery.imageUrl),
+              })),
+            };
+          default:
+            return response;
+        }
+      },
+    }),
   }),
 })
 
-export const { useSearchQuery } = SearchApi
+export const {
+  useSearchQuery,
+  useSearchPaginatedQuery
+} = SearchApi
