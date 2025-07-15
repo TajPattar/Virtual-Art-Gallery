@@ -6,7 +6,7 @@ import LoadingButton from "./buttons/LoadingButton";
 
 // TODO: refactor comments list to let the parent handle the authentication/permissions
 
-function CommentsList({ isAuthenticated, currentUserId, comments, onAddComment, entityId, isAddingComment }:
+function CommentsList({ isAuthenticated, currentUserId, comments, onAddComment, entityId, isAddingComment, onDeleteComment, isDeletingComment }:
   {
     isAuthenticated: boolean,
     currentUserId: string | null,
@@ -14,6 +14,8 @@ function CommentsList({ isAuthenticated, currentUserId, comments, onAddComment, 
     onAddComment: (entityId: string, comment: { userId: string, comment: string }) => Promise<void>,
     entityId: string,
     isAddingComment?: boolean
+    onDeleteComment?: (commentId: string) => void;
+    isDeletingComment?: boolean;
   }) {
   const [comment, setComment] = useState("")
 
@@ -53,7 +55,14 @@ function CommentsList({ isAuthenticated, currentUserId, comments, onAddComment, 
           :
           <p>Please login to comment.</p>}
         {comments.map((commentObj, index) => (
-          <CommentCard key={index} commentObj={commentObj} />
+         // <CommentCard key={index} commentObj={commentObj} />
+            <CommentCard
+                key={commentObj._id}
+                commentObj={commentObj}
+                currentUserId={currentUserId}
+                onDelete={onDeleteComment}
+                isDeleting={isDeletingComment}
+            />
         ))}
       </Card.Body>
     </Card>
