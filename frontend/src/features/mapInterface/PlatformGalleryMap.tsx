@@ -7,6 +7,7 @@ import {selectAllImagesInPlatform} from '@/features/userImages/imagesslice'
 import { useGetPlatformImagesQuery } from '../userImages/imagesApi';
 import Loading from '@/components/Loading';
 import Error from '@/components/Error';
+import { UserImagesProvider } from '@/context/UserImagesContext';
 
 export const PlatformGalleryMapPage = () => {
     const currUser = useAppSelector(selectCurrentUserId)
@@ -81,7 +82,9 @@ export const PlatformGalleryMapPage = () => {
             </div>
         </div>
         <div ref={canvasRef}>
-            <GalleryMapInterface currentUser={currUser} isEditing={false} gallery={gallery} userImages={[]}/>
+            <UserImagesProvider>
+                <GalleryMapInterface currentUser={currUser} isEditing={false} gallery={gallery} />
+            </UserImagesProvider>
         </div>
         </>
     )

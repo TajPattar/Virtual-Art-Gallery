@@ -12,12 +12,11 @@ import { BackgroundDetailsTab } from './BackgroundDetailsTab';
 import { UploadPane } from './UploadPane';
 import { ImageEffectsPane } from './ImageEffects';
 import { PositionPane } from './PositionPane';
-import { Image } from '@/features/userImages/imagesTypes';
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
-export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visible, userImages, handlePanelVisible, handleRemove, handleBgColor, 
+export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visible, handlePanelVisible, handleRemove, handleBgColor, 
     handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans }:
-    { imageId:string | null, currentUser:string | null , gallery: Gallery, isEditing: boolean, visible: boolean, userImages: Image[], handlePanelVisible: () => void,
+    { imageId:string | null, currentUser:string | null , gallery: Gallery, isEditing: boolean, visible: boolean, handlePanelVisible: () => void,
         handleRemove: () => void, handleBgColor: (newColor:string) => void, handleBgEffects: () => void, handleNextImage: (index:number) => void,
         handleBgImg: (img:string, file:File | null) => void, handleNumRows: (rows:number) => void, handleNumCols: (rows:number) => void, handleLighting: (color:string, intensity:number) => void,
         getImgPositionsTheme: () => void, getImgPositionsKmeans: (refImg:string) => void }) => {
@@ -113,7 +112,6 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                         <Tab.Pane eventKey="Add Images">
                             <UploadPane 
                                 currentUser={currentUser}
-                                images={userImages}
                             />
                         </Tab.Pane>
                         <Tab.Pane eventKey="Position Images">

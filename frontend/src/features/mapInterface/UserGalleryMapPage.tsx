@@ -5,6 +5,7 @@ import { GalleryMapInterface } from "../../components/GalleryMapInterface";
 import { useGetGalleryByIdQuery } from '../userGalleries/galleriesAPI';
 import Error from '@/components/Error';
 import Loading from '@/components/Loading';
+import { UserImagesProvider } from '@/context/UserImagesContext';
 
 export const UserGalleryMapPage = () => {
   const currUser = useAppSelector(selectCurrentUserId);
@@ -24,7 +25,9 @@ export const UserGalleryMapPage = () => {
 
   return (
     <>
-      <GalleryMapInterface currentUser={currUser} isEditing={false} gallery={gallery} userImages={[]}/>
+      <UserImagesProvider>
+        <GalleryMapInterface currentUser={currUser} isEditing={false} gallery={gallery} />
+      </UserImagesProvider>
     </>
   );
 };

@@ -14,6 +14,7 @@ import BackButton from "./buttons/BackButton";
 import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galleriesAPI";
 import { BasicConfirm } from "./BasicConfirm";
 import { toStaticUrl } from "../api/urls.ts";
+import { useUserImagesContext } from "@/context/UserImagesContext";
 
 const { ACTION } = CameraControlsImpl;
 
@@ -41,8 +42,9 @@ const SceneController = ({ ref, bgImg, rows, cols }) => {
   )
 }
 
-export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImages }) => {
+export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [images, setImages] = useState(gallery.images)
+  const { images: userImages } = useUserImagesContext()
   const [currImgId, setCurrImgId] = useState(null)
   const [dragging, setDragging] = useState(0)
   const [visible, setVisible] = useState(false);
@@ -445,7 +447,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
       <div>
         <ImageSidePanel imageId={currImgId} currentUser={currentUser} gallery={gallery} handlePanelVisible={handleSidePanel} visible={visible}
           isEditing={isEditing} handleBgColor={changeBgColor} handleRemove={handleRemove} handleBgEffects={toggleStars} handleLighting={handleLighting}
-          handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={userImages}
+          handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage}
           getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans}
         />
         <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>

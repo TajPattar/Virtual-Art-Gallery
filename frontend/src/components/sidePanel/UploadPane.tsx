@@ -1,9 +1,17 @@
-import { Image, isUser } from "@/features/userImages/imagesTypes";
+import { isUser } from "@/features/userImages/imagesTypes";
 import { ImageThumbnail, Thumbnail } from "../ImageThumbnail"
+import { useUserImagesContext } from "@/context/UserImagesContext";
+import Loading from "../Loading";
+import Error from "../Error";
 
-export const UploadPane = ({currentUser, images} : {currentUser:string | null, images: Image[]}) => {
+export const UploadPane = ({ currentUser }: { currentUser: string | null }) => {
+    const { images, isLoading, error } = useUserImagesContext()
+
+    if (isLoading) return <Loading />
+    if (error) return <Error error={error} />
+
     if (images.length === 0) {
-        return(
+        return (
             <div className="p-3">
                 You don't have any images to add! Why not go upload some?
             </div>
@@ -23,15 +31,15 @@ export const UploadPane = ({currentUser, images} : {currentUser:string | null, i
     })
 
     const renderedImages = thumbnails.map((thumbnail, index) => {
-        
+
         return (
             <div className="col-sm-8" key={`${thumbnail.id}-${index}`}>
-                <ImageThumbnail thumbnail={thumbnail} selecting={false} handleSelect={() => {}} isGallery={false} isSimpleMode={true}/>
+                <ImageThumbnail thumbnail={thumbnail} selecting={false} handleSelect={() => { }} isGallery={false} isSimpleMode={true} />
             </div>
         )
     })
-    
-    return(
+
+    return (
         <div className="p-3 row justify-content-center">
             {renderedImages}
         </div>

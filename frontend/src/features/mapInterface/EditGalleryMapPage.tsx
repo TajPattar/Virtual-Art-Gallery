@@ -6,6 +6,7 @@ import { useGetImagesByUserIdQuery } from '../userImages/imagesApi';
 import { useGetGalleryByIdQuery } from '../userGalleries/galleriesAPI';
 import Loading from '@/components/Loading';
 import Error from '@/components/Error';
+import { UserImagesProvider } from '@/context/UserImagesContext';
 
 export const EditGalleryMapPage = () => {
     const currUser = useAppSelector(selectCurrentUserId)
@@ -19,18 +20,15 @@ export const EditGalleryMapPage = () => {
         skip: !galleryId,
     });
 
-    const { data: images, error: imageError, isLoading: loading } = useGetImagesByUserIdQuery(currUser!)
-    if (loading) return <Loading />;
-    if (imageError) return <Error error={imageError} />;
-    if (!images) return <><p>Images not found.</p></>;
-
     if (isLoading) return <Loading />
     if (error) return <Error error={error} />
     if (!gallery) return <p>Gallery does not exist</p>
 
     return (
         <>
-            <GalleryMapInterface currentUser={currUser} isEditing={true} gallery={gallery} userImages={images} />
+            <UserImagesProvider>
+                <GalleryMapInterface currentUser={currUser} isEditing={true} gallery={gallery} />
+            </UserImagesProvider>
         </>
     )
 }
