@@ -1,7 +1,7 @@
 // Citation: https://www.geeksforgeeks.org/react-hook-form-create-basic-reactjs-registration-and-login-form/
 // Citation: https://www.youtube.com/watch?v=brcHK3P6ChQ
 
-import React, { JSX, useState } from "react";
+import React, { JSX } from "react";
 // import { Navigate } from "react-router-dom";
 import { userLoggedIn, selectIsAuthenticated } from '@/features/auth/authslice'
 import { Link, useNavigate } from "react-router-dom";
@@ -18,14 +18,12 @@ function Login(): JSX.Element {
 
     // const [loggedIn, setLoggedIn] = useState(false);
     const isAuthenticated = useAppSelector(selectIsAuthenticated); // Referenced NavBar.tsx
-    const [loggingIn, setLoggingIn] = useState<boolean>(false);
 
     // Hook
     const [loginMutation, { data, error, isLoading }] = useLoginMutation(); // where "data" = AuthResponse (if API call successful), "error" = error info if API call fails, "isLoading" = is request in progress?
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setLoggingIn(true);
 
         const form = e.currentTarget;
         const formData = new FormData(form)
@@ -36,19 +34,16 @@ function Login(): JSX.Element {
             try {
                 // call the API
                 const response = await loginMutation({ username, password }).unwrap();
-
                 const { token, user } = response; // response is of type AuthResponse
 
                 dispatch(userLoggedIn({
                     user: user,
                     token: token
-                }))
+                }));
 
-                // alert("You are now logged in.");
                 navigate(`/users/${user._id}/images`);
             } catch (err: any) {
                 console.error('Login failed', err);
-                // alert("Username or password is incorrect");
                 const statusCode = err.status;
                 let message;
 
@@ -58,11 +53,7 @@ function Login(): JSX.Element {
                     message = "Unable to log in. Please try again later."
                 }
 
-                setLoggingIn(false);
-                toast(message, {
-                    type: "error",
-                    theme: "light"
-                });
+                toast(message, { type: "error" });
             }
         }
 
@@ -89,8 +80,7 @@ function Login(): JSX.Element {
                         <input
                             className="btn btn-primary"
                             type="submit"
-                            value={loggingIn ? "Logging in..." : "Login"}
-                            disabled={loggingIn}
+                            value="Login"
                         />
                     </div>
                     <div>

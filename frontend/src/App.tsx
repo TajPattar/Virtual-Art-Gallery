@@ -35,6 +35,7 @@ function App() {
         pauseOnHover={false}
         draggable={false}
         transition={Bounce}
+        theme="light"
       />
       <Routes>
         <Route path="/" element={<PlatformGalleryMapPage />} />
