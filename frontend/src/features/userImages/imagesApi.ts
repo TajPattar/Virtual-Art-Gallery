@@ -19,6 +19,7 @@ export const ImagesApi = createApi({
       }),
       invalidatesTags: (result, error, arg) => [{ type: 'Image', id: "LIST" }],
     }),
+
     getImageDetailById: build.query<Image, string>({
       query: (id) => `/images/${id}`,
       transformResponse: (response: Image): Image => ({
@@ -28,6 +29,7 @@ export const ImagesApi = createApi({
       }),
       providesTags: (result, error, id) => [{ type: "Image", id }],
     }),
+
     getPlatformImages: build.query<Image[], void>({
       query: () => `/images?inPlatformGallery=true`,
       transformResponse: (response: Image[]): Image[] => response.map(image => ({
@@ -39,6 +41,7 @@ export const ImagesApi = createApi({
         ...(result?.map((image) => ({ type: "Image" as const, id: image._id })) || [])
       ]
     }),
+
     getImagesByUserId: build.query<Image[], string>({
       query: (userId) => `/users/${userId}/images`,
       transformResponse: (response: Image[]): Image[] => response.map(image => ({
@@ -50,6 +53,7 @@ export const ImagesApi = createApi({
         ...(result?.map((image) => ({ type: "Image" as const, id: image._id })) || [])
       ]
     }),
+
     getImagesByUserIdPaginated: build.query<PaginatedResults<Image>, { userId: string, page?: number, limit?: number }>({
       query: ({ userId, page, limit }) => ({
         url: `/users/${userId}/images`,
@@ -67,6 +71,31 @@ export const ImagesApi = createApi({
         ...(result?.docs.map(image => ({ type: "Image" as const, id: image._id })) || [])
       ]
     }),
+
+    getImagesByUserIdScroll: build.infiniteQuery<PaginatedResults<Image>, { userId: string, query?: string }, number>({
+      infiniteQueryOptions: {
+        initialPageParam: 1,
+        getNextPageParam: (
+          lastPage,
+          allPages,
+          lastPageParam,
+          allPageParams,
+          queryArg,
+        ) => lastPage.hasNextPage ? lastPage.page + 1 : undefined
+      },
+      query: ({ queryArg: { userId, query }, pageParam }) => ({
+        url: `/users/${userId}/images`,
+        params: { query, page: pageParam, limit: 48 }
+      }),
+      transformResponse: (response: PaginatedResults<Image>): PaginatedResults<Image> => ({
+        ...response,
+        docs: response.docs.map(img => ({
+          ...img,
+          imageUrl: toStaticUrl(img.imageUrl)
+        }))
+      }),
+    }),
+
     getFavoriteImagesByUserId: build.query<Image[], string>({
       query: (userId) => `/users/${userId}/favorite-images`,
       transformResponse: (response: Image[]): Image[] => response.map(image => ({
@@ -78,6 +107,7 @@ export const ImagesApi = createApi({
         ...(result?.map((image) => ({ type: "Image" as const, id: image._id })) || [])
       ]
     }),
+
     getFavoriteImagesByUserIdPaginated: build.query<PaginatedResults<Image>, { userId: string, page?: number, limit?: number }>({
       query: ({ userId, page, limit }) => ({
         url: `/users/${userId}/favorite-images`,
@@ -95,6 +125,7 @@ export const ImagesApi = createApi({
         ...(result?.docs.map((image) => ({ type: "Image" as const, id: image._id })) || [])
       ]
     }),
+
     getPlatformGalleryImagesByUserId: build.query<Image[], string>({
       query: (userId) => `/users/${userId}/platform-images`,
       transformResponse: (response: Image[]): Image[] => response.map(image => ({
@@ -106,6 +137,7 @@ export const ImagesApi = createApi({
         ...(result?.map((image) => ({ type: "Image" as const, id: image._id })) || [])
       ]
     }),
+
     getPlatformGalleryImagesByUserIdPaginated: build.query<PaginatedResults<Image>, { userId: string, page?: number, limit?: number }>({
       query: ({ userId, page, limit }) => ({
         url: `/users/${userId}/platform-images`,
@@ -123,6 +155,7 @@ export const ImagesApi = createApi({
         ...(result?.docs.map((image) => ({ type: "Image" as const, id: image._id })) || [])
       ]
     }),
+
     deleteImageById: build.mutation<void, { imageId: string }>({
       query: ({ imageId }) => ({
         url: `/images/${imageId}`,
@@ -130,6 +163,7 @@ export const ImagesApi = createApi({
       }),
       invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }],
     }),
+
     updateImageById: build.mutation<Image, { imageId: string, title: string, description: string, tags: string[] }>({
       query: ({ imageId, title, description, tags }) => ({
         url: `/images/${imageId}`,
@@ -138,6 +172,7 @@ export const ImagesApi = createApi({
       }),
       invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }],
     }),
+
     toggleImageLike: build.mutation<Image, { imageId: string }>({
       query: ({ imageId }) => ({
         url: `/images/${imageId}`,
@@ -146,6 +181,7 @@ export const ImagesApi = createApi({
       }),
       invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }, { type: "Image", id: "liked-images" }],
     }),
+
     toggleImageInPlatformGallery: build.mutation<Image, { imageId: string }>({
       query: ({ imageId }) => ({
         url: `/images/${imageId}`,
@@ -154,6 +190,7 @@ export const ImagesApi = createApi({
       }),
       invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }, { type: "Image", id: "platform-gallery-list" }],
     }),
+
     addCommentToImage: build.mutation<Comment, { imageId: string, comment: string }>({
       query: ({ imageId, comment }) => ({
         url: `/images/${imageId}/comments`,
@@ -162,6 +199,7 @@ export const ImagesApi = createApi({
       }),
       invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }],
     }),
+
     // TODO: add way to delete comment from image on frontend
     deleteCommentFromImage: build.mutation<void, { imageId: string, commentId: string }>({
       query: ({ imageId, commentId }) => ({
@@ -189,5 +227,6 @@ export const {
   useGetPlatformImagesQuery,
   useGetImagesByUserIdPaginatedQuery,
   useGetFavoriteImagesByUserIdPaginatedQuery,
-  useGetPlatformGalleryImagesByUserIdPaginatedQuery
+  useGetPlatformGalleryImagesByUserIdPaginatedQuery,
+  useGetImagesByUserIdScrollInfiniteQuery
 } = ImagesApi

@@ -5,7 +5,7 @@ import Loading from "../Loading";
 import Error from "../Error";
 
 export const UploadPane = ({ currentUser }: { currentUser: string | null }) => {
-    const { images, isLoading, error } = useUserImagesContext()
+    const { images, isLoading, error, hasNextPage, isFetching, fetchNextPage } = useUserImagesContext()
 
     if (isLoading) return <Loading />
     if (error) return <Error error={error} />
@@ -31,9 +31,8 @@ export const UploadPane = ({ currentUser }: { currentUser: string | null }) => {
     })
 
     const renderedImages = thumbnails.map((thumbnail, index) => {
-
         return (
-            <div className="col-sm-8" key={`${thumbnail.id}-${index}`}>
+            <div className="col-8 col-xl-6" key={`${thumbnail.id}-${index}`}>
                 <ImageThumbnail thumbnail={thumbnail} selecting={false} handleSelect={() => { }} isGallery={false} isSimpleMode={true} />
             </div>
         )
@@ -42,6 +41,9 @@ export const UploadPane = ({ currentUser }: { currentUser: string | null }) => {
     return (
         <div className="p-3 row justify-content-center">
             {renderedImages}
+
+            {/* TODO: make this load automatically when user is at the bottom  */}
+            {hasNextPage && <button onClick={async () => await fetchNextPage()}>FETCH</button>}
         </div>
     )
 }

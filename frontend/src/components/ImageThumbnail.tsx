@@ -78,7 +78,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
 
     return (
         <div
-            className="card thumbnailDiv p-0 position-relative"
+            className="card thumbnailDiv p-0 position-relative my-2"
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
             onClick={handleImageClick}
