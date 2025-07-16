@@ -1,12 +1,11 @@
 import { Card, CardSubtitle, CardText, Modal } from "react-bootstrap";
 import UserLabel from "./UserLabel";
 import { Comment, User } from "@/features/userImages/imagesTypes";
-import { useDeleteCommentFromImageMutation } from "@/features/userImages/imagesApi";
 import LoadingButton from "./buttons/LoadingButton";
 import { useState } from "react";
 
-function CommentCard({commentObj,currentUserId,onDelete, isDeleting, }: { commentObj: Comment; currentUserId: string | null; onDelete?: (commentId: string) => void;  isDeleting?: boolean;}) {
-    const [deleteComment, { isLoading }] = useDeleteCommentFromImageMutation();
+function CommentCard({commentObj,currentUserId,onDelete, isDeleting, }: 
+    { commentObj: Comment; currentUserId: string | null; onDelete?: (commentId: string) => Promise<void>;  isDeleting?: boolean;}) {
 
     // https://christopher-dent.medium.com/adding-a-delete-confirmation-to-your-react-app-55221701daa6
 
@@ -15,9 +14,9 @@ function CommentCard({commentObj,currentUserId,onDelete, isDeleting, }: { commen
     const handleClose = () => setShowConfirm(false);
     const handleShow = () => setShowConfirm(true);
 
-    const handleDelete = () => {
+    const handleDelete = async () => {
         if (onDelete) {
-            onDelete(commentObj._id);
+            await onDelete(commentObj._id);
         }
         handleClose();
     };
