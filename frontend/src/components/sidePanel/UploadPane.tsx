@@ -3,13 +3,35 @@ import { ImageThumbnail, Thumbnail } from "../ImageThumbnail"
 import { useUserImagesContext } from "@/context/UserImagesContext";
 import Loading from "../Loading";
 import Error from "../Error";
-import { InputGroup } from "react-bootstrap";
+import { InputGroup, Spinner } from "react-bootstrap";
 import { QueryBar } from "@/features/search/QueryBar";
 import { useQueryParams } from "@/hooks/useQueryParams";
+import { useEffect, useRef } from "react";
 
 export const UploadPane = ({ currentUser }: { currentUser: string | null }) => {
     const { images, isLoading, error, hasNextPage, isFetching, fetchNextPage } = useUserImagesContext()
     const { query } = useQueryParams()
+    const loadMoreDivRef = useRef<HTMLDivElement>(null)
+
+    // intersection observer for automatic fetch
+    // https://dev.to/producthackers/intersection-observer-using-react-49ko
+    // https://medium.com/@serifcolakel/utilizing-intersection-observer-with-custom-react-hook-in-typescript-5a27575ee154
+    useEffect(() => {
+        const currentRef = loadMoreDivRef?.current
+        if (!currentRef) return
+        const options = {
+            root: null,
+            rootMargin: "0px",
+            threshold: 0.8
+        }
+        const obs = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting && hasNextPage && !isFetching) {
+                fetchNextPage()
+            }
+        }, options)
+        obs.observe(currentRef)
+        return () => { obs.unobserve(currentRef) }
+    }, [loadMoreDivRef, hasNextPage, isFetching, fetchNextPage])
 
     if (isLoading) return <Loading />
     if (error) return <Error error={error} />
@@ -50,6 +72,22 @@ export const UploadPane = ({ currentUser }: { currentUser: string | null }) => {
         }
     }
 
+    const renderFetchingMessage = () => {
+        if (images.length !== 0) {
+            if (isFetching) {
+                return (
+                    <Spinner animation="border" role="status" variant="primary">
+                        <span className="visually-hidden">Loading...</span>
+                    </Spinner>
+                )
+            } else if (hasNextPage) {
+                return "Scroll to load more"
+            } else {
+                return "End of results."
+            }
+        }
+    }
+
     return (
         <div className="col">
             <div className="col col-8 mx-auto mt-3 justify-content-center">
@@ -61,9 +99,8 @@ export const UploadPane = ({ currentUser }: { currentUser: string | null }) => {
             <div className="p-3 row justify-content-center">
                 {renderedImages}
             </div>
-            <div className="pb-5 pt-2 text-center">
-                {/* TODO: make this load automatically when user is at the bottom  */}
-                {hasNextPage && <button onClick={async () => await fetchNextPage()}>FETCH</button>}
+            <div className="h5 pb-5 pt-2 text-center" ref={loadMoreDivRef}>
+                {renderFetchingMessage()}
             </div>
         </div>
     )
