@@ -16,6 +16,7 @@ import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galler
 import { BasicConfirm } from "./BasicConfirm";
 import { toStaticUrl } from "../api/urls.ts";
 import { ML_URL } from "@/api/dockerenv"
+import { useGetPositionsKmeansMutation, useGetPositionsThemesMutation } from "@/features/mapInterface/getPositionsApi";
 
 const { ACTION } = CameraControlsImpl;
 
@@ -63,6 +64,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   const [lightingIntensity, setLightingIntensity] = useState(gallery.lightingIntensity)
 
   const [updateGallery, { isLoading: isSaving }] = useUpdateGalleryDetailsMutation();
+  const [getPositionsTheme, {isLoading: processingTheme}] = useGetPositionsThemesMutation();
+  const [getPositionsKmeans, {isLoading: processingKmeans}] = useGetPositionsKmeansMutation();
 
   // const dispatch = useAppDispatch()
   const navigate = useNavigate()
@@ -111,7 +114,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     vector.unproject(camera);
   }
 
-  // doesn't actually remove from gallery
+  // doesn't actually remove from gallery (yet), changes will be applied on save
   function handleRemove() {
     const index = images.findIndex(img => img.imageId._id === currImgId)
 
@@ -274,80 +277,23 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     console.log(newImages)
   }
 
-  const postImagePositionsKmeans = async (data) => {
-    const response = await fetch(
-      ML_URL + `/imgPositionsKmeans/`,
-      {
-        method: 'POST',
-        headers: {
-          'Accept': 'application/json',
-        },
-        body: JSON.stringify(data),
-      }
-    );
-    return response.json();
-  };
-
   const fetchImgPositionsKmeans = async (ref) => {
-    const inputImages = prepareMLInput()
-    const formData = new FormData();
-    formData.append('refImage', ref);
-    formData.append('inputImages', JSON.stringify(inputImages));
-
     try {
       const inputImages = prepareMLInput()
-      const refImage = ref
-      const formData = new FormData();
-      formData.append('refImage', refImage);
-      formData.append('inputImages', JSON.stringify(inputImages));
-      const response = await postImagePositionsKmeans({
-        inputImages, refImage
-      });
-      if (response.message) { // message field only for errors
-        throw new Error(response.message)
-      }
+      const response = await getPositionsKmeans({inputImages: inputImages, refImage: ref}).unwrap();
       applyMLOutput(response)
     } catch (err) {
-      console.log(err)
+      console.error(err.data.message);
     }
   }
-
-  const postImagePositionsTheme = async (data) => {
-    const response = await fetch(
-      ML_URL + `/imgPositionsTheme/`,
-      {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-        },
-        body: JSON.stringify(data),
-      }
-    );
-    return response.json();
-  };
 
   const fetchImgPositionsTheme = async () => {
     try {
       const inputImages = prepareMLInput()
-      const response = await postImagePositionsTheme({
-        inputImages
-      });
-      // TODO: http responses don't seem to be very standard? Don't have all the commented out stuff
-      // console.log(response)
-      // if (!response.ok) {
-      //   throw new Error(`HTTP error`);
-      // }
-      // let positions = await response.json();
-      if (response.message) {
-        throw new Error(response.message)
-      }
+      const response = await getPositionsTheme({inputImages: inputImages}).unwrap();
       applyMLOutput(response)
     } catch (err) {
-      console.log(err)
-      // setError(err.message);
-      // setData(null);
-    } finally {
-      // setLoading(false);
+      console.error(err.data.message);
     }
   }
 

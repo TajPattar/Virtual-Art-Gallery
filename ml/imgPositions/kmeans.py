@@ -12,6 +12,7 @@ from ml.utils import urlToDockerVersion
 import base64
 from io import BytesIO
 from PIL import UnidentifiedImageError
+import extcolors
 
 # NOTE: refimage should be of png quality, because jpg suffers image compression/noisiness issues
 def computePositionsKmeans(refImageUrl, inputImages):
@@ -32,25 +33,27 @@ def computePositionsKmeans(refImageUrl, inputImages):
     refImage = refImage.convert('RGB')
 
     # figure out diff number of colours 
-    baseColors = refImage.getcolors()
+    baseColors, pixel_count = extcolors.extract_from_image(refImage)
+    # baseColors = refImage.getcolors()
+
     # note: if there are too many colors (> 256), getcolors() returns none
     # throw an error for now, maybe can fix if import another library (like https://pypi.org/project/extcolors/) later
     if baseColors == None:
         raise ImagePositionsError("Too many colors in ref image. Make sure the number of distinct colours is less than 256.")
-    totalPixels = refImage.width * refImage.height
-    numUniqueColors = sum(1 for c in baseColors if c[0] / totalPixels > 0.05 ) # very naive algorithm: discard color if less than 5% presence
+    # totalPixels = refImage.width * refImage.height
+    numWhitePixels = sum(c[1] for c in baseColors if c[0] == (255, 255, 255))
 
-    # preprocess image - simplify to 3 different colours + white bg for now
+    # note: count & rgb is flipped in extcolors (why)
+    numUniqueColors = sum(1 for c in baseColors if c[1] / (pixel_count - numWhitePixels) > 0.05 ) # very naive algorithm: discard color if less than 5% presence
+    print(numUniqueColors)
+
+    # preprocess image
     refImage = refImage.quantize(numUniqueColors, dither=Image.Dither.NONE)
 
     # grab colour freq and the simplified palette
     colors = refImage.getcolors()
     palette = refImage.palette.colors
     numGroups = len(colors) - 1
-
-    # print(colors)
-    # print(palette)
-    # print(numGroups)
 
     # --- 2: perform k-means -> group small photos into k groups
     # read in input images
