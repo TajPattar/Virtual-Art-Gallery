@@ -8,9 +8,6 @@ import Loading from "@/components/Loading"
 import Error from "@/components/Error"
 import { useAppDispatch } from "@/app/hooks";
 import LoadingButton from "./buttons/LoadingButton";
-import introJs from 'intro.js';
-import 'intro.js/introjs.css';
-import { useEffect } from 'react';
 
 
 function ProfileHeader() {
@@ -76,34 +73,6 @@ function ProfileHeader() {
     setPreviewImage(null);
     setIsEditingProfile(false);
   };
-
-  useEffect(() => {
-    const hasSeenTour = localStorage.getItem('hasSeenProfileTour');
-    if (!hasSeenTour && isProfileOwner) {
-      const intro = introJs();
-      intro.setOptions({
-        steps: [
-          {
-            element: '.edit-profile-button',
-            intro: 'You can edit your profile here.',
-          },
-          {
-            element: '.all-images-section',
-            intro: 'All images you upload are listed here.',
-          },
-          {
-            element: '.upload-button',
-            intro: 'Click here to upload new images.',
-          },
-        ],
-        showProgress: true,
-        showStepNumbers: false,
-      });
-  
-      intro.start();
-      localStorage.setItem('hasSeenProfileTour', 'true');
-    }
-  }, [isProfileOwner]);
   
 
   return (
