@@ -54,10 +54,10 @@ export const ImagesApi = createApi({
       ]
     }),
 
-    getImagesByUserIdPaginated: build.query<PaginatedResults<Image>, { userId: string, page?: number, limit?: number }>({
-      query: ({ userId, page, limit }) => ({
+    getImagesByUserIdPaginated: build.query<PaginatedResults<Image>, { userId: string, page?: number, limit?: number, query?: string }>({
+      query: ({ userId, page, limit, query }) => ({
         url: `/users/${userId}/images`,
-        params: { page, limit }
+        params: { page, limit, query }
       }),
       transformResponse: (response: PaginatedResults<Image>): PaginatedResults<Image> => ({
         ...response,
@@ -108,10 +108,10 @@ export const ImagesApi = createApi({
       ]
     }),
 
-    getFavoriteImagesByUserIdPaginated: build.query<PaginatedResults<Image>, { userId: string, page?: number, limit?: number }>({
-      query: ({ userId, page, limit }) => ({
+    getFavoriteImagesByUserIdPaginated: build.query<PaginatedResults<Image>, { userId: string, page?: number, limit?: number, query?: string }>({
+      query: ({ userId, page, limit, query }) => ({
         url: `/users/${userId}/favorite-images`,
-        params: { page, limit }
+        params: { page, limit, query }
       }),
       transformResponse: (response: PaginatedResults<Image>): PaginatedResults<Image> => ({
         ...response,
@@ -138,10 +138,10 @@ export const ImagesApi = createApi({
       ]
     }),
 
-    getPlatformGalleryImagesByUserIdPaginated: build.query<PaginatedResults<Image>, { userId: string, page?: number, limit?: number }>({
-      query: ({ userId, page, limit }) => ({
+    getPlatformGalleryImagesByUserIdPaginated: build.query<PaginatedResults<Image>, { userId: string, page?: number, limit?: number, query?: string }>({
+      query: ({ userId, page, limit, query }) => ({
         url: `/users/${userId}/platform-images`,
-        params: { page, limit }
+        params: { page, limit, query }
       }),
       transformResponse: (response: PaginatedResults<Image>): PaginatedResults<Image> => ({
         ...response,

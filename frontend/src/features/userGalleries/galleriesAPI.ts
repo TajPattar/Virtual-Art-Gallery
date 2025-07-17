@@ -54,10 +54,10 @@ export const galleriesApi = createApi({
             providesTags: (result, error, userId) => [{ type: 'Gallery', id: `gallery-list` }],
         }),
 
-        getGalleriesByUserIdPaginated: builder.query<PaginatedResults<Gallery>, { userId: string, page?: number, limit?: number }>({
-            query: ({ userId, page, limit }) => ({
+        getGalleriesByUserIdPaginated: builder.query<PaginatedResults<Gallery>, { userId: string, page?: number, limit?: number, query?: string }>({
+            query: ({ userId, page, limit, query }) => ({
                 url: `/users/${userId}/galleries`,
-                params: { page, limit }
+                params: { page, limit, query }
             }),
             transformResponse: (response: PaginatedResults<Gallery>): PaginatedResults<Gallery> => ({
                 ...response,
@@ -81,10 +81,10 @@ export const galleriesApi = createApi({
             providesTags: (result, error, userId) => [{ type: 'Gallery', id: `gallery-favorites` }],
         }),
 
-        getFavoriteGalleriesByUserIdPaginated: builder.query<PaginatedResults<Gallery>, { userId: string, page?: number, limit?: number }>({
-            query: ({ userId, page, limit }) => ({
+        getFavoriteGalleriesByUserIdPaginated: builder.query<PaginatedResults<Gallery>, { userId: string, page?: number, limit?: number, query?: string }>({
+            query: ({ userId, page, limit, query }) => ({
                 url: `/users/${userId}/favorite-galleries`,
-                params: { page, limit }
+                params: { page, limit, query }
             }),
             transformResponse: (response: PaginatedResults<Gallery>): PaginatedResults<Gallery> => ({
                 ...response,

@@ -8,15 +8,19 @@ import { isUser } from "../userImages/imagesTypes"
 import { PaginationBar } from "@/components/PaginationBar"
 import { usePaginationParams } from "@/hooks/usePaginationParams"
 import { useRef } from "react"
+import { QueryBar } from "../search/QueryBar"
+import { InputGroup } from "react-bootstrap"
+import { useQueryParams } from "@/hooks/useQueryParams"
 
 export const AllImages = () => {
     const { userId } = useParams<{ userId: string }>();
     const { page, setPage, limit, setLimit } = usePaginationParams()
+    const { query } = useQueryParams()
     const scrollRef = useRef<HTMLDivElement>(null)
 
     if (!userId) return "userId does not exist"
 
-    const { data, error, isLoading } = useGetImagesByUserIdPaginatedQuery({ userId, page, limit })
+    const { data, error, isLoading } = useGetImagesByUserIdPaginatedQuery({ userId, page, limit, query })
 
     if (isLoading) return <Loading margin_top={0} />
     if (error) return <Error error={error} />
@@ -34,9 +38,15 @@ export const AllImages = () => {
 
     return (
         <>
-            <div ref={scrollRef} className="tw:scroll-mt-25">
-                <SelectableThumbnailList isGalleryList={false} thumbnails={thumbnails} />
-            </div>
+            <div ref={scrollRef} className="tw:scroll-mt-25" />
+            {thumbnails.length !== 0 &&
+                <div className="col col-12 col-md-8 col-lg-6 mx-auto mb-3">
+                    <InputGroup>
+                        <QueryBar placeholder="Search user's images" />
+                    </InputGroup>
+                </div>
+            }
+            <SelectableThumbnailList isGalleryList={false} thumbnails={thumbnails} />
             <PaginationBar
                 page={data.page}
                 setPage={setPage}

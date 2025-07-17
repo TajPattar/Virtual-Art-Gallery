@@ -9,17 +9,21 @@ import Error from "@/components/Error"
 import { PaginationBar } from "@/components/PaginationBar"
 import { usePaginationParams } from "@/hooks/usePaginationParams"
 import { useRef } from "react"
+import { InputGroup } from "react-bootstrap"
+import { QueryBar } from "../search/QueryBar"
+import { useQueryParams } from "@/hooks/useQueryParams"
 
 // https://redux-toolkit.js.org/rtk-query/usage/queries
 
 export const AllGalleries = () => {
     const { userId } = useParams<{ userId: string }>();
     const { page, setPage, limit, setLimit } = usePaginationParams()
+    const { query } = useQueryParams()
     const scrollRef = useRef<HTMLDivElement>(null)
 
     if (!userId) return "userId does not exist"
 
-    const { data, isLoading, error } = useGetGalleriesByUserIdPaginatedQuery({ userId, page, limit });
+    const { data, isLoading, error } = useGetGalleriesByUserIdPaginatedQuery({ userId, page, limit, query });
 
     if (isLoading) return <Loading margin_top={0} />
     if (error) return <Error error={error} />
@@ -35,9 +39,15 @@ export const AllGalleries = () => {
 
     return (
         <>
-            <div ref={scrollRef} className="tw:scroll-mt-25">
-                <SelectableThumbnailList isGalleryList={true} thumbnails={thumbnails} />
-            </div>
+            <div ref={scrollRef} className="tw:scroll-mt-25" />
+            {thumbnails.length !== 0 &&
+                <div className="col col-12 col-md-8 col-lg-6 mx-auto mb-3">
+                    <InputGroup>
+                        <QueryBar placeholder="Search user's galleries" />
+                    </InputGroup>
+                </div>
+            }
+            <SelectableThumbnailList isGalleryList={true} thumbnails={thumbnails} />
             <PaginationBar
                 page={data.page}
                 setPage={setPage}

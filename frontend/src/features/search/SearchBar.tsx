@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from "react"
 import { Button, Dropdown, DropdownButton, Form, InputGroup } from "react-bootstrap"
 import { useSearchParams } from "react-router-dom"
+import { QueryBar } from "./QueryBar"
 
 export const Category = {
   IMAGES: "Image",
@@ -23,37 +24,20 @@ export default function SearchBar() {
 
   const [category, setCategory] = useState(initialCategory)
   const [filter, setFilter] = useState(initialFilter)
-  const [searchText, setSearchText] = useState(initialQuery)
 
   useEffect(() => { // dynamically re-run search when category or filter changes.
-    if (searchText.trim() !== "") {
+    if (initialQuery.trim() !== "") {
       handleSearch()
     }
   }, [category, filter]); // run when category or filter changes
 
-  useEffect(() => {
-    const delayDebounce = setTimeout(() => {
-      handleSearch()
-    }, 300);
-
-    return () => clearTimeout(delayDebounce);
-  }, [searchText]);
-
   const handleSearch = () => {
     setSearchParams(prev => {
-      prev.set("query", searchText)
       prev.set("category", category)
       prev.set("filter", filter)
       prev.set("page", "1")
       return prev
     })
-  }
-
-  const handleSearchFieldKeyDown = (event: any) => {
-    if (event.key === "Enter") {
-      event.preventDefault()
-      handleSearch()
-    }
   }
 
   return (
@@ -75,12 +59,7 @@ export default function SearchBar() {
               ))
             }
           </DropdownButton>
-          <Form.Control autoFocus placeholder={`Search in ${category}`} value={searchText} onChange={e => setSearchText(e.target.value)} onKeyDown={handleSearchFieldKeyDown} />
-          <Button variant="success" onClick={handleSearch}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-search" viewBox="0 0 16 16">
-              <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
-            </svg>
-          </Button>
+          <QueryBar placeholder={`Search in ${category}`} autoFocus={true} />
         </InputGroup>
       </div>
       {/* https://getbootstrap.com/docs/5.0/components/button-group/ */}

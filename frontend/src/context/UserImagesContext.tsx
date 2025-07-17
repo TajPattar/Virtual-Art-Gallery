@@ -2,6 +2,7 @@ import { useAppSelector } from "@/app/hooks";
 import { selectCurrentUserId } from "@/features/auth/authslice";
 import { useGetImagesByUserIdQuery, useGetImagesByUserIdScrollInfiniteQuery } from "@/features/userImages/imagesApi";
 import { Image } from "@/features/userImages/imagesTypes";
+import { useQueryParams } from "@/hooks/useQueryParams";
 import { SerializedError } from "@reduxjs/toolkit";
 import { FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import React, { createContext, useContext } from "react";
@@ -30,13 +31,14 @@ const UserImagesContext = createContext<Context | undefined>(undefined)
 
 const UserImagesProvider: React.FunctionComponent<UserImagesProps> = ({ children }) => {
   const currUserId = useAppSelector(selectCurrentUserId)
+  const { query } = useQueryParams()
 
   // here we skip the query if currUserId is null, this allows guests to view gallery and prevents an error thrown
   // const { data: images, isLoading, error } = useGetImagesByUserIdQuery(currUserId!, {
   //   skip: !currUserId,
   // })
 
-  const { data, hasNextPage, isLoading, isFetching, fetchNextPage, error } = useGetImagesByUserIdScrollInfiniteQuery({ userId: currUserId! }, {
+  const { data, hasNextPage, isLoading, isFetching, fetchNextPage, error } = useGetImagesByUserIdScrollInfiniteQuery({ userId: currUserId!, query }, {
     skip: !currUserId,
   })
   const images = data?.pages.flatMap(page => page.docs) ?? []

@@ -8,15 +8,19 @@ import { useGetPlatformGalleryImagesByUserIdPaginatedQuery, useGetPlatformGaller
 import { PaginationBar } from "@/components/PaginationBar"
 import { usePaginationParams } from "@/hooks/usePaginationParams"
 import { useRef } from "react"
+import { InputGroup } from "react-bootstrap"
+import { QueryBar } from "../search/QueryBar"
+import { useQueryParams } from "@/hooks/useQueryParams"
 
 export const PlatformGalleryImages = () => {
     const { userId } = useParams<{ userId: string }>();
     const { page, setPage, limit, setLimit } = usePaginationParams()
+    const { query } = useQueryParams()
     const scrollRef = useRef<HTMLDivElement>(null)
 
     if (!userId) return "userId not provided"
 
-    const { data, error, isLoading } = useGetPlatformGalleryImagesByUserIdPaginatedQuery({ userId, page, limit });
+    const { data, error, isLoading } = useGetPlatformGalleryImagesByUserIdPaginatedQuery({ userId, page, limit, query });
 
     if (isLoading) return <Loading margin_top={0} />
     if (error) return <Error error={error} />
@@ -34,14 +38,20 @@ export const PlatformGalleryImages = () => {
 
     return (
         <>
+            <div ref={scrollRef} className="tw:scroll-mt-25" />
             {thumbnails.length === 0 ?
                 <div className="text-center mt-4">
                     <p className="text-muted">No items to display.</p>
                 </div>
                 :
-                <div ref={scrollRef} className="tw:scroll-mt-25">
+                <>
+                    <div className="col col-12 col-md-8 col-lg-6 mx-auto mb-3">
+                        <InputGroup>
+                            <QueryBar placeholder="Search user's images in platform gallery" />
+                        </InputGroup>
+                    </div>
                     <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={() => { }} isGallery={false} />
-                </div>
+                </>
             }
             <PaginationBar
                 page={data.page}

@@ -287,6 +287,18 @@ export const queryGalleries = async (req, res, next) => {
         const userIdFavourites = req.params.userIdFavourites
         if (userIdFavourites) filter.userLikes = { $in: [userId] };
         else if (userId) filter.posterId = userId;
+        const query = req.query.query?.trim()
+
+        // same as image.js queryImages
+        if (query) {
+            // from search.js
+            const escapeSpecialChars = term => term.replace(/[.*+?^${}()|+,\[\]\\<>_-]/g, '\\$&')
+            const terms = query.split(/\s+/).map(term => new RegExp(escapeSpecialChars(term), "i"))
+            const fieldsToSearch = ["name", "description"]
+            filter.$and = terms.map(termRegex => ({
+                $or: fieldsToSearch.map(field => ({ [field]: { $regex: termRegex } }))
+            }))
+        }
 
         const selectedFields = ["posterId", "imageUrl", "name", "description"]
 
