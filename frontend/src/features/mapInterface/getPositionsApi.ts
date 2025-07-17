@@ -14,14 +14,14 @@ export const GetPositionsAPI = createApi({
   reducerPath: 'GetPositionsAPI',
   baseQuery: fetchBaseQuery({ baseUrl: ML_URL }),
   endpoints: (build) => ({
-    getPositionsKmeans: build.mutation<GalleryImage, { inputImages: MLInputImage[], refImage: string }>({
+    getPositionsKmeans: build.mutation<GalleryImage[], { inputImages: MLInputImage[], refImage: string }>({
       query: (body) => ({
         url: `/imgPositionsKmeans/`,
         method: "POST",
         body: body
       })
     }),
-    getPositionsThemes: build.mutation<GalleryImage, { inputImages: MLInputImage[]}>({
+    getPositionsThemes: build.mutation<GalleryImage[], { inputImages: MLInputImage[]}>({
       query: (body) => ({
         url: `/imgPositionsTheme/`,
         method: "POST",

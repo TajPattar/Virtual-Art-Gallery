@@ -38,10 +38,12 @@ def computePositionsKmeans(refImageUrl, inputImages):
 
     # note: if there are too many colors (> 256), getcolors() returns none
     # throw an error for now, maybe can fix if import another library (like https://pypi.org/project/extcolors/) later
-    if baseColors == None:
-        raise ImagePositionsError("Too many colors in ref image. Make sure the number of distinct colours is less than 256.")
+    # if baseColors == None:
+    #     raise ImagePositionsError("Too many colors in ref image. Make sure the number of distinct colours is less than 256.")
     # totalPixels = refImage.width * refImage.height
     numWhitePixels = sum(c[1] for c in baseColors if c[0] == (255, 255, 255))
+    if numWhitePixels == pixel_count:
+        raise ImagePositionsError("Must have at least 1 colour in ref image (other than white).")
 
     # note: count & rgb is flipped in extcolors (why)
     numUniqueColors = sum(1 for c in baseColors if c[1] / (pixel_count - numWhitePixels) > 0.05 ) # very naive algorithm: discard color if less than 5% presence
