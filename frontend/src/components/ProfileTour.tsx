@@ -1,18 +1,57 @@
 import React, { useState, useEffect } from 'react';
 import Joyride, { CallBackProps, STATUS, Step } from 'react-joyride';
+import { useParams } from 'react-router-dom';
+import { useAppSelector } from '@/app/hooks';
+import { selectCurrentUserId } from '@/features/auth/authslice';
+import { useGetUserDetailsByIdQuery, useUpdateUserDetailsMutation } from '@/features/users/usersApi';
 
 interface ProfileTourProps {}
 
 const ProfileTour: React.FC<ProfileTourProps> = () => {
   const [runTour, setRunTour] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
+  const { userId } = useParams();
+  const currentUserId = useAppSelector(selectCurrentUserId);
+  
+  // Get user data to check if tour has been seen
+  const { data: userData } = useGetUserDetailsByIdQuery(userId || '');
+  const [updateUser] = useUpdateUserDetailsMutation();
+  
+  // Check if this is the current user's profile and they haven't seen the tour
+  const isCurrentUserProfile = currentUserId === userId;
+  const shouldAutoStartTour = isCurrentUserProfile && userData && !userData.profilePageTourSeen;
+
+  // Auto-start tour if user hasn't seen it before
+  useEffect(() => {
+    if (shouldAutoStartTour) {
+      // Small delay to ensure elements are rendered
+      const timer = setTimeout(() => {
+        setRunTour(true);
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [shouldAutoStartTour]);
 
   const startTour = () => {
     setRunTour(true);
   };
 
-  const onTourEnd = () => {
+  const onTourEnd = async () => {
     setRunTour(false);
+    
+    // Mark tour as seen in the backend if this is the current user's profile
+    if (isCurrentUserProfile && userData && !userData.profilePageTourSeen) {
+      try {
+        const formData = new FormData();
+        formData.append('profilePageTourSeen', 'true');
+        await updateUser({ 
+          userId: userId!, 
+          changes: formData 
+        }).unwrap();
+      } catch (error) {
+        console.error('Failed to update tour seen status:', error);
+      }
+    }
   };
 
   const steps: Step[] = [
@@ -75,78 +114,83 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
 
   return (
     <>
-      {/* Tour Help Button */}
-      <button
-        onClick={startTour}
-        className="btn btn-primary rounded-circle position-fixed"
-        style={{
-          top: '20px',
-          right: '20px',
-          width: '40px',
-          height: '40px',
-          zIndex: 1001,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '0',
-          fontSize: '18px',
-          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
-        }}
-        title="Start Profile Tour"
-      >
-        ?
-      </button>
+      {/* Only show tour button if user data is loaded */}
+      {userData && (
+        <>
+          {/* Tour Help Button */}
+          <button
+            onClick={startTour}
+            className="btn btn-primary rounded-circle position-fixed"
+            style={{
+              top: '20px',
+              right: '20px',
+              width: '40px',
+              height: '40px',
+              zIndex: 1001,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '0',
+              fontSize: '18px',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+            }}
+            title="Start Profile Tour"
+          >
+            ?
+          </button>
 
-      <Joyride
-        steps={steps}
-        run={runTour}
-        continuous={true}
-        showProgress={true}
-        showSkipButton={true}
-        stepIndex={stepIndex}
-        callback={handleJoyrideCallback}
-        styles={{
-          options: {
-            primaryColor: '#007bff',
-            textColor: '#333',
-            backgroundColor: '#fff',
-            overlayColor: 'rgba(0, 0, 0, 0.5)',
-            arrowColor: '#fff',
-            zIndex: 1000,
-          },
-          tooltip: {
-            borderRadius: '8px',
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-          },
-          tooltipContent: {
-            padding: '12px 16px',
-          },
-          buttonNext: {
-            backgroundColor: '#007bff',
-            borderRadius: '4px',
-            color: '#fff',
-            fontSize: '14px',
-            padding: '8px 16px',
-          },
-          buttonBack: {
-            color: '#007bff',
-            fontSize: '14px',
-            padding: '8px 16px',
-          },
-          buttonSkip: {
-            color: '#6c757d',
-            fontSize: '14px',
-            padding: '8px 16px',
-          },
-        }}
-        locale={{
-          back: 'Back',
-          close: 'Close',
-          last: 'Finish',
-          next: 'Next',
-          skip: 'Skip Tour',
-        }}
-      />
+          <Joyride
+            steps={steps}
+            run={runTour}
+            continuous={true}
+            showProgress={true}
+            showSkipButton={true}
+            stepIndex={stepIndex}
+            callback={handleJoyrideCallback}
+            styles={{
+              options: {
+                primaryColor: '#007bff',
+                textColor: '#333',
+                backgroundColor: '#fff',
+                overlayColor: 'rgba(0, 0, 0, 0.5)',
+                arrowColor: '#fff',
+                zIndex: 1000,
+              },
+              tooltip: {
+                borderRadius: '8px',
+                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+              },
+              tooltipContent: {
+                padding: '12px 16px',
+              },
+              buttonNext: {
+                backgroundColor: '#007bff',
+                borderRadius: '4px',
+                color: '#fff',
+                fontSize: '14px',
+                padding: '8px 16px',
+              },
+              buttonBack: {
+                color: '#007bff',
+                fontSize: '14px',
+                padding: '8px 16px',
+              },
+              buttonSkip: {
+                color: '#6c757d',
+                fontSize: '14px',
+                padding: '8px 16px',
+              },
+            }}
+            locale={{
+              back: 'Back',
+              close: 'Close',
+              last: 'Finish',
+              next: 'Next',
+              skip: 'Skip Tour',
+            }}
+          />
+        </>
+      )}
     </>
   );
 };

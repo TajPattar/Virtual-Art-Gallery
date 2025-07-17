@@ -103,6 +103,9 @@ router.patch("/:userId", authMiddleware, upload.single('image'), async (req, res
     if (req.file) {
       user.image = req.file.filename || req.file.originalname;
     }
+    if (req.body.profilePageTourSeen !== undefined) {
+      user.profilePageTourSeen = req.body.profilePageTourSeen === 'true';
+    }
     await user.save();
     res.status(200).json(user);
   } catch (err) {

@@ -16,6 +16,10 @@ const userSchema = new mongoose.Schema({
     type: String,
     unique: false,
     default: ""
+  },
+  profilePageTourSeen: {
+    type: Boolean,
+    default: false
   }
 })
 

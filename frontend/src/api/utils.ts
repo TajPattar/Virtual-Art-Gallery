@@ -28,6 +28,7 @@ export interface User {
   username: string;
   image: string;
   bio: string;
+  profilePageTourSeen: string;
 };
 
 export interface GalleryImage {
