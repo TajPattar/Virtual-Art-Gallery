@@ -35,14 +35,23 @@ export const DrawingPane = ({hideDrawingPane, saveDrawingImage} : {hideDrawingPa
 
     useEffect(() => {
         if (canvasRef.current && uploadedDrawing) {
-            console.log("drawing!")
             const drawContext = canvasRef.current.getContext("2d");
             if (drawContext) {
-                const img = new Image(); // Create new img element
-                const ratio = Math.min(canvasRef.current.width / img.width, canvasRef.current.height / img.height)  
+                // clear canvas first
+                drawContext.fillStyle = '#FFFFFF';
+				drawContext.fillRect( 0, 0, canvasRef.current.width, canvasRef.current.height );
+
+                // upload image
+                const img = new Image();
                 img.src = uploadedDrawing
-                  img.onload = () => {
-                    drawContext.drawImage(img, 0,0); 
+                img.onload = () => {
+                    if (!canvasRef.current) return
+                    // ref to fit image: https://stackoverflow.com/questions/23104582/scaling-an-image-to-fit-on-canvas
+                    // note the main idea is to resize + recenter
+                    var ratio = Math.min (canvasRef.current.width / img.width, canvasRef.current.height / img.height);
+                    var centerShift_x = (canvasRef.current.width - img.width * ratio) / 2;
+                    var centerShift_y = (canvasRef.current.height - img.height * ratio) / 2;  
+                    drawContext.drawImage(img, 0,0, img.width, img.height, centerShift_x, centerShift_y, img.width * ratio, img.height * ratio); 
                 };
             }
         }

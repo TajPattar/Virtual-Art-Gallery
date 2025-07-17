@@ -7,6 +7,7 @@ import numpy as np
 import math
 import urllib.request
 from imgPositions.models import OutImage
+from imgPositions.exceptions import ImagePositionsError
 from ml.utils import urlToDockerVersion
 import base64
 from io import BytesIO
@@ -30,8 +31,12 @@ def computePositionsKmeans(refImageUrl, inputImages):
     refImage = Image.open(im_file)   # img is now PIL Image object
     refImage = refImage.convert('RGB')
 
-    # figure out diff number of colours -- necessary 
+    # figure out diff number of colours 
     baseColors = refImage.getcolors()
+    # note: if there are too many colors (> 256), getcolors() returns none
+    # throw an error for now, maybe can fix if import another library (like https://pypi.org/project/extcolors/) later
+    if baseColors == None:
+        raise ImagePositionsError("Too many colors in ref image. Make sure the number of distinct colours is less than 256.")
     totalPixels = refImage.width * refImage.height
     numUniqueColors = sum(1 for c in baseColors if c[0] / totalPixels > 0.05 ) # very naive algorithm: discard color if less than 5% presence
 

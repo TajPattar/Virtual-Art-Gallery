@@ -1,7 +1,7 @@
 import { Image, isUser } from "@/features/userImages/imagesTypes";
 import { ImageThumbnail, Thumbnail } from "../ImageThumbnail"
 
-export const UploadPane = ({currentUser, images} : {currentUser:string | null, images: Image[]}) => {
+export const UploadPane = ({images} : {images: Image[]}) => {
     if (images.length === 0) {
         return(
             <div className="p-3">
@@ -34,8 +34,13 @@ export const UploadPane = ({currentUser, images} : {currentUser:string | null, i
     })
     
     return(
-        <div className="p-3 row justify-content-center">
-            {renderedImages}
+        <div>
+            <div className="p-3">
+                <p>Drag and drop images to add them to your gallery!</p>
+            </div>
+            <div className="p-3 row justify-content-center">
+                {renderedImages}
+            </div>
         </div>
     )
 }

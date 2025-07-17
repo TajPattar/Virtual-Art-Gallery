@@ -112,7 +112,6 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                         {<>
                         <Tab.Pane eventKey="Add Images">
                             <UploadPane 
-                                currentUser={currentUser}
                                 images={userImages}
                             />
                         </Tab.Pane>
