@@ -5,6 +5,8 @@ import { selectCurrentUserId } from '../auth/authslice';
 import { GalleryMapInterface } from "../../components/GalleryMapInterface"
 import {selectAllImagesInPlatform} from '@/features/userImages/imagesslice'
 import { useGetPlatformImagesQuery } from '../userImages/imagesApi';
+import Loading from '@/components/Loading';
+import Error from '@/components/Error';
 
 export const PlatformGalleryMapPage = () => {
     const currUser = useAppSelector(selectCurrentUserId)
@@ -16,16 +18,10 @@ export const PlatformGalleryMapPage = () => {
     const {
         data: images,
         isLoading,
-        isError
+        error
     }  =  useGetPlatformImagesQuery()
-    if (isLoading) {
-        return <p>Loading Gallery Map...</p>;
-    }
-
-    if (isError) {
-        return <p>Error loading gallery.</p>;
-    }
-
+    if (isLoading) return <Loading />
+    if (error) return <Error error={error} />
     if (!images) {
         return <p>Gallery does not exist.</p>;
     }

@@ -14,7 +14,7 @@ export const PlatformGalleryImages = () => {
     const { data, error, isLoading } = useGetPlatformGalleryImagesByUserIdQuery(userId);
 
     if (isLoading) return <Loading />
-    if (error) return <Error error={error} />
+    if (error) return <Error error={error} margin_top={0} />
     if (!data) return "NULL DATA"
 
     const thumbnails: Thumbnail[] = data.map(image => ({

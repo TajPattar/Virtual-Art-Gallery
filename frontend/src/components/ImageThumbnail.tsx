@@ -25,7 +25,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
     const navigate = useNavigate();
     const currentUserId = useAppSelector(selectCurrentUserId);
     const location = useLocation();
-    const [toggleInPlatformGallery] = useToggleImageInPlatformGalleryMutation()
+    const [toggleInPlatformGallery, { isLoading: isTogglingPlatformGallery }] = useToggleImageInPlatformGalleryMutation()
 
     useEffect(() => {
         if (!selecting) {
@@ -53,7 +53,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
     // This needs to be updated once image api is done
     function handleStarClick() {
         if (!isOwner || !currentUserId) return
-        toggleInPlatformGallery({ userId: currentUserId, imageId: thumbnail.id })
+        toggleInPlatformGallery({ imageId: thumbnail.id })
     }
 
     function handleTagClick(tag: string, event: React.MouseEvent) {
@@ -99,7 +99,10 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
                     flip
                 >
                     <div
-                        className={isStarred ? 'platformThumbnailSelected' : 'platformThumbnailUnselected'}
+                        className={`
+                            ${isStarred ? 'platformThumbnailSelected' : 'platformThumbnailUnselected'}
+                            ${isTogglingPlatformGallery ? 'loading' : ''}
+                            `}
                         onClick={(e) => {
                             e.stopPropagation();
                             handleStarClick();
@@ -120,7 +123,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
             {/* Always displayed when selecting or not selecting and hovering, since hovering, the title is repeated information */}
             {(selecting || (!selecting && !isHovered)) && (
                 <div className='thumbnail-title position-absolute bottom-0 start-0 end-0 p-2'>
-                    <p className="text-center m-0 text-white fw-semibold">{thumbnail.title}</p>
+                    <p className="text-center m-0 text-white fw-semibold text-truncate">{thumbnail.title}</p>
                 </div>
             )}
 
@@ -130,7 +133,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
                     className={`thumbnail-overlay ${isGallery ? 'thumbnail-overlay-gallery' : ''}`}
                 >
                     <div>
-                        <h4 className="thumbnail-overlay-title">{thumbnail.title}</h4>
+                        <h4 className="thumbnail-overlay-title text-truncate">{thumbnail.title}</h4>
                         {thumbnail.description && (
                             <p className="thumbnail-overlay-description">
                                 {truncatedDescription}

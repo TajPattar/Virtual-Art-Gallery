@@ -48,7 +48,7 @@ const GalleryMap: FC<Images> = (props): JSX.Element => {
 
             return (
               <div
-                key={image.id}
+                key={image._id}
                 style={
                   {
                     position: "relative",

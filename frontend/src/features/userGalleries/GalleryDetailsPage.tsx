@@ -1,7 +1,7 @@
 import { useAppSelector } from '@/app/hooks';
-import BackButton from '@/components/BackButton';
+import BackButton from '@/components/buttons/BackButton';
 import CommentsList from '@/components/CommentsList';
-import LikeButton from '@/components/LikeButton';
+import LikeButton from '@/components/buttons/LikeButton';
 import UserLabel from '@/components/UserLabel';
 import { selectCurrentUserId } from '@/features/auth/authslice';
 import { Button, Container } from 'react-bootstrap';
@@ -13,6 +13,7 @@ import {
     useToggleGalleryLikeMutation,
     useAddCommentToGalleryMutation,
     useDeleteGalleryMutation,
+    useDeleteCommentMutation,
 } from './galleriesAPI';
 
 import { useEffect } from 'react';
@@ -35,9 +36,10 @@ function GalleryDetailsPage() {
         skip: !galleryId,
     });
 
-    const [toggleLike] = useToggleGalleryLikeMutation();
-    const [addComment] = useAddCommentToGalleryMutation();
+    const [toggleLike, { isLoading: isTogglingLike }] = useToggleGalleryLikeMutation();
+    const [addComment, { isLoading: isAddingComment }] = useAddCommentToGalleryMutation();
     const [deleteGallery, { isLoading: isDeleting }] = useDeleteGalleryMutation();
+    const [deleteComment, { isLoading: isDeletingComment }] = useDeleteCommentMutation();
 
     if (isLoading) return <Loading />
     if (error) return <Error error={error} />
@@ -46,31 +48,38 @@ function GalleryDetailsPage() {
     const isAuthenticated = currentUserId !== null;
     const isGalleryOwner = isAuthenticated && currentUserId === posterIdString;
 
-
     const handleDelete = async () => {
         if (!isGalleryOwner || !currentUserId || !galleryId) return;
         try {
-
             await deleteGallery({ galleryId, userId: currentUserId }).unwrap();
             navigate(`/users/${gallery.posterId}/galleries`); // Navigate away after successful delete
         } catch (err) {
             console.error('Failed to delete the gallery: ', err);
-
         }
     };
 
     const handleLike = () => {
         if (!isAuthenticated || !currentUserId || !galleryId) return;
-
         toggleLike({ galleryId, userId: currentUserId });
     };
 
-    const handleAddComment = (id: string, comment: { userId: string, comment: string }) => {
+    const handleAddComment = async (id: string, comment: { userId: string, comment: string }) => {
         if (!isAuthenticated) return;
-
-        addComment({ galleryId: id, comment });
+        try {
+            await addComment({ galleryId: id, comment }).unwrap()
+        } catch (err) {
+            console.error(err);
+        }
     };
 
+    const handleDeleteComment = async (commentId: string) => {
+        if (!currentUserId || !galleryId) return;
+        try {
+            await deleteComment({ galleryId, commentId, userId: currentUserId }).unwrap();
+        } catch (err) {
+            console.error('Failed to delete the comment: ', err);
+        }
+    };
 
     return (
         <Container>
@@ -79,7 +88,7 @@ function GalleryDetailsPage() {
                     {/* Upper Left - Thumbnail */}
                     <div className="col-md-8 d-flex justify-content-center align-items-start">
                         <div className="border border-dark p-3 w-100 h-100 text-center rounded"
-                             style={{ display: 'flex', flexDirection: 'column' }}>
+                            style={{ display: 'flex', flexDirection: 'column' }}>
                             <img
                                 src={gallery.imageUrl}
                                 alt="Gallery Thumbnail"
@@ -105,7 +114,7 @@ function GalleryDetailsPage() {
                                 <UserLabel userId={gallery.posterId as User} />
                             </div>
                             <h2 className="mb-3">{gallery.name}</h2>
-                            <p className="text-secondary mb-4 tw:whitespace-pre-wrap">
+                            <p className="text-secondary mb-4 tw:whitespace-pre-wrap tw:break-all">
                                 {gallery.description}
                             </p>
 
@@ -119,6 +128,7 @@ function GalleryDetailsPage() {
                                     numberLikes={gallery.userLikes.length}
                                     onLike={handleLike}
                                     hasLiked={() => currentUserId ? gallery.userLikes.includes(currentUserId) : false}
+                                    isLoading={isTogglingLike}
                                 />
                             </div>
                         </div>
@@ -134,6 +144,9 @@ function GalleryDetailsPage() {
                             comments={gallery.comments}
                             entityId={gallery._id}
                             onAddComment={handleAddComment}
+                            isAddingComment={isAddingComment}
+                            onDeleteComment={handleDeleteComment}
+                            isDeletingComment={isDeletingComment}
                         />
                     </div>
                 </div>
@@ -145,7 +158,7 @@ function GalleryDetailsPage() {
 
                     <div className="col d-flex justify-content-between p-3">
                         <button className="btn btn-primary w-25 tw:pointer-events-auto"
-                                onClick={() => navigate(`/galleries/${galleryId}/map`, { state: { from } })}>Enter Gallery
+                            onClick={() => navigate(`/galleries/${galleryId}/map`, { state: { from } })}>Enter Gallery
                         </button>
                         {isAuthenticated && isGalleryOwner &&
                             <>

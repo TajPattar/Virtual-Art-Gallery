@@ -79,44 +79,44 @@ export const ImagesApi = createApi({
       }),
       invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }],
     }),
-    updateImageById: build.mutation<Image, { userId: string, imageId: string, title: string, description: string, tags: string[] }>({
-      query: ({ imageId, userId, title, description, tags }) => ({
+    updateImageById: build.mutation<Image, { imageId: string, title: string, description: string, tags: string[] }>({
+      query: ({ imageId, title, description, tags }) => ({
         url: `/images/${imageId}`,
         method: "PATCH",
-        body: { userId, title, description, tags }
+        body: { title, description, tags }
       }),
       invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }],
     }),
-    toggleImageLike: build.mutation<Image, { userId: string, imageId: string }>({
-      query: ({ imageId, userId }) => ({
+    toggleImageLike: build.mutation<Image, { imageId: string }>({
+      query: ({ imageId }) => ({
         url: `/images/${imageId}`,
         method: "PATCH",
-        body: { userId, toggleLike: true }
+        body: { toggleLike: true }
       }),
       invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }, { type: "Image", id: "liked-images" }],
     }),
-    toggleImageInPlatformGallery: build.mutation<Image, { userId: string, imageId: string }>({
-      query: ({ imageId, userId }) => ({
+    toggleImageInPlatformGallery: build.mutation<Image, { imageId: string }>({
+      query: ({ imageId }) => ({
         url: `/images/${imageId}`,
         method: "PATCH",
-        body: { userId, togglePlatformGallery: true }
+        body: { togglePlatformGallery: true }
       }),
       invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }, { type: "Image", id: "platform-gallery-list" }],
     }),
-    addCommentToImage: build.mutation<Comment, { imageId: string, userId: string, comment: string }>({
-      query: ({ imageId, userId, comment }) => ({
+    addCommentToImage: build.mutation<Comment, { imageId: string, comment: string }>({
+      query: ({ imageId, comment }) => ({
         url: `/images/${imageId}/comments`,
         method: "POST",
-        body: { userId, comment },
+        body: { comment },
       }),
       invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }],
     }),
     // TODO: add way to delete comment from image on frontend
-    deleteCommentFromImage: build.mutation<void, { imageId: string, userId: string, commentId: string }>({
-      query: ({ imageId, userId, commentId }) => ({
+    deleteCommentFromImage: build.mutation<void, { imageId: string, commentId: string }>({
+      query: ({ imageId, commentId }) => ({
         url: `/images/${imageId}/comments/${commentId}`,
         method: "DELETE",
-        body: { userId }
+        // body: { userId } // we use auth
       }),
       invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }],
     }),

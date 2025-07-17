@@ -18,7 +18,7 @@ export const AllGalleries = () => {
         error,
     } = useGetGalleriesByUserIdQuery(userId!, { skip: !userId });
 
-    if (isLoading) return <Loading />
+    if (isLoading) return <Loading margin_top={0} />
     if (error) return <Error error={error} />
     if (!userGalleries) return <p>Gallery does not exist</p>
 
