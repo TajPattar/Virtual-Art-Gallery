@@ -119,7 +119,7 @@ function ProfileHeader() {
               </h1>
               {isProfileOwner && !isEditingProfile &&
                 <div>
-                  <button className='btn btn-primary btn-sm' onClick={() => setIsEditingProfile(true)}>Edit Profile</button>
+                  <button className='btn btn-primary btn-sm' id="edit-profile-button" onClick={() => setIsEditingProfile(true)}>Edit Profile</button>
                 </div>
               }
             </div>
