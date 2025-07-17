@@ -53,7 +53,7 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
 
 // ref for drawing a box: https://stackoverflow.com/questions/68061538/difficulty-creating-basic-line-react-three-fiber-and-typescript 
 export const GalleryImage = memo(({ position, size, imageUrl, handleClick, ref, 
-  handleDragStart, resizeEndRef, isEditing, rotation, imageDetailsRef, updatePositionRef, setActiveRef }) => {
+  handleDragStart, isEditing, rotation }) => {
   const [hovered, setHovered] = useState(false);
   const [clicked, setClicked] = useState(false)
   const [mode, setMode] = useState(TransformBox.COUNT)
@@ -63,12 +63,7 @@ export const GalleryImage = memo(({ position, size, imageUrl, handleClick, ref,
   const worldPosition = new THREE.Vector3();
   const imageRef = useRef()
   
-  // TODO: consider managing these better
-  useImperativeHandle(ref, () => ({ handleResize }));
-  useImperativeHandle(resizeEndRef, () => ({ handleResizeEnd }));
-  useImperativeHandle(imageDetailsRef, () => ({ getImageDetails }));
-  useImperativeHandle(updatePositionRef, () => ({ updateImagePosition }));
-  useImperativeHandle(setActiveRef, () => ({ setActive }));
+  useImperativeHandle(ref, () => ({ handleResize, handleResizeEnd, getImageDetails, updateImagePosition, setActive }));
 
   const borderRef = useRef()
 

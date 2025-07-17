@@ -1,7 +1,6 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import type { GalleryImage } from '../userImages/imagesTypes'
-
-const ML_URL = "http://127.0.0.1:8000"
+import { ML_URL } from '@/api/dockerenv'
 
 export interface MLInputImage {
   imageId: string,

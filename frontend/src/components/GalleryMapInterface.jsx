@@ -5,7 +5,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 import * as THREE from "three";
 import { Button } from "react-bootstrap";
 
-//import { useAppDispatch } from "../app/hooks";
 import { ImageSidePanel } from "./sidePanel/ImageSidePanel";
 import { GalleryImage } from "./GalleryImage";
 import UserLabel from "./UserLabel";
@@ -15,7 +14,6 @@ import { TransformBox } from "@/api/constants";
 import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galleriesAPI";
 import { BasicConfirm } from "./BasicConfirm";
 import { toStaticUrl } from "../api/urls.ts";
-import { ML_URL } from "@/api/dockerenv"
 import { useGetPositionsKmeansMutation, useGetPositionsThemesMutation } from "@/features/mapInterface/getPositionsApi";
 
 const { ACTION } = CameraControlsImpl;
@@ -89,7 +87,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   function handleResizeEnd() {
     if (currImgId && dragging !== TransformBox.COUNT) {
       const index = images.findIndex(img => img.imageId._id === currImgId)
-      transformEndRefs.current[index].handleResizeEnd(dragging)
+      imageRefs.current[index].handleResizeEnd(dragging)
     }
     setDragging(TransformBox.COUNT)
   }
@@ -98,7 +96,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     if (currImgId && dragging !== TransformBox.COUNT) {
       const index = images.findIndex(img => img.imageId._id === currImgId)
       clientToCanvasCoord(event)
-      transformRefs.current[index].handleResize(vector, keepAspectRatio)
+      imageRefs.current[index].handleResize(vector, keepAspectRatio)
     }
   }
 
@@ -197,7 +195,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     const imageId = event.dataTransfer.getData("text/plain");
     const newImage = userImages.find(img => img._id === imageId)
     // make sure we don't already have this image
-    if (!images.find(img => img.imageId._id == imageId) && newImage) {
+    if (!images.find(img => img.imageId._id === imageId) && newImage) {
       console.log("adding new image: " + imageId)
       clientToCanvasCoord(event)
       let newImages = images.slice()
@@ -207,7 +205,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
         rotation: 0,
         positionX: vector.x,
         positionY: vector.y,
-        width: ratio * 10 ,
+        width: ratio * 10,
         height: 10
       }
       setImages([...newImages, newGalleryImage])
@@ -227,10 +225,10 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
 
   function handleNextImage(index) {
     const currIndex = images.findIndex(img => img.imageId._id === currImgId)
-    setActiveRefs.current[currIndex].setActive(false)
+    imageRefs.current[currIndex].setActive(false)
     // clamp ref: https://www.omarileon.me/blog/javascript-clamp
     const newIndex = Math.min(Math.max(currIndex + index, 0), images.length - 1);
-    setActiveRefs.current[newIndex].setActive(true)
+    imageRefs.current[newIndex].setActive(true)
     setCurrImgId(images[newIndex].imageId._id)
     const details = imageRefs.current[newIndex].getImageDetails()
     cameraControlRef.current._targetEnd = new THREE.Vector3(details.positionX, details.positionY, 0)
@@ -263,7 +261,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
         toBeRemoved.push(index)
       } else {
         console.log("updating")
-        positionRefs.current[index].updateImagePosition(output[outputIndex].positionX, 
+        imageRefs.current[index].updateImagePosition(output[outputIndex].positionX, 
           output[outputIndex].positionY, output[outputIndex].rotation)
         outputIndex++
       }
@@ -297,13 +295,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     }
   }
 
-  // TODO: need a better way to manage this. maybe create an object in GalleryImage to call these actions on?
   // ref for refs: https://mattclaffey.medium.com/adding-react-refs-to-an-array-of-items-96e9a12ab40c
   const imageRefs = useRef(new Array(userImages.length))
-  const transformEndRefs = useRef(new Array(userImages.length))
-  const transformRefs = useRef(new Array(userImages.length))
-  const positionRefs = useRef(new Array(userImages.length))
-  const setActiveRefs = useRef(new Array(userImages.length))
   const cameraControlRef = useRef()
   const sceneControlRef = useRef()
 
@@ -316,13 +309,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
         handleClick={() => handleClick(img.imageId._id)}
         key={img.imageId._id}
         handleDragStart={handleResizeStart}
-        ref={(e) => transformRefs.current.splice(index, 1, e)}
-        resizeEndRef={(e) => transformEndRefs.current.splice(index, 1, e)}
+        ref={(e) => imageRefs.current.splice(index, 1, e)}
         isEditing={isEditing}
         rotation={img.rotation}
-        imageDetailsRef={(e) => imageRefs.current.splice(index, 1, e)}
-        updatePositionRef={(e) => positionRefs.current.splice(index, 1, e)}
-        setActiveRef={(e) => setActiveRefs.current.splice(index, 1, e)}
       />
     )
   })
