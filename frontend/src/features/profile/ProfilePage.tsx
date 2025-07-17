@@ -26,18 +26,7 @@ export const ProfilePage = () => {
       <Container>
         <ProfileHeader />
         <ProfileTabs user={data} />
-
-        <button 
-          className="btn btn-info btn-sm"
-          onClick={() => setRunTour(true)}
-        >
-          Start Tour
-        </button>
-
-        <ProfileTour 
-          runTour={runTour} 
-          onTourEnd={() => setRunTour(false)} 
-        />
+        <ProfileTour />
       </Container>
       <Outlet />
     </Container>
