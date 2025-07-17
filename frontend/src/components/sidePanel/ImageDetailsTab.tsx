@@ -7,7 +7,7 @@ import LikeButton from '../buttons/LikeButton'
 import CommentsList from '../CommentsList'
 import Loading from '../Loading'
 import Error from '../Error'
-import { useAddCommentToImageMutation, useGetImageDetailByIdQuery, useToggleImageLikeMutation, useUpdateImageByIdMutation } from '@/features/userImages/imagesApi'
+import { useDeleteCommentFromImageMutation, useAddCommentToImageMutation, useGetImageDetailByIdQuery, useToggleImageLikeMutation, useUpdateImageByIdMutation } from '@/features/userImages/imagesApi'
 import { isUser } from '@/features/userImages/imagesTypes'
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
@@ -20,6 +20,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
     const [updateImage, { isLoading: isUpdating }] = useUpdateImageByIdMutation()
     const [toggleLike, { isLoading: isTogglingLike }] = useToggleImageLikeMutation()
     const [addComment, { isLoading: isAddingComment }] = useAddCommentToImageMutation()
+    const [deleteComment, { isLoading: isDeletingComment }] = useDeleteCommentFromImageMutation();
 
     // TODO: fix this so it doesn't query when the id is null
     const { data, error, isLoading } = useGetImageDetailByIdQuery(imageId!)
@@ -68,6 +69,16 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
             console.error(err);
         }
     }
+
+    const handleDeleteComment = async (commentId: string) => {
+        if (!imageId) return;
+        try {
+            await deleteComment({ imageId, commentId }).unwrap();
+        } catch (err) {
+            console.error('Failed to delete comment: ', err);
+        }
+    };
+
 
     return (
         <div>
@@ -144,6 +155,8 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
                                 entityId={image._id}
                                 onAddComment={handleAddComment}
                                 isAddingComment={isAddingComment}
+                                onDeleteComment={handleDeleteComment}
+                                isDeletingComment={isDeletingComment}
                             />
                         </>}
                 </div>

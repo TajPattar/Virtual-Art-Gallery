@@ -8,7 +8,7 @@ import { ConfirmDelete } from "../../components/ConfirmDelete";
 import LikeButton from "@/components/buttons/LikeButton";
 import { StarButton } from "@/components/StarButton";
 import BackButton from "@/components/buttons/BackButton";
-import { useAddCommentToImageMutation, useDeleteImageByIdMutation, useGetImageDetailByIdQuery, useToggleImageInPlatformGalleryMutation, useToggleImageLikeMutation, useUpdateImageByIdMutation } from "./imagesApi";
+import { useDeleteCommentFromImageMutation, useAddCommentToImageMutation, useDeleteImageByIdMutation, useGetImageDetailByIdQuery, useToggleImageInPlatformGalleryMutation, useToggleImageLikeMutation, useUpdateImageByIdMutation } from "./imagesApi";
 import Loading from "@/components/Loading";
 import Error from "@/components/Error";
 import { isUser } from "./imagesTypes";
@@ -38,6 +38,7 @@ function ImageDetailsPage() {
   const [toggleInPlatformGallery, { isLoading: isTogglingPlatformGallery }] = useToggleImageInPlatformGalleryMutation()
   const [deleteImage, { isLoading: isDeleting }] = useDeleteImageByIdMutation()
   const [updateImage, { isLoading: isUpdating }] = useUpdateImageByIdMutation()
+  const [deleteComment, { isLoading: isDeletingComment }] = useDeleteCommentFromImageMutation();
 
   if (isLoading) return <Loading />
   if (error) return <Error error={error} />
@@ -86,6 +87,15 @@ function ImageDetailsPage() {
       console.error(err);
     }
   }
+
+  const handleDeleteComment = async (commentId: string) => {
+    if (!imageId) return;
+    try {
+      await deleteComment({ imageId, commentId }).unwrap();
+    } catch (err) {
+      console.error('Failed to delete comment: ', err);
+    }
+  };
 
   return (
     <Container>
@@ -142,6 +152,8 @@ function ImageDetailsPage() {
           entityId={data._id}
           onAddComment={handleAddComment}
           isAddingComment={isAddingComment}
+          onDeleteComment={handleDeleteComment}
+          isDeletingComment={isDeletingComment}
         />
 
       </Row>
