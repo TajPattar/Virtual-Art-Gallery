@@ -106,7 +106,7 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
       placement: 'bottom',
     },
     {
-      target: 'a[href*="/about"]',
+      target: '.about-tab',
       content: 'Learn more about this user in the About section.',
       placement: 'bottom',
     },
