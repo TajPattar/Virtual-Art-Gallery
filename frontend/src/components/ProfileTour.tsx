@@ -57,7 +57,7 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
   const steps: Step[] = [
     {
       target: '.edit-profile-button',
-      content: 'Click here to edit your profile information, including your bio and profile picture.',
+      content: 'Welcome to your Virtual Art Gallery! This is your profile page. Click here to edit your profile information, including your bio and profile picture.',
       placement: 'bottom',
       disableBeacon: true,
     },
@@ -91,6 +91,27 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
       content: 'Learn more about this user in the About section.',
       placement: 'bottom',
     },
+    {
+        target: '.NavBar-Platform-Gallery-Button-Within-Dropdown-Menu',
+        content: 'View images that have been shared to the platform wide gallery. You can share images by clicking the star icon on any image you upload.',
+        placement: 'bottom',
+    },
+    {
+        target: '.NavBar-Search-Button-Within-Dropdown-Menu',
+        content: 'Search for images, users, tags, galleries and more.',
+        placement: 'bottom',
+    },
+    {
+        target: '.NavBar-Profile-Button-Within-Dropdown-Menu',
+        content: 'Manage your profile here.',
+        placement: 'bottom',
+    },
+    {
+        target: '.profiletour-question-mark-button',
+        content: 'If you need help, just click the question mark icon.',
+        placement: 'bottom',
+    },
+    
   ];
 
   const handleJoyrideCallback = (data: CallBackProps) => {
@@ -125,7 +146,7 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
           {/* Tour Help Button */}
           <button
             onClick={startTour}
-            className="btn btn-primary rounded-circle position-fixed"
+            className="btn btn-primary rounded-circle position-fixed profiletour-question-mark-button"
             style={{
               top: '20px',
               right: '20px',
@@ -138,6 +159,7 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
               padding: '0',
               fontSize: '18px',
               boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+              border: '2px solid white',
             }}
             title="Start Profile Tour"
           >
