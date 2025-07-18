@@ -138,12 +138,12 @@ export const GalleryImage = memo(({ position, size, imageUrl, handleClick, ref,
   useEffect(() => {
     if (imageRef.current) {
       console.log("repositioning")
-      updateImagePosition(position[0], position[1], rotation)
+      // updateImagePosition(position[0], position[1], rotation)
     }
   }, []); // empty here will make it only run once (tho it runs twice in dev)
 
   const defaultControls = useThree(
-    (state) => state.controls,
+    (state) => state.controls
   );
 
   // ref for position: https://discourse.threejs.org/t/get-object-position-in-a-three-js-scene-dynamically/9178 
@@ -303,12 +303,13 @@ export const GalleryImage = memo(({ position, size, imageUrl, handleClick, ref,
   return (
     <>
       <DragControls autoTransform={mode === TransformBox.COUNT && isEditing && clicked}>
-        <mesh position={[0,0,0]}
+        <mesh position={[position[0], position[1], 0]}
           onClick={handleImageClick}
           onPointerMissed={(e) => e.type === 'click' && (setClicked(false))}
           onPointerOver={(e) => (e.stopPropagation(), setHovered(true))}
           onPointerOut={(e) => setHovered(false)}
           ref={imageRef}
+          rotation={[0, 0, rotation]}
         >
           {/* <directionalLight position={[0, 1, 1]} color="yellow" target={imageRef.current} intensity={2} /> */}
           <planeGeometry args={size} />

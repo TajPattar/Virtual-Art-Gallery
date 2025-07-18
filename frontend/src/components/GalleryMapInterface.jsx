@@ -65,7 +65,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   const [getPositionsTheme, {isLoading: processingTheme}] = useGetPositionsThemesMutation();
   const [getPositionsKmeans, {isLoading: processingKmeans}] = useGetPositionsKmeansMutation();
 
-  // const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const from = useLocation().state?.from
 
@@ -73,8 +72,12 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
 
   // better to handle this per image for dragging, after all
   function handleClick(image) {
-    setCurrImgId(image)
     setVisible(true)
+    if (image === currImgId) return
+    setCurrImgId(image)
+    const index = images.findIndex(img => img.imageId._id === image)
+    const details = imageRefs.current[index].getImageDetails()
+    cameraControlRef.current._targetEnd = new THREE.Vector3(details.positionX, details.positionY, 0)
   }
 
   function handleResizeStart(mode) {
@@ -373,7 +376,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
             rows={rows}
             cols={cols}
           />
-          <Center>
+          <Center />
             <ambientLight intensity={lightingIntensity} color={lightingColor} />
             {renderedImages}
             <CameraControls
@@ -392,7 +395,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
                 three: ACTION.TOUCH_ZOOM_TRUCK,
               }}
             />
-          </Center>
         </Canvas>
       </div>
       <div>
