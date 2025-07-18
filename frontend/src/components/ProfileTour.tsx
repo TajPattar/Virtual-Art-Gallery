@@ -207,6 +207,30 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
           >
             ?
           </button>
+  
+          {/* Custom Skip Button - only show when tour is running */}
+          {runTour && (
+            <button
+              onClick={() => {
+                setRunTour(false);
+                setStepIndex(0);
+                onTourEnd();
+              }}
+              className="btn btn-secondary position-fixed"
+              style={{
+                top: '70px',
+                right: '20px',
+                zIndex: 1002,
+                fontSize: '12px',
+                padding: '4px 8px',
+                border: '1px solid white',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+              }}
+              title="Skip Tour"
+            >
+              Skip Tour
+            </button>
+          )}
 
           <Joyride
             steps={steps}
