@@ -8,6 +8,7 @@ import Loading from "@/components/Loading"
 import Error from "@/components/Error"
 import { Gallery, Image, isUser, User } from "../userImages/imagesTypes"
 import SearchBar, { Category, Filter } from "./SearchBar"
+import { toStaticUrl } from "@/api/urls";
 
 /*
 why should we use query strings? -> when we click back button, search is restored
@@ -32,13 +33,13 @@ function SearchPage() {
   // TODO: REFACTOR
   let thumbnails: Thumbnail[] = []
   let userThumbnails: User[] = []
-  if (data.category === Category.IMAGES) {
+  if (data.category === Category.IMAGES || data.category === Category.TAGS) {
     thumbnails = (data.results as Image[]).map(image => {
       const thumbnail: Thumbnail = {
         posterId: isUser(image.posterId) ? image.posterId._id : image.posterId,
         id: image._id,
         title: image.title,
-        imageUrl: image.imageUrl,
+        imageUrl: toStaticUrl(image.imageUrl), // added toStaticURL because the image on tags search was not loading
         description: image.description,
         ...(image.tags ? { tags: image.tags } : {}),
         inPlatformGallery: image.inPlatformGallery,
@@ -59,7 +60,7 @@ function SearchPage() {
 
   const renderThumbnails = () => {
     if (searchParams.size !== 0) {
-      if (category === Category.IMAGES || category === Category.GALLERY) {
+      if (category === Category.IMAGES || category === Category.GALLERY || category === Category.TAGS) {
         return <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={() => { }} isGallery={category === Category.GALLERY} />
       } else if (category === Category.USERS) {
         return <UserThumbnailList userThumbnails={userThumbnails} />

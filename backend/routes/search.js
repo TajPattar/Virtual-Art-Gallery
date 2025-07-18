@@ -11,7 +11,8 @@ var router = Router();
 const Category = {
   IMAGE: "Image",
   GALLERY: "Gallery",
-  USER: "User"
+  USER: "User",
+  TAGS: "Tags"
 }
 
 // we don't have a date field to track most recent
@@ -36,6 +37,34 @@ router.get("/", async (req, res, next) => {
     })
   }
 
+  // Moved this to the top since i need this for the tags search
+  const escapeSpecialChars = term => {
+    return term.replace(/[.*+?^${}()|+,\[\]\\<>_-]/g, '\\$&')
+  }
+
+  if (category === Category.TAGS) {
+    try {
+      const tagQuery = { tags: { $regex: new RegExp(escapeSpecialChars(query.trim()), "i") } };
+      let results;
+
+      if (filter === Filter.MOSTLIKES) {
+        results = await Image.aggregate()
+            .match(tagQuery)
+            .addFields({ likeCount: { $size: "$userLikes" } })
+            .sort({ likeCount: "desc"  })
+            .project({ likeCount: 0 })
+      } else {
+        results = await Image.find(tagQuery)
+            .sort({ _id: -1 })
+            .lean();
+      }
+
+      return res.status(200).json({ category, results });
+    } catch (err) {
+      return next(createHttpError(500, err.message));
+    }
+  }
+
   try {
     let model
     let fields
@@ -56,10 +85,7 @@ router.get("/", async (req, res, next) => {
         return next(createHttpError(404, "Invalid category"));
     }
 
-    // escape special characters
-    const escapeSpecialChars = term => {
-      return term.replace(/[.*+?^${}()|+,\[\]\\<>_-]/g, '\\$&')
-    }
+
 
     const terms = query.trim().split(/\s+/).map(term => new RegExp(escapeSpecialChars(term), "i"))
     // using logical AND from assignment 3
