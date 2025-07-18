@@ -10,7 +10,9 @@ export function useQueryParams() {
       prev.set("query", newQuery)
       prev.set("page", "1")
       return prev
-    })
+    },
+      { replace: true } // users dont need to press back twice
+    )
   }
 
   return { query, setQuery }
