@@ -19,7 +19,7 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
   
   // Check if this is the current user's profile and they haven't seen the tour
   const isCurrentUserProfile = currentUserId === userId;
-  const shouldAutoStartTour = isCurrentUserProfile && userData && !userData.profilePageTourSeen;
+  const shouldAutoStartTour = isCurrentUserProfile && userData && !userData.settings?.hasSeenProfilePageTour;
 
   // Function to automatically expand navbar
   const expandNavbar = () => {
@@ -59,10 +59,10 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
     setRunTour(false);
     
     // Mark tour as seen in the backend if this is the current user's profile
-    if (isCurrentUserProfile && userData && !userData.profilePageTourSeen) {
+    if (isCurrentUserProfile && userData && !userData.settings?.hasSeenProfilePageTour) {
       try {
         const formData = new FormData();
-        formData.append('profilePageTourSeen', 'true');
+        formData.append('hasSeenProfilePageTour', 'true');
         await updateUser({ 
           userId: userId!, 
           changes: formData 
@@ -75,10 +75,34 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
 
   const steps: Step[] = [
     {
-      target: '.edit-profile-button',
-      content: 'Welcome to your Virtual Art Gallery! This is your profile page. Click here to edit your profile information, including your bio and profile picture.',
-      placement: 'bottom',
-      disableBeacon: true,
+        target: '.edit-profile-button',
+        content: (
+        <div>
+            <p>Welcome to your Virtual Art Gallery! This is your profile page. Click here to edit your profile information, including your bio and profile picture.</p>
+            <div style={{ marginTop: '12px', textAlign: 'center' }}>
+            <button
+                onClick={() => {
+                setRunTour(false);
+                setStepIndex(0);
+                onTourEnd();
+                }}
+                style={{
+                backgroundColor: '#6c757d',
+                color: 'white',
+                border: 'none',
+                padding: '6px 12px',
+                borderRadius: '4px',
+                fontSize: '12px',
+                cursor: 'pointer'
+                }}
+            >
+                Skip Entire Tour
+            </button>
+            </div>
+        </div>
+        ),
+        placement: 'bottom',
+        disableBeacon: true,
     },
     {
       target: 'a[href*="/images"]',

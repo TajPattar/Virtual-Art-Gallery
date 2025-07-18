@@ -23,12 +23,16 @@ export interface Comment {
   comment: string;
 };
 
+export interface UserSettings {
+  hasSeenProfilePageTour?: boolean;
+}
+
 export interface User {
   _id: string;
   username: string;
   image: string;
   bio: string;
-  profilePageTourSeen: string;
+  settings: UserSettings;
 };
 
 export interface GalleryImage {

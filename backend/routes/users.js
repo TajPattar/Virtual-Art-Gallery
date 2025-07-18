@@ -99,13 +99,23 @@ router.patch("/:userId", authMiddleware, upload.single('image'), async (req, res
     if (req.user.userId != user._id.toString()) {
       return next(createHttpError(403, `You need to be the owner of this profile to make changes.`))
     }
+    // In your backend route
+console.log('Received hasSeenProfilePageTour:', req.body.hasSeenProfilePageTour);
+console.log('Parsed value:', req.body.hasSeenProfilePageTour === 'true');
     if (bio) user.bio = bio;
     if (req.file) {
       user.image = req.file.filename || req.file.originalname;
     }
-    if (req.body.profilePageTourSeen !== undefined) {
-      user.profilePageTourSeen = req.body.profilePageTourSeen === 'true';
+    
+    // Handle settings updates
+    if (req.body.hasSeenProfilePageTour !== undefined) {
+      // Initialize settings object if it doesn't exist
+      if (!user.settings) {
+        user.settings = {};
+      }
+      user.settings.hasSeenProfilePageTour = req.body.hasSeenProfilePageTour === 'true';
     }
+    
     await user.save();
     res.status(200).json(user);
   } catch (err) {

@@ -17,10 +17,16 @@ const userSchema = new mongoose.Schema({
     unique: false,
     default: ""
   },
-  profilePageTourSeen: {
-    type: Boolean,
-    default: false
+  settings: {
+    hasSeenProfilePageTour: {
+      type: Boolean,
+      default: false
+    }
   }
+  // profilePageTourSeen: {
+  //   type: Boolean,
+  //   default: false
+  // }
 })
 
 export const User = model("User", userSchema);
