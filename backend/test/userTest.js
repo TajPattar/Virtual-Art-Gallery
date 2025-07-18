@@ -42,6 +42,9 @@ makeSuite('Test Users', function () {
         username: 'username1',
         image: '/mockImage.png',
         bio: "The quick brown fox jumps over the lazy dog.",
+        settings: {
+          hasSeenProfilePageTour: false
+        },
         "__v": 0
       });
     });
@@ -206,6 +209,9 @@ makeSuite('Test Users', function () {
         username: 'test user',
         image: '/default.jpg',
         bio: newBio,
+        settings: {
+          hasSeenProfilePageTour: false
+        },
         "__v": 0
       });
     });
@@ -222,6 +228,9 @@ makeSuite('Test Users', function () {
         username: 'test user',
         image: "image.jpg",
         bio: newBio,
+        settings: {
+          hasSeenProfilePageTour: false
+        },
         "__v": 0
       });
     })
@@ -242,6 +251,9 @@ makeSuite('Test Users', function () {
         username: 'test user',
         image: "image.jpg",
         bio: newBio,
+        settings: {
+          hasSeenProfilePageTour: false
+        },
         "__v": 0
       });
     });
