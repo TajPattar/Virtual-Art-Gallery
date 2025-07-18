@@ -13,15 +13,12 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
   const { userId } = useParams();
   const currentUserId = useAppSelector(selectCurrentUserId);
   
-  // Get user data to check if tour has been seen
   const { data: userData } = useGetUserDetailsByIdQuery(userId || '');
   const [updateUser] = useUpdateUserDetailsMutation();
   
-  // Check if this is the current user's profile and they haven't seen the tour
   const isCurrentUserProfile = currentUserId === userId;
   const shouldAutoStartTour = isCurrentUserProfile && userData && !userData.settings?.hasSeenProfilePageTour;
 
-  // Function to automatically expand navbar
   const expandNavbar = () => {
     const navbarToggler = document.querySelector('.navbar-toggler') as HTMLElement;
     const navbarCollapse = document.querySelector('#responsive-navbar-nav') as HTMLElement;
@@ -34,7 +31,6 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
   // Auto-start tour if user hasn't seen it before
   useEffect(() => {
     if (shouldAutoStartTour) {
-      // Expand navbar first, then start tour
       expandNavbar();
       
       // Small delay to ensure elements are rendered
@@ -45,11 +41,10 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
     }
   }, [shouldAutoStartTour]);
 
+  // Manually start tour by clicking the question mark icon.
   const startTour = () => {
-    // Expand navbar when manually starting tour
     expandNavbar();
     
-    // Small delay to ensure navbar is expanded
     setTimeout(() => {
       setRunTour(true);
     }, 300);
@@ -58,7 +53,7 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
   const onTourEnd = async () => {
     setRunTour(false);
     
-    // Mark tour as seen in the backend if this is the current user's profile
+    // Mark tour as seen in the backend once tour has ended
     if (isCurrentUserProfile && userData && !userData.settings?.hasSeenProfilePageTour) {
       try {
         const formData = new FormData();
@@ -173,12 +168,11 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
         // Force Joyride to recalculate positions
         const joyrideInstance = document.querySelector('[data-tour="react-joyride"]');
         if (joyrideInstance) {
-          // This will trigger a re-render and position recalculation
+          // re-render and position recalculation
           window.dispatchEvent(new Event('resize'));
         }
       }, 100);
     } else if (type === 'step:after') {
-      // Handle back button correctly
       if (action === 'prev') {
         setStepIndex(index - 1);
       } else {
@@ -187,7 +181,6 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
     }
   };
 
-  // Reset step index when tour starts
   useEffect(() => {
     if (runTour) {
       setStepIndex(0);
