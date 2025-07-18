@@ -94,14 +94,19 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
   ];
 
   const handleJoyrideCallback = (data: CallBackProps) => {
-    const { status, type, index } = data;
+    const { status, type, index, action } = data;
     const finishedStatuses: string[] = [STATUS.FINISHED, STATUS.SKIPPED];
 
     if (finishedStatuses.includes(status)) {
       setStepIndex(0);
       onTourEnd();
     } else if (type === 'step:after') {
-      setStepIndex(index + 1);
+      // Handle back button correctly
+      if (action === 'prev') {
+        setStepIndex(index - 1);
+      } else {
+        setStepIndex(index + 1);
+      }
     }
   };
 
@@ -114,8 +119,8 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
 
   return (
     <>
-      {/* Only show tour button if user data is loaded */}
-      {userData && (
+      {/* Only show tour button if user data is loaded AND it's the current user's profile */}
+      {userData && isCurrentUserProfile && (
         <>
           {/* Tour Help Button */}
           <button
