@@ -73,7 +73,7 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
       <div style={{ marginBottom: '16px' }}>
         {mainContent}
       </div>
-      <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
         <button
           onClick={() => {
             setRunTour(false);
@@ -265,6 +265,7 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
               close: 'Close',
               last: 'Finish',
               next: 'Next',
+            //   skip: 'Skip',
             }}
           />
         </>
