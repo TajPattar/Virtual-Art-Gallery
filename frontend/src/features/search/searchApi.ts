@@ -2,6 +2,7 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { Gallery, Image, PaginatedResults, User } from "../userImages/imagesTypes";
 import { toStaticUrl } from "@/api/urls";
 import { SERVER_URL } from "@/api/dockerenv";
+import { api } from "@/api/api";
 
 type Categories = "Image" | "Gallery" | "User"
 
@@ -16,9 +17,7 @@ interface SearchPaginatedResults<T> extends PaginatedResults<T> {
 
 // TODO: caching
 
-export const SearchApi = createApi({
-  reducerPath: "searchApi",
-  baseQuery: fetchBaseQuery({ baseUrl: SERVER_URL }),
+export const SearchApi = api.injectEndpoints({
   endpoints: build => ({
     search: build.query<SearchResult, { query?: string, category: string, filter?: string }>({
       query: ({ query, category, filter }) => ({
@@ -56,6 +55,12 @@ export const SearchApi = createApi({
             return response;
         }
       },
+      providesTags: (result) => [
+        ...(result?.results.map(r => ({
+          type: result.category as Categories,
+          id: r._id
+        })) || [])
+      ]
     }),
 
     searchPaginated: build.query<SearchPaginatedResults<Image | Gallery | User>, { query?: string, category: string, filter?: string, page?: number, limit?: number }>({
@@ -94,8 +99,15 @@ export const SearchApi = createApi({
             return response;
         }
       },
+      providesTags: (result) => [
+        ...(result?.docs.map(r => ({
+          type: result.category as Categories,
+          id: r._id
+        })) || [])
+      ]
     }),
   }),
+  overrideExisting: false
 })
 
 export const {

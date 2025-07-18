@@ -1,21 +1,13 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { Gallery, Comment, PaginatedResults } from '../userImages/imagesTypes';
 import { toStaticUrl } from '@/api/urls';
-import { SERVER_URL } from '@/api/dockerenv'
 
-import { baseQueryWithAuth } from '@/api/baseQueryWithAuth';
+import { api } from '@/api/api';
 
 
 // https://www.youtube.com/watch?v=sKJU5_3Vx0A
 
-
-export const galleriesApi = createApi({
-    reducerPath: 'galleriesApi',
-    baseQuery: baseQueryWithAuth,
-    tagTypes: ['Gallery'],
-
+export const galleriesApi = api.injectEndpoints({
     endpoints: (builder) => ({
-
         getGalleries: builder.query<Gallery[], void>({
             query: () => 'galleries',
             transformResponse: (response: Gallery[]): Gallery[] => response.map(gallery => ({
@@ -24,8 +16,8 @@ export const galleriesApi = createApi({
             })),
             providesTags: (result) =>
                 result
-                    ? [...result.map(({ _id }) => ({ type: 'Gallery' as const, id: _id })), { type: 'Gallery', id: 'LIST' }]
-                    : [{ type: 'Gallery', id: 'LIST' }],
+                    ? [...result.map(({ _id }) => ({ type: 'Gallery' as const, id: _id })), { type: 'Gallery', id: 'gallery-list' }]
+                    : [{ type: 'Gallery', id: 'gallery-list' }],
         }),
 
         getGalleryById: builder.query<Gallery, string>({
@@ -109,7 +101,7 @@ export const galleriesApi = createApi({
                 ...response,
                 imageUrl: toStaticUrl(response.imageUrl)
             }),
-            invalidatesTags: [{ type: 'Gallery', id: 'LIST' }],
+            invalidatesTags: [{ type: 'Gallery', id: 'gallery-list' }],
         }),
 
         // TODO: change this to update gallery background
@@ -126,9 +118,11 @@ export const galleriesApi = createApi({
             query: ({ galleryId, userId }) => ({
                 url: `galleries/${galleryId}`,
                 method: 'DELETE',
-                //body: { userId } // should just get from auth token now
             }),
-            invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }, { type: 'Gallery', id: `gallery-list` }],
+            invalidatesTags: (result, error, arg) => [
+                { type: 'Gallery', id: arg.galleryId }, 
+                { type: 'Gallery', id: `gallery-list` }
+            ],
         }),
 
         addCommentToGallery: builder.mutation<Comment, { galleryId: string; comment: Partial<Comment> }>({
@@ -158,6 +152,7 @@ export const galleriesApi = createApi({
             invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }, { type: 'Gallery', id: `gallery-favorites` }],
         }),
     }),
+    overrideExisting: false,
 });
 
 

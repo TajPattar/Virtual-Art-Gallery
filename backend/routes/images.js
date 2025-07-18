@@ -65,7 +65,6 @@ export const queryImages = async (req, res, next) => {
     }
 
     /*
-    TODO: galleries, search, users
     Make sure both dependencies have the same return types
     // https://www.npmjs.com/package/mongoose-paginate-v2
     // https://www.npmjs.com/package/mongoose-aggregate-paginate-v2

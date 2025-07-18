@@ -1,9 +1,6 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import { injectStaticUrlToUser, toStaticUrl } from '@/api/urls'
-import { SERVER_URL } from '@/api/dockerenv'
-import type { RootState } from '@/app/store'
 import { User } from '@/api/utils';
-import { baseQueryWithAuth } from '@/api/baseQueryWithAuth';
+import { api } from '@/api/api';
 
 // Define the response types for your auth endpoints
 interface AuthResponse {
@@ -23,11 +20,8 @@ interface JwtUserPayload {
   exp: number;
 }
 
-export const AuthApi = createApi({
-  reducerPath: 'AuthApi',
-  baseQuery: baseQueryWithAuth,
+export const AuthApi = api.injectEndpoints({
   endpoints: (build) => ({
-
     register: build.mutation<AuthResponse, AuthRequest>({
         query: ({username, password}) => ({
             url: `/auth/register`,
@@ -36,10 +30,7 @@ export const AuthApi = createApi({
         }),
         transformResponse: (response: AuthResponse): AuthResponse => ({
             ...response,
-            user: {
-                ...response.user,
-                image: toStaticUrl(response.user.image)
-            }
+            user: injectStaticUrlToUser(response.user)
         })}),
 
     login: build.mutation<AuthResponse, AuthRequest>({
@@ -50,10 +41,7 @@ export const AuthApi = createApi({
         }),
         transformResponse: (response: AuthResponse): AuthResponse => ({
             ...response,
-            user: {
-                ...response.user,
-                image: toStaticUrl(response.user.image)
-            }
+            user: injectStaticUrlToUser(response.user)
         })}),
 
     verifyToken: build.query<{ valid: boolean; jwtUserPayload: JwtUserPayload }, void>({
@@ -63,6 +51,7 @@ export const AuthApi = createApi({
         }),
     }),
   }),
+  overrideExisting: false
 })
 
 export const {
