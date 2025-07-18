@@ -44,7 +44,13 @@ router.get("/", async (req, res, next) => {
 
   if (category === Category.TAGS) {
     try {
-      const tagQuery = { tags: { $regex: new RegExp(escapeSpecialChars(query.trim()), "i") } };
+     // const tagQuery = { tags: { $regex: new RegExp(escapeSpecialChars(query.trim()), "i") } };
+      const terms = query.trim().split(/\s+/).map(term => new RegExp(escapeSpecialChars(term), "i"));
+      const tagQuery = {
+        $and: terms.map(termRegex => ({
+          tags: { $regex: termRegex }
+        }))
+      };
       let results;
 
       if (filter === Filter.MOSTLIKES) {
