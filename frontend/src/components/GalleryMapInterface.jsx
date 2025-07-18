@@ -71,8 +71,10 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
 
   // better to handle this per image for dragging, after all
   function handleClick(image) {
-    setCurrImgId(image)
-    setVisible(true)
+    if (image) {
+      setCurrImgId(image)
+      setVisible(true)
+    }
   }
 
   function handleResizeStart(mode) {
@@ -117,7 +119,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     let newImages = images.slice()
     newImages.splice(index, 1)
     setImages([...newImages])
-    
+
     setCurrImgId(null)
     setVisible(false)
   }
@@ -201,12 +203,12 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       // console.log(newImage)
       // console.log(ratio)
       newImages.push({
-          imageId: newImage,
-          rotation: 0,
-          positionX: vector.x,
-          positionY: vector.y,
-          width: ratio * 10 ,
-          height: 10
+        imageId: newImage,
+        rotation: 0,
+        positionX: vector.x,
+        positionY: vector.y,
+        width: ratio * 10,
+        height: 10
       })
       setImages(newImages)
     } else {
@@ -260,7 +262,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         toBeRemoved.push(index)
       } else {
         console.log("updating")
-        positionRefs.current[index].updateImagePosition(output[outputIndex].positionX, 
+        positionRefs.current[index].updateImagePosition(output[outputIndex].positionX,
           output[outputIndex].positionY, output[outputIndex].rotation)
         outputIndex++
       }
