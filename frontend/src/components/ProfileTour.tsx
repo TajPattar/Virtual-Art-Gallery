@@ -21,9 +21,22 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
   const isCurrentUserProfile = currentUserId === userId;
   const shouldAutoStartTour = isCurrentUserProfile && userData && !userData.profilePageTourSeen;
 
+  // Function to automatically expand navbar
+  const expandNavbar = () => {
+    const navbarToggler = document.querySelector('.navbar-toggler') as HTMLElement;
+    const navbarCollapse = document.querySelector('#responsive-navbar-nav') as HTMLElement;
+    
+    if (navbarToggler && navbarCollapse && !navbarCollapse.classList.contains('show')) {
+      navbarToggler.click();
+    }
+  };
+
   // Auto-start tour if user hasn't seen it before
   useEffect(() => {
     if (shouldAutoStartTour) {
+      // Expand navbar first, then start tour
+      expandNavbar();
+      
       // Small delay to ensure elements are rendered
       const timer = setTimeout(() => {
         setRunTour(true);
@@ -33,7 +46,13 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
   }, [shouldAutoStartTour]);
 
   const startTour = () => {
-    setRunTour(true);
+    // Expand navbar when manually starting tour
+    expandNavbar();
+    
+    // Small delay to ensure navbar is expanded
+    setTimeout(() => {
+      setRunTour(true);
+    }, 300);
   };
 
   const onTourEnd = async () => {
@@ -111,7 +130,6 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
         content: 'If you need help, just click the question mark icon.',
         placement: 'bottom',
     },
-    
   ];
 
   const handleJoyrideCallback = (data: CallBackProps) => {
