@@ -73,86 +73,90 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
     }
   };
 
+  const createStepContent = (mainContent: string) => (
+    <div>
+      <div style={{ marginBottom: '16px' }}>
+        {mainContent}
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
+        <button
+          onClick={() => {
+            setRunTour(false);
+            setStepIndex(0);
+            onTourEnd();
+          }}
+          style={{
+            backgroundColor: '#6c757d',
+            color: 'white',
+            border: 'none',
+            padding: '6px 12px',
+            borderRadius: '4px',
+            fontSize: '12px',
+            cursor: 'pointer',
+          }}
+        >
+          Skip Tour
+        </button>
+      </div>
+    </div>
+  );
+  
   const steps: Step[] = [
     {
-        target: '.edit-profile-button',
-        content: (
-        <div>
-            <p>Welcome to your Virtual Art Gallery! This is your profile page. Click here to edit your profile information, including your bio and profile picture.</p>
-            <div style={{ marginTop: '12px', textAlign: 'center' }}>
-            <button
-                onClick={() => {
-                setRunTour(false);
-                setStepIndex(0);
-                onTourEnd();
-                }}
-                style={{
-                backgroundColor: '#6c757d',
-                color: 'white',
-                border: 'none',
-                padding: '6px 12px',
-                borderRadius: '4px',
-                fontSize: '12px',
-                cursor: 'pointer'
-                }}
-            >
-                Skip Entire Tour
-            </button>
-            </div>
-        </div>
-        ),
-        placement: 'bottom',
-        disableBeacon: true,
+      target: '.edit-profile-button',
+      content: createStepContent('Welcome to your Virtual Art Gallery! This is your profile page. Click here to edit your profile information, including your bio and profile picture.'),
+      placement: 'bottom',
+      disableBeacon: true,
     },
     {
       target: 'a[href*="/images"]',
-      content: 'View all your uploaded images in the Images tab.',
+      content: createStepContent('View all your uploaded images in the Images tab.'),
       placement: 'bottom',
     },
     {
       target: 'a[href*="/galleries"]',
-      content: 'Browse and manage your image galleries here.',
+      content: createStepContent('Browse and manage your image galleries here.'),
       placement: 'bottom',
     },
     {
       target: 'a[href*="/favorite-images"]',
-      content: 'See all the images you have liked in this section.',
+      content: createStepContent('See all the images you have liked in this section.'),
       placement: 'bottom',
     },
     {
       target: 'a[href*="/favorite-galleries"]',
-      content: 'View galleries you have marked as favorites.',
+      content: createStepContent('View galleries you have marked as favorites.'),
       placement: 'bottom',
     },
     {
       target: 'a[href*="/platform-images"]',
-      content: 'Explore images from the platform gallery that you have contributed to.',
+      content: createStepContent('Explore images from the platform gallery that you have contributed to.'),
       placement: 'bottom',
     },
     {
       target: '.about-tab',
-      content: 'Learn more about this user in the About section.',
+      content: createStepContent('Learn more about this user in the About section.'),
       placement: 'bottom',
     },
     {
-        target: '.NavBar-Platform-Gallery-Button-Within-Dropdown-Menu',
-        content: 'View images that have been shared to the platform wide gallery. You can share images by clicking the star icon on any image you upload.',
-        placement: 'bottom',
+      target: '.NavBar-Platform-Gallery-Button-Within-Dropdown-Menu',
+      content: createStepContent('View images that have been shared to the platform wide gallery. You can share images by clicking the star icon on any image you upload.'),
+      placement: 'bottom',
     },
     {
-        target: '.NavBar-Search-Button-Within-Dropdown-Menu',
-        content: 'Search for images, users, tags, galleries and more.',
-        placement: 'bottom',
+      target: '.NavBar-Search-Button-Within-Dropdown-Menu',
+      content: createStepContent('Search for images, users, tags, galleries and more.'),
+      placement: 'bottom',
     },
     {
-        target: '.NavBar-Profile-Button-Within-Dropdown-Menu',
-        content: 'Manage your profile here.',
-        placement: 'bottom',
+      target: '.NavBar-Profile-Button-Within-Dropdown-Menu',
+      content: createStepContent('Manage your profile here.'),
+      placement: 'bottom',
     },
     {
-        target: '.profiletour-question-mark-button',
-        content: 'If you need help, just click the question mark icon.',
-        placement: 'bottom',
+      target: '.profiletour-question-mark-button',
+      content: createStepContent('If you need help, just click the question mark icon.'),
+      placement: 'bottom',
     },
   ];
 
@@ -207,37 +211,13 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
           >
             ?
           </button>
-  
-          {/* Custom Skip Button - only show when tour is running */}
-          {runTour && (
-            <button
-              onClick={() => {
-                setRunTour(false);
-                setStepIndex(0);
-                onTourEnd();
-              }}
-              className="btn btn-secondary position-fixed"
-              style={{
-                top: '70px',
-                right: '20px',
-                zIndex: 1002,
-                fontSize: '12px',
-                padding: '4px 8px',
-                border: '1px solid white',
-                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
-              }}
-              title="Skip Tour"
-            >
-              Skip Tour
-            </button>
-          )}
 
           <Joyride
             steps={steps}
             run={runTour}
             continuous={true}
             showProgress={true}
-            showSkipButton={true}
+            // showSkipButton={true}
             stepIndex={stepIndex}
             callback={handleJoyrideCallback}
             styles={{
@@ -268,18 +248,17 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
                 fontSize: '14px',
                 padding: '8px 16px',
               },
-              buttonSkip: {
-                color: '#6c757d',
-                fontSize: '14px',
-                padding: '8px 16px',
-              },
+            //   buttonSkip: {
+            //     color: '#6c757d',
+            //     fontSize: '14px',
+            //     padding: '8px 16px',
+            //   },
             }}
             locale={{
               back: 'Back',
               close: 'Close',
               last: 'Finish',
               next: 'Next',
-              skip: 'Skip Tour',
             }}
           />
         </>
