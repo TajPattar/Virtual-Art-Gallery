@@ -40,7 +40,7 @@ export const AllGalleries = () => {
     return (
         <>
             <div ref={scrollRef} className="tw:scroll-mt-25" />
-            {thumbnails.length !== 0 &&
+            {(thumbnails.length !== 0 || query.trim() !== "") &&
                 <div className="col col-12 col-md-8 col-lg-6 mx-auto mb-3">
                     <InputGroup>
                         <QueryBar placeholder="Search user's galleries" />

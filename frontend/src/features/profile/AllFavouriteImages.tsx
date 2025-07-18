@@ -40,7 +40,7 @@ export const AllFavouriteImages = () => {
         <>
             <div ref={scrollRef} className="tw:scroll-mt-25" />
 
-            {thumbnails.length === 0 ?
+            {(thumbnails.length === 0 && query.trim() === "") ?
                 <div className="text-center mt-4">
                     <p className="text-muted">No items to display.</p>
                 </div>
@@ -51,7 +51,13 @@ export const AllFavouriteImages = () => {
                             <QueryBar placeholder="Search user's liked images" />
                         </InputGroup>
                     </div>
-                    <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={() => { }} isGallery={false} />
+                    {thumbnails.length !== 0 ?
+                        <ThumbnailList thumbnails={thumbnails} selecting={false} handleSelect={() => { }} isGallery={false} />
+                        :
+                        <div className="text-center mt-4">
+                            <p className="text-muted">No items to display.</p>
+                        </div>
+                    }
                 </>
             }
             <PaginationBar
