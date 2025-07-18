@@ -109,27 +109,27 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
       disableBeacon: true,
     },
     {
-      target: 'a[href*="/images"]',
+      target: '.images-tab',
       content: createStepContent('View all your uploaded images in the Images tab.'),
       placement: 'bottom',
     },
     {
-      target: 'a[href*="/galleries"]',
+      target: '.galleries-tab',
       content: createStepContent('Browse and manage your image galleries here.'),
       placement: 'bottom',
     },
     {
-      target: 'a[href*="/favorite-images"]',
+      target: '.liked-images-tab',
       content: createStepContent('See all the images you have liked in this section.'),
       placement: 'bottom',
     },
     {
-      target: 'a[href*="/favorite-galleries"]',
+      target: '.liked-galleries-tab',
       content: createStepContent('View galleries you have marked as favorites.'),
       placement: 'bottom',
     },
     {
-      target: 'a[href*="/platform-images"]',
+      target: '.platform-gallery-images-tab',
       content: createStepContent('Explore images from the platform gallery that you have contributed to.'),
       placement: 'bottom',
     },
@@ -167,6 +167,16 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
     if (finishedStatuses.includes(status)) {
       setStepIndex(0);
       onTourEnd();
+    } else if (type === 'step:before') {
+      // Add a small delay before each step to ensure elements are positioned correctly
+      setTimeout(() => {
+        // Force Joyride to recalculate positions
+        const joyrideInstance = document.querySelector('[data-tour="react-joyride"]');
+        if (joyrideInstance) {
+          // This will trigger a re-render and position recalculation
+          window.dispatchEvent(new Event('resize'));
+        }
+      }, 100);
     } else if (type === 'step:after') {
       // Handle back button correctly
       if (action === 'prev') {
@@ -220,6 +230,9 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
             // showSkipButton={true}
             stepIndex={stepIndex}
             callback={handleJoyrideCallback}
+            disableScrolling={false}
+            scrollToFirstStep={true}
+            scrollOffset={20}
             styles={{
               options: {
                 primaryColor: '#007bff',
