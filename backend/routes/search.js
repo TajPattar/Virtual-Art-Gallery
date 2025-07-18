@@ -37,39 +37,12 @@ router.get("/", async (req, res, next) => {
     })
   }
 
-  // Moved this to the top since i need this for the tags search
+
   const escapeSpecialChars = term => {
     return term.replace(/[.*+?^${}()|+,\[\]\\<>_-]/g, '\\$&')
   }
 
-  if (category === Category.TAGS) {
-    try {
-     // const tagQuery = { tags: { $regex: new RegExp(escapeSpecialChars(query.trim()), "i") } };
-      const terms = query.trim().split(/\s+/).map(term => new RegExp(escapeSpecialChars(term), "i"));
-      const tagQuery = {
-        $and: terms.map(termRegex => ({
-          tags: { $regex: termRegex }
-        }))
-      };
-      let results;
 
-      if (filter === Filter.MOSTLIKES) {
-        results = await Image.aggregate()
-            .match(tagQuery)
-            .addFields({ likeCount: { $size: "$userLikes" } })
-            .sort({ likeCount: "desc"  })
-            .project({ likeCount: 0 })
-      } else {
-        results = await Image.find(tagQuery)
-            .sort({ _id: -1 })
-            .lean();
-      }
-
-      return res.status(200).json({ category, results });
-    } catch (err) {
-      return next(createHttpError(500, err.message));
-    }
-  }
 
   try {
     let model
@@ -86,6 +59,10 @@ router.get("/", async (req, res, next) => {
       case Category.USER:
         model = User;
         fields = ["username", "bio"]
+        break;
+      case Category.TAGS:
+        model = Image;
+        fields = ["tags"]
         break;
       default:
         return next(createHttpError(404, "Invalid category"));
