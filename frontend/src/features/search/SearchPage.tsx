@@ -82,7 +82,7 @@ function SearchPage() {
     }
 
     const isUserCategory = category === Category.USERS;
-    const isImageCategory = category === Category.IMAGES || category === Category.GALLERY;
+    const isImageCategory = category === Category.IMAGES || category === Category.GALLERY || category === Category.TAGS;
     const hasResults = isUserCategory
       ? userThumbnails.length > 0
       : isImageCategory
