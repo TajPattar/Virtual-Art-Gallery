@@ -54,7 +54,7 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
     setRunTour(false);
 
     // Mark tour as seen in the backend once tour has ended
-    if (isCurrentUserProfile && userData && !userData.settings?.hasSeenProfilePageTour) {
+    if (isCurrentUserProfile && userData) { // previously: && !userData.settings?.hasSeenProfilePageTour (both current and previous work)
       try {
         const formData = new FormData();
         formData.append('hasSeenProfilePageTour', 'true');
@@ -80,11 +80,31 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
 
   const steps: Step[] = [
     {
+        target: '.NavBar-Virtual-Art-Gallery-Button',
+        content: createStepContent('Welcome to your Virtual Art Gallery! Explore your profile page through this tour.'),
+        placement: 'bottom',
+        disableBeacon: true,
+        showSkipButton: false
+    },
+    {
+        target: '.NavBar-Platform-Gallery-Button-Within-Dropdown-Menu',
+        content: createStepContent('View images that have been shared to the platform wide gallery. You can share images by clicking the star icon on any image you upload.'),
+        placement: 'bottom',
+    },
+    {
+    target: '.NavBar-Search-Button-Within-Dropdown-Menu',
+    content: createStepContent('Search for images, users, tags, galleries and more.'),
+    placement: 'bottom',
+    },
+    {
+    target: '.NavBar-Profile-Button-Within-Dropdown-Menu',
+    content: createStepContent('Manage your profile here.'),
+    placement: 'bottom',
+    },
+    {
       target: '.edit-profile-button',
-      content: createStepContent('Welcome to your Virtual Art Gallery! This is your profile page. Click here to edit your profile information, including your bio and profile picture.'),
+      content: createStepContent('Click here to edit your profile information, including your bio and profile picture.'),
       placement: 'bottom',
-      disableBeacon: true,
-      showSkipButton: false
     },
     {
       target: '.images-tab',
@@ -114,21 +134,6 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
     {
       target: '.about-tab',
       content: createStepContent('Learn more about this user in the About section.'),
-      placement: 'bottom',
-    },
-    {
-      target: '.NavBar-Platform-Gallery-Button-Within-Dropdown-Menu',
-      content: createStepContent('View images that have been shared to the platform wide gallery. You can share images by clicking the star icon on any image you upload.'),
-      placement: 'bottom',
-    },
-    {
-      target: '.NavBar-Search-Button-Within-Dropdown-Menu',
-      content: createStepContent('Search for images, users, tags, galleries and more.'),
-      placement: 'bottom',
-    },
-    {
-      target: '.NavBar-Profile-Button-Within-Dropdown-Menu',
-      content: createStepContent('Manage your profile here.'),
       placement: 'bottom',
     },
     {

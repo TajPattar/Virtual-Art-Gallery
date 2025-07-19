@@ -22,7 +22,7 @@ export const NavBar = () => {
       <div className={isGalleryMap? 'hiddenNav' : ""}>
       <Navbar collapseOnSelect expand="lg" bg="primary" data-bs-theme="dark">
         <Container>
-          <Navbar.Brand as={Link} to="/" className="tw:bg-transparent">
+          <Navbar.Brand as={Link} to="/" className="tw:bg-transparent NavBar-Virtual-Art-Gallery-Button">
             Virtual Art Gallery
           </Navbar.Brand>
           <Navbar.Toggle aria-controls="responsive-navbar-nav" />
