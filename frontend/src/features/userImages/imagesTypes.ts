@@ -14,6 +14,7 @@ export interface Comment {
 }
 
 export interface Image {
+  galleriesChanged: string[];
   _id: string;
   posterId: User | string;
   imageUrl: string;
@@ -24,7 +25,8 @@ export interface Image {
   userLikes: string[]; // if not populated
   width: number;
   height: number;
-  inPlatformGallery: boolean
+  inPlatformGallery: boolean;
+  visibility: string;
 }
 
 export interface GalleryImage {
@@ -55,6 +57,7 @@ export interface Gallery {
   backgroundImageRows: number;
   lightingColor: string;
   lightingIntensity: number;
+  visibility: string;
 }
 
 export const isUser = (user: unknown): user is User => {

@@ -14,7 +14,7 @@ function CommentsList({ isAuthenticated, currentUserId, comments, onAddComment, 
     onAddComment: (entityId: string, comment: { userId: string, comment: string }) => Promise<void>,
     entityId: string,
     isAddingComment?: boolean
-    onDeleteComment?: (commentId: string) => void;
+    onDeleteComment?: (commentId: string) => Promise<void>;
     isDeletingComment?: boolean;
   }) {
   const [comment, setComment] = useState("")
