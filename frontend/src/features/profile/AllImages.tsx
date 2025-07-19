@@ -23,7 +23,7 @@ export const AllImages = () => {
         description: image.description,
         ...(image.tags ? { tags: image.tags } : {}),
         inPlatformGallery: image.inPlatformGallery,
-        visibility: image.visibility
+        visibility: image.visibility,
         width: image.width,
         height: image.height
     }))
