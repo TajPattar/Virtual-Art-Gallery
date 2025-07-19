@@ -30,7 +30,12 @@ export const NavBar = () => {
             <Nav className="me-auto">
             </Nav>
             <Nav>
-              <Nav.Link as={Link} to={`/`} eventKey={4} className="tw:ml-5 NavBar-Platform-Gallery-Button-Within-Dropdown-Menu">Platform Gallery</Nav.Link>
+              {isAuthenticated && currentUser ? (
+                <>
+                <Nav.Link as={Link} to={`/users/${currentUser._id}/galleries`} eventKey={6} className="tw:ml-5 NavBar-My-Galleries-Button-Within-Dropdown-Menu">My Galleries</Nav.Link>
+                <Nav.Link as={Link} to={`/upload`} eventKey={7} className="tw:ml-5 NavBar-Upload-Images-Button-Within-Dropdown-Menu">Upload Images</Nav.Link>
+                </>
+              ) : null }
               <Nav.Link as={Link} to="/search" eventKey={5} className="tw:ml-5 NavBar-Search-Button-Within-Dropdown-Menu">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -57,7 +62,6 @@ export const NavBar = () => {
                 }
                 id="collapsible-nav-dropdown" className="tw:ml-5 NavBar-Profile-Button-Within-Dropdown-Menu">
                   <NavDropdown.Item as={Link} to={`/users/${currentUser._id}/images`} eventKey={1}>Profile</NavDropdown.Item>
-                  <NavDropdown.Item as={Link} to={`/upload`} eventKey={2}>Upload Images</NavDropdown.Item>
                   <NavDropdown.Item
                     onClick={() => {
                       dispatch(userLoggedOut());

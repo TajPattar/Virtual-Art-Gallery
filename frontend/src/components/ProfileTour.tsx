@@ -87,8 +87,13 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
         showSkipButton: false
     },
     {
-        target: '.NavBar-Platform-Gallery-Button-Within-Dropdown-Menu',
+        target: '.NavBar-Virtual-Art-Gallery-Button',
         content: createStepContent('View images that have been shared to the platform wide gallery. You can share images by clicking the star icon on any image you upload.'),
+        placement: 'bottom',
+    },
+    {
+        target: '.NavBar-Upload-Images-Button-Within-Dropdown-Menu',
+        content: createStepContent('Click here to upload new images to your account. This will allow you to add images to your galleries.'),
         placement: 'bottom',
     },
     {
@@ -114,6 +119,11 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
     {
         target: '.galleries-tab',
         content: createStepContent('Browse and manage your image galleries here.'),
+        placement: 'bottom',
+    },
+    {
+        target: '.NavBar-My-Galleries-Button-Within-Dropdown-Menu',
+        content: createStepContent('You can also quickly access your image galleries here.'),
         placement: 'bottom',
     },
     {
