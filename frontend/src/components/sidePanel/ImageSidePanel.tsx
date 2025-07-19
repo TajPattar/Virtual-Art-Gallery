@@ -45,26 +45,62 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                         <Col className='bg-light'>
                             <Nav variant="pills" className="flex-column">
                                 <Nav.Item>
-                                    <Nav.Link eventKey="Image">Image</Nav.Link>
+                                    <Nav.Link 
+                                        eventKey="Image"
+                                        className="tour-image-tab"
+                                        data-tour="image-tab"
+                                    >
+                                        Image
+                                    </Nav.Link>
                                 </Nav.Item>
                                 {isRealGallery &&
                                     <>
                                         <Nav.Item>
-                                            <Nav.Link eventKey="Image Effects">Image<br></br>Effects</Nav.Link>
+                                            <Nav.Link 
+                                                eventKey="Image Effects"
+                                                className="tour-image-effects-tab"
+                                                data-tour="image-effects-tab"
+                                            >
+                                                Image<br></br>Effects
+                                            </Nav.Link>
                                         </Nav.Item>
                                         <Nav.Item>
-                                            <Nav.Link eventKey="Gallery">Gallery</Nav.Link>
+                                            <Nav.Link 
+                                                eventKey="Gallery"
+                                                className="tour-gallery-tab"
+                                                data-tour="gallery-tab"
+                                            >
+                                                Gallery
+                                            </Nav.Link>
                                         </Nav.Item>
                                         <Nav.Item>
-                                            <Nav.Link eventKey="Background">Background</Nav.Link>
+                                            <Nav.Link 
+                                                eventKey="Background"
+                                                className="tour-background-tab"
+                                                data-tour="background-tab"
+                                            >
+                                                Background
+                                            </Nav.Link>
                                         </Nav.Item>
                                         {isEditing &&
                                         <>
                                             <Nav.Item>
-                                                <Nav.Link eventKey="Add Images">Add Images</Nav.Link>
+                                                <Nav.Link 
+                                                    eventKey="Add Images"
+                                                    className="tour-add-images-tab"
+                                                    data-tour="add-images-tab"
+                                                >
+                                                    Add Images
+                                                </Nav.Link>
                                             </Nav.Item>
                                             <Nav.Item>
-                                                <Nav.Link eventKey="Position Images">Position<br></br>Images</Nav.Link>
+                                                <Nav.Link 
+                                                    eventKey="Position Images"
+                                                    className="tour-position-images-tab"
+                                                    data-tour="position-images-tab"
+                                                >
+                                                    Position<br></br>Images
+                                                </Nav.Link>
                                             </Nav.Item>
                                             </>
                                         }
@@ -77,7 +113,13 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                     <Tab.Content>
                         <div className='d-flex justify-content-between'>
                             <h3 className='px-3'>{key}</h3>
-                            <Button variant="danger" onClick={() => handlePanelVisible()} style={{position:'absolute', right:0, zIndex:1}}>
+                            <Button 
+                                variant="danger" 
+                                onClick={() => handlePanelVisible()} 
+                                style={{position:'absolute', right:0, zIndex:1}}
+                                className="tour-close-button"
+                                data-tour="close-button"
+                            >
                                 &times;
                             </Button>
                         </div>

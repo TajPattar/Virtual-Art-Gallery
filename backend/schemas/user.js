@@ -21,6 +21,10 @@ const userSchema = new mongoose.Schema({
     hasSeenProfilePageTour: {
       type: Boolean,
       default: false
+    },
+    hasSeenGalleryEditTour: {
+      type: Boolean,
+      default: false
     }
   }
   // profilePageTourSeen: {

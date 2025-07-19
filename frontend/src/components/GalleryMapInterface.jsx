@@ -15,6 +15,8 @@ import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galler
 import { BasicConfirm } from "./BasicConfirm";
 import { toStaticUrl } from "../api/urls.ts";
 
+import  GalleryEditTour  from "./GalleryEditTour.tsx";
+
 const { ACTION } = CameraControlsImpl;
 
 const SceneController = ({ ref, bgImg, rows, cols }) => {
@@ -489,6 +491,12 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
           </button>
         </div>
       </div>
+      <GalleryEditTour
+        currentUser={currentUser}
+        isEditing={isEditing}
+        visible={visible}
+        onOpenSidePanel={handleSidePanel}
+      />
     </>
   );
 }

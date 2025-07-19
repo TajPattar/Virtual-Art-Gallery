@@ -25,6 +25,7 @@ export interface Comment {
 
 export interface UserSettings {
   hasSeenProfilePageTour?: boolean;
+  hasSeenGalleryEditTour?: boolean;
 }
 
 export interface User {
