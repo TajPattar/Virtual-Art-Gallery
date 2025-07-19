@@ -385,9 +385,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   return (
     <>
       <div className="">
-        <div className="d-flex px-3" style={{ position: 'absolute', zIndex: 1 }}>
+        <div className="d-flex px-3" style={{ position: 'absolute', zIndex: 1, maxWidth: '1000px' }}>
           {isRealGallery && <BackButton />}
-          <h1 className="text-light">{gallery.name}</h1>
+          <h1 className="text-light text-truncate">{gallery.name}</h1>
           &nbsp; &nbsp;
           {isRealGallery && <UserLabel userId={gallery.posterId} />}
         </div>
