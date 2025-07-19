@@ -16,6 +16,7 @@ import { BasicConfirm } from "./BasicConfirm";
 import { toStaticUrl } from "../api/urls.ts";
 
 import  GalleryEditTour  from "./GalleryEditTour.tsx";
+import { isUser } from "@/features/userImages/imagesTypes";
 
 const { ACTION } = CameraControlsImpl;
 
@@ -385,6 +386,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   })
 
   const isRealGallery = gallery && gallery._id;
+  const posterId = (isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId)
+  const isOwner = (gallery && currentUser === posterId)
 
   // notes about CameraControls:
   // - dolly doesn't seem to work as well for 2d (unlike orbitcontrols), replaced dolly controls with zoom
@@ -398,6 +401,16 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
           &nbsp; &nbsp;
           {isRealGallery && <UserLabel userId={gallery.posterId} />}
         </div>
+        {!isEditing && isOwner && (
+          <div className="d-flex p-3" style={{ position: 'absolute', zIndex: 1, right: 0 }}>
+              <button
+                onClick={() => navigate(`edit`)}
+                className="btn btn-primary"
+              >
+              Edit Gallery
+            </button>
+        </div>
+        )}
         {isEditing &&
           <div className="d-flex p-3" style={{ position: 'absolute', zIndex: 1, right: 0 }}>
             <div className="save-and-exit-button">
