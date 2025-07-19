@@ -14,48 +14,51 @@ interface AuthRequest {
 }
 
 interface JwtUserPayload {
-  userId: string;
-  user: string;
-  iat: number;
-  exp: number;
+    userId: string;
+    user: string;
+    iat: number;
+    exp: number;
 }
 
 export const AuthApi = api.injectEndpoints({
-  endpoints: (build) => ({
-    register: build.mutation<AuthResponse, AuthRequest>({
-        query: ({username, password}) => ({
-            url: `/auth/register`,
-            method: "POST",
-            body: { username, password },
+    endpoints: (build) => ({
+        register: build.mutation<AuthResponse, AuthRequest>({
+            query: ({ username, password }) => ({
+                url: `/auth/register`,
+                method: "POST",
+                body: { username, password },
+            }),
+            transformResponse: (response: AuthResponse): AuthResponse => ({
+                ...response,
+                user: injectStaticUrlToUser(response.user)
+            }),
+            invalidatesTags: (result) => [{ type: 'User', id: "SEARCH_LIST_USER" }],
         }),
-        transformResponse: (response: AuthResponse): AuthResponse => ({
-            ...response,
-            user: injectStaticUrlToUser(response.user)
-        })}),
 
-    login: build.mutation<AuthResponse, AuthRequest>({
-        query: ({username, password}) => ({
-            url: `/auth/login`,
-            method: "POST",
-            body: { username, password },
+        login: build.mutation<AuthResponse, AuthRequest>({
+            query: ({ username, password }) => ({
+                url: `/auth/login`,
+                method: "POST",
+                body: { username, password },
+            }),
+            transformResponse: (response: AuthResponse): AuthResponse => ({
+                ...response,
+                user: injectStaticUrlToUser(response.user)
+            })
         }),
-        transformResponse: (response: AuthResponse): AuthResponse => ({
-            ...response,
-            user: injectStaticUrlToUser(response.user)
-        })}),
 
-    verifyToken: build.query<{ valid: boolean; jwtUserPayload: JwtUserPayload }, void>({
-        query: () => ({
-            url: `/auth/verify`,
-            method: "GET",
+        verifyToken: build.query<{ valid: boolean; jwtUserPayload: JwtUserPayload }, void>({
+            query: () => ({
+                url: `/auth/verify`,
+                method: "GET",
+            }),
         }),
     }),
-  }),
-  overrideExisting: false
+    overrideExisting: false
 })
 
 export const {
-  useRegisterMutation,
-  useLoginMutation,
-  useVerifyTokenQuery
+    useRegisterMutation,
+    useLoginMutation,
+    useVerifyTokenQuery
 } = AuthApi

@@ -9,26 +9,36 @@ export const Category = {
   USERS: "User"
 }
 
-// we don't have a date field to track most recent
 export const Filter = {
-  DEFAULT: "Default",
-  MOST_LIKES: "Most Likes"
+  NEW: "New",
+  MOST_LIKES: "Most Likes",
+  OLD: "Old"
+}
+
+// mapping of categories and allowed filters
+const CategoryFilters: Record<string, string[]> = {
+  [Category.IMAGES]: Object.values(Filter),
+  [Category.GALLERY]: Object.values(Filter),
+  [Category.USERS]: [Filter.NEW, Filter.OLD]
 }
 
 export default function SearchBar() {
   const [searchParams, setSearchParams] = useSearchParams()
 
   const initialCategory = searchParams.get("category") || Category.IMAGES
-  const initialFilter = searchParams.get("filter") || Filter.DEFAULT
-  const initialQuery = searchParams.get("query") || ""
+  const initialFilter = searchParams.get("filter") || Filter.NEW
 
   const [category, setCategory] = useState(initialCategory)
   const [filter, setFilter] = useState(initialFilter)
 
+  const filterOptions = CategoryFilters[category] || []
+
+  useEffect(() => {
+    if (!filterOptions.includes(filter)) setFilter(filterOptions[0])
+  }, [category])
+
   useEffect(() => { // dynamically re-run search when category or filter changes.
-    if (initialQuery.trim() !== "") {
-      handleSearch()
-    }
+    handleSearch()
   }, [category, filter]); // run when category or filter changes
 
   const handleSearch = () => {
@@ -63,28 +73,22 @@ export default function SearchBar() {
         </InputGroup>
       </div>
       {/* https://getbootstrap.com/docs/5.0/components/button-group/ */}
-      {
-        category !== Category.USERS &&
-        <div className="text-center mb-3">
-          <span className="me-2">Sort by:</span>
-          <div className="btn-group btn-group-sm" role="group">
-            {Object.values(Filter).map(f => (
-              <Fragment key={f}>
-                <input
-                  type="radio"
-                  className="btn-check"
-                  id={f}
-                  checked={filter === f}
-                  onChange={() => setFilter(f)}
-                />
-                <label className="btn btn-outline-primary" htmlFor={f}>
-                  {f}
-                </label>
-              </Fragment>
+      <div className="mb-3 d-flex justify-content-center">
+        <div className="d-flex align-items-center col col-2">
+          <label htmlFor="sortby" className="tw:whitespace-nowrap me-2">Sort by:</label>
+          <Form.Select
+            id="sortby"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value || Filter.NEW)}
+          >
+            {filterOptions.map(f => (
+              <option key={f} value={f} >
+                {f}
+              </option>
             ))}
-          </div>
+          </Form.Select>
         </div>
-      }
+      </div>
     </>
   )
 }

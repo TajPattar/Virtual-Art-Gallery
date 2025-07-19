@@ -39,6 +39,7 @@ export const queryImages = async (req, res, next) => {
     if (!req.query.page && !req.query.limit) {
       const images = await Image.find(filter)
         .populate("posterId")
+        .sort({ createdAt: "desc" })
         .select(selectedFields)
         .lean()
 
@@ -57,7 +58,7 @@ export const queryImages = async (req, res, next) => {
     const options = {
       page,
       limit,
-      // sort: { _id: -1 },
+      sort: { createdAt: "desc" },
       select: selectedFields,
       populate: "posterId",
       lean: true,
@@ -111,6 +112,10 @@ router.get("/:imageId", async (req, res, next) => {
     if (!image) {
       return next(createHttpError(404, `Cannot find image with id: ${req.params.imageId}`))
     }
+
+    // probably a better way to do this using aggregate
+    // descending order (newest):
+    image.comments.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
 
     res.status(200).json(image)
   } catch (err) {

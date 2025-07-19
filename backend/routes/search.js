@@ -14,10 +14,10 @@ const Category = {
   USER: "User"
 }
 
-// we don't have a date field to track most recent
 const Filter = {
-  DEFAULT: "Default",
-  MOSTLIKES: "Most Likes"
+  MOSTLIKES: "Most Likes",
+  NEW: "New",
+  OLD: "Old"
 }
 
 // TODO: fix name mismatch -> filter is actually sorting
@@ -26,7 +26,7 @@ router.get("/", async (req, res, next) => {
   // validation goes here, TODO: zod
   const query = req.query.query || ""
   const category = req.query.category || Category.IMAGE
-  const filter = req.query.filter || Filter.DEFAULT
+  const filter = req.query.filter || Filter.NEW
   let page = req.query.page || ""
   let limit = req.query.limit || ""
 
@@ -79,17 +79,29 @@ router.get("/", async (req, res, next) => {
     }))
   }
 
+
   let aggregate = model.aggregate()
-  if (filter === Filter.MOSTLIKES && category !== Category.USER) {
-    aggregate
-      .match(match)
-      .addFields({ likeCount: { $size: "$userLikes" } })
-      .sort({ likeCount: "desc" })
-      .project({ likeCount: 0 })
-  } else {
-    aggregate
-      .match(match)
-      .sort({ _id: -1 }) // TODO: we don't have date created so we can't sort by most recent
+  aggregate.match(match)
+
+  switch (filter) {
+    case Filter.MOSTLIKES:
+      if (category !== Category.USER) {
+        aggregate
+          .addFields({ likeCount: { $size: "$userLikes" } })
+          .sort({ likeCount: "desc" })
+          .project({ likeCount: 0 })
+        break
+      }
+      // goes to default if incorrect category
+    case Filter.NEW:
+      aggregate.sort({ createdAt: "desc" })
+      break
+    case Filter.OLD:
+      aggregate.sort({ createdAt: "asc" })
+      break
+    default:
+      aggregate.sort({ createdAt: "desc" })
+      break
   }
 
   // make sure tests still pass with original query
@@ -113,7 +125,6 @@ router.get("/", async (req, res, next) => {
     const options = {
       page,
       limit,
-      // sort: { _id: -1 },
       lean: true,
       leanWithId: false
     }

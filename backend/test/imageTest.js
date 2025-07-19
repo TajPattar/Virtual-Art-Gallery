@@ -65,12 +65,12 @@ makeSuite('Test Images', function () {
                 width: 800,
                 "__v": 0
             }
-            expect(response.body).to.deep.equal(payload);
+            expect(response.body).to.deep.include(payload);
 
             // check if uploaded image is in both image and user
             response = await request(app).get(`/api/images/${imageId}`)
             expect(response.status).to.equal(200);
-            expect(response.body).to.deep.equal(payload);
+            expect(response.body).to.deep.include(payload);
 
             response = await request(app).get(`/api/users/${user._id}/images`)
             expect(response.status).to.equal(200);

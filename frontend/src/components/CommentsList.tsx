@@ -55,7 +55,6 @@ function CommentsList({ isAuthenticated, currentUserId, comments, onAddComment, 
           :
           <p>Please login to comment.</p>}
         {comments.map((commentObj, index) => (
-         // <CommentCard key={index} commentObj={commentObj} />
             <CommentCard
                 key={commentObj._id}
                 commentObj={commentObj}

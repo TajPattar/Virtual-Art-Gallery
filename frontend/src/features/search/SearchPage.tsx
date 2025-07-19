@@ -25,7 +25,7 @@ function SearchPage() {
   const scrollRef = useRef<HTMLDivElement>(null)
   
   const category = searchParams.get("category") || Category.IMAGES
-  const filter = searchParams.get("filter") || Filter.DEFAULT
+  const filter = searchParams.get("filter") || Filter.NEW
   const query = searchParams.get("query") || ""
   
   const { data, error, isLoading } = useSearchPaginatedQuery({ query, category, filter, page, limit })
