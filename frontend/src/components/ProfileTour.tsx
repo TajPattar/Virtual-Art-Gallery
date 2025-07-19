@@ -225,6 +225,9 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
             disableScrolling={false}
             scrollToFirstStep={true}
             scrollOffset={20}
+            // next two line prevent the user from being able to click outside of the tour:
+            disableOverlay={false}
+            disableOverlayClose={true}
             styles={{
               options: {
                 primaryColor: '#007bff',

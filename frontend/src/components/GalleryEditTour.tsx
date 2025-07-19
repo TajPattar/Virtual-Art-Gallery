@@ -20,7 +20,6 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
   const [runTour, setRunTour] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const currentUserId = useAppSelector(selectCurrentUserId);
-
   const { data: userData } = useGetUserDetailsByIdQuery(currentUserId || '');
   const [updateUser] = useUpdateUserDetailsMutation();
 
@@ -327,8 +326,10 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
             disableScrolling={false}
             scrollToFirstStep={true}
             scrollOffset={20}
-            disableOverlay={false}
             disableScrollParentFix={true}
+            // next two line prevent the user from being able to click outside of the tour:
+            disableOverlay={false}
+            disableOverlayClose={true}
             styles={{
               options: {
                 primaryColor: '#007bff',
