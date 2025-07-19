@@ -20,7 +20,8 @@ export const Filter = {
 const CategoryFilters: Record<string, string[]> = {
   [Category.IMAGES]: Object.values(Filter),
   [Category.GALLERY]: Object.values(Filter),
-  [Category.USERS]: [Filter.NEW, Filter.OLD]
+  [Category.USERS]: [Filter.NEW, Filter.OLD],
+  [Category.TAGS]: Object.values(Filter)
 }
 
 export default function SearchBar() {
