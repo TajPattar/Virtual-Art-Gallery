@@ -34,12 +34,10 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
     }
   };
 
-  // Helper function to check if element exists
   const elementExists = (selector: string): boolean => {
     return document.querySelector(selector) !== null;
   };
 
-  // Helper function to wait for element to exist
   const waitForElement = (selector: string, timeout = 3000): Promise<Element | null> => {
     return new Promise((resolve) => {
       const element = document.querySelector(selector);
@@ -88,7 +86,6 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
     expandSidePanel();
     
     setTimeout(async () => {
-      // Wait for elements to be rendered
       await waitForElement('.sidenav, .nav-tabs, .sidebar');
       setStepIndex(0);
       setRunTour(true);
@@ -123,7 +120,6 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
     </div>
   );
 
-  // Simplified step definitions with the new reliable selectors
   const getSteps = (): Step[] => {
     // // Use the new data-tour attributes and class names for reliable targeting
     // const tabSelectors = {
@@ -331,7 +327,6 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
             disableScrolling={false}
             scrollToFirstStep={true}
             scrollOffset={20}
-            // Add these props to handle missing targets gracefully
             disableOverlay={false}
             disableScrollParentFix={true}
             styles={{
