@@ -75,7 +75,7 @@ router.get('/:galleryId', async (req, res, next) => {
             // .populate('userLikes', 'username image') // based on frontend, Gallery.userLikes should be string[]
             .populate('images.imageId')
             .lean();
-
+            
         if (!gallery) {
             return next(createHttpError(404, `Gallery with id ${req.params.galleryId} not found.`));
         }
@@ -269,9 +269,14 @@ router.get('/:galleryId/tags', async (req, res, next) => {
             return next(createHttpError(404, `Gallery with id ${req.params.galleryId} not found.`));
         }
 
-
         const allTags = gallery.images.flatMap(image => image.imageId ? image.imageId.tags : []);
-
+        gallery.images.forEach((image, index) => {
+            if (image.imageId && image.imageId.tags) {
+                console.log(`Image ${index + 1} tags:`, image.imageId.tags);
+            } else {
+                console.log(`Image ${index + 1} has no tags.`);
+            }
+        });
         // Added this just in case there is overlapping tags, shouldnt be
         const uniqueTags = [...new Set(allTags)];
 
@@ -287,6 +292,10 @@ export const queryGalleries = async (req, res, next) => {
         const filter = {}
         const userId = req.params.userId
         const userIdFavourites = req.params.userIdFavourites
+
+        if (!req.user) filter.visibility = "Public"
+        else if (req.user.userId != userId) filter.visibility = "Public"
+
         if (userIdFavourites) filter.userLikes = { $in: [userId] };
         else if (userId) filter.posterId = userId;
         const query = req.query.query?.trim()
@@ -302,7 +311,7 @@ export const queryGalleries = async (req, res, next) => {
             }))
         }
 
-        const selectedFields = ["posterId", "imageUrl", "name", "description"]
+        const selectedFields = ["posterId", "imageUrl", "name", "description", "visibility"]
 
         // if page and limit are not specified -> keep original tests
         if (!req.query.page && !req.query.limit) {
@@ -338,6 +347,16 @@ export const queryGalleries = async (req, res, next) => {
     } catch (err) {
         next(createHttpError(500, err.message))
     }
+}
+
+export async function findGalleriesContainingImage(image, visibility = null) {
+    const filter = { "images.imageId": image._id };
+
+    if (visibility) {
+        filter.visibility = visibility
+    }
+
+    return Gallery.find(filter);
 }
 
 export default router;

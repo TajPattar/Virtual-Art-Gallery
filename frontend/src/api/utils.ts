@@ -12,6 +12,7 @@ export interface Image {
   width: number;
   height: number;
   inPlatformGallery: boolean;
+  visibility: string;
 };
 
 // Note: GalleryMap uses this
@@ -66,4 +67,5 @@ export interface Gallery {
   backgroundImageCols: number;
   lightingColor: string;
   lightingIntensity: number;
+  visibility: string;
 };

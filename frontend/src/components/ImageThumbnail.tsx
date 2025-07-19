@@ -5,6 +5,7 @@ import Tooltip, { TooltipProps } from 'react-bootstrap/Tooltip';
 import { useAppSelector } from '@/app/hooks';
 import { selectCurrentUserId } from '@/features/auth/authslice';
 import { useToggleImageInPlatformGalleryMutation } from '@/features/userImages/imagesApi';
+import { toStaticUrl } from '@/api/urls';
 
 export interface Thumbnail {
     posterId: string
@@ -14,6 +15,7 @@ export interface Thumbnail {
     description?: string;
     tags?: string[];
     inPlatformGallery?: boolean;
+    visibility?: string;
 }
 
 export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, isSimpleMode }:
@@ -155,6 +157,14 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
                         </div>
                     )}
                 </div>
+            )}
+            {thumbnail.visibility == "Private" && (
+                <img
+                    src={toStaticUrl("/private.jpg")}
+                    alt="Locked"
+                    className="position-absolute bottom-0 end-0 p-2"
+                    style={{ width: '40px', height: '40px', objectFit: 'contain' }}
+                />
             )}
         </div>
     );

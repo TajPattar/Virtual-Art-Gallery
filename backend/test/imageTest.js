@@ -15,6 +15,7 @@ makeSuite('Test Images', function () {
         let id;
         let user;
         let payload;
+        let userToken;
 
         before(async () => {
             // get id via getting all users for now
@@ -34,6 +35,10 @@ makeSuite('Test Images', function () {
                 height: 600
             };
 
+            const response = await request(app).post(`/api/auth/login`).send({ username: "username1", password: "user1password" });
+            const oldUser = JSON.parse(response.text)
+            userToken = oldUser.token;
+            id = oldUser.user._id;
 
         });
 
@@ -47,6 +52,7 @@ makeSuite('Test Images', function () {
                 .field('tags', 'test,upload')
                 .field('width', '800')
                 .field('height', '600')
+                .field('visibility', 'Private')
                 .attach('image', Buffer.from("image"), "image.jpg")
                 .expect(200);
 
@@ -63,18 +69,25 @@ makeSuite('Test Images', function () {
                 userLikes: [],
                 height: 600,
                 width: 800,
+                visibility: "Private",
                 "__v": 0
             }
             expect(response.body).to.deep.include(payload);
 
             // check if uploaded image is in both image and user
-            response = await request(app).get(`/api/images/${imageId}`)
+            response = await request(app).get(`/api/images/${imageId}`).set("Authorization", `Bearer ${userToken}`)
             expect(response.status).to.equal(200);
             expect(response.body).to.deep.include(payload);
 
-            response = await request(app).get(`/api/users/${user._id}/images`)
+            // check if image is added to all images page
+            response = await request(app).get(`/api/users/${user._id}/images`).set("Authorization", `Bearer ${userToken}`)
             expect(response.status).to.equal(200);
-            expect(response.body).to.be.an('array').and.have.lengthOf(6);
+            expect(response.body).to.be.an('array').and.have.lengthOf(7);
+            
+            // check if newly generated image denies public access via setting to private
+            response = await request(app).get(`/api/images/${imageId}`)
+            expect(response.status).to.equal(404)
+            expect(response.body).to.have.property('message').and.include(`Cannot view private unowned images`);
         });
 
         it("nonexistent user upload", async function () {
@@ -104,7 +117,7 @@ makeSuite('Test Images', function () {
             await resetDatabase()
         })
 
-        it("should get all the images", async () => {
+        it("should get all the public images", async () => {
             const response = await request(app).get("/api/images")
             expect(response.status).to.equal(200)
             expect(response.body).to.be.an("array").and.have.lengthOf(9);
@@ -381,7 +394,7 @@ makeSuite('Test Images', function () {
 
         it("should delete an existing image", async () => {
             const response = await agent.delete(`/api/images/${testImageId}`)
-            expect(response.status).to.equal(204)
+            expect(response.status).to.equal(200)
             const deletedImage = await Image.findById(testImageId)
             expect(deletedImage).to.be.null
         })
@@ -403,7 +416,7 @@ makeSuite('Test Images', function () {
             const gallery1 = await Gallery.create(galleryPayload)
             const gallery2 = await Gallery.create(galleryPayload)
             const response = await agent.delete(`/api/images/${testImageId}`)
-            expect(response.status).to.equal(204)
+            expect(response.status).to.equal(200)
             const updatedGallery1 = await Gallery.findById(gallery1._id)
             const updatedGallery2 = await Gallery.findById(gallery2._id)
             expect(updatedGallery1.images).to.not.deep.include({ imageId: testImageId })

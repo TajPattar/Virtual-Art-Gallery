@@ -34,8 +34,9 @@ export const AllImages = () => {
         description: image.description,
         ...(image.tags ? { tags: image.tags } : {}),
         inPlatformGallery: image.inPlatformGallery,
+        visibility: image.visibility
     }))
-
+    
     return (
         <>
             <div ref={scrollRef} className="tw:scroll-mt-25" />

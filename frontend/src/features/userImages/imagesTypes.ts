@@ -18,6 +18,7 @@ export interface Comment {
 }
 
 export interface Image {
+  galleriesChanged: string[];
   _id: string;
   posterId: User | string;
   imageUrl: string;
@@ -31,6 +32,7 @@ export interface Image {
   inPlatformGallery: boolean;
   createdAt: Date;
   updatedAt: Date;
+  visibility: string;
 }
 
 export interface GalleryImage {
@@ -63,6 +65,7 @@ export interface Gallery {
   lightingIntensity: number;
   createdAt: Date;
   updatedAt: Date;
+  visibility: string;
 }
 
 export const isUser = (user: unknown): user is User => {

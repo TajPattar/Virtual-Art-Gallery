@@ -18,7 +18,8 @@ const imageSchema = new mongoose.Schema({
   userLikes: [{ type: mongoose.Schema.Types.ObjectId, required: true, ref: 'User' }], // TODO: store user ref? then have a likedImages array in user schema that references images (many-to-many)?
   width: { type: Number, required: true, min: 0 },
   height: { type: Number, required: true, min: 0 },
-  inPlatformGallery: { type: Boolean, default: false }
+  inPlatformGallery: { type: Boolean, default: false },
+  visibility: { type: String, default: "Public" }
 }, { timestamps: true });
 
 imageSchema.plugin(mongoosePaginate)

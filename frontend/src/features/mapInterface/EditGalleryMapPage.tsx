@@ -20,6 +20,11 @@ export const EditGalleryMapPage = () => {
         skip: !galleryId,
     });
 
+    // const { data:images, error:imageError, isLoading:loading } = useGetImagesByUserIdQuery({userId: currUser!, visibility: gallery?.visibility})
+    // if (loading) return <><p>Loading Images...</p></>;
+    // if (imageError) return <><p>Error loading Images: {JSON.stringify(error)}</p></>;
+    // if (!images) return <><p>Images not found.</p></>;
+
     if (isLoading) return <Loading />
     if (error) return <Error error={error} />
     if (!gallery) return <p>Gallery does not exist</p>

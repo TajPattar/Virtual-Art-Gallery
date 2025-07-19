@@ -6,6 +6,7 @@ import { User } from '../schemas/user.js';
 import { isObjectIdOrHexString } from 'mongoose';
 import upload from '../middlewares/uploadMiddleware.js';
 import authMiddleware from '../middlewares/authMiddleware.js';
+import { findGalleriesContainingImage } from './galleries.js';
 
 var router = Router();
 
@@ -18,8 +19,14 @@ export const queryImages = async (req, res, next) => {
     const userId = req.params.userId
     const userIdFavourites = req.params.userIdFavourites
     const inPlatformGallery = (req.params.inPlatformGallery ? req.params.inPlatformGallery : req.query.inPlatformGallery)
+
+    if (!req.user) filter.visibility = "Public"
+    else if (req.user.userId != userId) filter.visibility = "Public"
+    else if (req.query && req.query.public == "Public") filter.visibility = "Public"
+
     if (userIdFavourites) filter.userLikes = { $in: [userId] };
     else if (userId) filter.posterId = userId;
+
     if (inPlatformGallery) filter.inPlatformGallery = true;
     const query = req.query.query?.trim()
 
@@ -33,7 +40,7 @@ export const queryImages = async (req, res, next) => {
       }))
     }
 
-    const selectedFields = ["posterId", "imageUrl", "title", "description", "tags", "inPlatformGallery", "width", "height"]
+    const selectedFields = ["posterId", "imageUrl", "title", "description", "tags", "inPlatformGallery", "width", "height", "visibility"]
 
     // if page and limit are not specified -> keep original tests
     if (!req.query.page && !req.query.limit) {
@@ -98,6 +105,9 @@ router.get("/", queryImages)
 
 // image details
 router.get("/:imageId", async (req, res, next) => {
+  req.authNotRequired = true;
+  next();
+}, authMiddleware, async (req, res, next) => {
   try {
     if (!isObjectIdOrHexString(req.params.imageId)) {
       return next(createHttpError(404, `Invalid image id: ${req.params.imageId}`))
@@ -111,6 +121,14 @@ router.get("/:imageId", async (req, res, next) => {
 
     if (!image) {
       return next(createHttpError(404, `Cannot find image with id: ${req.params.imageId}`))
+    }
+
+    if (image.visibility == "Private" && !req.user) {
+      return next(createHttpError(404, `Cannot view private unowned images`))
+    }
+
+    if (image.visibility == "Private" && image.posterId._id != req.user.userId) {
+      return next(createHttpError(404, `Cannot view private unowned images`))
     }
 
     // probably a better way to do this using aggregate
@@ -127,7 +145,7 @@ router.get("/:imageId", async (req, res, next) => {
 // all fields can be optional, only provided ones are updated
 router.patch("/:imageId", authMiddleware, async (req, res, next) => {
   try {
-    const { title, description, tags, toggleLike, togglePlatformGallery } = req.body
+    const { title, description, tags, toggleLike, togglePlatformGallery, visibility } = req.body
     const userId = req.user.userId
 
     if (!isObjectIdOrHexString(req.params.imageId) || !isObjectIdOrHexString(userId)) {
@@ -147,7 +165,7 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
 
     // NOTE: posterId is populated above!
     // this only applies to changing an image detail such as title, description, tags, and in platform gallery
-    if ((title || description || tags || togglePlatformGallery) &&
+    if ((title || description || tags || togglePlatformGallery || visibility) &&
       userId.toString() !== image.posterId._id.toString()) {
       return next(createHttpError(403, `You cannot update image with id: ${req.params.imageId} because you are not the owner of this image.`))
     }
@@ -158,19 +176,37 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
     if (description) image.description = description
     if (tags) image.tags = tags
 
-    if (toggleLike) {
-      const likedIndex = image.userLikes.findIndex(id => id.equals(user._id))
-      if (likedIndex === -1) {
-        image.userLikes.push(user._id)
-      } else {
-        image.userLikes.splice(likedIndex, 1)
+    const galleryIds = [];
+    if (visibility && visibility != image.visibility) {
+      image.visibility = visibility
+      image.inPlatformGallery = false;
+
+      const galleries = visibility === "Private"
+        ? await findGalleriesContainingImage(image, "Public")
+        : await findGalleriesContainingImage(image);
+
+      for (const gallery of galleries) {
+        await Gallery.updateOne({ _id: gallery._id }, { $pull: { images: { imageId: image._id } } });
+        galleryIds.push(gallery._id.toString());
       }
     }
 
-    if (togglePlatformGallery) image.inPlatformGallery = !image.inPlatformGallery
+    if (toggleLike) {
+      const likedIndex = image.userLikes.findIndex(id => id.equals(user._id))
+      likedIndex === -1 ? image.userLikes.push(user._id) : image.userLikes.splice(likedIndex, 1);
+    }
+
+    if (togglePlatformGallery) {
+      image.inPlatformGallery = !image.inPlatformGallery
+      image.visibility = "Public"
+    }
 
     await image.save()
-    res.status(200).json(image)
+
+    res.status(200).json({
+      ...image.toObject(),
+      galleriesChanged: galleryIds
+    });
   } catch (err) {
     next(createHttpError(500, err.message))
   }
@@ -193,12 +229,15 @@ router.delete("/:imageId", authMiddleware, async (req, res, next) => {
     }
     const deletedImage = await Image.findByIdAndDelete(req.params.imageId)
 
-    await Gallery.updateMany(
-      { "images.imageId": deletedImage._id },
-      { $pull: { images: { imageId: deletedImage._id } } },
-    )
+    const galleries = await findGalleriesContainingImage(deletedImage);
+    const galleryIds = [];
+    for (const gallery of galleries) {
+      await Gallery.updateOne({ _id: gallery._id }, { $pull: { images: { imageId: deletedImage._id } } });
+      galleryIds.push(gallery._id.toString());
+    }
+
     // TODO: respond with deleted image id?
-    res.sendStatus(204)
+    res.status(200).json(galleryIds)
   } catch (err) {
     next(createHttpError(500, err.message))
   }
@@ -287,7 +326,7 @@ router.delete("/:imageId/comments/:commentId", authMiddleware, async (req, res, 
 // add images
 router.post('/upload', upload.single('image'), async (req, res, next) => {
   try {
-    const { posterId, title, description, tags, width, height } = req.body;
+    const { posterId, title, description, tags, width, height, visibility } = req.body;
     if (!posterId || !title || !width || !height) {
       return next(createHttpError(400, 'Missing required fields'));
     }
@@ -312,7 +351,8 @@ router.post('/upload', upload.single('image'), async (req, res, next) => {
       userLikes: [],
       width: widthNum,
       height: heightNum,
-      inPlatformGallery: false
+      inPlatformGallery: false,
+      visibility: visibility
     });
 
     if (req.file) {

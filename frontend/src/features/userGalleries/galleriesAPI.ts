@@ -43,7 +43,10 @@ export const galleriesApi = api.injectEndpoints({
                 ...gallery,
                 imageUrl: toStaticUrl(gallery.imageUrl)
             })),
-            providesTags: (result, error, userId) => [{ type: 'Gallery', id: `gallery-list` }],
+            providesTags: (result) => [
+                { type: "Gallery", id: "gallery-list" },
+                ...(result?.map((gallery) => ({ type: "Gallery" as const, id: gallery._id })) || [])
+            ]
         }),
 
         getGalleriesByUserIdPaginated: builder.query<PaginatedResults<Gallery>, { userId: string, page?: number, limit?: number, query?: string }>({
@@ -104,7 +107,6 @@ export const galleriesApi = api.injectEndpoints({
             invalidatesTags: [{ type: 'Gallery', id: 'gallery-list' }],
         }),
 
-        // TODO: change this to update gallery background
         updateGalleryDetails: builder.mutation<Gallery, { galleryId: string; changes: FormData }>({
             query: ({ galleryId, changes }) => ({
                 url: `galleries/${galleryId}`,

@@ -30,6 +30,7 @@ router.get("/", async (req, res, next) => {
   const filter = req.query.filter || Filter.NEW
   let page = req.query.page || ""
   let limit = req.query.limit || ""
+  const hiddenFilter = {}
 
   // TODO: empty query === all results?
   if (!query || query.trim() === "") {
@@ -57,10 +58,12 @@ router.get("/", async (req, res, next) => {
   switch (category) {
     case Category.IMAGE:
       model = Image;
+      hiddenFilter.visibility = "Public"
       fields = ["title", "description", "tags"]
       break;
     case Category.GALLERY:
       model = Gallery;
+      hiddenFilter.visibility = "Public"
       fields = ["name", "description"]
       break;
     case Category.USER:
@@ -69,6 +72,7 @@ router.get("/", async (req, res, next) => {
       break;
     case Category.TAGS:
       model = Image;
+      hiddenFilter.visibility = "Public"
       fields = ["tags"]
       break;
     default:
@@ -82,6 +86,10 @@ router.get("/", async (req, res, next) => {
     $and: terms.map(termRegex => ({
       $or: fields.map(field => ({ [field]: { $regex: termRegex } }))
     }))
+  }
+
+  if (Object.keys(hiddenFilter).length > 0) {
+    match.$and.push(hiddenFilter)
   }
 
   let aggregate = model.aggregate()
