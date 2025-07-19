@@ -5,24 +5,24 @@ import { useAppSelector } from '@/app/hooks';
 import { selectCurrentUserId } from '@/features/auth/authslice';
 import { useGetUserDetailsByIdQuery, useUpdateUserDetailsMutation } from '@/features/users/usersApi';
 
-interface ProfileTourProps {}
+interface ProfileTourProps { }
 
 const ProfileTour: React.FC<ProfileTourProps> = () => {
   const [runTour, setRunTour] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const { userId } = useParams();
   const currentUserId = useAppSelector(selectCurrentUserId);
-  
+
   const { data: userData } = useGetUserDetailsByIdQuery(userId || '');
   const [updateUser] = useUpdateUserDetailsMutation();
-  
+
   const isCurrentUserProfile = currentUserId === userId;
   const shouldAutoStartTour = isCurrentUserProfile && userData && !userData.settings?.hasSeenProfilePageTour;
 
   const expandNavbar = () => {
     const navbarToggler = document.querySelector('.navbar-toggler') as HTMLElement;
     const navbarCollapse = document.querySelector('#responsive-navbar-nav') as HTMLElement;
-    
+
     if (navbarToggler && navbarCollapse && !navbarCollapse.classList.contains('show')) {
       navbarToggler.click();
     }
@@ -32,7 +32,7 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
   useEffect(() => {
     if (shouldAutoStartTour) {
       expandNavbar();
-      
+
       // Small delay to ensure elements are rendered
       const timer = setTimeout(() => {
         setRunTour(true);
@@ -44,7 +44,7 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
   // Manually start tour by clicking the question mark icon.
   const startTour = () => {
     expandNavbar();
-    
+
     setTimeout(() => {
       setRunTour(true);
     }, 300);
@@ -52,15 +52,15 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
 
   const onTourEnd = async () => {
     setRunTour(false);
-    
+
     // Mark tour as seen in the backend once tour has ended
     if (isCurrentUserProfile && userData && !userData.settings?.hasSeenProfilePageTour) {
       try {
         const formData = new FormData();
         formData.append('hasSeenProfilePageTour', 'true');
-        await updateUser({ 
-          userId: userId!, 
-          changes: formData 
+        await updateUser({
+          userId: userId!,
+          changes: formData
         }).unwrap();
       } catch (error) {
         console.error('Failed to update tour seen status:', error);
@@ -73,35 +73,16 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
       <div style={{ marginBottom: '16px' }}>
         {mainContent}
       </div>
-      <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
-        <button
-          onClick={() => {
-            setRunTour(false);
-            setStepIndex(0);
-            onTourEnd();
-          }}
-          style={{
-            backgroundColor: '#6c757d',
-            color: 'white',
-            border: 'none',
-            padding: '6px 12px',
-            borderRadius: '4px',
-            fontSize: '12px',
-            cursor: 'pointer',
-          }}
-        >
-          Skip Tour
-        </button>
-      </div>
     </div>
   );
-  
+
   const steps: Step[] = [
     {
       target: '.edit-profile-button',
       content: createStepContent('Welcome to your Virtual Art Gallery! This is your profile page. Click here to edit your profile information, including your bio and profile picture.'),
       placement: 'bottom',
       disableBeacon: true,
+      showSkipButton: false
     },
     {
       target: '.images-tab',
@@ -216,11 +197,12 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
           </button>
 
           <Joyride
+            hideCloseButton
             steps={steps}
             run={runTour}
             continuous={true}
             showProgress={true}
-            // showSkipButton={true}
+            showSkipButton={true}
             stepIndex={stepIndex}
             callback={handleJoyrideCallback}
             disableScrolling={false}
@@ -254,11 +236,11 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
                 fontSize: '14px',
                 padding: '8px 16px',
               },
-            //   buttonSkip: {
-            //     color: '#6c757d',
-            //     fontSize: '14px',
-            //     padding: '8px 16px',
-            //   },
+              //   buttonSkip: {
+              //     color: '#6c757d',
+              //     fontSize: '14px',
+              //     padding: '8px 16px',
+              //   },
             }}
             locale={{
               back: 'Back',
