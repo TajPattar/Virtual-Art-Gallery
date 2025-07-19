@@ -28,6 +28,7 @@ router.get("/", async (req, res, next) => {
   const query = req.query.query
   const category = req.query.category || Category.IMAGE
   const filter = req.query.filter || Filter.DEFAULT
+  const hiddenFilter = {}
 
   // TODO: empty query === all results?
   if (!query || query.trim() === "") {
@@ -50,10 +51,12 @@ router.get("/", async (req, res, next) => {
     switch (category) {
       case Category.IMAGE:
         model = Image;
+        hiddenFilter.visibility = "Public"
         fields = ["title", "description", "tags"]
         break;
       case Category.GALLERY:
         model = Gallery;
+        hiddenFilter.visibility = "Public"
         fields = ["name", "description"]
         break;
       case Category.USER:
@@ -62,6 +65,7 @@ router.get("/", async (req, res, next) => {
         break;
       case Category.TAGS:
         model = Image;
+        hiddenFilter.visibility = "Public"
         fields = ["tags"]
         break;
       default:
@@ -80,6 +84,9 @@ router.get("/", async (req, res, next) => {
               [field]: { $regex: termRegex }
             }))
         }))
+    }
+    if (Object.keys(hiddenFilter).length > 0) {
+      searchQuery.$and.push(hiddenFilter)
     }
 
     let results
