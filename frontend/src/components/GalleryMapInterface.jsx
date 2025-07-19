@@ -14,6 +14,7 @@ import BackButton from "./buttons/BackButton";
 import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galleriesAPI";
 import { BasicConfirm } from "./BasicConfirm";
 import { toStaticUrl } from "../api/urls.ts";
+import { toast } from "react-toastify";
 
 const { ACTION } = CameraControlsImpl;
 
@@ -115,7 +116,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     let newImages = images.slice()
     newImages.splice(index, 1)
     setImages([...newImages])
-    
+
     setCurrImgId(null)
     setVisible(false)
   }
@@ -149,6 +150,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
       navigate(`/galleries/${gallery._id}`, { replace: true, state: { from } });
     } catch (err) {
       console.error("Failed to save gallery changes:", err);
+      toast("Unable to save gallery changes. Please try again later.", { type: "error" });
     }
   }
 
@@ -186,7 +188,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   }
 
   // ref: https://stackblitz.com/edit/js-q39ien?file=index.js
-  // ref: https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API 
+  // ref: https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API
   function addNewImage(event) {
     const imageId = event.dataTransfer.getData("text/plain");
     const newImage = userImages.find(img => img._id === imageId)
@@ -258,7 +260,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
         toBeRemoved.push(index)
       } else {
         console.log("updating")
-        positionRefs.current[index].updateImagePosition(output[outputIndex].positionX, 
+        positionRefs.current[index].updateImagePosition(output[outputIndex].positionX,
           output[outputIndex].positionY, output[outputIndex].rotation)
         outputIndex++
       }

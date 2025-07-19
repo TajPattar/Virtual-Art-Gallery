@@ -9,6 +9,7 @@ import { ThumbnailList } from "./ThumbnailList"
 import { useCreateNewGalleryMutation, useDeleteGalleryMutation } from "@/features/userGalleries/galleriesAPI"
 import { useDeleteImageByIdMutation } from "@/features/userImages/imagesApi"
 import { Container } from "react-bootstrap"
+import { toast } from "react-toastify"
 
 export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalleryList: boolean, thumbnails: Thumbnail[] }) => {
     const [selecting, setSelecting] = useState(false)
@@ -60,6 +61,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
             cancelSelecting();
         } catch (err) {
             console.error(err);
+            toast("Unable to delete. Please try again later.", { type: "error" });
         }
     }
 
@@ -89,12 +91,13 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                 imageUrl: "/UBCLOGO.jpg",
                 posterId: currentUserId,
                 description: "",
-                images: galleryImages // TODO: inconsistency - createNewGallery uses imageTypes.Gallery[], but set galleryImages above uses utils.Gallery[] 
+                images: galleryImages // TODO: inconsistency - createNewGallery uses imageTypes.Gallery[], but set galleryImages above uses utils.Gallery[]
             }).unwrap();
 
             navigate(`/galleries/${newGallery._id}/map/edit`);
         } catch (err) {
             console.error('Failed to create the gallery: ', err);
+            toast("Unable to create gallery. Please try again later.", { type: "error" });
         }
     }
 

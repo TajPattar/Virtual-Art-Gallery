@@ -8,6 +8,7 @@ import Loading from "@/components/Loading"
 import Error from "@/components/Error"
 import { useAppDispatch } from "@/app/hooks";
 import LoadingButton from "./buttons/LoadingButton";
+import { toast } from "react-toastify";
 
 function ProfileHeader() {
   const [isEditingProfile, setIsEditingProfile] = useState(false);
@@ -60,6 +61,7 @@ function ProfileHeader() {
       dispatch(userProfileUpdated(result));
     } catch (err) {
       console.error('Failed to update user:', err);
+      toast("Unable to apply changes. Please try again later.", { type: "error" });
     }
 
     setBio(previewBio);

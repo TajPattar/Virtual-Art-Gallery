@@ -12,6 +12,7 @@ import { useDeleteCommentFromImageMutation, useAddCommentToImageMutation, useDel
 import Loading from "@/components/Loading";
 import Error from "@/components/Error";
 import { isUser } from "./imagesTypes";
+import { toast } from "react-toastify";
 
 /*
 Individual image page
@@ -55,6 +56,7 @@ function ImageDetailsPage() {
       navigate(`/users/${currentUserId}/images`)
     } catch (err) {
       console.error(err);
+      toast("Unable to delete image. Please try again later.", { type: "error" });
     }
   }
 
@@ -65,6 +67,7 @@ function ImageDetailsPage() {
       await addComment({ imageId: id, comment: comment.comment }).unwrap()
     } catch (err) {
       console.error(err)
+      toast("Unable to comment. Please try again later.", { type: "error" });
     }
   }
 
@@ -85,6 +88,7 @@ function ImageDetailsPage() {
       await updateImage({ imageId, title, description, tags }).unwrap()
     } catch (err) {
       console.error(err);
+      toast("Unable to update image. Please try again later.", { type: "error" });
     }
   }
 
@@ -94,6 +98,7 @@ function ImageDetailsPage() {
       await deleteComment({ imageId, commentId }).unwrap();
     } catch (err) {
       console.error('Failed to delete comment: ', err);
+      toast("Unable to delete comment. Please try again later.", { type: "error" });
     }
   };
 
@@ -162,7 +167,3 @@ function ImageDetailsPage() {
 }
 
 export default ImageDetailsPage
-
-
-
-

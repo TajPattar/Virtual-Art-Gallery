@@ -91,7 +91,7 @@ router.post('/register', async (req, res, next) => {
 
     const newUser = new User({
         username,
-        
+
     });
     const user = await newUser.save();
 
