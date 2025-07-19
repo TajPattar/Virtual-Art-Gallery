@@ -6,6 +6,7 @@ import { User } from '../schemas/user.js';
 import { isObjectIdOrHexString } from 'mongoose';
 import upload from '../middlewares/uploadMiddleware.js';
 import authMiddleware from '../middlewares/authMiddleware.js';
+import z from 'zod';
 
 var router = Router();
 
@@ -95,7 +96,7 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
       try {
         z.string().parse(title);
       } catch (err) {
-        next(createHttpError(400, err.message))
+        next(createHttpError(400, err.message));
       }
       image.title = title
     }
@@ -103,7 +104,7 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
       try {
         z.string().parse(description);
       } catch (err) {
-        next(createHttpError(400, err.message))
+        next(createHttpError(400, err.message));
       }
       image.description = description
     }
@@ -111,7 +112,7 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
       try {
         z.array(z.string()).parse(tags);
       } catch (err) {
-        next(createHttpError(400, err.message))
+        next(createHttpError(400, err.message));
       }
       image.tags = tags
     }

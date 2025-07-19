@@ -120,7 +120,7 @@ makeSuite('Test Images', function () {
         before(async () => {
             await resetDatabase()
             userPayload = {
-                username: "test user",
+                username: "test_user",
                 image: "/default.jpg",
                 bio: "just testing"
             }
@@ -192,7 +192,7 @@ makeSuite('Test Images', function () {
         beforeEach(async () => {
             await resetDatabaseNoSeed()
             userPayload = {
-                username: "test user",
+                username: "test_user",
                 image: "/default.jpg",
                 bio: "just testing"
             }
@@ -281,7 +281,7 @@ makeSuite('Test Images', function () {
 
         it("should reject non-owner update request", async () => {
             const otherUser = await User.create({
-                username: "other test user",
+                username: "other_test_user",
                 image: "/default.jpg",
                 bio: "just testing"
             })
@@ -304,7 +304,7 @@ makeSuite('Test Images', function () {
 
         it("should accept non-owner like request", async () => {
             const otherUser = await User.create({
-                username: "other test user",
+                username: "other_test_user",
                 image: "/default.jpg",
                 bio: "just testing"
             })
@@ -338,7 +338,7 @@ makeSuite('Test Images', function () {
         beforeEach(async () => {
             await resetDatabaseNoSeed()
             userPayload = {
-                username: "test user",
+                username: "test_user",
                 image: "/default.jpg",
                 bio: "just testing"
             }
@@ -432,7 +432,7 @@ makeSuite('Test Images', function () {
 
         it("should reject non-owner delete request", async () => {
             const otherUser = await User.create({
-                username: "other test user",
+                username: "other_test_user",
                 image: "/default.jpg",
                 bio: "just testing"
             })
@@ -467,7 +467,7 @@ makeSuite('Test Images', function () {
         beforeEach(async () => {
             await resetDatabaseNoSeed()
             userPayload = {
-                username: "test user",
+                username: "test_user",
                 image: "/default.jpg",
                 bio: "just testing"
             }
@@ -605,7 +605,7 @@ makeSuite('Test Images', function () {
                 expect(response.body).to.have.property("_id")
                 const commentId = response.body._id
                 const otherUser = await User.create({
-                    username: "other test user",
+                    username: "other_test_user",
                     image: "/default.jpg",
                     bio: "just testing"
                 })
@@ -626,4 +626,3 @@ makeSuite('Test Images', function () {
         })
     })
 });
-

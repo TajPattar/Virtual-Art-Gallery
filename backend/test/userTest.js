@@ -6,7 +6,7 @@ import { User, UserPassword } from '../schemas/user.js';
 
 const expect = chai.expect;
 
-makeSuite('Test Users', function () {
+makeSuite('test_users', function () {
 
   let id;
   const invalidUserId = 'invalid-id';
@@ -32,7 +32,7 @@ makeSuite('Test Users', function () {
     expect(res.status).to.equal(404);
   });
 
-  // test user about page functions
+  // test_user about page functions
   describe('GET api/:userId', () => {
     it("Valid user profile", async function () {
       const response = await request(app).get(`/api/users/${id}`)
@@ -59,7 +59,7 @@ makeSuite('Test Users', function () {
     });
   })
 
-  // test user images
+  // test_user images
 
   describe('GET /api/:userId/images', () => {
     it("Valid user images", async function () {
@@ -121,7 +121,7 @@ makeSuite('Test Users', function () {
     });
   })
 
-  // test user galleries
+  // test_user galleries
   describe('GET /api/:userId/galleries', () => {
     it("Valid user galleries", async function () {
       const response = await request(app).get(`/api/users/${id}/galleries`)
@@ -171,7 +171,7 @@ makeSuite('Test Users', function () {
     before(async () => {
 
       userPayload = {
-        username: "test user",
+        username: "test_user",
         image: "/default.jpg",
         bio: "just testing"
       }
@@ -203,7 +203,7 @@ makeSuite('Test Users', function () {
       expect(response.status).to.equal(200);
       expect(response.body).to.deep.equal({
         _id: newId,
-        username: 'test user',
+        username: 'test_user',
         image: '/default.jpg',
         bio: newBio,
         "__v": 0
@@ -219,7 +219,7 @@ makeSuite('Test Users', function () {
         .expect(200);
       expect(response.body).to.deep.equal({
         _id: newId,
-        username: 'test user',
+        username: 'test_user',
         image: "image.jpg",
         bio: newBio,
         "__v": 0
@@ -239,7 +239,7 @@ makeSuite('Test Users', function () {
 
       expect(response.body).to.deep.equal({
         _id: newId,
-        username: 'test user',
+        username: 'test_user',
         image: "image.jpg",
         bio: newBio,
         "__v": 0
@@ -262,14 +262,14 @@ makeSuite('Test Users', function () {
       expect(patchResponse.status).to.equal(404);
       expect(patchResponse.body).to.have.property('message').and.include(`Cannot find user with id: ${nonExistentUserId}`);
     });
-    
+
     it('should fail to update profile when not logged in', async () => {
       const patchResponse = await request(app).patch(`/api/users/${newId}`)
         .send({ bio: newBio, image: newImage })
       expect(patchResponse.status).to.equal(403);
       expect(patchResponse.body).to.have.property('message').and.include(`No token provided`);
     });
-    
+
     it('should fail to update profile when using an invalid token', async () => {
       const patchResponse = await request(app).patch(`/api/users/${newId}`)
         .send({ bio: newBio, image: newImage })
@@ -285,6 +285,6 @@ makeSuite('Test Users', function () {
       expect(patchResponse.status).to.equal(403);
       expect(patchResponse.body).to.have.property('message').and.include(`You need to be the owner of this profile to make changes.`);
     });
-    
+
   })
 });
