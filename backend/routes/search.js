@@ -129,10 +129,15 @@ router.get("/", async (req, res, next) => {
   // stuff from queryImages / queryGalleries
   try {
     const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
-    page = Math.max(1, parseInt(page) || 1)
+
     // frontend: const LIMITS = [12, 24, 48, 96, 144]
     // users can choose their own limits in the url
     limit = clamp(parseInt(limit) || 48, 12, 144)
+
+    const totalDocuments = await model.countDocuments(match)
+    const totalPages = Math.max(1, Math.ceil(totalDocuments / limit))
+
+    page =  clamp(parseInt(page) || 1, 1, totalPages)
 
     const options = {
       page,

@@ -19,6 +19,9 @@ export const queryImages = async (req, res, next) => {
     const userId = req.params.userId
     const userIdFavourites = req.params.userIdFavourites
     const inPlatformGallery = (req.params.inPlatformGallery ? req.params.inPlatformGallery : req.query.inPlatformGallery)
+    let limit = req.query.limit || ""
+    let page = req.query.page || ""
+    const query = req.query.query?.trim() || ""
 
     if (!req.user) filter.visibility = "Public"
     else if (req.user.userId != userId) filter.visibility = "Public"
@@ -28,7 +31,6 @@ export const queryImages = async (req, res, next) => {
     else if (userId) filter.posterId = userId;
 
     if (inPlatformGallery) filter.inPlatformGallery = true;
-    const query = req.query.query?.trim()
 
     if (query) {
       // from search.js
@@ -43,7 +45,7 @@ export const queryImages = async (req, res, next) => {
     const selectedFields = ["posterId", "imageUrl", "title", "description", "tags", "inPlatformGallery", "width", "height", "visibility"]
 
     // if page and limit are not specified -> keep original tests
-    if (!req.query.page && !req.query.limit) {
+    if (!page && !limit) {
       const images = await Image.find(filter)
         .populate("posterId")
         .sort({ createdAt: "desc" })
@@ -57,10 +59,15 @@ export const queryImages = async (req, res, next) => {
 
     // paginate
     const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
-    const page = Math.max(1, parseInt(req.query.page) || 1)
+
     // frontend: const LIMITS = [12, 24, 48, 96, 144]
     // users can choose their own limits in the url
-    const limit = clamp(parseInt(req.query.limit) || 48, 12, 144)
+    limit = clamp(parseInt(limit) || 48, 12, 144)
+
+    const totalDocuments = await Image.countDocuments(filter)
+    const totalPages = Math.max(1, Math.ceil(totalDocuments / limit))
+
+    page = clamp(parseInt(page) || 1, 1, totalPages)
 
     const options = {
       page,
