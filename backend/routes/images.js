@@ -22,7 +22,7 @@ export const queryImages = async (req, res, next) => {
 
     if (!req.user) filter.visibility = "Public"
     else if (req.user.userId != userId) filter.visibility = "Public"
-    else if (req.query && req.query.public == "Public") filter.visibility = "Public"
+    else if (req.query && req.query.visibility == "Public") filter.visibility = "Public"
 
     if (userIdFavourites) filter.userLikes = { $in: [userId] };
     else if (userId) filter.posterId = userId;

@@ -43,7 +43,7 @@ export const ImagesApi = createApi({
     getImagesByUserId: build.query<Image[], { userId: string; visibility?: string }>({
       query: ({ userId, visibility }) => ({
         url: `/users/${userId}/images`,
-        params: visibility === "Public" ? { public: 'Public' } : {},
+        params: visibility === "Public" ? { visibility: 'Public' } : {},
       }),
       transformResponse: (response: Image[]): Image[] => response.map(image => ({
         ...image,
