@@ -1,24 +1,24 @@
-import { useAppDispatch } from "@/app/hooks";
-import { updateImageDetails } from "@/features/userImages/imagesslice";
 import { useEffect, useState } from "react";
 import { Button, Card, Stack, Form, Badge, CloseButton, InputGroup } from "react-bootstrap";
 import UserLabel from "./UserLabel";
 import TagList from "./TagList";
 import { User, type Image } from "@/features/userImages/imagesTypes";
 import LoadingButton from "./buttons/LoadingButton";
+import { TimeWrapper } from "./TimeWrapper";
+
+import VisibilityDropdown from '@/components/buttons/VisibilityDropdown';
 
 // NOTE: parent should provide handle function for calling api
-// TODO: move authentication to parent, this component should only care about editing
-// TODO: refactor duplicate id such as imageId and image._id in the parameters
 
-function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEditChanges, isUpdating }:
+function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEditChanges, isUpdating, visibilityDisabled }:
   {
     image: Image,
     isAuthenticated: boolean,
     isImageOwner: boolean,
     imageId: string,
-    onSubmitEditChanges: (imageId: string, title: string, description: string, tags: string[]) => Promise<void>,
-    isUpdating?: boolean
+    onSubmitEditChanges: (imageId: string, title: string, description: string, tags: string[], visibility: string) => Promise<void>,
+    isUpdating?: boolean,
+    visibilityDisabled?: boolean
   }
 ) {
   const [isEditing, setIsEditing] = useState(false)
@@ -26,6 +26,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
   const [description, setDescription] = useState("")
   const [tags, setTags] = useState<string[]>([])
   const [tagField, setTagField] = useState("")
+  const [visibility, setVisibility] = useState('Public');
 
   useEffect(() => {
     resetEditFields()
@@ -37,12 +38,12 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
     if (title === "") setTitle(image.title)
 
     // check here if values changed to prevent a redundant request
-    if (image.description === description && image.title === title && image.tags === tags) {
+    if (image.description === description && image.title === title && image.tags === tags && image.visibility == visibility) {
       setIsEditing(false)
       return
     }
 
-    await onSubmitEditChanges(imageId, title, description, tags)
+    await onSubmitEditChanges(imageId, title, description, tags, visibility)
 
     setIsEditing(false)
   }
@@ -77,6 +78,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
       setDescription(image.description)
       setTags(image.tags)
       setTagField("")
+      setVisibility(image.visibility)
     }
   }
 
@@ -84,7 +86,10 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
     <Card className="mb-3">
       <Card.Body>
         <div className="d-flex justify-content-between">
-          <UserLabel userId={image.posterId as User} />
+          <TimeWrapper date={image.createdAt}>
+            <UserLabel userId={image.posterId as User} />
+          </TimeWrapper>
+
           {isAuthenticated && isImageOwner &&
             <>
               {!isEditing ?
@@ -142,6 +147,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
                     ))}
                   </div>
                 </Form.Group>
+                <VisibilityDropdown visibility={visibility} setVisibility={setVisibility} disabled={visibilityDisabled} />
               </Form>
               :
               <h5 className="my-3">You don't have permission to edit this image.</h5>

@@ -5,18 +5,39 @@ import { useAppSelector, useAppDispatch } from '@/app/hooks'
 import { selectCurrentUser, selectIsAuthenticated, userLoggedOut } from '@/features/auth/authslice'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { NavDropdown } from 'react-bootstrap'
+import { useLazyVerifyTokenQuery } from "@/features/auth/authApi"
+import { useEffect } from 'react'
 
 export const NavBar = () => {
-  const currentUser = useAppSelector(selectCurrentUser) // Get the full user object
-  const isAuthenticated = useAppSelector(selectIsAuthenticated) // Get authentication status
+  const currentUser = useAppSelector(selectCurrentUser)
+  const isAuthenticated = useAppSelector(selectIsAuthenticated)
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
+  const location = useLocation()
+
+  // Use lazy query for token verification
+  const [verifyToken] = useLazyVerifyTokenQuery()
+
+  // Trigger token verification on every route change when user is authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      verifyToken()
+        .unwrap()
+        .then(() => {
+          // Token is valid, continue
+          console.log('Token verified successfully')
+        })
+        .catch((error) => {
+          // Token verification failed - the baseQueryWithAuth will handle logout and navigation
+          console.log('Token verification failed:', error)
+        })
+    }
+  }, [location.pathname, isAuthenticated, verifyToken]) // Removed dispatch and navigate from dependencies
 
   // lazy method to hide nav bar on gallery map pages
   const page = useLocation().pathname
   const isGalleryMap = page.includes("map")
 
-  // ref: https://react-bootstrap.netlify.app/docs/components/navbar/
   return (
     <div className={isGalleryMap? 'hiddenNav-container' : ""}>
       <div className={isGalleryMap? 'hiddenNav' : ""}>

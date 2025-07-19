@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 const { model } = mongoose;
+import mongoosePaginate from "mongoose-paginate-v2";
+import aggregatePaginate from "mongoose-aggregate-paginate-v2";
 
 const userSchema = new mongoose.Schema({
   username: {
@@ -27,16 +29,15 @@ const userSchema = new mongoose.Schema({
       default: false
     }
   }
-  // profilePageTourSeen: {
-  //   type: Boolean,
-  //   default: false
-  // }
-})
+}, { timestamps: true })
+
+userSchema.plugin(mongoosePaginate)
+userSchema.plugin(aggregatePaginate)
 
 export const User = model("User", userSchema);
 
 const userPasswordSchema = new mongoose.Schema({
-  user: {type: mongoose.Types.ObjectId, ref: "User", required: true},
+  user: { type: mongoose.Types.ObjectId, ref: "User", required: true },
   password: {
     type: String, required: true,
   }

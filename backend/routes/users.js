@@ -40,6 +40,9 @@ router.get("/:userId", async (req, res, next) => {
 
 // get user's images
 router.get("/:userId/images", async (req, res, next) => {
+  req.authNotRequired = true;
+  next();
+}, authMiddleware, async (req, res, next) => {
   try {
     await validateUser(req.params.userId);
     return queryImages(req, res, next)
@@ -50,6 +53,9 @@ router.get("/:userId/images", async (req, res, next) => {
 
 // get user's galleries
 router.get("/:userId/galleries", async (req, res, next) => {
+  req.authNotRequired = true;
+  next();
+}, authMiddleware, async (req, res, next) => {
   try {
     await validateUser(req.params.userId);
     return queryGalleries(req, res, next)

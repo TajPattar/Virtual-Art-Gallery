@@ -12,18 +12,32 @@ import { BackgroundDetailsTab } from './BackgroundDetailsTab';
 import { UploadPane } from './UploadPane';
 import { ImageEffectsPane } from './ImageEffects';
 import { PositionPane } from './PositionPane';
-import { Image } from '@/features/userImages/imagesTypes';
+
+interface ImageSidePanelProps {
+    imageId: string | null
+    currentUser: string | null
+    gallery: Gallery
+    isEditing: boolean
+    visible: boolean
+    handlePanelVisible: () => void
+    handleRemove: () => void
+    handleBgColor: (newColor: string) => void
+    handleBgEffects: () => void
+    handleNextImage: (index: number) => void
+    handleBgImg: (img: string, file: File | null) => void
+    handleNumRows: (rows: number) => void
+    handleNumCols: (rows: number) => void
+    handleLighting: (color: string, intensity: number) => void
+    getImgPositionsTheme: () => void
+    getImgPositionsKmeans: (refImg: string) => void
+    sidePanelScrollRef?: React.RefObject<HTMLDivElement>
+}
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visible, userImages, handlePanelVisible, handleRemove, handleBgColor, 
-    handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans, activePane }:
-    { imageId:string | null, currentUser:string | null , gallery: Gallery, isEditing: boolean, visible: boolean, userImages: Image[], handlePanelVisible: () => void,
-        handleRemove: () => void, handleBgColor: (newColor:string) => void, handleBgEffects: () => void, handleNextImage: (index:number) => void,
-        handleBgImg: (img:string, file:File | null) => void, handleNumRows: (rows:number) => void, handleNumCols: (rows:number) => void, handleLighting: (color:string, intensity:number) => void,
-        getImgPositionsTheme: () => void, getImgPositionsKmeans: (refImg:string) => void, activePane?: string }) => {
-    
+    handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans, activePane, sidePanelScrollRef }) => {
     const [key, setKey] = useState<string>('Image');
-    
+
     useEffect(() => {
         if (activePane === 'upload') {
             setKey("Add Images")
@@ -37,10 +51,10 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
     const isRealGallery = gallery && gallery._id;
 
     // ref: https://react-bootstrap.netlify.app/docs/components/tabs/#custom-tab-layout
-    return(
+    return (
         <div className="sidenav" style={{ width: (visible ? '40%' : 0) }}>
             <Tab.Container defaultActiveKey="Image" activeKey={key} onSelect={(k) => setKey(k!)}>
-                <div className='d-flex' style={{height:'100%'}}>
+                <div className='d-flex' style={{ height: '100%' }}>
                     <div className='flex-shrink-1'>
                         <Col className='bg-light'>
                             <Nav variant="pills" className="flex-column">
@@ -111,6 +125,7 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                     </div>
                     <Col className='flex-grow'>
                     <Tab.Content>
+                        <div ref={sidePanelScrollRef} />
                         <div className='d-flex justify-content-between'>
                             <h3 className='px-3'>{key}</h3>
                             <Button 
@@ -169,8 +184,7 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                             />
                         </Tab.Pane>
                             </>}
-                        </>}
-                    </Tab.Content>
+                        </Tab.Content>
                     </Col>
                 </div>
             </Tab.Container>

@@ -5,7 +5,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 import * as THREE from "three";
 import { Button } from "react-bootstrap";
 
-//import { useAppDispatch } from "../app/hooks";
 import { ImageSidePanel } from "./sidePanel/ImageSidePanel";
 import { GalleryImage } from "./GalleryImage";
 import UserLabel from "./UserLabel";
@@ -13,7 +12,7 @@ import BackButton from "./buttons/BackButton";
 
 import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galleriesAPI";
 import { BasicConfirm } from "./BasicConfirm";
-import { toStaticUrl } from "../api/urls.ts";
+import { useUserImagesContext } from "@/context/UserImagesContext";
 
 import  GalleryEditTour  from "./GalleryEditTour.tsx";
 import { isUser } from "@/features/userImages/imagesTypes";
@@ -44,8 +43,9 @@ const SceneController = ({ ref, bgImg, rows, cols }) => {
   )
 }
 
-export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImages }) => {
+export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [images, setImages] = useState(gallery.images)
+  const { images: userImages } = useUserImagesContext()
   const [currImgId, setCurrImgId] = useState(null)
   const [dragging, setDragging] = useState(0)
   const [visible, setVisible] = useState(false);
@@ -65,9 +65,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
 
   const [updateGallery, { isLoading: isSaving }] = useUpdateGalleryDetailsMutation();
 
-  // const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const from = useLocation().state?.from
+  const sidePanelScrollRef = useRef(null)
 
   const vector = new THREE.Vector3();
 
@@ -76,6 +76,10 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     setCurrImgId(image)
     setVisible(true)
     setActivePane('details') // Show details pane when clicking on an image
+    if (image) {
+      setCurrImgId(image)
+      setVisible(true)
+    }
   }
 
   function handleResizeStart(mode) {
@@ -120,7 +124,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     let newImages = images.slice()
     newImages.splice(index, 1)
     setImages([...newImages])
-    
+
     setCurrImgId(null)
     setVisible(false)
   }
@@ -213,12 +217,12 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
       // console.log(newImage)
       // console.log(ratio)
       newImages.push({
-          imageId: newImage,
-          rotation: 0,
-          positionX: vector.x,
-          positionY: vector.y,
-          width: ratio * 10 ,
-          height: 10
+        imageId: newImage,
+        rotation: 0,
+        positionX: vector.x,
+        positionY: vector.y,
+        width: ratio * 10,
+        height: 10
       })
       setImages(newImages)
     } else {
@@ -227,12 +231,16 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   }
 
   function scrollToTop() {
-    // Reference: https://stackoverflow.com/questions/33188994/scroll-to-the-top-of-the-page-after-render-in-react-js
-    // Reference: https://www.w3schools.com/howto/howto_js_scroll_to_top.asp
-    // Reference: PlatformGalleryMapPage.scrollToCanvas function
-    // window.scrollTo(0, 0);
-    document.body.scrollTop = 0; // For Safari
-    document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+    if (visible && sidePanelScrollRef?.current) {
+      sidePanelScrollRef.current.scrollIntoView({ behavior: "smooth" });
+    } else {
+      // Reference: https://stackoverflow.com/questions/33188994/scroll-to-the-top-of-the-page-after-render-in-react-js
+      // Reference: https://www.w3schools.com/howto/howto_js_scroll_to_top.asp
+      // Reference: PlatformGalleryMapPage.scrollToCanvas function
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      // document.body.scrollTop = 0; // For Safari
+      // document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+    }
   }
 
   // TODO: make it so the newly selected image is highlighted
@@ -272,7 +280,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
         toBeRemoved.push(index)
       } else {
         console.log("updating")
-        positionRefs.current[index].updateImagePosition(output[outputIndex].positionX, 
+        positionRefs.current[index].updateImagePosition(output[outputIndex].positionX,
           output[outputIndex].positionY, output[outputIndex].rotation)
         outputIndex++
       }
@@ -395,9 +403,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   return (
     <>
       <div className="">
-        <div className="d-flex px-3" style={{ position: 'absolute', zIndex: 1 }}>
+        <div className="d-flex px-3" style={{ position: 'absolute', zIndex: 1, maxWidth: '1000px' }}>
           {isRealGallery && <BackButton />}
-          <h1 className="text-light">{gallery.name}</h1>
+          <h1 className="text-light text-truncate">{gallery.name}</h1>
           &nbsp; &nbsp;
           {isRealGallery && <UserLabel userId={gallery.posterId} />}
         </div>
@@ -475,18 +483,25 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
       <div>
         <ImageSidePanel imageId={currImgId} currentUser={currentUser} gallery={gallery} handlePanelVisible={handleSidePanel} visible={visible}
           isEditing={isEditing} handleBgColor={changeBgColor} handleRemove={handleRemove} handleBgEffects={toggleStars} handleLighting={handleLighting}
-          handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={userImages}
-          getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} activePane={activePane}
+          handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage}
+          getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} activePane={activePane} sidePanelScrollRef={sidePanelScrollRef}
         />
         <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
           {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}
-          <input
+          {/* <input
             type="image"
             src={toStaticUrl("/backToTopIcon.png")}
             alt="Back to top"
             className="tw:w-16 tw:h-10 me-2"
             onClick={scrollToTop}
-          />
+          /> */}
+          {/* We can switch back to previous back to top icon if needed */}
+          <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full ms-3" onClick={scrollToTop}>
+            <svg className="" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="3 0 18 22">
+              <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="m5 15 7-7 7 7" />
+            </svg>
+          </button>
+
         </div>
         <div className="justify-end py-3 gallery-map-interface-zoom-in-re-center-zoom-out-buttons" style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10 }}>
           <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-2" onClick={() => cameraControlRef.current.zoom(-1, true)}>

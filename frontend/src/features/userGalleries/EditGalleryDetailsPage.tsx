@@ -10,6 +10,7 @@ import { useGetGalleryByIdQuery, useUpdateGalleryDetailsMutation } from './galle
 
 import { User, isUser } from '../userImages/imagesTypes';
 import LoadingButton from '@/components/buttons/LoadingButton';
+import VisibilityDropdown from '@/components/buttons/VisibilityDropdown';
 
 const EditGalleryDetailsPage: React.FC = () => {
     const { galleryId } = useParams();
@@ -25,12 +26,14 @@ const EditGalleryDetailsPage: React.FC = () => {
     const [description, setDescription] = useState('');
     const [thumbnail, setThumbnail] = useState('');
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [visibility, setVisibility] = useState('Public');
 
     useEffect(() => {
         if (gallery) {
             setTitle(gallery.name);
             setDescription(gallery.description || '');
             setThumbnail(gallery.imageUrl || '');
+            setVisibility(gallery.visibility || 'Public');
         }
     }, [gallery]);
 
@@ -55,7 +58,8 @@ const EditGalleryDetailsPage: React.FC = () => {
         const formData = new FormData();
         formData.append('name', title);
         formData.append('description', description);
-        formData.append('userId', currentUserId)
+        formData.append('userId', currentUserId);
+        formData.append('visibility', visibility);
 
         if (selectedFile) {
             formData.append('image', selectedFile);
@@ -73,6 +77,7 @@ const EditGalleryDetailsPage: React.FC = () => {
     const goBack = () => {
         navigate(`/galleries/${galleryId}`, { replace: true, state: { from } });
     }
+
 
     /*    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
             const { name, value } = e.target;
@@ -119,7 +124,6 @@ const EditGalleryDetailsPage: React.FC = () => {
                     <div className="col-md-4 d-flex flex-column justify-content-start pt-4">
                         <div className="d-flex align-items-center mb-3">
                             <UserLabel userId={gallery.posterId as User} />
-
                         </div>
 
                         <div className="mb-3">
@@ -133,7 +137,7 @@ const EditGalleryDetailsPage: React.FC = () => {
                             />
                         </div>
 
-                        <div className="mb-4">
+                        <div className="mb-3">
                             <label className="form-label">Description</label>
                             <textarea
                                 className="form-control"
@@ -143,6 +147,13 @@ const EditGalleryDetailsPage: React.FC = () => {
                                 onChange={(e) => setDescription(e.target.value)}
                             />
                         </div>
+
+                        <VisibilityDropdown visibility={visibility}
+                            setVisibility={setVisibility}
+                            disabled={gallery.images.some(image => image.imageId.visibility === 'Private')} />
+
+                        <div className="mb-2"></div>
+
                         <div className='d-flex justify-content-between'>
                             <div className="">
                                 <button className="btn btn-danger ms-2 w-auto" onClick={goBack}>Cancel Changes</button>

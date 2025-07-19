@@ -303,4 +303,29 @@ makeSuite("Test Search", () => {
 
     await Image.findByIdAndDelete(image)
   })
+
+  it("should not show private images", async () => {
+    const response = await request(app)
+      .get("/api/search")
+      .query({
+        query: "Private",
+        category: "Image"
+      })
+
+    expect(response.status).to.equal(200)
+    expect(response.body.results).to.have.length(0)
+  })
+
+  it("should not show private galleries", async () => {
+    const response = await request(app)
+      .get("/api/search")
+      .query({
+        query: "private",
+        category: "Gallery"
+      })
+
+    expect(response.status).to.equal(200)
+    expect(response.body.results).to.have.length(0)
+  })
+
 })

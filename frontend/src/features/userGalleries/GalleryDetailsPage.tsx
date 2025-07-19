@@ -4,8 +4,8 @@ import CommentsList from '@/components/CommentsList';
 import LikeButton from '@/components/buttons/LikeButton';
 import UserLabel from '@/components/UserLabel';
 import { selectCurrentUserId } from '@/features/auth/authslice';
-import { Button, Container } from 'react-bootstrap';
 import { useLocation, useNavigate, useParams, Link } from 'react-router-dom';
+import { Button, Container, Stack } from 'react-bootstrap';
 import { User, isUser } from '../userImages/imagesTypes';
 import { ConfirmDelete } from '@/components/ConfirmDelete';
 
@@ -17,9 +17,9 @@ import {
     useDeleteCommentMutation,
 } from './galleriesAPI';
 
-import { useEffect } from 'react';
 import Error from '@/components/Error';
 import Loading from '@/components/Loading';
+import { TimeWrapper } from '@/components/TimeWrapper';
 
 function GalleryDetailsPage() {
     const navigate = useNavigate();
@@ -120,9 +120,9 @@ function GalleryDetailsPage() {
                             <BackButton />
                         </div>
                         <div className="d-flex flex-column justify-content-start pt-4">
-                            <div className="d-flex align-items-center mb-3">
+                            <TimeWrapper date={gallery.createdAt} className="mb-3">
                                 <UserLabel userId={gallery.posterId as User} />
-                            </div>
+                            </TimeWrapper>
                             <h2 className="mb-3">{gallery.name}</h2>
                             <p className="text-secondary mb-4 tw:whitespace-pre-wrap tw:break-all">
                                 {gallery.description}

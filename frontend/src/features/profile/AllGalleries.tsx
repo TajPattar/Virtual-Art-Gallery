@@ -3,34 +3,63 @@ import { SelectableThumbnailList } from "../../components/SelectableThumbnailLis
 import { useParams } from 'react-router-dom'
 import { isUser } from "../userImages/imagesTypes"
 
-import { useGetGalleriesByUserIdQuery } from "../userGalleries/galleriesAPI"
+import { useGetGalleriesByUserIdPaginatedQuery, useGetGalleriesByUserIdQuery } from "../userGalleries/galleriesAPI"
 import Loading from "@/components/Loading"
 import Error from "@/components/Error"
+import { PaginationBar } from "@/components/PaginationBar"
+import { usePaginationParams } from "@/hooks/usePaginationParams"
+import { useRef } from "react"
+import { InputGroup } from "react-bootstrap"
+import { QueryBar } from "../search/QueryBar"
+import { useQueryParams } from "@/hooks/useQueryParams"
 
 // https://redux-toolkit.js.org/rtk-query/usage/queries
 
 export const AllGalleries = () => {
     const { userId } = useParams<{ userId: string }>();
+    const { page, setPage, limit, setLimit } = usePaginationParams()
+    const { query } = useQueryParams()
+    const scrollRef = useRef<HTMLDivElement>(null)
 
-    const {
-        data: userGalleries = [],
-        isLoading,
-        error,
-    } = useGetGalleriesByUserIdQuery(userId!, { skip: !userId });
+    if (!userId) return "userId does not exist"
+
+    const { data, isLoading, error } = useGetGalleriesByUserIdPaginatedQuery({ userId, page, limit, query });
 
     if (isLoading) return <Loading margin_top={0} />
     if (error) return <Error error={error} />
-    if (!userGalleries) return <p>Gallery does not exist</p>
+    if (!data) return <p>Gallery does not exist</p>
 
-    const thumbnails: Thumbnail[] = userGalleries.map(gallery => ({
+    const thumbnails: Thumbnail[] = data.docs.map(gallery => ({
         posterId: isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId,
         id: gallery._id,
         title: gallery.name,
         imageUrl: gallery.imageUrl,
-        description: gallery.description
+        description: gallery.description,
+        visibility: gallery.visibility
     }));
 
     return (
-        <SelectableThumbnailList isGalleryList={true} thumbnails={thumbnails} />
+        <>
+            <div ref={scrollRef} className="tw:scroll-mt-25" />
+            {(thumbnails.length !== 0 || query.trim() !== "") &&
+                <div className="col col-12 col-md-8 col-lg-6 mx-auto mb-3">
+                    <InputGroup>
+                        <QueryBar placeholder="Search user's galleries" />
+                    </InputGroup>
+                </div>
+            }
+            <SelectableThumbnailList isGalleryList={true} thumbnails={thumbnails} />
+            <PaginationBar
+                page={data.page}
+                setPage={setPage}
+                limit={data.limit}
+                setLimit={setLimit}
+                totalPages={data.totalPages}
+                hasPrevPage={data.hasPrevPage}
+                hasNextPage={data.hasNextPage}
+                totalDocs={data.totalDocs}
+                scrollRef={scrollRef}
+            />
+        </>
     )
 }

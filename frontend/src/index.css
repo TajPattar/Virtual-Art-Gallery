@@ -490,3 +490,18 @@ canvas:active {
 .hiddenNav-container:hover .hiddenNav {
   transform: translateY(0);
 }
+
+.pagination .page-link:focus,
+.pagination .page-link:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  background-color: white !important;
+}
+
+.pagination .page-item.active .page-link {
+  cursor: default;
+}
+
+.visibility-dropdown {
+  padding: 5px;
+}

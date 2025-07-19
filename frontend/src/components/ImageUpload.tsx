@@ -5,6 +5,7 @@ import { useUploadImageMutation } from '@/features/userImages/imagesApi';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import LoadingButton from './buttons/LoadingButton';
+import VisibilityDropdown from '@/components/buttons/VisibilityDropdown';
 
 export const ImageUpload = () => {
 
@@ -32,6 +33,7 @@ export const ImageUpload = () => {
     const [description, setDescription] = useState("")
     const [tags, setTags] = useState<string[]>([])
     const [additionalTags, setAdditionalTags] = useState('');
+    const [visibility, setVisibility] = useState('Public');
 
     // Handle image previews when user uploads the files
     const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -95,6 +97,7 @@ export const ImageUpload = () => {
                 formData.append('tags', info.tags.join(','));
                 formData.append('width', info.width.toString());
                 formData.append('height', info.height.toString());
+                formData.append('visibility', visibility);
 
                 return uploadImage({ userId: currentUserId, changes: formData }).unwrap();
             }
@@ -148,6 +151,7 @@ export const ImageUpload = () => {
         <div className="container flex-column min-vh-100 mt-4">
             {/* Image Uploading Container */}
             <h2>Upload Images</h2>
+            <VisibilityDropdown visibility={visibility} setVisibility={setVisibility} />
             {/* Button to Upload Images */}
             <div className="row">
                 <div className="form-group mb-4 mt-3">
