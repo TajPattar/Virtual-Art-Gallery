@@ -5,7 +5,7 @@ import LikeButton from '@/components/buttons/LikeButton';
 import UserLabel from '@/components/UserLabel';
 import { selectCurrentUserId } from '@/features/auth/authslice';
 import { Button, Container } from 'react-bootstrap';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams, Link } from 'react-router-dom';
 import { User, isUser } from '../userImages/imagesTypes';
 
 import {
@@ -87,20 +87,29 @@ function GalleryDetailsPage() {
                 <div className="row" style={{ flex: '1 1 auto', marginBottom: '1rem' }}>
                     {/* Upper Left - Thumbnail */}
                     <div className="col-md-8 d-flex justify-content-center align-items-start">
-                        <div className="border border-dark p-3 w-100 h-100 text-center rounded"
-                            style={{ display: 'flex', flexDirection: 'column' }}>
+                        <div
+                            className="border border-dark p-3 w-100 h-100 text-center rounded"
+                            style={{ display: 'flex', flexDirection: 'column' }}
+                        >
+                            <Link
+                            to={`/galleries/${galleryId}/map`}
+                            state={{ from }}
+                            style={{ flex: '1 1 auto' }}
+                            >
                             <img
                                 src={gallery.imageUrl}
                                 alt="Gallery Thumbnail"
                                 className="img-fluid"
                                 style={{
-                                    maxHeight: '80vh',
-                                    width: 'auto',
-                                    objectFit: 'cover',
-                                    borderRadius: '8px',
-                                    flex: '1 1 auto'
+                                maxHeight: '80vh',
+                                width: 'auto',
+                                objectFit: 'cover',
+                                borderRadius: '8px',
+                                flex: '1 1 auto',
+                                cursor: 'pointer',
                                 }}
                             />
+                            </Link>
                         </div>
                     </div>
 
