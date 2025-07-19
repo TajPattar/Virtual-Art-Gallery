@@ -46,6 +46,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   const [unincludedUserImages, setUnincludedUserImages] = useState(userImages.filter((img) => !gallery.images.find(galleryImg => galleryImg.imageId._id === img._id)))
   const [images, setImages] = useState(gallery.images)
   const [currImgId, setCurrImgId] = useState(null)
+  const [currImgDetails, setCurrImgDetails] = useState(null)
   const [dragging, setDragging] = useState(TransformBox.COUNT)
   const [visible, setVisible] = useState(false);
   const [keepAspectRatio, setKeepAspectRatio] = useState(false)
@@ -78,6 +79,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     setCurrImgId(image)
     const index = images.findIndex(img => img.imageId._id === image)
     const details = imageRefs.current[index].getImageDetails()
+    setCurrImgDetails({...details})
     cameraControlRef.current._targetEnd = new THREE.Vector3(details.positionX, details.positionY, 0)
   }
 
@@ -213,6 +215,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
         rotation: 0,
         positionX: vector.x,
         positionY: vector.y,
+        positionZ: 0,
         width: ratio * 10,
         height: 10
       }
@@ -242,6 +245,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     imageRefs.current[newIndex].setActive(true)
     setCurrImgId(images[newIndex].imageId._id)
     const details = imageRefs.current[newIndex].getImageDetails()
+    setCurrImgDetails({...details})
     cameraControlRef.current._targetEnd = new THREE.Vector3(details.positionX, details.positionY, 0)
   }
 
@@ -273,7 +277,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
       } else {
         console.log("updating")
         imageRefs.current[index].updateImagePosition(output[outputIndex].positionX, 
-          output[outputIndex].positionY, output[outputIndex].rotation)
+          output[outputIndex].positionY, output[outputIndex].positionZ, output[outputIndex].rotation)
         outputIndex++
       }
     })
@@ -306,6 +310,12 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     }
   }
 
+  function changeImageZIndex(newZ) {
+    if (!currImgId) return
+    const index = images.findIndex(img => img.imageId._id === currImgId)
+    imageRefs.current[index].updateImagePosition(null, null, newZ, null)
+  }
+
   // ref for refs: https://mattclaffey.medium.com/adding-react-refs-to-an-array-of-items-96e9a12ab40c
   const imageRefs = useRef(new Array(userImages.length))
   const cameraControlRef = useRef()
@@ -314,7 +324,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   const renderedImages = images.map((img, index) => {
     return (
       <GalleryImage
-        position={[img.positionX, img.positionY, 0]}
+        position={[img.positionX, img.positionY, img.positionZ]}
         size={[img.width, img.height]}
         imageUrl={img.imageId.imageUrl}
         handleClick={() => handleClick(img.imageId._id)}
@@ -410,6 +420,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
           isEditing={isEditing} handleBgColor={changeBgColor} handleRemove={handleRemove} handleBgEffects={toggleStars} handleLighting={handleLighting}
           handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={unincludedUserImages}
           getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} processingTheme={processingTheme | processingKmeans}
+          handleImageZChange={changeImageZIndex} galleryImageEffects={currImgDetails}
         />
         {!isRealGallery && <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
           {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}

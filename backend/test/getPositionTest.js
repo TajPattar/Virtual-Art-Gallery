@@ -39,12 +39,11 @@ makeSuite('Test getImagePositions', function () {
         const imagesRes = await request(app).get(`/api/galleries/` + galleryId);
         expect(imagesRes.status).to.equal(200);
         allImages = imagesRes.body.images
-        console.log(allImages)
         inputImages = allImages.map(img => ({
             imageId: img.imageId._id,
             imageUrl: staticImageUrl + img.imageId.imageUrl,
             width: img.width,
-            height: img.height
+            height: img.height,
         }))
         const refImageRes = await request(app).get(`/api/static/example2.png`)
         expect(refImageRes.status).to.equal(200);
@@ -64,7 +63,6 @@ makeSuite('Test getImagePositions', function () {
         // NOTE: this may take a while if there are many images and potentially exceed timeout; try to minimize number of images
         it("Valid input images", async function () {
             const response = await request(mlBackendUrl).post(`/imgPositionsTheme/`).send({inputImages})
-            console.log(response.body)
             expect(response.status).to.equal(200);
             // position is non-deterministic, but check that image id, size and rotation are unchanged (for now)
             // also ensuring order of images remains the same
@@ -75,6 +73,7 @@ makeSuite('Test getImagePositions', function () {
                 expect(img.rotation).to.equal(allImages[index].rotation)
                 expect(img.positionX).to.not.deep.equal(undefined)
                 expect(img.positionY).to.not.deep.equal(undefined)
+                expect(img.positionZ).to.not.deep.equal(undefined)
             })
         });
 
@@ -165,6 +164,7 @@ makeSuite('Test getImagePositions', function () {
                 expect(img.rotation).to.equal(allImages[index].rotation)
                 expect(img.positionX).to.not.deep.equal(undefined)
                 expect(img.positionY).to.not.deep.equal(undefined)
+                expect(img.positionZ).to.not.deep.equal(undefined)
             })
         });
 
@@ -180,6 +180,7 @@ makeSuite('Test getImagePositions', function () {
                 expect(img.rotation).to.equal(allImages[index].rotation)
                 expect(img.positionX).to.not.deep.equal(undefined)
                 expect(img.positionY).to.not.deep.equal(undefined)
+                expect(img.positionZ).to.not.deep.equal(undefined)
             })
         });
 

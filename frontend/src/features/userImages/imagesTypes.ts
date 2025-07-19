@@ -34,6 +34,7 @@ export interface GalleryImage {
   rotation: number;
   positionX: number;
   positionY: number;
+  positionZ: number;
   width: number;
   height: number;
 }

@@ -22,7 +22,6 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
     const [addComment, { isLoading: isAddingComment }] = useAddCommentToImageMutation()
     const [deleteComment, { isLoading: isDeletingComment }] = useDeleteCommentFromImageMutation();
 
-    // TODO: fix this so it doesn't query when the id is null
     const { data, error, isLoading } = useGetImageDetailByIdQuery(imageId!, { skip: !imageId })
     const image = data
 

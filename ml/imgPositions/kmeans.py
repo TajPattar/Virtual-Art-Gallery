@@ -135,7 +135,7 @@ def computePositionsKmeans(refImageUrl, inputImages):
                     continue
                 currentImage = inputImages[kmeans_groups_ranked[square][groupCounters[square]]]
                 x, y = j * currentImage['height'], i * currentImage['width'] # remember organized by rows -> cols, so need to flip here
-                outputPositions.append(OutImage(currentImage['imageId'], currentImage['width'], currentImage['height'], x, y))
+                outputPositions.append(OutImage(currentImage['imageId'], currentImage['width'], currentImage['height'], x, y, 0))
                 groupCounters[square] += 1
 
     return outputPositions

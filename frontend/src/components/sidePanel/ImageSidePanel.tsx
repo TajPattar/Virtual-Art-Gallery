@@ -4,7 +4,7 @@ import Col from 'react-bootstrap/Col';
 import Nav from 'react-bootstrap/Nav';
 import { Button } from 'react-bootstrap';
 
-import { Gallery } from '@/features/userImages/imagesTypes';
+import { Gallery, GalleryImage } from '@/features/userImages/imagesTypes';
 
 import { ImageDetailsTab } from './ImageDetailsTab';
 import { GalleryDetailsTab } from './GalleryDetailsTab';
@@ -17,11 +17,12 @@ import { Image } from '@/features/userImages/imagesTypes';
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visible, userImages, handlePanelVisible, handleRemove, handleBgColor, 
     handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans,
-    processingTheme }:
+    processingTheme, handleImageZChange, galleryImageEffects }:
     { imageId:string | null, currentUser:string | null , gallery: Gallery, isEditing: boolean, visible: boolean, userImages: Image[], handlePanelVisible: () => void,
         handleRemove: () => void, handleBgColor: (newColor:string) => void, handleBgEffects: () => void, handleNextImage: (index:number) => void,
         handleBgImg: (img:string, file:File | null) => void, handleNumRows: (rows:number) => void, handleNumCols: (rows:number) => void, handleLighting: (color:string, intensity:number) => void,
-        getImgPositionsTheme: () => void, getImgPositionsKmeans: (refImg:string) => void, processingTheme: boolean }) => {
+        getImgPositionsTheme: () => void, getImgPositionsKmeans: (refImg:string) => void, processingTheme: boolean, handleImageZChange: (newZ : number) => void,
+        galleryImageEffects: GalleryImage | null }) => {
     
     const [key, setKey] = useState<string>('Image');
     
@@ -89,7 +90,12 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                         </Tab.Pane>
                         {isRealGallery && <>
                         <Tab.Pane eventKey="Image Effects">
-                            <ImageEffectsPane />
+                            <ImageEffectsPane 
+                                imageId = {imageId}
+                                galleryImageEffects = {galleryImageEffects}
+                                isEditing={isEditing}
+                                handleImageZChange={handleImageZChange}
+                            />
                         </Tab.Pane>
                         <Tab.Pane eventKey="Gallery">
                             <GalleryDetailsTab 

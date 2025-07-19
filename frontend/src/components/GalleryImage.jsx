@@ -163,6 +163,7 @@ export const GalleryImage = memo(({ position, size, imageUrl, handleClick, ref,
       imageId: 0,
       positionX: worldPosition.x,
       positionY: worldPosition.y,
+      positionZ: worldPosition.z,
       width: width,
       height: height,
       rotation: imageRef.current.rotation.z
@@ -178,10 +179,13 @@ export const GalleryImage = memo(({ position, size, imageUrl, handleClick, ref,
     }
   }
 
-  function updateImagePosition(x, y, rotation) {
+  function updateImagePosition(x, y, z, rotation) {
     imageRef.current.getWorldPosition(worldPosition)
-    translateXY(imageRef, x - worldPosition.x, y - worldPosition.y)
-    imageRef.current.rotation.z = rotation
+    if (x && y) {
+      translateXY(imageRef, x - worldPosition.x, y - worldPosition.y)
+    }
+    if (rotation) imageRef.current.rotation.z = rotation
+    if (z) imageRef.current.translateZ(z - worldPosition.z)
   }
 
   // can't directly disable drag controls
@@ -303,7 +307,7 @@ export const GalleryImage = memo(({ position, size, imageUrl, handleClick, ref,
   return (
     <>
       <DragControls autoTransform={mode === TransformBox.COUNT && isEditing && clicked}>
-        <mesh position={[position[0], position[1], 0]}
+        <mesh position={[position[0], position[1], position[2]]}
           onClick={handleImageClick}
           onPointerMissed={(e) => e.type === 'click' && (setClicked(false))}
           onPointerOver={(e) => (e.stopPropagation(), setHovered(true))}
