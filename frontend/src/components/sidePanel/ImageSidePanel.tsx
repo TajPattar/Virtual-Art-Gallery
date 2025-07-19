@@ -16,19 +16,23 @@ import { Image } from '@/features/userImages/imagesTypes';
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visible, userImages, handlePanelVisible, handleRemove, handleBgColor, 
-    handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans }:
+    handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans, activePane }:
     { imageId:string | null, currentUser:string | null , gallery: Gallery, isEditing: boolean, visible: boolean, userImages: Image[], handlePanelVisible: () => void,
         handleRemove: () => void, handleBgColor: (newColor:string) => void, handleBgEffects: () => void, handleNextImage: (index:number) => void,
         handleBgImg: (img:string, file:File | null) => void, handleNumRows: (rows:number) => void, handleNumCols: (rows:number) => void, handleLighting: (color:string, intensity:number) => void,
-        getImgPositionsTheme: () => void, getImgPositionsKmeans: (refImg:string) => void }) => {
+        getImgPositionsTheme: () => void, getImgPositionsKmeans: (refImg:string) => void, activePane?: string }) => {
     
     const [key, setKey] = useState<string>('Image');
     
     useEffect(() => {
-        if (imageId != null) {
+        if (activePane === 'upload') {
+            setKey("Add Images")
+        } else if (imageId != null) {
             setKey("Image")
+        } else if (activePane === 'details') {
+            setKey("Gallery")
         }
-    }, [imageId]);
+    }, [imageId, activePane]);
 
     const isRealGallery = gallery && gallery._id;
 
@@ -109,7 +113,7 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                                 handleLighting={handleLighting}
                             />
                         </Tab.Pane>
-                        {<>
+                        {isEditing && <>
                         <Tab.Pane eventKey="Add Images">
                             <UploadPane 
                                 currentUser={currentUser}

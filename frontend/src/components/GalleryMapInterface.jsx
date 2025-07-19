@@ -46,6 +46,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   const [currImgId, setCurrImgId] = useState(null)
   const [dragging, setDragging] = useState(0)
   const [visible, setVisible] = useState(false);
+  const [activePane, setActivePane] = useState('details'); // Track which pane to show
 
   // gallery cosmetics
   const [color, setColor] = useState(gallery.backgroundColor)
@@ -71,6 +72,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   function handleClick(image) {
     setCurrImgId(image)
     setVisible(true)
+    setActivePane('details') // Show details pane when clicking on an image
   }
 
   function handleResizeStart(mode) {
@@ -178,6 +180,15 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
 
   function handleSidePanel() {
     setVisible(!visible)
+    if (!visible) {
+      setActivePane('details') // Default to details pane when opening via gear button
+    }
+  }
+
+  function handleOpenAddImage() {
+    setCurrImgId(null) // Clear selected image
+    setActivePane('upload') // Set to upload pane
+    setVisible(true) // Open the side panel
   }
 
   function handleLighting(color, intensity) {
@@ -401,6 +412,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
                 <path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z" />
               </svg>
             </Button>
+            &nbsp; &nbsp;
+            <Button onClick={handleOpenAddImage}>Add Image</Button>
           </div>
         }
       </div>
@@ -446,7 +459,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
         <ImageSidePanel imageId={currImgId} currentUser={currentUser} gallery={gallery} handlePanelVisible={handleSidePanel} visible={visible}
           isEditing={isEditing} handleBgColor={changeBgColor} handleRemove={handleRemove} handleBgEffects={toggleStars} handleLighting={handleLighting}
           handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={userImages}
-          getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans}
+          getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} activePane={activePane}
         />
         <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
           {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}

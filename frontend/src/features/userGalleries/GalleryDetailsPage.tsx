@@ -119,7 +119,7 @@ function GalleryDetailsPage() {
                             </p>
 
                             {/* likes */}
-                            <div>
+                            <div className="mb-3">
                                 <LikeButton
                                     isAuthenticated={isAuthenticated}
                                     currentUserId={currentUserId}
@@ -131,8 +131,32 @@ function GalleryDetailsPage() {
                                     isLoading={isTogglingLike}
                                 />
                             </div>
+
+                            {/* action buttons */}
+                            <div className="d-flex flex-column gap-2">
+                                <button
+                                    className="btn btn-primary tw:pointer-events-auto"
+                                    onClick={() => navigate(`/galleries/${galleryId}/map`, { state: { from } })}>
+                                    View Gallery
+                                </button>
+                                {isAuthenticated && isGalleryOwner &&
+                                    <>
+                                        <button
+                                            className="btn btn-primary tw:pointer-events-auto"
+                                            onClick={() => navigate(`/galleries/${galleryId}/map/edit`, { state: { from } })}>
+                                            Edit Gallery Map
+                                        </button>
+                                        <button
+                                            className="btn btn-primary tw:pointer-events-auto"
+                                            onClick={() => navigate(`/galleries/${galleryId}/edit`, { state: { from } })}>
+                                            Edit Gallery Details
+                                        </button>
+                                    </>
+                                }
+                            </div>
                         </div>
                     </div>
+
                 </div>
 
                 {/* Comments*/}
@@ -154,7 +178,7 @@ function GalleryDetailsPage() {
                 {/* Buttons */}
 
 
-                <div className="row mt-4 sticky-bottom bg-transparent tw:pointer-events-none">
+                {/* <div className="row mt-4 sticky-bottom bg-transparent tw:pointer-events-none">
 
                     <div className="col d-flex justify-content-between p-3">
                         <button className="btn btn-primary w-25 tw:pointer-events-auto"
@@ -175,7 +199,7 @@ function GalleryDetailsPage() {
                             </>
                         }
                     </div>
-                </div>
+                </div> */}
             </div>
         </Container>
     );
