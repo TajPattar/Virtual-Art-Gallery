@@ -31,10 +31,11 @@ interface ImageSidePanelProps {
     getImgPositionsTheme: () => void
     getImgPositionsKmeans: (refImg: string) => void
     sidePanelScrollRef?: React.RefObject<HTMLDivElement>
+    activePane?: string
 }
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
-export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visible, userImages, handlePanelVisible, handleRemove, handleBgColor, 
+export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ imageId, currentUser, gallery, isEditing, visible, handlePanelVisible, handleRemove, handleBgColor,
     handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans, activePane, sidePanelScrollRef }) => {
     const [key, setKey] = useState<string>('Image');
 
@@ -59,7 +60,7 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                         <Col className='bg-light'>
                             <Nav variant="pills" className="flex-column">
                                 <Nav.Item>
-                                    <Nav.Link 
+                                    <Nav.Link
                                         eventKey="Image"
                                         className="tour-image-tab"
                                         data-tour="image-tab"
@@ -70,7 +71,7 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                                 {isRealGallery &&
                                     <>
                                         <Nav.Item>
-                                            <Nav.Link 
+                                            <Nav.Link
                                                 eventKey="Image Effects"
                                                 className="tour-image-effects-tab"
                                                 data-tour="image-effects-tab"
@@ -79,7 +80,7 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                                             </Nav.Link>
                                         </Nav.Item>
                                         <Nav.Item>
-                                            <Nav.Link 
+                                            <Nav.Link
                                                 eventKey="Gallery"
                                                 className="tour-gallery-tab"
                                                 data-tour="gallery-tab"
@@ -88,7 +89,7 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                                             </Nav.Link>
                                         </Nav.Item>
                                         <Nav.Item>
-                                            <Nav.Link 
+                                            <Nav.Link
                                                 eventKey="Background"
                                                 className="tour-background-tab"
                                                 data-tour="background-tab"
@@ -97,25 +98,25 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                                             </Nav.Link>
                                         </Nav.Item>
                                         {isEditing &&
-                                        <>
-                                            <Nav.Item>
-                                                <Nav.Link 
-                                                    eventKey="Add Images"
-                                                    className="tour-add-images-tab"
-                                                    data-tour="add-images-tab"
-                                                >
-                                                    Add Images
-                                                </Nav.Link>
-                                            </Nav.Item>
-                                            <Nav.Item>
-                                                <Nav.Link 
-                                                    eventKey="Position Images"
-                                                    className="tour-position-images-tab"
-                                                    data-tour="position-images-tab"
-                                                >
-                                                    Position<br></br>Images
-                                                </Nav.Link>
-                                            </Nav.Item>
+                                            <>
+                                                <Nav.Item>
+                                                    <Nav.Link
+                                                        eventKey="Add Images"
+                                                        className="tour-add-images-tab"
+                                                        data-tour="add-images-tab"
+                                                    >
+                                                        Add Images
+                                                    </Nav.Link>
+                                                </Nav.Item>
+                                                <Nav.Item>
+                                                    <Nav.Link
+                                                        eventKey="Position Images"
+                                                        className="tour-position-images-tab"
+                                                        data-tour="position-images-tab"
+                                                    >
+                                                        Position<br></br>Images
+                                                    </Nav.Link>
+                                                </Nav.Item>
                                             </>
                                         }
                                     </>
@@ -124,65 +125,65 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                         </Col>
                     </div>
                     <Col className='flex-grow'>
-                    <Tab.Content>
-                        <div ref={sidePanelScrollRef} />
-                        <div className='d-flex justify-content-between'>
-                            <h3 className='px-3'>{key}</h3>
-                            <Button 
-                                variant="danger" 
-                                onClick={() => handlePanelVisible()} 
-                                style={{position:'absolute', right:0, zIndex:1}}
-                                className="tour-close-button"
-                                data-tour="close-button"
-                            >
-                                &times;
-                            </Button>
-                        </div>
-                        <Tab.Pane eventKey="Image">
-                            <ImageDetailsTab 
-                                imageId = {imageId}
-                                currentUser={currentUser}
-                                isEditing={isEditing}
-                                handleRemove={handleRemove}
-                                handleNextImage={handleNextImage}
-                            />
-                        </Tab.Pane>
-                        {isRealGallery && <>
-                        <Tab.Pane eventKey="Image Effects">
-                            <ImageEffectsPane />
-                        </Tab.Pane>
-                        <Tab.Pane eventKey="Gallery">
-                            <GalleryDetailsTab 
-                                isEditing = {isEditing}
-                                gallery = {gallery}
-                                currentUser={currentUser}
-                            />
-                        </Tab.Pane>
-                        <Tab.Pane eventKey="Background">
-                            <BackgroundDetailsTab 
-                                isEditing={isEditing}
-                                handleBgColor = {handleBgColor}
-                                gallery={gallery}
-                                handleBgEffects = {handleBgEffects}
-                                handleBgImg={handleBgImg}
-                                handleNumCols={handleNumCols}
-                                handleNumRows={handleNumRows}
-                                handleLighting={handleLighting}
-                            />
-                        </Tab.Pane>
-                        {isEditing && <>
-                        <Tab.Pane eventKey="Add Images">
-                            <UploadPane 
-                                currentUser={currentUser}
-                                images={userImages}
-                            />
-                        </Tab.Pane>
-                        <Tab.Pane eventKey="Position Images">
-                            <PositionPane 
-                            getImgPositionsKmeans={getImgPositionsKmeans}
-                            getImgPositionsTheme={getImgPositionsTheme}
-                            />
-                        </Tab.Pane>
+                        <Tab.Content>
+                            <div ref={sidePanelScrollRef} />
+                            <div className='d-flex justify-content-between'>
+                                <h3 className='px-3'>{key}</h3>
+                                <Button
+                                    variant="danger"
+                                    onClick={() => handlePanelVisible()}
+                                    style={{ position: 'absolute', right: 0, zIndex: 1 }}
+                                    className="tour-close-button"
+                                    data-tour="close-button"
+                                >
+                                    &times;
+                                </Button>
+                            </div>
+                            <Tab.Pane eventKey="Image">
+                                <ImageDetailsTab
+                                    imageId={imageId}
+                                    currentUser={currentUser}
+                                    isEditing={isEditing}
+                                    handleRemove={handleRemove}
+                                    handleNextImage={handleNextImage}
+                                />
+                            </Tab.Pane>
+                            {isRealGallery && <>
+                                <Tab.Pane eventKey="Image Effects">
+                                    <ImageEffectsPane />
+                                </Tab.Pane>
+                                <Tab.Pane eventKey="Gallery">
+                                    <GalleryDetailsTab
+                                        isEditing={isEditing}
+                                        gallery={gallery}
+                                        currentUser={currentUser}
+                                    />
+                                </Tab.Pane>
+                                <Tab.Pane eventKey="Background">
+                                    <BackgroundDetailsTab
+                                        isEditing={isEditing}
+                                        handleBgColor={handleBgColor}
+                                        gallery={gallery}
+                                        handleBgEffects={handleBgEffects}
+                                        handleBgImg={handleBgImg}
+                                        handleNumCols={handleNumCols}
+                                        handleNumRows={handleNumRows}
+                                        handleLighting={handleLighting}
+                                    />
+                                </Tab.Pane>
+                                {isEditing && <>
+                                    <Tab.Pane eventKey="Add Images">
+                                        <UploadPane
+                                            currentUser={currentUser}
+                                        />
+                                    </Tab.Pane>
+                                    <Tab.Pane eventKey="Position Images">
+                                        <PositionPane
+                                            getImgPositionsKmeans={getImgPositionsKmeans}
+                                            getImgPositionsTheme={getImgPositionsTheme}
+                                        />
+                                    </Tab.Pane>
+                                </>}
                             </>}
                         </Tab.Content>
                     </Col>
