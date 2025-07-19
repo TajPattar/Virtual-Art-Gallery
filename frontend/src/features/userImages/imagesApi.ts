@@ -4,7 +4,6 @@
 import type { Comment, Image, PaginatedResults } from './imagesTypes'
 import { toStaticUrl } from '@/api/urls'
 import { api } from '@/api/api'
-import { baseQueryWithAuth } from '@/api/baseQueryWithAuth'
 import { galleriesApi } from '../userGalleries/galleriesAPI'
 
 export const ImagesApi = api.injectEndpoints({
@@ -39,10 +38,12 @@ export const ImagesApi = api.injectEndpoints({
         ...(result?.map((image) => ({ type: "Image" as const, id: image._id })) || [])
       ]
     }),
+
     getImagesByUserId: build.query<Image[], { userId: string; visibility?: string }>({
       query: ({ userId, visibility }) => ({
         url: `/users/${userId}/images`,
-        params: visibility === "Public" ? { public: 'Public' } : {},
+        // params: visibility === "Public" ? { public: 'Public' } : {},
+        params: { visibility },
       }),
       transformResponse: (response: Image[]): Image[] => response.map(image => ({
         ...image,
@@ -54,10 +55,10 @@ export const ImagesApi = api.injectEndpoints({
       ]
     }),
 
-    getImagesByUserIdPaginated: build.query<PaginatedResults<Image>, { userId: string, page?: number, limit?: number, query?: string }>({
-      query: ({ userId, page, limit, query }) => ({
+    getImagesByUserIdPaginated: build.query<PaginatedResults<Image>, { userId: string, page?: number, limit?: number, query?: string, visibility?: string }>({
+      query: ({ userId, page, limit, query, visibility }) => ({
         url: `/users/${userId}/images`,
-        params: { page, limit, query }
+        params: { page, limit, query, visibility }
       }),
       transformResponse: (response: PaginatedResults<Image>): PaginatedResults<Image> => ({
         ...response,
@@ -72,7 +73,7 @@ export const ImagesApi = api.injectEndpoints({
       ]
     }),
 
-    getImagesByUserIdScroll: build.infiniteQuery<PaginatedResults<Image>, { userId: string, query?: string }, number>({
+    getImagesByUserIdScroll: build.infiniteQuery<PaginatedResults<Image>, { userId: string, query?: string, visibility?: string }, number>({
       infiniteQueryOptions: {
         initialPageParam: 1,
         getNextPageParam: (
@@ -83,9 +84,9 @@ export const ImagesApi = api.injectEndpoints({
           queryArg,
         ) => lastPage.hasNextPage ? lastPage.page + 1 : undefined
       },
-      query: ({ queryArg: { userId, query }, pageParam }) => ({
+      query: ({ queryArg: { userId, query, visibility }, pageParam }) => ({
         url: `/users/${userId}/images`,
-        params: { query, page: pageParam, limit: 48 }
+        params: { query, page: pageParam, limit: 48, visibility }
       }),
       transformResponse: (response: PaginatedResults<Image>): PaginatedResults<Image> => ({
         ...response,

@@ -24,12 +24,12 @@ interface Context {
 }
 
 interface UserImagesProps extends React.PropsWithChildren {
-  // props
+  visibility?: string
 }
 
 const UserImagesContext = createContext<Context | undefined>(undefined)
 
-const UserImagesProvider: React.FunctionComponent<UserImagesProps> = ({ children }) => {
+const UserImagesProvider: React.FunctionComponent<UserImagesProps> = ({ children, visibility }) => {
   const currUserId = useAppSelector(selectCurrentUserId)
   const { query } = useQueryParams()
 
@@ -38,7 +38,7 @@ const UserImagesProvider: React.FunctionComponent<UserImagesProps> = ({ children
   //   skip: !currUserId,
   // })
 
-  const { data, hasNextPage, isLoading, isFetching, fetchNextPage, error } = useGetImagesByUserIdScrollInfiniteQuery({ userId: currUserId!, query }, {
+  const { data, hasNextPage, isLoading, isFetching, fetchNextPage, error } = useGetImagesByUserIdScrollInfiniteQuery({ userId: currUserId!, query, visibility }, {
     skip: !currUserId,
   })
   const images = data?.pages.flatMap(page => page.docs) ?? []
