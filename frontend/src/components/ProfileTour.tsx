@@ -70,8 +70,10 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
 
   const createStepContent = (mainContent: string) => (
     <div>
-      <div style={{ marginBottom: '16px' }}>
-        {mainContent}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div style={{ flex: 1, paddingRight: '12px' }}>
+          {mainContent}
+        </div>
       </div>
     </div>
   );
@@ -247,6 +249,7 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
               close: 'Close',
               last: 'Finish',
               next: 'Next',
+            //   skip: 'Skip',
             }}
           />
         </>
