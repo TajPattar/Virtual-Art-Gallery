@@ -33,12 +33,13 @@ interface ImageSidePanelProps {
     sidePanelScrollRef?: React.RefObject<HTMLDivElement>
     processingTheme: boolean, handleImageZChange: (newZ : number) => void,
     galleryImageEffects: GalleryImage | null
+    inGalleryImages : GalleryImage[]
 }
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ imageId, currentUser, gallery, isEditing, visible, handlePanelVisible, handleRemove, handleBgColor,
     handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans, 
-    sidePanelScrollRef, processingTheme, handleImageZChange, galleryImageEffects }) => {
+    sidePanelScrollRef, processingTheme, handleImageZChange, galleryImageEffects, inGalleryImages }) => {
 
     const [key, setKey] = useState<string>('Image');
 
@@ -135,7 +136,9 @@ export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ i
                         </Tab.Pane>
                         {<>
                         <Tab.Pane eventKey="Add Images">
-                            <UploadPane />
+                            <UploadPane 
+                                inGalleryImages={inGalleryImages}
+                            />
                         </Tab.Pane>
                         <Tab.Pane eventKey="Position Images">
                             <PositionPane 

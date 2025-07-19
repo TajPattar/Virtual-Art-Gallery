@@ -1,4 +1,4 @@
-import { isUser } from "@/features/userImages/imagesTypes";
+import { GalleryImage, isUser } from "@/features/userImages/imagesTypes";
 import { ImageThumbnail, Thumbnail } from "../ImageThumbnail"
 import { useUserImagesContext } from "@/context/UserImagesContext";
 import Loading from "../Loading";
@@ -8,7 +8,7 @@ import { QueryBar } from "@/features/search/QueryBar";
 import { useQueryParams } from "@/hooks/useQueryParams";
 import { useEffect, useRef } from "react";
 
-export const UploadPane = () => {
+export const UploadPane = ({inGalleryImages} : {inGalleryImages : GalleryImage[]}) => {
     const { images, isLoading, error, hasNextPage, isFetching, fetchNextPage } = useUserImagesContext()
     const { query } = useQueryParams()
     const loadMoreDivRef = useRef<HTMLDivElement>(null)
@@ -36,7 +36,9 @@ export const UploadPane = () => {
     if (isLoading) return <Loading />
     if (error) return <Error error={error} />
 
-    const thumbnails: Thumbnail[] = images.map(image => {
+    const unincludedImages = images.filter((img) => !inGalleryImages.find(galleryImg => galleryImg.imageId._id === img._id))
+
+    const thumbnails: Thumbnail[] = unincludedImages.map(image => {
         const thumbnail: Thumbnail = {
             id: image._id,
             title: image.title,

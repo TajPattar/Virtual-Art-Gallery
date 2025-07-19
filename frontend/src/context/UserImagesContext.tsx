@@ -62,7 +62,6 @@ const UserImagesProvider: React.FunctionComponent<UserImagesProps> = ({ children
 const useUserImagesContext = () => {
   const context = useContext(UserImagesContext)
   if (!context) {
-    // console.error("UserImagesContext is undefined, need to wrap component with context provider")
     throw new Error("UserImagesContext is undefined, need to wrap component with context provider")
   }
   return context

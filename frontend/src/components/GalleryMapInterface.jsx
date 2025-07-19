@@ -45,7 +45,6 @@ const SceneController = ({ ref, bgImg, rows, cols }) => {
 export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [images, setImages] = useState(gallery.images)
   const { images: userImages } = useUserImagesContext()
-  const [unincludedUserImages, setUnincludedUserImages] = useState(userImages.filter((img) => !gallery.images.find(galleryImg => galleryImg.imageId._id === img._id)))
   const [currImgId, setCurrImgId] = useState(null)
   const [currImgDetails, setCurrImgDetails] = useState(null)
   const [dragging, setDragging] = useState(TransformBox.COUNT)
@@ -123,9 +122,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   // doesn't actually remove from gallery (yet), changes will be applied on save
   function handleRemove() {
     const index = images.findIndex(img => img.imageId._id === currImgId)
-    // problem: this doesn't add back the image where it was in the list
-    // maybe should just refilter every time on images update? isn't that too slow?
-    setUnincludedUserImages([...unincludedUserImages, images[index].imageId])
 
     let newImages = images.slice()
     newImages.splice(index, 1)
@@ -204,10 +200,10 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   // drag and drop ref: https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API 
   function addNewImage(event) {
     const imageId = event.dataTransfer.getData("text/plain");
-    const newImageIndex = unincludedUserImages.findIndex(img => img._id === imageId)
+    const newImageIndex = userImages.findIndex(img => img._id === imageId)
     // make sure we don't already have this image
     if (newImageIndex !== -1) {
-      const newImage = unincludedUserImages[newImageIndex]
+      const newImage = userImages[newImageIndex]
       console.log("adding new image: " + imageId)
       clientToCanvasCoord(event)
       let newImages = images.slice()
@@ -222,9 +218,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         height: 10
       }
       setImages([...newImages, newGalleryImage])
-      let newUnincludedImages = unincludedUserImages
-      newUnincludedImages.splice(newImageIndex, 1)
-      setUnincludedUserImages([...newUnincludedImages])
     } else {
       console.log("already have image " + imageId + " in the gallery.")
     }
@@ -424,7 +417,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         <ImageSidePanel imageId={currImgId} currentUser={currentUser} gallery={gallery} handlePanelVisible={handleSidePanel} visible={visible}
           isEditing={isEditing} handleBgColor={changeBgColor} handleRemove={handleRemove} handleBgEffects={toggleStars} handleLighting={handleLighting}
           handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={userImages}
-          getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans}
+          getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} processingTheme={processingTheme | processingKmeans}
+          handleImageZChange={changeImageZIndex} galleryImageEffects={currImgDetails} inGalleryImages={images}
         />
         <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
           {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}
