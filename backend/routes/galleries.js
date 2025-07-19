@@ -11,7 +11,7 @@ var router = Router();
 // Creating a gallery
 router.post('/', authMiddleware, async (req, res, next) => {
     try {
-        const { name, description, imageUrl, images } = req.body;
+        const { name, description, imageUrl, images, visibility } = req.body;
 
         const posterId = req.user.userId;
 
@@ -27,6 +27,7 @@ router.post('/', authMiddleware, async (req, res, next) => {
             images: images || [],
             comments: [],
             userLikes: [],
+            visibility: visibility || "Public"
         });
 
         await newGallery.save();

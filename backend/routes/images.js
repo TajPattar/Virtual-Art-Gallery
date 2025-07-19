@@ -193,7 +193,9 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
         : await findGalleriesContainingImage(image);
 
       for (const gallery of galleries) {
-        await Gallery.updateOne({ _id: gallery._id }, { $pull: { images: { imageId: image._id } } });
+        if (visibility === "Private") {
+          await Gallery.updateOne( { _id: gallery._id }, { $pull: { images: { imageId: image._id } } } );
+        }
         galleryIds.push(gallery._id.toString());
       }
     }

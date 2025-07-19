@@ -19,7 +19,7 @@ const imageSchema = new mongoose.Schema({
   width: { type: Number, required: true, min: 0 },
   height: { type: Number, required: true, min: 0 },
   inPlatformGallery: { type: Boolean, default: false },
-  visibility: { type: String, default: "Public" }
+  visibility: { type: String, required: true, default: "Public" }
 }, { timestamps: true });
 
 imageSchema.plugin(mongoosePaginate)

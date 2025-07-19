@@ -71,6 +71,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
         if (!isProfileOwner) return;
         let offset = 0;
         let prev = 0;
+        const galleryVisibility = selectedImages.some((img) => img.visibility === "Private") ? "Private" : "Public";
         const galleryImages = selectedImages.map((img) => {
             const newHeight = img.width / img.height * 10
             offset += prev / 2 + newHeight / 2;
@@ -91,6 +92,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                 imageUrl: "/UBCLOGO.jpg",
                 posterId: currentUserId,
                 description: "",
+                visibility: galleryVisibility,
                 images: galleryImages // TODO: inconsistency - createNewGallery uses imageTypes.Gallery[], but set galleryImages above uses utils.Gallery[] 
             }).unwrap();
 
