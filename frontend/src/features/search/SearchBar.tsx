@@ -5,7 +5,8 @@ import { useSearchParams } from "react-router-dom"
 export const Category = {
   IMAGES: "Image",
   GALLERY: "Gallery",
-  USERS: "User"
+  USERS: "User",
+  TAGS: "Tags"
 }
 
 // we don't have a date field to track most recent

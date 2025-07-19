@@ -9,7 +9,7 @@ import { isUser } from "../userImages/imagesTypes"
 export const AllImages = () => {
     const { userId } = useParams<{ userId: string }>();
 
-    const { data, error, isLoading } = useGetImagesByUserIdQuery(userId!)
+    const { data, error, isLoading } = useGetImagesByUserIdQuery({userId: userId!})
 
     if (isLoading) return <Loading margin_top={0} />
     if (error) return <Error error={error} />
@@ -23,10 +23,11 @@ export const AllImages = () => {
         description: image.description,
         ...(image.tags ? { tags: image.tags } : {}),
         inPlatformGallery: image.inPlatformGallery,
+        visibility: image.visibility
         width: image.width,
         height: image.height
     }))
-
+    
     return (
         <SelectableThumbnailList isGalleryList={false} thumbnails={thumbnails} />
     )

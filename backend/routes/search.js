@@ -11,7 +11,8 @@ var router = Router();
 const Category = {
   IMAGE: "Image",
   GALLERY: "Gallery",
-  USER: "User"
+  USER: "User",
+  TAGS: "Tags"
 }
 
 // we don't have a date field to track most recent
@@ -27,6 +28,7 @@ router.get("/", async (req, res, next) => {
   const query = req.query.query
   const category = req.query.category || Category.IMAGE
   const filter = req.query.filter || Filter.DEFAULT
+  const hiddenFilter = {}
 
   // TODO: empty query === all results?
   if (!query || query.trim() === "") {
@@ -36,30 +38,41 @@ router.get("/", async (req, res, next) => {
     })
   }
 
+
+  const escapeSpecialChars = term => {
+    return term.replace(/[.*+?^${}()|+,\[\]\\<>_-]/g, '\\$&')
+  }
+
+
+
   try {
     let model
     let fields
     switch (category) {
       case Category.IMAGE:
         model = Image;
+        hiddenFilter.visibility = "Public"
         fields = ["title", "description", "tags"]
         break;
       case Category.GALLERY:
         model = Gallery;
+        hiddenFilter.visibility = "Public"
         fields = ["name", "description"]
         break;
       case Category.USER:
         model = User;
         fields = ["username", "bio"]
         break;
+      case Category.TAGS:
+        model = Image;
+        hiddenFilter.visibility = "Public"
+        fields = ["tags"]
+        break;
       default:
         return next(createHttpError(404, "Invalid category"));
     }
 
-    // escape special characters
-    const escapeSpecialChars = term => {
-      return term.replace(/[.*+?^${}()|+,\[\]\\<>_-]/g, '\\$&')
-    }
+
 
     const terms = query.trim().split(/\s+/).map(term => new RegExp(escapeSpecialChars(term), "i"))
     // using logical AND from assignment 3
@@ -71,6 +84,9 @@ router.get("/", async (req, res, next) => {
               [field]: { $regex: termRegex }
             }))
         }))
+    }
+    if (Object.keys(hiddenFilter).length > 0) {
+      searchQuery.$and.push(hiddenFilter)
     }
 
     let results

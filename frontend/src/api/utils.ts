@@ -11,6 +11,7 @@ export interface Image {
   width: number;
   height: number;
   inPlatformGallery: boolean;
+  visibility: string;
 };
 
 export interface Images {
@@ -59,4 +60,5 @@ export interface Gallery {
   backgroundImageCols: number;
   lightingColor: string;
   lightingIntensity: number;
+  visibility: string;
 };

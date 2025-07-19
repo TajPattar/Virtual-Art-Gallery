@@ -5,6 +5,7 @@ import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import type { Comment, Image } from './imagesTypes'
 import { toStaticUrl } from '@/api/urls'
 import { baseQueryWithAuth } from '@/api/baseQueryWithAuth'
+import { galleriesApi } from '../userGalleries/galleriesAPI'
 
 export const ImagesApi = createApi({
   reducerPath: 'ImagesApi',
@@ -33,14 +34,17 @@ export const ImagesApi = createApi({
       transformResponse: (response: Image[]): Image[] => response.map(image => ({
         ...image,
         imageUrl: toStaticUrl(image.imageUrl)
-        })),
+      })),
       providesTags: (result) => [
         { type: "Image", id: "LIST" },
         ...(result?.map((image) => ({ type: "Image" as const, id: image._id })) || [])
       ]
     }),
-    getImagesByUserId: build.query<Image[], string>({
-      query: (userId) => `/users/${userId}/images`,
+    getImagesByUserId: build.query<Image[], { userId: string; visibility?: string }>({
+      query: ({ userId, visibility }) => ({
+        url: `/users/${userId}/images`,
+        params: visibility === "Public" ? { public: 'Public' } : {},
+      }),
       transformResponse: (response: Image[]): Image[] => response.map(image => ({
         ...image,
         imageUrl: toStaticUrl(image.imageUrl)
@@ -78,14 +82,42 @@ export const ImagesApi = createApi({
         method: "DELETE",
       }),
       invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }],
+      async onQueryStarted({ imageId }, { dispatch, queryFulfilled }) {
+        try {
+          const { data: result } = await queryFulfilled;
+          if (Array.isArray(result)) {
+            const galleryTags = result.map((galleryId) => ({
+              type: 'Gallery' as const,
+              id: galleryId,
+            }));
+            dispatch(galleriesApi.util.invalidateTags(galleryTags));
+          }
+        } catch (error) {
+          console.error('Error deleting gallery cache', error);
+        }
+      },
     }),
-    updateImageById: build.mutation<Image, { imageId: string, title: string, description: string, tags: string[] }>({
-      query: ({ imageId, title, description, tags }) => ({
+    updateImageById: build.mutation<Image, { imageId: string, title: string, description: string, tags: string[], visibility: string }>({
+      query: ({ imageId, title, description, tags, visibility }) => ({
         url: `/images/${imageId}`,
         method: "PATCH",
-        body: { title, description, tags }
+        body: { title, description, tags, visibility }
       }),
       invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }],
+      async onQueryStarted({ imageId }, { dispatch, queryFulfilled }) {
+        try {
+          const { data: result } = await queryFulfilled;
+          if (Array.isArray(result.galleriesChanged)) {
+            const galleryTags = result.galleriesChanged.map((galleryId) => ({
+              type: 'Gallery' as const,
+              id: galleryId,
+            }));
+            dispatch(galleriesApi.util.invalidateTags(galleryTags));
+          }
+        } catch (error) {
+          console.error('Error deleting gallery cache', error);
+        }
+      },
     }),
     toggleImageLike: build.mutation<Image, { imageId: string }>({
       query: ({ imageId }) => ({

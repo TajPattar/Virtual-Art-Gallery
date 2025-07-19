@@ -7,6 +7,10 @@ const authMiddleware = async (req, res, next) => {
   const token = req.headers['authorization'];
   console.log("authMiddleware is checking this token: " + token);
 
+  if (!token && req.authNotRequired) {
+    req.user = null;
+    return next()
+  }
   if (!token) {
     return next(createHttpError(403, 'No token provided'))
   }
