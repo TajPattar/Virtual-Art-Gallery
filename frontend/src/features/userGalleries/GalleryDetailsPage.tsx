@@ -13,6 +13,7 @@ import {
     useToggleGalleryLikeMutation,
     useAddCommentToGalleryMutation,
     useDeleteGalleryMutation,
+    useDeleteCommentMutation,
 } from './galleriesAPI';
 
 import { useEffect } from 'react';
@@ -38,6 +39,7 @@ function GalleryDetailsPage() {
     const [toggleLike, { isLoading: isTogglingLike }] = useToggleGalleryLikeMutation();
     const [addComment, { isLoading: isAddingComment }] = useAddCommentToGalleryMutation();
     const [deleteGallery, { isLoading: isDeleting }] = useDeleteGalleryMutation();
+    const [deleteComment, { isLoading: isDeletingComment }] = useDeleteCommentMutation();
 
     if (isLoading) return <Loading />
     if (error) return <Error error={error} />
@@ -67,6 +69,15 @@ function GalleryDetailsPage() {
             await addComment({ galleryId: id, comment }).unwrap()
         } catch (err) {
             console.error(err);
+        }
+    };
+
+    const handleDeleteComment = async (commentId: string) => {
+        if (!currentUserId || !galleryId) return;
+        try {
+            await deleteComment({ galleryId, commentId, userId: currentUserId }).unwrap();
+        } catch (err) {
+            console.error('Failed to delete the comment: ', err);
         }
     };
 
@@ -134,6 +145,8 @@ function GalleryDetailsPage() {
                             entityId={gallery._id}
                             onAddComment={handleAddComment}
                             isAddingComment={isAddingComment}
+                            onDeleteComment={handleDeleteComment}
+                            isDeletingComment={isDeletingComment}
                         />
                     </div>
                 </div>

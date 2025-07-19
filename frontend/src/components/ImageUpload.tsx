@@ -3,6 +3,7 @@ import { selectCurrentUserId } from "../features/auth/authslice"
 import { useAppSelector } from '@/app/hooks'
 import { useUploadImageMutation } from '@/features/userImages/imagesApi';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import LoadingButton from './buttons/LoadingButton';
 import VisibilityDropdown from '@/components/buttons/VisibilityDropdown';
 
@@ -103,11 +104,11 @@ export const ImageUpload = () => {
         });
         try {
             await Promise.all(uploadPromises);
-            alert("images have been uploaded")
+            toast("Images uploaded successfully.", { type: "success" });
             navigate(`/users/${currentUserId}/images`)
         } catch (err) {
-            alert("failed to upload images")
             console.error('Failed to upload one or more images:', err);
+            toast("Failed to upload one or more images.", { type: "error" });
         }
     };
 
