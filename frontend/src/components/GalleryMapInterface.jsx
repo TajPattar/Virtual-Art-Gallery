@@ -418,7 +418,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           isEditing={isEditing} handleBgColor={changeBgColor} handleRemove={handleRemove} handleBgEffects={toggleStars} handleLighting={handleLighting}
           handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={userImages}
           getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} processingTheme={processingTheme | processingKmeans}
-          handleImageZChange={changeImageZIndex} galleryImageEffects={currImgDetails} inGalleryImages={images}
+          handleImageZChange={changeImageZIndex} galleryImageEffects={currImgDetails} inGalleryImages={images} sidePanelScrollRef={sidePanelScrollRef}
         />
         <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
           {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}
