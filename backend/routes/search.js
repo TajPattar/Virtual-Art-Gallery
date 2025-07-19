@@ -11,7 +11,8 @@ var router = Router();
 const Category = {
   IMAGE: "Image",
   GALLERY: "Gallery",
-  USER: "User"
+  USER: "User",
+  TAGS: "Tags"
 }
 
 const Filter = {
@@ -66,6 +67,10 @@ router.get("/", async (req, res, next) => {
       model = User;
       fields = ["username", "bio"]
       break;
+    case Category.TAGS:
+      model = Image;
+      fields = ["tags"]
+      break;
     default:
       return next(createHttpError(404, "Invalid category"));
   }
@@ -79,7 +84,6 @@ router.get("/", async (req, res, next) => {
     }))
   }
 
-
   let aggregate = model.aggregate()
   aggregate.match(match)
 
@@ -92,7 +96,7 @@ router.get("/", async (req, res, next) => {
           .project({ likeCount: 0 })
         break
       }
-      // goes to default if incorrect category
+    // goes to default if incorrect category
     case Filter.NEW:
       aggregate.sort({ createdAt: "desc" })
       break

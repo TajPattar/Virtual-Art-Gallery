@@ -6,7 +6,8 @@ import { QueryBar } from "./QueryBar"
 export const Category = {
   IMAGES: "Image",
   GALLERY: "Gallery",
-  USERS: "User"
+  USERS: "User",
+  TAGS: "Tags"
 }
 
 export const Filter = {
