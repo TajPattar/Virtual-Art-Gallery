@@ -7,6 +7,7 @@ import { selectCurrentUserId } from '@/features/auth/authslice';
 import { Button, Container } from 'react-bootstrap';
 import { useLocation, useNavigate, useParams, Link } from 'react-router-dom';
 import { User, isUser } from '../userImages/imagesTypes';
+import { ConfirmDelete } from '@/components/ConfirmDelete';
 
 import {
     useGetGalleryByIdQuery,
@@ -52,7 +53,7 @@ function GalleryDetailsPage() {
         if (!isGalleryOwner || !currentUserId || !galleryId) return;
         try {
             await deleteGallery({ galleryId, userId: currentUserId }).unwrap();
-            navigate(`/users/${gallery.posterId}/galleries`); // Navigate away after successful delete
+            navigate(`/users/${posterIdString}/galleries`); // Navigate away after successful delete
         } catch (err) {
             console.error('Failed to delete the gallery: ', err);
         }
@@ -160,6 +161,11 @@ function GalleryDetailsPage() {
                                             onClick={() => navigate(`/galleries/${galleryId}/edit`, { state: { from } })}>
                                             Edit Gallery Details
                                         </button>
+                                        <ConfirmDelete
+                                            numDeleting={-1}
+                                            handleDelete={handleDelete}
+                                            isDeleting={isDeleting}
+                                        />
                                     </>
                                 }
                             </div>
