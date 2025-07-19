@@ -45,18 +45,16 @@ router.post('/', authMiddleware, async (req, res, next) => {
         next(createHttpError(500, err.message));
     }
 });*/
+
 router.get('/', async (req, res, next) => {
     try {
         const filter = {};
         const userId = req.params.userId;
 
-
         if (req.originalUrl.includes('favorite-galleries')) {
-
             filter.userLikes = { $in: [userId] };
         }
         else if (userId) {
-
             filter.posterId = userId;
         }
 
@@ -81,6 +79,10 @@ router.get('/:galleryId', async (req, res, next) => {
         if (!gallery) {
             return next(createHttpError(404, `Gallery with id ${req.params.galleryId} not found.`));
         }
+
+        // probably a better way to do this using aggregate
+        // descending order (newest):
+        gallery.comments.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
 
         res.status(200).json(gallery);
     } catch (err) {

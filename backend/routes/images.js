@@ -113,6 +113,10 @@ router.get("/:imageId", async (req, res, next) => {
       return next(createHttpError(404, `Cannot find image with id: ${req.params.imageId}`))
     }
 
+    // probably a better way to do this using aggregate
+    // descending order (newest):
+    image.comments.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+
     res.status(200).json(image)
   } catch (err) {
     next(createHttpError(500, err.message))

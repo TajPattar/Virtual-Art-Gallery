@@ -1,15 +1,12 @@
-import { useAppDispatch } from "@/app/hooks";
-import { updateImageDetails } from "@/features/userImages/imagesslice";
 import { useEffect, useState } from "react";
 import { Button, Card, Stack, Form, Badge, CloseButton, InputGroup } from "react-bootstrap";
 import UserLabel from "./UserLabel";
 import TagList from "./TagList";
 import { User, type Image } from "@/features/userImages/imagesTypes";
 import LoadingButton from "./buttons/LoadingButton";
+import { TimeWrapper } from "./TimeWrapper";
 
 // NOTE: parent should provide handle function for calling api
-// TODO: move authentication to parent, this component should only care about editing
-// TODO: refactor duplicate id such as imageId and image._id in the parameters
 
 function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEditChanges, isUpdating }:
   {
@@ -84,7 +81,10 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
     <Card className="mb-3">
       <Card.Body>
         <div className="d-flex justify-content-between">
-          <UserLabel userId={image.posterId as User} />
+          <TimeWrapper date={image.createdAt}>
+            <UserLabel userId={image.posterId as User} />
+          </TimeWrapper>
+
           {isAuthenticated && isImageOwner &&
             <>
               {!isEditing ?
