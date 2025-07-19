@@ -10,7 +10,7 @@ import VisibilityDropdown from '@/components/buttons/VisibilityDropdown';
 
 // NOTE: parent should provide handle function for calling api
 
-function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEditChanges, isUpdating, disabled }:
+function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEditChanges, isUpdating, visibilityDisabled }:
   {
     image: Image,
     isAuthenticated: boolean,
@@ -18,7 +18,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
     imageId: string,
     onSubmitEditChanges: (imageId: string, title: string, description: string, tags: string[], visibility: string) => Promise<void>,
     isUpdating?: boolean,
-    disabled?: boolean
+    visibilityDisabled?: boolean
   }
 ) {
   const [isEditing, setIsEditing] = useState(false)
@@ -147,7 +147,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
                     ))}
                   </div>
                 </Form.Group>
-                <VisibilityDropdown visibility={visibility} setVisibility={setVisibility} disabled={disabled} />
+                <VisibilityDropdown visibility={visibility} setVisibility={setVisibility} disabled={visibilityDisabled} />
               </Form>
               :
               <h5 className="my-3">You don't have permission to edit this image.</h5>
