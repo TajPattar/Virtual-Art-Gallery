@@ -1,4 +1,5 @@
 // TODO: many of these are outdated, remove later
+// deprecated, use Image from features/userImages/imagesTypes.ts
 export interface Image {
   _id: string;
   posterId: string;
@@ -14,21 +15,26 @@ export interface Image {
   visibility: string;
 };
 
+// Note: GalleryMap uses this
 export interface Images {
   images: Image[];
 };
 
+// deprecated, use Comment from features/userImages/imagesTypes.ts
 export interface Comment {
   _id: string;
   userId: string;
   comment: string;
 };
 
+// Note: many components uses this
 export interface User {
   _id: string;
   username: string;
   image: string;
   bio: string;
+  createdAt: Date;
+  updatedAt: Date;
 };
 
 export interface GalleryImage {
@@ -44,6 +50,7 @@ export interface GalleryEffects {
   stars: boolean
 }
 
+// deprecated, use Gallery from features/userImages/imagesTypes.ts
 export interface Gallery {
   _id: string;
   name: string;
@@ -54,7 +61,7 @@ export interface Gallery {
   userLikes: string[];
   images: GalleryImage[]
   backgroundColor: string;
-  backgroundEffects: {stars:boolean}
+  backgroundEffects: { stars: boolean }
   backgroundImage: string;
   backgroundImageRows: number;
   backgroundImageCols: number;

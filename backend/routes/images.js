@@ -19,22 +19,88 @@ export const queryImages = async (req, res, next) => {
     const userId = req.params.userId
     const userIdFavourites = req.params.userIdFavourites
     const inPlatformGallery = (req.params.inPlatformGallery ? req.params.inPlatformGallery : req.query.inPlatformGallery)
+    let limit = req.query.limit || ""
+    let page = req.query.page || ""
+    const query = req.query.query?.trim() || ""
 
     if (!req.user) filter.visibility = "Public"
     else if (req.user.userId != userId) filter.visibility = "Public"
-    else if (req.query && req.query.public == "Public") filter.visibility = "Public"
+    else if (req.query && req.query.visibility == "Public") filter.visibility = "Public"
 
     if (userIdFavourites) filter.userLikes = { $in: [userId] };
     else if (userId) filter.posterId = userId;
 
     if (inPlatformGallery) filter.inPlatformGallery = true;
 
-    const images = await Image.find(filter)
-      .populate("posterId")
-      .select(["posterId", "imageUrl", "title", "description", "tags", "inPlatformGallery", "width", "height", "visibility"])
-      .lean()
+    if (query) {
+      // from search.js
+      const escapeSpecialChars = term => term.replace(/[.*+?^${}()|+,\[\]\\<>_-]/g, '\\$&')
+      const terms = query.split(/\s+/).map(term => new RegExp(escapeSpecialChars(term), "i"))
+      const fields = ["title", "description", "tags"]
+      filter.$and = terms.map(termRegex => ({
+        $or: fields.map(field => ({ [field]: { $regex: termRegex } }))
+      }))
+    }
 
-    res.status(200).json(images)
+    const selectedFields = ["posterId", "imageUrl", "title", "description", "tags", "inPlatformGallery", "width", "height", "visibility"]
+
+    // if page and limit are not specified -> keep original tests
+    if (!page && !limit) {
+      const images = await Image.find(filter)
+        .populate("posterId")
+        .sort({ createdAt: "desc" })
+        .select(selectedFields)
+        .lean()
+
+      return res.status(200).json(images)
+    }
+
+    // TODO: refactor, pagination part is similar to queryGalleries
+
+    // paginate
+    const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
+
+    // frontend: const LIMITS = [12, 24, 48, 96, 144]
+    // users can choose their own limits in the url
+    limit = clamp(parseInt(limit) || 48, 12, 144)
+
+    const totalDocuments = await Image.countDocuments(filter)
+    const totalPages = Math.max(1, Math.ceil(totalDocuments / limit))
+
+    page = clamp(parseInt(page) || 1, 1, totalPages)
+
+    const options = {
+      page,
+      limit,
+      sort: { createdAt: "desc" },
+      select: selectedFields,
+      populate: "posterId",
+      lean: true,
+      leanWithId: false
+    }
+
+    /*
+    Make sure both dependencies have the same return types
+    // https://www.npmjs.com/package/mongoose-paginate-v2
+    // https://www.npmjs.com/package/mongoose-aggregate-paginate-v2
+    result = {
+      docs {Array} - Array of documents
+      totalDocs {Number} - Total number of documents in collection that match a query
+      limit {Number} - Limit that was used
+      hasPrevPage {Bool} - Availability of prev page.
+      hasNextPage {Bool} - Availability of next page.
+      page {Number} - Current page number
+      totalPages {Number} - Total number of pages.
+      offset {Number} - Only if specified or default page/offset values were used
+      prevPage {Number} - Previous page number if available or NULL
+      nextPage {Number} - Next page number if available or NULL
+      pagingCounter {Number} - The starting index/serial/chronological number of first document in current page. (Eg: if page=2 and limit=10, then pagingCounter will be 11)
+      meta {Object} - Object of pagination meta data (Default false).
+    }
+    */
+
+    const result = await Image.paginate(filter, options)
+    return res.status(200).json(result)
   } catch (err) {
     next(createHttpError(500, err.message))
   }
@@ -71,6 +137,10 @@ router.get("/:imageId", async (req, res, next) => {
     if (image.visibility == "Private" && image.posterId._id != req.user.userId) {
       return next(createHttpError(404, `Cannot view private unowned images`))
     }
+
+    // probably a better way to do this using aggregate
+    // descending order (newest):
+    image.comments.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
 
     res.status(200).json(image)
   } catch (err) {
@@ -123,7 +193,7 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
         : await findGalleriesContainingImage(image);
 
       for (const gallery of galleries) {
-        await Gallery.updateOne( { _id: gallery._id }, { $pull: { images: { imageId: image._id } } } );
+        await Gallery.updateOne({ _id: gallery._id }, { $pull: { images: { imageId: image._id } } });
         galleryIds.push(gallery._id.toString());
       }
     }
@@ -169,7 +239,7 @@ router.delete("/:imageId", authMiddleware, async (req, res, next) => {
     const galleries = await findGalleriesContainingImage(deletedImage);
     const galleryIds = [];
     for (const gallery of galleries) {
-      await Gallery.updateOne( { _id: gallery._id }, { $pull: { images: { imageId: deletedImage._id } } } );
+      await Gallery.updateOne({ _id: gallery._id }, { $pull: { images: { imageId: deletedImage._id } } });
       galleryIds.push(gallery._id.toString());
     }
 
