@@ -9,6 +9,8 @@ import { useAppSelector, useAppDispatch } from "@/app/hooks";
 import { useLoginMutation } from "./authApi";
 import { toast } from "react-toastify";
 import LoadingButton from "@/components/buttons/LoadingButton";
+import { useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 const debugModeOn = false;
 const API_BASE_URL = (import.meta as any).env.VITE_API_BASE_URL || "http://localhost:5001";
@@ -20,8 +22,21 @@ function Login(): JSX.Element {
     // const [loggedIn, setLoggedIn] = useState(false);
     const isAuthenticated = useAppSelector(selectIsAuthenticated); // Referenced NavBar.tsx
 
+    // Hook for URL parameters
+    const [searchParams, setSearchParams] = useSearchParams();
+
     // Hook
     const [loginMutation, { data, error, isLoading: isLoggingIn }] = useLoginMutation(); // where "data" = AuthResponse (if API call successful), "error" = error info if API call fails, "isLoading" = is request in progress?
+
+    // Check for expired session parameter and show toast
+    useEffect(() => {
+        if (searchParams.get('expired') === 'true') {
+            toast("Your session has expired. Please login again.", { type: "error" });
+            // Clean up the URL parameter
+            // searchParams.delete('expired');
+            setSearchParams(searchParams);
+        }
+    }, [searchParams, setSearchParams]);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();

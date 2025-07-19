@@ -1,21 +1,13 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import { Gallery, Comment } from '../userImages/imagesTypes';
+import { Gallery, Comment, PaginatedResults } from '../userImages/imagesTypes';
 import { toStaticUrl } from '@/api/urls';
-import { SERVER_URL } from '@/api/dockerenv'
 
-import { baseQueryWithAuth } from '@/api/baseQueryWithAuth';
+import { api } from '@/api/api';
 
 
 // https://www.youtube.com/watch?v=sKJU5_3Vx0A
 
-
-export const galleriesApi = createApi({
-    reducerPath: 'galleriesApi',
-    baseQuery: baseQueryWithAuth,
-    tagTypes: ['Gallery'],
-
+export const galleriesApi = api.injectEndpoints({
     endpoints: (builder) => ({
-
         getGalleries: builder.query<Gallery[], void>({
             query: () => 'galleries',
             transformResponse: (response: Gallery[]): Gallery[] => response.map(gallery => ({
@@ -24,8 +16,8 @@ export const galleriesApi = createApi({
             })),
             providesTags: (result) =>
                 result
-                    ? [...result.map(({ _id }) => ({ type: 'Gallery' as const, id: _id })), { type: 'Gallery', id: 'LIST' }]
-                    : [{ type: 'Gallery', id: 'LIST' }],
+                    ? [...result.map(({ _id }) => ({ type: 'Gallery' as const, id: _id })), { type: 'Gallery', id: 'gallery-list' }]
+                    : [{ type: 'Gallery', id: 'gallery-list' }],
         }),
 
         getGalleryById: builder.query<Gallery, string>({
@@ -57,6 +49,24 @@ export const galleriesApi = createApi({
             ]
         }),
 
+        getGalleriesByUserIdPaginated: builder.query<PaginatedResults<Gallery>, { userId: string, page?: number, limit?: number, query?: string }>({
+            query: ({ userId, page, limit, query }) => ({
+                url: `/users/${userId}/galleries`,
+                params: { page, limit, query }
+            }),
+            transformResponse: (response: PaginatedResults<Gallery>): PaginatedResults<Gallery> => ({
+                ...response,
+                docs: response.docs.map(img => ({
+                    ...img,
+                    imageUrl: toStaticUrl(img.imageUrl)
+                }))
+            }),
+            providesTags: (result) => [
+                { type: "Gallery", id: "gallery-list" },
+                ...(result?.docs.map((gallery) => ({ type: "Gallery" as const, id: gallery._id })) || [])
+            ]
+        }),
+
         getFavoriteGalleriesByUserId: builder.query<Gallery[], string>({
             query: (userId) => `/users/${userId}/favorite-galleries`,
             transformResponse: (response: Gallery[]): Gallery[] => response.map(gallery => ({
@@ -66,6 +76,23 @@ export const galleriesApi = createApi({
             providesTags: (result, error, userId) => [{ type: 'Gallery', id: `gallery-favorites` }],
         }),
 
+        getFavoriteGalleriesByUserIdPaginated: builder.query<PaginatedResults<Gallery>, { userId: string, page?: number, limit?: number, query?: string }>({
+            query: ({ userId, page, limit, query }) => ({
+                url: `/users/${userId}/favorite-galleries`,
+                params: { page, limit, query }
+            }),
+            transformResponse: (response: PaginatedResults<Gallery>): PaginatedResults<Gallery> => ({
+                ...response,
+                docs: response.docs.map(img => ({
+                    ...img,
+                    imageUrl: toStaticUrl(img.imageUrl)
+                }))
+            }),
+            providesTags: (result) => [
+                { type: "Gallery", id: "gallery-favorites" },
+                ...(result?.docs.map((gallery) => ({ type: "Gallery" as const, id: gallery._id })) || [])
+            ]
+        }),
 
         createNewGallery: builder.mutation<Gallery, Partial<Gallery>>({
             query: (newGallery) => ({
@@ -94,7 +121,10 @@ export const galleriesApi = createApi({
                 url: `galleries/${galleryId}`,
                 method: 'DELETE',
             }),
-            invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }, { type: 'Gallery', id: `gallery-list` }],
+            invalidatesTags: (result, error, arg) => [
+                { type: 'Gallery', id: arg.galleryId }, 
+                { type: 'Gallery', id: `gallery-list` }
+            ],
         }),
 
         addCommentToGallery: builder.mutation<Comment, { galleryId: string; comment: Partial<Comment> }>({
@@ -124,6 +154,7 @@ export const galleriesApi = createApi({
             invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }, { type: 'Gallery', id: `gallery-favorites` }],
         }),
     }),
+    overrideExisting: false,
 });
 
 
@@ -138,5 +169,7 @@ export const {
     useDeleteGalleryMutation,
     useAddCommentToGalleryMutation,
     useDeleteCommentMutation,
-    useToggleGalleryLikeMutation
+    useToggleGalleryLikeMutation,
+    useGetGalleriesByUserIdPaginatedQuery,
+    useGetFavoriteGalleriesByUserIdPaginatedQuery
 } = galleriesApi;

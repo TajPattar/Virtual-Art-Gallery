@@ -8,6 +8,6 @@ const commentSchema = new mongoose.Schema({
     ref: 'User'
   },
   comment: { type: String, required: true }
-});
+}, { timestamps: true });
 
 export { commentSchema }

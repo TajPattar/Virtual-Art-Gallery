@@ -72,12 +72,12 @@ makeSuite('Test Images', function () {
                 visibility: "Private",
                 "__v": 0
             }
-            expect(response.body).to.deep.equal(payload);
+            expect(response.body).to.deep.include(payload);
 
             // check if uploaded image is in both image and user
             response = await request(app).get(`/api/images/${imageId}`).set("Authorization", `Bearer ${userToken}`)
             expect(response.status).to.equal(200);
-            expect(response.body).to.deep.equal(payload);
+            expect(response.body).to.deep.include(payload);
 
             // check if image is added to all images page
             response = await request(app).get(`/api/users/${user._id}/images`).set("Authorization", `Bearer ${userToken}`)

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Form } from 'react-bootstrap';
 
 interface VisibilityDropdownProps {
   visibility: string;
@@ -13,18 +14,21 @@ const VisibilityDropdown: React.FC<VisibilityDropdownProps> = ({ visibility, set
   };
 
   return (
-    <select
-      id="visibility-dropdown"
-      name="visibility-dropdown"
-      value={visibility}
-      onChange={handleChange}
-      className="visibility-dropdown"
-      disabled={disabled}
-      title={disabled ? "You can't change the visibility if the gallery still contains private images or you are currently editing in the gallery." : ''}
-    >
-      <option value="Public">Public</option>
-      <option value="Private">Private</option>
-    </select>
+    <div className="tw:w-35 mb-3">
+      <label htmlFor="sortby" className="tw:whitespace-nowrap mb-2">Visibility</label>
+      <Form.Select
+        id="visibility-dropdown"
+        name="visibility-dropdown"
+        value={visibility}
+        onChange={handleChange}
+        className="visibility-dropdown"
+        disabled={disabled}
+        title={disabled ? "You can't change the visibility if the gallery still contains private images or you are currently editing in the gallery." : ''}
+      >
+        <option value="Public">Public</option>
+        <option value="Private">Private</option>
+      </Form.Select>
+    </div>
   );
 };
 
