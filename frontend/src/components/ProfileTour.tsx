@@ -81,7 +81,7 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
   const steps: Step[] = [
     {
         target: '.NavBar-Virtual-Art-Gallery-Button',
-        content: createStepContent('Welcome to your Virtual Art Gallery! Explore your profile page through this tour.'),
+        content: createStepContent('Welcome to your Virtual Art Gallery! Explore the many features of your profile page through this tour.'),
         placement: 'bottom',
         disableBeacon: true,
         showSkipButton: false
