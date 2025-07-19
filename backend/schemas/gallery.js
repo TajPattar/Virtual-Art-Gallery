@@ -39,7 +39,7 @@ const gallerySchema = new mongoose.Schema({
   backgroundImageRows: { type: Number, min: 1, default: 1 },
   lightingColor: { type: String, default: "#ffffff" },
   lightingIntensity: { type: Number, min: 0, default: 2.75 },
-});
+}, { timestamps: true });
 
 gallerySchema.plugin(mongoosePaginate)
 gallerySchema.plugin(aggregatePaginate)

@@ -5,12 +5,16 @@ export interface User {
   username: string;
   image: string;
   bio: string
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface Comment {
   _id: string;
   userId: User | string;
   comment: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface Image {
@@ -24,7 +28,9 @@ export interface Image {
   userLikes: string[]; // if not populated
   width: number;
   height: number;
-  inPlatformGallery: boolean
+  inPlatformGallery: boolean;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface GalleryImage {
@@ -55,6 +61,8 @@ export interface Gallery {
   backgroundImageRows: number;
   lightingColor: string;
   lightingIntensity: number;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export const isUser = (user: unknown): user is User => {

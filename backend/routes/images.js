@@ -39,6 +39,7 @@ export const queryImages = async (req, res, next) => {
     if (!req.query.page && !req.query.limit) {
       const images = await Image.find(filter)
         .populate("posterId")
+        .sort({ createdAt: "desc" })
         .select(selectedFields)
         .lean()
 
@@ -57,7 +58,7 @@ export const queryImages = async (req, res, next) => {
     const options = {
       page,
       limit,
-      // sort: { _id: -1 },
+      sort: { createdAt: "desc" },
       select: selectedFields,
       populate: "posterId",
       lean: true,

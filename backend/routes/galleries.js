@@ -306,6 +306,7 @@ export const queryGalleries = async (req, res, next) => {
         if (!req.query.page && !req.query.limit) {
             const galleries = await Gallery.find(filter)
                 .populate("posterId")
+                .sort({ createdAt: "desc" })
                 .select(selectedFields)
                 .lean()
             return res.status(200).json(galleries);
@@ -323,7 +324,7 @@ export const queryGalleries = async (req, res, next) => {
         const options = {
             page,
             limit,
-            // sort: { _id: -1 },
+            sort: { createdAt: "desc" },
             select: selectedFields,
             populate: "posterId",
             lean: true,

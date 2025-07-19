@@ -3,6 +3,7 @@ import { Gallery, Image, PaginatedResults, User } from "../userImages/imagesType
 import { toStaticUrl } from "@/api/urls";
 import { SERVER_URL } from "@/api/dockerenv";
 import { api } from "@/api/api";
+import { Category } from "./SearchBar";
 
 type Categories = "Image" | "Gallery" | "User"
 
@@ -15,10 +16,10 @@ interface SearchPaginatedResults<T> extends PaginatedResults<T> {
   category: Categories
 }
 
-// TODO: caching
-
 export const SearchApi = api.injectEndpoints({
   endpoints: build => ({
+
+    // legacy
     search: build.query<SearchResult, { query?: string, category: string, filter?: string }>({
       query: ({ query, category, filter }) => ({
         url: "/search",
@@ -55,12 +56,11 @@ export const SearchApi = api.injectEndpoints({
             return response;
         }
       },
-      providesTags: (result) => [
-        ...(result?.results.map(r => ({
-          type: result.category as Categories,
-          id: r._id
-        })) || [])
-      ]
+      providesTags: (result) =>
+        result ?
+          [{ type: result?.category, id: `SEARCH_LIST_${result?.category.toUpperCase()}` },
+          ...(result?.results.map(r => ({ type: result.category, id: r._id })) || [])]
+          : []
     }),
 
     searchPaginated: build.query<SearchPaginatedResults<Image | Gallery | User>, { query?: string, category: string, filter?: string, page?: number, limit?: number }>({
@@ -99,12 +99,11 @@ export const SearchApi = api.injectEndpoints({
             return response;
         }
       },
-      providesTags: (result) => [
-        ...(result?.docs.map(r => ({
-          type: result.category as Categories,
-          id: r._id
-        })) || [])
-      ]
+      providesTags: (result) =>
+        result ?
+          [{ type: result?.category, id: `SEARCH_LIST_${result?.category.toUpperCase()}` },
+          ...(result?.docs.map(r => ({ type: result.category, id: r._id })) || [])]
+          : []
     }),
   }),
   overrideExisting: false
