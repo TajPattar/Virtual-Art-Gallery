@@ -1,9 +1,7 @@
 import { createRef } from 'react';
-
 import { useAppSelector } from '@/app/hooks.js';
 import { selectCurrentUserId } from '../auth/authslice';
 import { GalleryMapInterface } from "../../components/GalleryMapInterface"
-import {selectAllImagesInPlatform} from '@/features/userImages/imagesslice'
 import { useGetPlatformImagesQuery } from '../userImages/imagesApi';
 import Loading from '@/components/Loading';
 import Error from '@/components/Error';
@@ -11,9 +9,6 @@ import { UserImagesProvider } from '@/context/UserImagesContext';
 
 export const PlatformGalleryMapPage = () => {
     const currUser = useAppSelector(selectCurrentUserId)
-
-    // fetch the first one for now; set up proper platform gallery later
-    // const gallery = useAppSelector(state => selectGalleryById(state, Number(1)))
 
     let pos = 0
     const {
@@ -60,10 +55,6 @@ export const PlatformGalleryMapPage = () => {
             canvasRef.current.scrollIntoView({ behavior: "smooth" });
     }
 
-    function scrollToTop() {
-        window.scrollTo(0, 0);
-    }
-
     const canvasRef = createRef<HTMLDivElement>()
 
     return (
@@ -78,7 +69,6 @@ export const PlatformGalleryMapPage = () => {
                         <path fillRule="evenodd" d="M8 1a.5.5 0 0 1 .5.5v11.793l3.146-3.147a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 0 0 1 .708-.708L7.5 13.293V1.5A.5.5 0 0 1 8 1"/>
                     </svg>
                 </button>
-                {/* <button onClick={scrollToTop} className="btn btn-outline-secondary"></button> */}
             </div>
         </div>
         <div ref={canvasRef}>

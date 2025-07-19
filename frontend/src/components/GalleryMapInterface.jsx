@@ -5,7 +5,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 import * as THREE from "three";
 import { Button } from "react-bootstrap";
 
-//import { useAppDispatch } from "../app/hooks";
 import { ImageSidePanel } from "./sidePanel/ImageSidePanel";
 import { GalleryImage } from "./GalleryImage";
 import UserLabel from "./UserLabel";
@@ -13,7 +12,6 @@ import BackButton from "./buttons/BackButton";
 
 import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galleriesAPI";
 import { BasicConfirm } from "./BasicConfirm";
-import { toStaticUrl } from "../api/urls.ts";
 import { useUserImagesContext } from "@/context/UserImagesContext";
 
 const { ACTION } = CameraControlsImpl;
@@ -63,9 +61,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
 
   const [updateGallery, { isLoading: isSaving }] = useUpdateGalleryDetailsMutation();
 
-  // const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const from = useLocation().state?.from
+  const sidePanelScrollRef = useRef(null)
 
   const vector = new THREE.Vector3();
 
@@ -217,12 +215,16 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   }
 
   function scrollToTop() {
-    // Reference: https://stackoverflow.com/questions/33188994/scroll-to-the-top-of-the-page-after-render-in-react-js
-    // Reference: https://www.w3schools.com/howto/howto_js_scroll_to_top.asp
-    // Reference: PlatformGalleryMapPage.scrollToCanvas function
-    // window.scrollTo(0, 0);
-    document.body.scrollTop = 0; // For Safari
-    document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+    if (visible && sidePanelScrollRef?.current) {
+      sidePanelScrollRef.current.scrollIntoView({ behavior: "smooth" });
+    } else {
+      // Reference: https://stackoverflow.com/questions/33188994/scroll-to-the-top-of-the-page-after-render-in-react-js
+      // Reference: https://www.w3schools.com/howto/howto_js_scroll_to_top.asp
+      // Reference: PlatformGalleryMapPage.scrollToCanvas function
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      // document.body.scrollTop = 0; // For Safari
+      // document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+    }
   }
 
   // TODO: make it so the newly selected image is highlighted
@@ -450,7 +452,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         <ImageSidePanel imageId={currImgId} currentUser={currentUser} gallery={gallery} handlePanelVisible={handleSidePanel} visible={visible}
           isEditing={isEditing} handleBgColor={changeBgColor} handleRemove={handleRemove} handleBgEffects={toggleStars} handleLighting={handleLighting}
           handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage}
-          getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans}
+          getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} sidePanelScrollRef={sidePanelScrollRef}
         />
         <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
           {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}
