@@ -11,7 +11,8 @@ var router = Router();
 const Category = {
   IMAGE: "Image",
   GALLERY: "Gallery",
-  USER: "User"
+  USER: "User",
+  TAGS: "Tags"
 }
 
 // we don't have a date field to track most recent
@@ -36,6 +37,13 @@ router.get("/", async (req, res, next) => {
     })
   }
 
+
+  const escapeSpecialChars = term => {
+    return term.replace(/[.*+?^${}()|+,\[\]\\<>_-]/g, '\\$&')
+  }
+
+
+
   try {
     let model
     let fields
@@ -52,14 +60,15 @@ router.get("/", async (req, res, next) => {
         model = User;
         fields = ["username", "bio"]
         break;
+      case Category.TAGS:
+        model = Image;
+        fields = ["tags"]
+        break;
       default:
         return next(createHttpError(404, "Invalid category"));
     }
 
-    // escape special characters
-    const escapeSpecialChars = term => {
-      return term.replace(/[.*+?^${}()|+,\[\]\\<>_-]/g, '\\$&')
-    }
+
 
     const terms = query.trim().split(/\s+/).map(term => new RegExp(escapeSpecialChars(term), "i"))
     // using logical AND from assignment 3
