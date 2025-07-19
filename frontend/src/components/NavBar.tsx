@@ -28,13 +28,11 @@ export const NavBar = () => {
           console.log('Token verified successfully')
         })
         .catch((error) => {
-          // Token verification failed, log user out
+          // Token verification failed - the baseQueryWithAuth will handle logout and navigation
           console.log('Token verification failed:', error)
-          dispatch(userLoggedOut())
-          navigate('/login')
         })
     }
-  }, [location.pathname, isAuthenticated, verifyToken, dispatch, navigate]) // Re-run when pathname changes
+  }, [location.pathname, isAuthenticated, verifyToken]) // Removed dispatch and navigate from dependencies
 
   // lazy method to hide nav bar on gallery map pages
   const page = useLocation().pathname

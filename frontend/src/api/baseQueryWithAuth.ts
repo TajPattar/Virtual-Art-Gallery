@@ -3,6 +3,7 @@ import type { BaseQueryFn, FetchArgs, FetchBaseQueryError } from '@reduxjs/toolk
 import type { RootState } from '@/app/store';
 import { SERVER_URL } from '@/api/dockerenv';
 import { userLoggedOut } from '@/features/auth/authslice';
+import { toast } from 'react-toastify';
 
 const baseQuery = fetchBaseQuery({
   baseUrl: SERVER_URL,
@@ -25,6 +26,16 @@ export const baseQueryWithAuth: BaseQueryFn<
   // If response from backend is 401, automatically logout (on frontend)
   if (result.error && result.error.status === 401) {
     api.dispatch(userLoggedOut());
+
+    toast("Your session has expired. Please login again.", { type: "error" });
+    
+    setTimeout(() => {
+      window.location.href = '/login';
+    }, 750); // delay to ensure toast is rendered
+
+    // setTimeout(() => {
+    //   toast("Your session has expired. Please login again.", { type: "error" });
+    // }, 1000);
   }
   
   return result;
