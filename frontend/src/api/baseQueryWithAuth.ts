@@ -25,17 +25,11 @@ export const baseQueryWithAuth: BaseQueryFn<
   
   // If response from backend is 401, automatically logout (on frontend)
   if (result.error && result.error.status === 401) {
+    // Dispatch logout action
     api.dispatch(userLoggedOut());
-
-    toast("Your session has expired. Please login again.", { type: "error" });
     
-    setTimeout(() => {
-      window.location.href = '/login';
-    }, 750); // delay to ensure toast is rendered
-
-    // setTimeout(() => {
-    //   toast("Your session has expired. Please login again.", { type: "error" });
-    // }, 1000);
+    // Navigate to login page with toast message parameter // toast message will appear after you are redirected to the login page, see the Login.tsx file for details.
+    window.location.href = '/login?expired=true';
   }
   
   return result;
