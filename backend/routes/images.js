@@ -22,14 +22,15 @@ export const queryImages = async (req, res, next) => {
 
     if (!req.user) filter.visibility = "Public"
     else if (req.user.userId != userId) filter.visibility = "Public"
-
+    else if (req.query && req.query.public == "Public") filter.visibility = "Public"
+    
     if (userIdFavourites) filter.userLikes = { $in: [userId] };
     else if (userId) filter.posterId = userId;
     if (inPlatformGallery) filter.inPlatformGallery = true;
 
     const images = await Image.find(filter)
       .populate("posterId")
-      .select(["posterId", "imageUrl", "title", "description", "tags", "inPlatformGallery", "width", "height"])
+      .select(["posterId", "imageUrl", "title", "description", "tags", "inPlatformGallery", "width", "height", "visibility"])
       .lean()
 
     res.status(200).json(images)

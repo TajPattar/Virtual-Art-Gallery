@@ -40,8 +40,11 @@ export const ImagesApi = createApi({
         ...(result?.map((image) => ({ type: "Image" as const, id: image._id })) || [])
       ]
     }),
-    getImagesByUserId: build.query<Image[], string>({
-      query: (userId) => `/users/${userId}/images`,
+    getImagesByUserId: build.query<Image[], { userId: string; isPublic?: string }>({
+      query: ({ userId, isPublic }) => ({
+        url: `/users/${userId}/images`,
+        params: isPublic ? { public: 'Public' } : {},
+      }),
       transformResponse: (response: Image[]): Image[] => response.map(image => ({
         ...image,
         imageUrl: toStaticUrl(image.imageUrl)

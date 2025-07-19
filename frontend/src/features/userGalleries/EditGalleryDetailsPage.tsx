@@ -128,7 +128,9 @@ const EditGalleryDetailsPage: React.FC = () => {
                         </div>
 
                         <label className="form-label">Set Visibility:</label>
-                        <VisibilityDropdown visibility={visibility} setVisibility={setVisibility} />
+                        <VisibilityDropdown visibility={visibility}
+                            setVisibility={setVisibility}
+                            disabled={gallery.images.some(image => image.imageId.visibility === 'Private')} />
 
                         <div className="mb-3">
                             <label className="form-label">Title</label>

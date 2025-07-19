@@ -13,14 +13,15 @@ import VisibilityDropdown from '@/components/buttons/VisibilityDropdown';
 // TODO: move authentication to parent, this component should only care about editing
 // TODO: refactor duplicate id such as imageId and image._id in the parameters
 
-function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEditChanges, isUpdating }:
+function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEditChanges, isUpdating, disabled }:
   {
     image: Image,
     isAuthenticated: boolean,
     isImageOwner: boolean,
     imageId: string,
     onSubmitEditChanges: (imageId: string, title: string, description: string, tags: string[], visibility: string) => Promise<void>,
-    isUpdating?: boolean
+    isUpdating?: boolean,
+    disabled?: boolean
   }
 ) {
   const [isEditing, setIsEditing] = useState(false)
@@ -146,7 +147,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
                     ))}
                   </div>
                 </Form.Group>
-                <VisibilityDropdown visibility={visibility} setVisibility={setVisibility} />
+                <VisibilityDropdown visibility={visibility} setVisibility={setVisibility} disabled={disabled} />
               </Form>
               :
               <h5 className="my-3">You don't have permission to edit this image.</h5>

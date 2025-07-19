@@ -134,6 +134,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
                         imageId={imageId}
                         onSubmitEditChanges={handleEdit}
                         isUpdating={isUpdating}
+                        disabled={true}
                     />
                     {!isEditing &&
                         <>

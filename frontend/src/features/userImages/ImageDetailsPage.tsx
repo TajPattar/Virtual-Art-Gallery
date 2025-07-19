@@ -133,6 +133,7 @@ function ImageDetailsPage() {
           imageId={imageId}
           onSubmitEditChanges={handleEdit}
           isUpdating={isUpdating}
+          disabled={false}
         />
 
         <CommentsList
