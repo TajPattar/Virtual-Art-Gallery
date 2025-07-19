@@ -13,7 +13,7 @@ import { TransformBox } from "@/api/constants";
 
 import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galleriesAPI";
 import { BasicConfirm } from "./BasicConfirm";
-import { toStaticUrl } from "../api/urls.ts";
+import { useUserImagesContext } from "@/context/UserImagesContext";
 import { useGetPositionsKmeansMutation, useGetPositionsThemesMutation } from "@/features/mapInterface/getPositionsApi";
 
 const { ACTION } = CameraControlsImpl;
@@ -42,9 +42,10 @@ const SceneController = ({ ref, bgImg, rows, cols }) => {
   )
 }
 
-export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImages }) => {
-  const [unincludedUserImages, setUnincludedUserImages] = useState(userImages.filter((img) => !gallery.images.find(galleryImg => galleryImg.imageId._id === img._id)))
+export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [images, setImages] = useState(gallery.images)
+  const { images: userImages } = useUserImagesContext()
+  const [unincludedUserImages, setUnincludedUserImages] = useState(userImages.filter((img) => !gallery.images.find(galleryImg => galleryImg.imageId._id === img._id)))
   const [currImgId, setCurrImgId] = useState(null)
   const [currImgDetails, setCurrImgDetails] = useState(null)
   const [dragging, setDragging] = useState(TransformBox.COUNT)
@@ -69,13 +70,14 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
 
   const navigate = useNavigate()
   const from = useLocation().state?.from
+  const sidePanelScrollRef = useRef(null)
 
   const vector = new THREE.Vector3();
 
   // better to handle this per image for dragging, after all
   function handleClick(image) {
-    setVisible(true)
     if (image === currImgId || !image) return
+    setVisible(true)
     setCurrImgId(image)
     const index = images.findIndex(img => img.imageId._id === image)
     const details = imageRefs.current[index].getImageDetails()
@@ -128,7 +130,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
     let newImages = images.slice()
     newImages.splice(index, 1)
     setImages([...newImages])
-    
+
     setCurrImgId(null)
     // setVisible(false) // closing the tab repeatedly is actually pretty annoying
   }
@@ -229,14 +231,17 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
   }
 
   function scrollToTop() {
-    // Reference: https://stackoverflow.com/questions/33188994/scroll-to-the-top-of-the-page-after-render-in-react-js
-    // Reference: https://www.w3schools.com/howto/howto_js_scroll_to_top.asp
-    // Reference: PlatformGalleryMapPage.scrollToCanvas function
-    // window.scrollTo(0, 0);
-    document.body.scrollTop = 0; // For Safari
-    document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+    if (visible && sidePanelScrollRef?.current) {
+      sidePanelScrollRef.current.scrollIntoView({ behavior: "smooth" });
+    } else {
+      // Reference: https://stackoverflow.com/questions/33188994/scroll-to-the-top-of-the-page-after-render-in-react-js
+      // Reference: https://www.w3schools.com/howto/howto_js_scroll_to_top.asp
+      // Reference: PlatformGalleryMapPage.scrollToCanvas function
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      // document.body.scrollTop = 0; // For Safari
+      // document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+    }
   }
-
   function handleNextImage(index) {
     const currIndex = images.findIndex(img => img.imageId._id === currImgId)
     imageRefs.current[currIndex].setActive(false)
@@ -418,20 +423,25 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
       <div>
         <ImageSidePanel imageId={currImgId} currentUser={currentUser} gallery={gallery} handlePanelVisible={handleSidePanel} visible={visible}
           isEditing={isEditing} handleBgColor={changeBgColor} handleRemove={handleRemove} handleBgEffects={toggleStars} handleLighting={handleLighting}
-          handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={unincludedUserImages}
-          getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} processingTheme={processingTheme | processingKmeans}
-          handleImageZChange={changeImageZIndex} galleryImageEffects={currImgDetails}
+          handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={userImages}
+          getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans}
         />
-        {!isRealGallery && <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
+        <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
           {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}
-          <input
+          {/* <input
             type="image"
             src={toStaticUrl("/backToTopIcon.png")}
             alt="Back to top"
             className="tw:w-16 tw:h-10 me-2"
             onClick={scrollToTop}
-          />
-        </div>}
+          /> */}
+          {/* We can switch back to previous back to top icon if needed */}
+          <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full ms-3" onClick={scrollToTop}>
+            <svg className="" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="3 0 18 22">
+              <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="m5 15 7-7 7 7" />
+            </svg>
+          </button>
+        </div>
         <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10 }}>
           <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-2" onClick={() => cameraControlRef.current.zoom(-1, true)}>
             <span className="tw:text-2xl tw:-translate-y-0.5">-</span>

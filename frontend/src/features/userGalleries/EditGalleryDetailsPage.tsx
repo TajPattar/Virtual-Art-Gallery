@@ -124,13 +124,7 @@ const EditGalleryDetailsPage: React.FC = () => {
                     <div className="col-md-4 d-flex flex-column justify-content-start pt-4">
                         <div className="d-flex align-items-center mb-3">
                             <UserLabel userId={gallery.posterId as User} />
-
                         </div>
-
-                        <label className="form-label">Set Visibility:</label>
-                        <VisibilityDropdown visibility={visibility}
-                            setVisibility={setVisibility}
-                            disabled={gallery.images.some(image => image.imageId.visibility === 'Private')} />
 
                         <div className="mb-3">
                             <label className="form-label">Title</label>
@@ -143,7 +137,7 @@ const EditGalleryDetailsPage: React.FC = () => {
                             />
                         </div>
 
-                        <div className="mb-4">
+                        <div className="mb-3">
                             <label className="form-label">Description</label>
                             <textarea
                                 className="form-control"
@@ -154,6 +148,11 @@ const EditGalleryDetailsPage: React.FC = () => {
                             />
                         </div>
 
+                        <VisibilityDropdown visibility={visibility}
+                            setVisibility={setVisibility}
+                            disabled={gallery.images.some(image => image.imageId.visibility === 'Private')} />
+
+                        <div className="mb-2"></div>
 
                         <div className='d-flex justify-content-between'>
                             <div className="">

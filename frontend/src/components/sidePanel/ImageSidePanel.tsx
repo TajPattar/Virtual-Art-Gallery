@@ -12,20 +12,36 @@ import { BackgroundDetailsTab } from './BackgroundDetailsTab';
 import { UploadPane } from './UploadPane';
 import { ImageEffectsPane } from './ImageEffects';
 import { PositionPane } from './PositionPane';
-import { Image } from '@/features/userImages/imagesTypes';
+
+interface ImageSidePanelProps {
+    imageId: string | null
+    currentUser: string | null
+    gallery: Gallery
+    isEditing: boolean
+    visible: boolean
+    handlePanelVisible: () => void
+    handleRemove: () => void
+    handleBgColor: (newColor: string) => void
+    handleBgEffects: () => void
+    handleNextImage: (index: number) => void
+    handleBgImg: (img: string, file: File | null) => void
+    handleNumRows: (rows: number) => void
+    handleNumCols: (rows: number) => void
+    handleLighting: (color: string, intensity: number) => void
+    getImgPositionsTheme: () => void
+    getImgPositionsKmeans: (refImg: string) => void
+    sidePanelScrollRef?: React.RefObject<HTMLDivElement>
+    processingTheme: boolean, handleImageZChange: (newZ : number) => void,
+    galleryImageEffects: GalleryImage | null
+}
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
-export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visible, userImages, handlePanelVisible, handleRemove, handleBgColor, 
-    handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans,
-    processingTheme, handleImageZChange, galleryImageEffects }:
-    { imageId:string | null, currentUser:string | null , gallery: Gallery, isEditing: boolean, visible: boolean, userImages: Image[], handlePanelVisible: () => void,
-        handleRemove: () => void, handleBgColor: (newColor:string) => void, handleBgEffects: () => void, handleNextImage: (index:number) => void,
-        handleBgImg: (img:string, file:File | null) => void, handleNumRows: (rows:number) => void, handleNumCols: (rows:number) => void, handleLighting: (color:string, intensity:number) => void,
-        getImgPositionsTheme: () => void, getImgPositionsKmeans: (refImg:string) => void, processingTheme: boolean, handleImageZChange: (newZ : number) => void,
-        galleryImageEffects: GalleryImage | null }) => {
-    
+export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ imageId, currentUser, gallery, isEditing, visible, handlePanelVisible, handleRemove, handleBgColor,
+    handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans, 
+    sidePanelScrollRef, processingTheme, handleImageZChange, galleryImageEffects }) => {
+
     const [key, setKey] = useState<string>('Image');
-    
+
     useEffect(() => {
         if (imageId != null) {
             setKey("Image")
@@ -35,10 +51,10 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
     const isRealGallery = gallery && gallery._id;
 
     // ref: https://react-bootstrap.netlify.app/docs/components/tabs/#custom-tab-layout
-    return(
+    return (
         <div className="sidenav" style={{ width: (visible ? '40%' : 0) }}>
             <Tab.Container defaultActiveKey="Image" activeKey={key} onSelect={(k) => setKey(k!)}>
-                <div className='d-flex' style={{height:'100%'}}>
+                <div className='d-flex' style={{ height: '100%' }}>
                     <div className='flex-shrink-1'>
                         <Col className='bg-light'>
                             <Nav variant="pills" className="flex-column">
@@ -57,13 +73,13 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                                             <Nav.Link eventKey="Background">Background</Nav.Link>
                                         </Nav.Item>
                                         {isEditing &&
-                                        <>
-                                            <Nav.Item>
-                                                <Nav.Link eventKey="Add Images">Add Images</Nav.Link>
-                                            </Nav.Item>
-                                            <Nav.Item>
-                                                <Nav.Link eventKey="Position Images">Position<br></br>Images</Nav.Link>
-                                            </Nav.Item>
+                                            <>
+                                                <Nav.Item>
+                                                    <Nav.Link eventKey="Add Images">Add Images</Nav.Link>
+                                                </Nav.Item>
+                                                <Nav.Item>
+                                                    <Nav.Link eventKey="Position Images">Position<br></br>Images</Nav.Link>
+                                                </Nav.Item>
                                             </>
                                         }
                                     </>
@@ -73,6 +89,7 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                     </div>
                     <Col className='flex-grow'>
                     <Tab.Content>
+                        <div ref={sidePanelScrollRef} />
                         <div className='d-flex justify-content-between'>
                             <h3 className='px-3'>{key}</h3>
                             <Button variant="danger" onClick={() => handlePanelVisible()} style={{position:'absolute', right:0, zIndex:1}}>
@@ -118,9 +135,7 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                         </Tab.Pane>
                         {<>
                         <Tab.Pane eventKey="Add Images">
-                            <UploadPane 
-                                images={userImages}
-                            />
+                            <UploadPane />
                         </Tab.Pane>
                         <Tab.Pane eventKey="Position Images">
                             <PositionPane 

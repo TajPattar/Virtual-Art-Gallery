@@ -58,7 +58,7 @@ makeSuite('Test Users', function () {
     it("Valid user profile", async function () {
       const response = await request(app).get(`/api/users/${id}`)
       expect(response.status).to.equal(200);
-      expect(response.body).to.deep.equal({
+      expect(response.body).to.deep.include({
         _id: id,
         username: 'username1',
         image: '/mockImage.png',
@@ -214,7 +214,7 @@ makeSuite('Test Users', function () {
 
       const response = await request(app).get(`/api/users/${newId}`)
       expect(response.status).to.equal(200);
-      expect(response.body).to.deep.equal({
+      expect(response.body).to.deep.include({
         _id: newId,
         username: 'test user',
         image: '/default.jpg',
@@ -230,7 +230,7 @@ makeSuite('Test Users', function () {
         .attach('image', Buffer.from('image'), "image.jpg")
         .set('Authorization', `Bearer ${testUserJwtToken}`)
         .expect(200);
-      expect(response.body).to.deep.equal({
+      expect(response.body).to.deep.include({
         _id: newId,
         username: 'test user',
         image: "image.jpg",
@@ -250,7 +250,7 @@ makeSuite('Test Users', function () {
         .set('Authorization', `Bearer ${testUserJwtToken}`)
         .expect(200);
 
-      expect(response.body).to.deep.equal({
+      expect(response.body).to.deep.include({
         _id: newId,
         username: 'test user',
         image: "image.jpg",

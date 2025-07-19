@@ -3,12 +3,7 @@ import authReducer from '@/features/auth/authslice'
 import imageReducer from '@/features/userImages/imagesslice'
 import userReducer from '@/features/users/usersslice'
 import galleriesReducer from '@/features/userGalleries/galleriesSlice'
-import { SearchApi } from '@/features/search/searchApi'
-import { UsersApi } from '@/features/users/usersApi'
-import { ImagesApi } from '@/features/userImages/imagesApi'
-import { AuthApi } from '@/features/auth/authApi'
-import { setupListeners } from '@reduxjs/toolkit/query'
-import { galleriesApi } from '@/features/userGalleries/galleriesAPI';
+import { api } from '@/api/api'
 import { GetPositionsAPI } from '@/features/mapInterface/getPositionsApi'
 
 export const store = configureStore({
@@ -18,20 +13,12 @@ export const store = configureStore({
     images: imageReducer,
     users: userReducer,
     galleries: galleriesReducer,
-    [UsersApi.reducerPath]: UsersApi.reducer,
-    [ImagesApi.reducerPath]: ImagesApi.reducer,
-    [galleriesApi.reducerPath]: galleriesApi.reducer,
-    [AuthApi.reducerPath]: AuthApi.reducer,
-    [SearchApi.reducerPath]: SearchApi.reducer,
+    [api.reducerPath]: api.reducer,
     [GetPositionsAPI.reducerPath]: GetPositionsAPI.reducer
   },
   middleware: (getDefaultMiddleware) =>  
     getDefaultMiddleware()
-      .concat(UsersApi.middleware)
-      .concat(ImagesApi.middleware)
-      .concat(galleriesApi.middleware)
-      .concat(SearchApi.middleware)
-      .concat(AuthApi.middleware)
+      .concat(api.middleware)
       .concat(GetPositionsAPI.middleware)
 })
 

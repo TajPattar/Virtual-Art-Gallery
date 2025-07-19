@@ -3,11 +3,14 @@ import { useSearchParams } from "react-router-dom"
 import { Thumbnail } from "@/components/ImageThumbnail"
 import { ThumbnailList } from "@/components/ThumbnailList"
 import UserThumbnailList from "./UserThumbnailList"
-import { useSearchQuery } from "./searchApi"
+import { useSearchPaginatedQuery, useSearchQuery } from "./searchApi"
 import Loading from "@/components/Loading"
 import Error from "@/components/Error"
 import { Gallery, Image, isUser, User } from "../userImages/imagesTypes"
 import SearchBar, { Category, Filter } from "./SearchBar"
+import { PaginationBar } from "@/components/PaginationBar"
+import { usePaginationParams } from "@/hooks/usePaginationParams"
+import { useRef } from "react"
 import { toStaticUrl } from "@/api/urls";
 
 /*
@@ -19,12 +22,14 @@ https://dev.to/vikram-boominathan/search-params-and-use-location-5b7h
 
 function SearchPage() {
   const [searchParams] = useSearchParams()
-
+  const { page, setPage, limit, setLimit } = usePaginationParams()
+  const scrollRef = useRef<HTMLDivElement>(null)
+  
   const category = searchParams.get("category") || Category.IMAGES
-  const filter = searchParams.get("filter") || Filter.DEFAULT
+  const filter = searchParams.get("filter") || Filter.NEW
   const query = searchParams.get("query") || ""
-
-  const { data, error, isLoading } = useSearchQuery({ query, category, filter })
+  
+  const { data, error, isLoading } = useSearchPaginatedQuery({ query, category, filter, page, limit })
 
   if (isLoading) return <Loading />
   if (error) return <Error error={error} />
@@ -33,8 +38,9 @@ function SearchPage() {
   // TODO: REFACTOR
   let thumbnails: Thumbnail[] = []
   let userThumbnails: User[] = []
+
   if (data.category === Category.IMAGES || data.category === Category.TAGS) {
-    thumbnails = (data.results as Image[]).map(image => {
+    thumbnails = (data.docs as Image[]).map(image => {
       const thumbnail: Thumbnail = {
         posterId: isUser(image.posterId) ? image.posterId._id : image.posterId,
         id: image._id,
@@ -49,7 +55,7 @@ function SearchPage() {
       return thumbnail
     })
   } else if (data.category === Category.GALLERY) {
-    thumbnails = (data.results as Gallery[]).map(gallery => ({
+    thumbnails = (data.docs as Gallery[]).map(gallery => ({
       posterId: isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId,
       id: gallery._id,
       title: gallery.name,
@@ -59,7 +65,7 @@ function SearchPage() {
       height: 0
     }));
   } else {
-    userThumbnails = data.results as User[]
+    userThumbnails = data.docs as User[]
   }
 
   const renderThumbnails = () => {
@@ -106,10 +112,23 @@ function SearchPage() {
 
   return (
     <Container>
+      <div ref={scrollRef} className="tw:scroll-mt-25"></div>
       <SearchBar />
 
       {renderThumbnails()}
       {renderNotFound()}
+
+      <PaginationBar
+        page={data.page}
+        setPage={setPage}
+        limit={data.limit}
+        setLimit={setLimit}
+        totalPages={data.totalPages}
+        hasPrevPage={data.hasPrevPage}
+        hasNextPage={data.hasNextPage}
+        totalDocs={data.totalDocs}
+        scrollRef={scrollRef}
+      />
     </Container>
   )
 }
