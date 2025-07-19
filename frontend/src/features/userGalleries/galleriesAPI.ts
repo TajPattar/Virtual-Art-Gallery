@@ -51,7 +51,7 @@ export const galleriesApi = createApi({
             ...gallery,
             imageUrl: toStaticUrl(gallery.imageUrl)
             })),
-            providesTags: (result, error, userId) => [{ type: 'Gallery', id: `gallery-list` }],
+            providesTags: (result, error, userId) => [{ type: 'Gallery', id: `user-galleries-${userId}` }],
         }),
         
         
@@ -61,7 +61,7 @@ export const galleriesApi = createApi({
             ...gallery,
             imageUrl: toStaticUrl(gallery.imageUrl)
             })),
-            providesTags: (result, error, userId) => [{ type: 'Gallery', id: `gallery-favorites` }],
+            providesTags: (result, error, userId) => [{ type: 'Gallery', id: `gallery-favorites-${userId}` }],
         }),
 
 
@@ -75,7 +75,10 @@ export const galleriesApi = createApi({
             ...response,
             imageUrl: toStaticUrl(response.imageUrl)
             }),
-            invalidatesTags: [{ type: 'Gallery', id: 'LIST' }],
+            invalidatesTags: (result, error, arg) => [
+                { type: 'Gallery', id: 'LIST' },
+                { type: 'Gallery', id: `user-galleries-${arg.posterId}` }
+            ],
         }),
 
         // TODO: change this to update gallery background
@@ -94,7 +97,11 @@ export const galleriesApi = createApi({
                 method: 'DELETE',
                 //body: { userId } // should just get from auth token now
             }),
-            invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }, { type: 'Gallery', id: `gallery-list` }],
+            invalidatesTags: (result, error, arg) => [
+                { type: 'Gallery', id: arg.galleryId }, 
+                { type: 'Gallery', id: 'LIST' },
+                { type: 'Gallery', id: `user-galleries-${arg.userId}` }
+            ],
         }),
 
         addCommentToGallery: builder.mutation<Comment, { galleryId: string; comment: Partial<Comment> }>({
@@ -121,7 +128,10 @@ export const galleriesApi = createApi({
                 method: 'POST',
                // body: { userId },
             }),
-            invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }, { type: 'Gallery', id: `gallery-favorites` }],
+            invalidatesTags: (result, error, arg) => [
+                { type: 'Gallery', id: arg.galleryId }, 
+                { type: 'Gallery', id: `gallery-favorites-${arg.userId}` }
+            ],
         }),
     }),
 });
