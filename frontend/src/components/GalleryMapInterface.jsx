@@ -454,13 +454,20 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         />
         <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
           {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}
-          <input
+          {/* <input
             type="image"
             src={toStaticUrl("/backToTopIcon.png")}
             alt="Back to top"
             className="tw:w-16 tw:h-10 me-2"
             onClick={scrollToTop}
-          />
+          /> */}
+          {/* We can switch back to previous back to top icon if needed */}
+          <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full ms-3" onClick={scrollToTop}>
+            <svg className="" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="3 0 18 22">
+              <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="m5 15 7-7 7 7" />
+            </svg>
+          </button>
+
         </div>
         <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10 }}>
           <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-2" onClick={() => cameraControlRef.current.zoom(-1, true)}>
