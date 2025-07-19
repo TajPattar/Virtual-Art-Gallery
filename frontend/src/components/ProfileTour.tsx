@@ -5,24 +5,24 @@ import { useAppSelector } from '@/app/hooks';
 import { selectCurrentUserId } from '@/features/auth/authslice';
 import { useGetUserDetailsByIdQuery, useUpdateUserDetailsMutation } from '@/features/users/usersApi';
 
-interface ProfileTourProps {}
+interface ProfileTourProps { }
 
 const ProfileTour: React.FC<ProfileTourProps> = () => {
   const [runTour, setRunTour] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const { userId } = useParams();
   const currentUserId = useAppSelector(selectCurrentUserId);
-  
+
   const { data: userData } = useGetUserDetailsByIdQuery(userId || '');
   const [updateUser] = useUpdateUserDetailsMutation();
-  
+
   const isCurrentUserProfile = currentUserId === userId;
   const shouldAutoStartTour = isCurrentUserProfile && userData && !userData.settings?.hasSeenProfilePageTour;
 
   const expandNavbar = () => {
     const navbarToggler = document.querySelector('.navbar-toggler') as HTMLElement;
     const navbarCollapse = document.querySelector('#responsive-navbar-nav') as HTMLElement;
-    
+
     if (navbarToggler && navbarCollapse && !navbarCollapse.classList.contains('show')) {
       navbarToggler.click();
     }
@@ -32,7 +32,7 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
   useEffect(() => {
     if (shouldAutoStartTour) {
       expandNavbar();
-      
+
       // Small delay to ensure elements are rendered
       const timer = setTimeout(() => {
         setRunTour(true);
@@ -44,7 +44,7 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
   // Manually start tour by clicking the question mark icon.
   const startTour = () => {
     expandNavbar();
-    
+
     setTimeout(() => {
       setRunTour(true);
     }, 300);
@@ -52,15 +52,15 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
 
   const onTourEnd = async () => {
     setRunTour(false);
-    
+
     // Mark tour as seen in the backend once tour has ended
-    if (isCurrentUserProfile && userData && !userData.settings?.hasSeenProfilePageTour) {
+    if (isCurrentUserProfile && userData) { // previously: && !userData.settings?.hasSeenProfilePageTour (both current and previous work)
       try {
         const formData = new FormData();
         formData.append('hasSeenProfilePageTour', 'true');
-        await updateUser({ 
-          userId: userId!, 
-          changes: formData 
+        await updateUser({
+          userId: userId!,
+          changes: formData
         }).unwrap();
       } catch (error) {
         console.error('Failed to update tour seen status:', error);
@@ -74,85 +74,72 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
         <div style={{ flex: 1, paddingRight: '12px' }}>
           {mainContent}
         </div>
-        {/* <button
-          onClick={() => {
-            setRunTour(false);
-            setStepIndex(0);
-            onTourEnd();
-          }}
-          style={{
-            backgroundColor: '#6c757d',
-            color: 'white',
-            border: 'none',
-            padding: '6px 12px',
-            borderRadius: '4px',
-            fontSize: '12px',
-            cursor: 'pointer',
-            flexShrink: 0,
-          }}
-        >
-          Skip Tour
-        </button> */}
       </div>
     </div>
   );
-  
+
   const steps: Step[] = [
     {
-      target: '.edit-profile-button',
-      content: createStepContent('Welcome to your Virtual Art Gallery! This is your profile page. Click here to edit your profile information, including your bio and profile picture.'),
-      placement: 'bottom',
-      disableBeacon: true,
+        target: 'body',
+        content: createStepContent('Welcome to your Virtual Art Gallery! Explore the many features of your profile page through this tour.'),
+        placement: 'center',
+        disableBeacon: true,
+        showSkipButton: false
     },
     {
-      target: '.images-tab',
-      content: createStepContent('View all your uploaded images in the Images tab.'),
-      placement: 'bottom',
+        target: '.NavBar-Platform-Gallery-Button-Within-Dropdown-Menu',
+        content: createStepContent('View images that have been shared to the platform wide gallery. You can share images by clicking the star icon on any image you upload.'),
+        placement: 'bottom',
     },
     {
-      target: '.galleries-tab',
-      content: createStepContent('Browse and manage your image galleries here.'),
-      placement: 'bottom',
+        target: '.NavBar-Search-Button-Within-Dropdown-Menu',
+        content: createStepContent('Search for images, users, tags, galleries and more.'),
+        placement: 'bottom',
     },
     {
-      target: '.liked-images-tab',
-      content: createStepContent('See all the images you have liked in this section.'),
-      placement: 'bottom',
+        target: '.NavBar-Profile-Button-Within-Dropdown-Menu',
+        content: createStepContent('Manage your profile here.'),
+        placement: 'bottom',
     },
     {
-      target: '.liked-galleries-tab',
-      content: createStepContent('View galleries you have marked as favorites.'),
-      placement: 'bottom',
+        target: '.edit-profile-button',
+        content: createStepContent('Click here to edit your profile information, including your bio and profile picture.'),
+        placement: 'bottom',
     },
     {
-      target: '.platform-gallery-images-tab',
-      content: createStepContent('Explore images from the platform gallery that you have contributed to.'),
-      placement: 'bottom',
+        target: '.images-tab',
+        content: createStepContent('View all your uploaded images in the Images tab.'),
+        placement: 'bottom',
     },
     {
-      target: '.about-tab',
-      content: createStepContent('Learn more about this user in the About section.'),
-      placement: 'bottom',
+        target: '.galleries-tab',
+        content: createStepContent('Browse and manage your image galleries here.'),
+        placement: 'bottom',
     },
     {
-      target: '.NavBar-Platform-Gallery-Button-Within-Dropdown-Menu',
-      content: createStepContent('View images that have been shared to the platform wide gallery. You can share images by clicking the star icon on any image you upload.'),
-      placement: 'bottom',
+        target: '.liked-images-tab',
+        content: createStepContent('See all the images you have liked in this section.'),
+        placement: 'bottom',
     },
     {
-      target: '.NavBar-Search-Button-Within-Dropdown-Menu',
-      content: createStepContent('Search for images, users, tags, galleries and more.'),
-      placement: 'bottom',
+        target: '.liked-galleries-tab',
+        content: createStepContent('View galleries you have marked as favorites.'),
+        placement: 'bottom',
     },
     {
-      target: '.NavBar-Profile-Button-Within-Dropdown-Menu',
-      content: createStepContent('Manage your profile here.'),
-      placement: 'bottom',
+        target: '.platform-gallery-images-tab',
+        content: createStepContent('Explore images from the platform gallery that you have contributed to.'),
+        placement: 'bottom',
     },
     {
-      target: '.profiletour-question-mark-button',
-      content: createStepContent('If you need help, just click the question mark icon.'),
-      placement: 'bottom',
+        target: '.about-tab',
+        content: createStepContent('Learn more about this user in the About section.'),
+        placement: 'bottom',
+    },
+    {
+        target: '.profiletour-question-mark-button',
+        content: createStepContent('If you need help, just click the question mark icon.'),
+        placement: 'bottom',
     },
   ];
 
@@ -215,37 +202,14 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
           >
             ?
           </button>
-  
-          {/* Custom Skip Button - only show when tour is running */}
-          {runTour && (
-            <button
-              onClick={() => {
-                setRunTour(false);
-                setStepIndex(0);
-                onTourEnd();
-              }}
-              className="btn btn-secondary position-fixed"
-              style={{
-                top: '70px',
-                right: '20px',
-                zIndex: 1002,
-                fontSize: '12px',
-                padding: '4px 8px',
-                border: '1px solid white',
-                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
-              }}
-              title="Skip Tour"
-            >
-              Skip Tour
-            </button>
-          )}
 
           <Joyride
+            hideCloseButton
             steps={steps}
             run={runTour}
             continuous={true}
             showProgress={true}
-            // showSkipButton={true}
+            showSkipButton={true}
             stepIndex={stepIndex}
             callback={handleJoyrideCallback}
             disableScrolling={false}
@@ -279,11 +243,11 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
                 fontSize: '14px',
                 padding: '8px 16px',
               },
-            //   buttonSkip: {
-            //     color: '#6c757d',
-            //     fontSize: '14px',
-            //     padding: '8px 16px',
-            //   },
+              //   buttonSkip: {
+              //     color: '#6c757d',
+              //     fontSize: '14px',
+              //     padding: '8px 16px',
+              //   },
             }}
             locale={{
               back: 'Back',
