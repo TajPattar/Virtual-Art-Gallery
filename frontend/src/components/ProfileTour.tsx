@@ -92,6 +92,11 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
         placement: 'bottom',
     },
     {
+        target: '.NavBar-My-Galleries-Button-Within-Dropdown-Menu',
+        content: createStepContent('You can also quickly access your image galleries here.'),
+        placement: 'bottom',
+    },
+    {
         target: '.NavBar-Upload-Images-Button-Within-Dropdown-Menu',
         content: createStepContent('Click here to upload new images to your account. This will allow you to add images to your galleries.'),
         placement: 'bottom',
@@ -122,11 +127,6 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
         placement: 'bottom',
     },
     {
-        target: '.NavBar-My-Galleries-Button-Within-Dropdown-Menu',
-        content: createStepContent('You can also quickly access your image galleries here.'),
-        placement: 'bottom',
-    },
-    {
         target: '.liked-images-tab',
         content: createStepContent('See all the images you have liked in this section.'),
         placement: 'bottom',
@@ -138,7 +138,7 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
     },
     {
         target: '.platform-gallery-images-tab',
-        content: createStepContent('Explore images from the platform gallery that you have contributed to.'),
+        content: createStepContent('Explore images you\'ve shrared to the platform gallery.'),
         placement: 'bottom',
     },
     {
