@@ -1,45 +1,42 @@
-// https://embed17.medium.com/protect-your-express-js-routes-a-simple-authentication-middleware-tutoria-cd720ef19cb3
 import jwt from 'jsonwebtoken';
 import { User } from '../schemas/user.js';
 import createHttpError from 'http-errors';
 
 const authMiddleware = async (req, res, next) => {
-  const token = req.headers['authorization'];
-  console.log("authMiddleware is checking this token: " + token);
-
-  if (!token) {
-    return next(createHttpError(403, 'No token provided'))
-  }
+  // Try to get token from Authorization header first
+  let token = req.headers['authorization'];
   let tokenToVerify;
-  if (token.startsWith('Bearer ')) {
-    tokenToVerify = token.split(' ')[1];
+
+  if (token) {
+    console.log("authMiddleware found token in header: " + token);
+    
+    if (token.startsWith('Bearer ')) {
+      tokenToVerify = token.split(' ')[1];
+    } else {
+      tokenToVerify = token;
+    }
   } else {
-    tokenToVerify = token;
+    // Fallback: check for access token in cookies
+    tokenToVerify = req.cookies?.accessToken;
+    console.log("authMiddleware checking cookie token: " + tokenToVerify);
   }
 
-  // TODO: .env file for secret
-  let payload
+  if (!tokenToVerify) {
+    return next(createHttpError(401, 'No token provided'));
+  }
+
+  let payload;
   try {
-    payload = jwt.verify(tokenToVerify, `secret-key-will-be-changed`)
+    payload = jwt.verify(tokenToVerify, process.env.JWT_SECRET);
   } catch (err) {
     console.log('JWT verification error:', err.message);
     return next(createHttpError(401, 'Invalid or expired token'));
   }
 
-  /*
-    payload is
-    {
-    userId: '686b574d20516c91f8f1890b',
-    user: 'a',
-    iat: 1752214113,
-    exp: 1752217713
-    }
-  */
-
-  // check if user exists
-  const user = await User.exists({ _id: payload.userId })
+  // Check if user exists
+  const user = await User.exists({ _id: payload.userId });
   if (!user) {
-    return next(createHttpError(401, "Token no longer valid"))
+    return next(createHttpError(401, "Token no longer valid"));
   }
 
   req.user = payload;

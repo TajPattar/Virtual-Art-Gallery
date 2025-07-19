@@ -22,46 +22,49 @@ import SearchPage from './features/search/SearchPage';
 import Verify from './features/auth/Verify';
 import { ProfilePage } from './features/profile/ProfilePage';
 import { Bounce, ToastContainer } from 'react-toastify';
+import AppInitializer from './AppInitializer';
 
 function App() {
   return (
-    <Router>
-      <NavBar />
-      <ToastContainer
-        position="top-right"
-        autoClose={5000}
-        hideProgressBar={false}
-        closeOnClick={false}
-        pauseOnHover={false}
-        draggable={false}
-        transition={Bounce}
-        theme="light"
-      />
-      <Routes>
-        <Route path="/" element={<PlatformGalleryMapPage />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/verify" element={<Verify />} />
-        <Route path="/users/:userId" element={<ProfilePage />} >
-          <Route index element={<AllImages />} />
-          <Route path="images" element={<AllImages />} />
-          <Route path="galleries" element={<AllGalleries />} />
-          <Route path="favorite-images" element={<AllFavouriteImages />} />
-          <Route path="favorite-galleries" element={<AllFavouriteGalleries />} />
-          <Route path="platform-images" element={<PlatformGalleryImages />} />
-          <Route path="about" element={<UserAbout />} />
-        </Route>
-        <Route path="/upload" element={<ImageUpload />} />
-        <Route path="/images/:imageId" element={<ImageDetailsPage />} />
-        <Route path="/galleries/:galleryId" element={<GalleryDetailsPage />} />
-        <Route path="/galleries/:galleryId/edit" element={<EditGalleryDetailsPage />} />
+    <AppInitializer>
+      <Router>
+        <NavBar />
+        <ToastContainer
+          position="top-right"
+          autoClose={5000}
+          hideProgressBar={false}
+          closeOnClick={false}
+          pauseOnHover={false}
+          draggable={false}
+          transition={Bounce}
+          theme="light"
+        />
+        <Routes>
+          <Route path="/" element={<PlatformGalleryMapPage />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/verify" element={<Verify />} />
+          <Route path="/users/:userId" element={<ProfilePage />} >
+            <Route index element={<AllImages />} />
+            <Route path="images" element={<AllImages />} />
+            <Route path="galleries" element={<AllGalleries />} />
+            <Route path="favorite-images" element={<AllFavouriteImages />} />
+            <Route path="favorite-galleries" element={<AllFavouriteGalleries />} />
+            <Route path="platform-images" element={<PlatformGalleryImages />} />
+            <Route path="about" element={<UserAbout />} />
+          </Route>
+          <Route path="/upload" element={<ImageUpload />} />
+          <Route path="/images/:imageId" element={<ImageDetailsPage />} />
+          <Route path="/galleries/:galleryId" element={<GalleryDetailsPage />} />
+          <Route path="/galleries/:galleryId/edit" element={<EditGalleryDetailsPage />} />
 
-        <Route path="/galleries/:galleryId/map" element={<UserGalleryMapPage />} />
-        <Route path="/galleries/:galleryId/map/edit" element={<EditGalleryMapPage />} />
-        <Route path="*" element={<h3>Oops... Page not found.</h3>} />
-        <Route path="/search" element={<SearchPage />} />
-      </Routes>
-    </Router>
+          <Route path="/galleries/:galleryId/map" element={<UserGalleryMapPage />} />
+          <Route path="/galleries/:galleryId/map/edit" element={<EditGalleryMapPage />} />
+          <Route path="*" element={<h3>Oops... Page not found.</h3>} />
+          <Route path="/search" element={<SearchPage />} />
+        </Routes>
+      </Router>
+    </AppInitializer>
   )
 };
 
