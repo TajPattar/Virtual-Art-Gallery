@@ -23,9 +23,10 @@ export const queryImages = async (req, res, next) => {
     if (!req.user) filter.visibility = "Public"
     else if (req.user.userId != userId) filter.visibility = "Public"
     else if (req.query && req.query.public == "Public") filter.visibility = "Public"
-    
+
     if (userIdFavourites) filter.userLikes = { $in: [userId] };
     else if (userId) filter.posterId = userId;
+
     if (inPlatformGallery) filter.inPlatformGallery = true;
 
     const images = await Image.find(filter)
@@ -58,7 +59,6 @@ router.get("/:imageId", async (req, res, next) => {
       .populate("posterId")
       .populate("comments.userId")
       .lean()
-
 
     if (!image) {
       return next(createHttpError(404, `Cannot find image with id: ${req.params.imageId}`))
@@ -116,26 +116,21 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
     const galleryIds = [];
     if (visibility && visibility != image.visibility) {
       image.visibility = visibility
-      if (visibility == "Private") {
-        image.inPlatformGallery = false;
-        const galleries = await findGalleriesContainingImage(image, "Public");
-        for (const gallery of galleries) {
-          await Gallery.updateOne(
-            { _id: gallery._id },
-            { $pull: { images: { imageId: image._id } } }
-          );
-          galleryIds.push(gallery._id.toString());
-        }
+      image.inPlatformGallery = false;
+
+      const galleries = visibility === "Private"
+        ? await findGalleriesContainingImage(image, "Public")
+        : await findGalleriesContainingImage(image);
+
+      for (const gallery of galleries) {
+        await Gallery.updateOne( { _id: gallery._id }, { $pull: { images: { imageId: image._id } } } );
+        galleryIds.push(gallery._id.toString());
       }
     }
 
     if (toggleLike) {
       const likedIndex = image.userLikes.findIndex(id => id.equals(user._id))
-      if (likedIndex === -1) {
-        image.userLikes.push(user._id)
-      } else {
-        image.userLikes.splice(likedIndex, 1)
-      }
+      likedIndex === -1 ? image.userLikes.push(user._id) : image.userLikes.splice(likedIndex, 1);
     }
 
     if (togglePlatformGallery) {
@@ -144,7 +139,7 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
     }
 
     await image.save()
-    
+
     res.status(200).json({
       ...image.toObject(),
       galleriesChanged: galleryIds
@@ -174,10 +169,7 @@ router.delete("/:imageId", authMiddleware, async (req, res, next) => {
     const galleries = await findGalleriesContainingImage(deletedImage);
     const galleryIds = [];
     for (const gallery of galleries) {
-      await Gallery.updateOne(
-        { _id: gallery._id },
-        { $pull: { images: { imageId: deletedImage._id } } }
-      );
+      await Gallery.updateOne( { _id: gallery._id }, { $pull: { images: { imageId: deletedImage._id } } } );
       galleryIds.push(gallery._id.toString());
     }
 
