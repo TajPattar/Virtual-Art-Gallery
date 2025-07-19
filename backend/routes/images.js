@@ -91,9 +91,30 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
 
     // TODO: validate req body types - e.g. title must be string
     // (use express-validator? - https://github.com/express-validator/express-validator)
-    if (title) image.title = title
-    if (description) image.description = description
-    if (tags) image.tags = tags
+    if (title) {
+      try {
+        z.string().parse(title);
+      } catch (err) {
+        next(createHttpError(400, err.message))
+      }
+      image.title = title
+    }
+    if (description) {
+      try {
+        z.string().parse(description);
+      } catch (err) {
+        next(createHttpError(400, err.message))
+      }
+      image.description = description
+    }
+    if (tags) {
+      try {
+        z.array(z.string()).parse(tags);
+      } catch (err) {
+        next(createHttpError(400, err.message))
+      }
+      image.tags = tags
+    }
 
     if (toggleLike) {
       const likedIndex = image.userLikes.findIndex(id => id.equals(user._id))

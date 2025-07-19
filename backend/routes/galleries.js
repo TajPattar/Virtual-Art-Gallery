@@ -4,6 +4,7 @@ import createHttpError from 'http-errors';
 import mongoose from 'mongoose';
 import upload from '../middlewares/uploadMiddleware.js';
 import authMiddleware from '../middlewares/authMiddleware.js';
+import z from 'zod';
 
 var router = Router();
 
@@ -17,6 +18,18 @@ router.post('/', authMiddleware, async (req, res, next) => {
 
         if (!name || !imageUrl || !posterId) {
             return next(createHttpError(400, "Gallery name, imageUrl, and posterId are required."));
+        }
+
+        const GalleryCreateParams = z.looseObject({
+            name: z.string(),
+            description: z.string(),
+            imageUrl: z.string()
+        });
+
+        try {
+            GalleryCreateParams.parse(req.body);
+        } catch (err) {
+            next(createHttpError(400, err.message));
         }
 
         const newGallery = new Gallery({
@@ -162,6 +175,12 @@ router.post('/:galleryId/comments', authMiddleware, async (req, res, next) => {
             return next(createHttpError(400, "userId and comment text are required."));
         }
 
+        try {
+            z.string().parse(comment);
+        } catch (err) {
+            next(createHttpError(400, err.message));
+        }
+
         const gallery = await Gallery.findById(req.params.galleryId);
         if (!gallery) {
             return next(createHttpError(404, `Gallery with id ${req.params.galleryId} not found.`));
@@ -302,6 +321,3 @@ export const queryGalleries = async (req, res, next) => {
 
 
 export default router;
-
-
-
