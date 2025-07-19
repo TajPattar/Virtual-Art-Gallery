@@ -400,6 +400,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
         </div>
         {isEditing &&
           <div className="d-flex p-3" style={{ position: 'absolute', zIndex: 1, right: 0 }}>
+            <div className="save-and-exit-button">
             <BasicConfirm
               title="Save & Exit"
               body="Save changes made to gallery? You will be sent back to the Gallery Details Page afterwards."
@@ -407,6 +408,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
               handleConfirm={saveGallery}
               isConfirming={isSaving}
             />
+            </div>
             &nbsp; &nbsp;
             <Button onClick={handleSidePanel}>
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-gear" viewBox="0 0 16 16">
@@ -415,7 +417,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
               </svg>
             </Button>
             &nbsp; &nbsp;
-            <Button onClick={handleOpenAddImage}>Add Image</Button>
+            <Button onClick={handleOpenAddImage} className="add-images-shortcut-button">Add Image</Button>
           </div>
         }
       </div>
@@ -473,7 +475,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery, userImage
             onClick={scrollToTop}
           />
         </div>
-        <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10 }}>
+        <div className="justify-end py-3 gallery-map-interface-zoom-in-re-center-zoom-out-buttons" style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10 }}>
           <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-2" onClick={() => cameraControlRef.current.zoom(-1, true)}>
             <span className="tw:text-2xl tw:-translate-y-0.5">-</span>
           </button>

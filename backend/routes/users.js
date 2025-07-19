@@ -115,14 +115,18 @@ router.patch("/:userId", authMiddleware, upload.single('image'), async (req, res
       if (!user.settings) {
         user.settings = {};
       }
-      user.settings.hasSeenProfilePageTour = req.body.hasSeenProfilePageTour === 'true';
+      if (req.body.hasSeenProfilePageTour === 'true') {
+        user.settings.hasSeenProfilePageTour = true
+      }
     }
     if (req.body.hasSeenGalleryEditTour !== undefined) {
       // Initialize settings object if it doesn't exist
       if (!user.settings) {
         user.settings = {};
       }
-      user.settings.hasSeenGalleryEditTour = req.body.hasSeenGalleryEditTour === 'true';
+      if (req.body.hasSeenGalleryEditTour === 'true') {
+        user.settings.hasSeenGalleryEditTour = true
+      }
     }
     
     await user.save();
