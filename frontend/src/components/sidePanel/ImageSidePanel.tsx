@@ -16,11 +16,12 @@ import { Image } from '@/features/userImages/imagesTypes';
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visible, userImages, handlePanelVisible, handleRemove, handleBgColor, 
-    handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans }:
+    handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans,
+    processingTheme }:
     { imageId:string | null, currentUser:string | null , gallery: Gallery, isEditing: boolean, visible: boolean, userImages: Image[], handlePanelVisible: () => void,
         handleRemove: () => void, handleBgColor: (newColor:string) => void, handleBgEffects: () => void, handleNextImage: (index:number) => void,
         handleBgImg: (img:string, file:File | null) => void, handleNumRows: (rows:number) => void, handleNumCols: (rows:number) => void, handleLighting: (color:string, intensity:number) => void,
-        getImgPositionsTheme: () => void, getImgPositionsKmeans: (refImg:string) => void }) => {
+        getImgPositionsTheme: () => void, getImgPositionsKmeans: (refImg:string) => void, processingTheme: boolean }) => {
     
     const [key, setKey] = useState<string>('Image');
     
@@ -119,6 +120,7 @@ export const ImageSidePanel = ({ imageId, currentUser, gallery, isEditing, visib
                             <PositionPane 
                             getImgPositionsKmeans={getImgPositionsKmeans}
                             getImgPositionsTheme={getImgPositionsTheme}
+                            processingTheme={processingTheme}
                             />
                         </Tab.Pane>
                             </>}
