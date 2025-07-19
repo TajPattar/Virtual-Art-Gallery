@@ -117,6 +117,7 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
     if (visibility && visibility != image.visibility) {
       image.visibility = visibility
       if (visibility == "Private") {
+        image.inPlatformGallery = false;
         const galleries = await findGalleriesContainingImage(image, "Public");
         for (const gallery of galleries) {
           await Gallery.updateOne(

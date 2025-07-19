@@ -65,6 +65,7 @@ router.get("/", async (req, res, next) => {
         break;
       case Category.TAGS:
         model = Image;
+        hiddenFilter.visibility = "Public"
         fields = ["tags"]
         break;
       default:
