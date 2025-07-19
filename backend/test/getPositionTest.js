@@ -30,13 +30,16 @@ makeSuite('Test getImagePositions', function () {
         // grab some images in a gallery as sample images
         const galleryRes = await request(app).get(`/api/galleries/`);
         expect(galleryRes.status).to.equal(200);
-        galleryId = galleryRes.body[0]._id
+        for (const gallery of galleryRes.body) {
+            console.log(gallery.images)
+            if (gallery.images.length > 0) galleryId = gallery._id
+        }
 
         // need to refetch again, because all galleries doesn't populate images by default
-        // TODO: make sure that the gallery being grabbed actually has images
         const imagesRes = await request(app).get(`/api/galleries/` + galleryId);
         expect(imagesRes.status).to.equal(200);
         allImages = imagesRes.body.images
+        console.log(allImages)
         inputImages = allImages.map(img => ({
             imageId: img.imageId._id,
             imageUrl: staticImageUrl + img.imageId.imageUrl,
@@ -61,6 +64,7 @@ makeSuite('Test getImagePositions', function () {
         // NOTE: this may take a while if there are many images and potentially exceed timeout; try to minimize number of images
         it("Valid input images", async function () {
             const response = await request(mlBackendUrl).post(`/imgPositionsTheme/`).send({inputImages})
+            console.log(response.body)
             expect(response.status).to.equal(200);
             // position is non-deterministic, but check that image id, size and rotation are unchanged (for now)
             // also ensuring order of images remains the same
