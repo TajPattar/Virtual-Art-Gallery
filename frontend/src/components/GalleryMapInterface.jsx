@@ -17,6 +17,9 @@ import { BasicConfirm } from "./BasicConfirm";
 import { useUserImagesContext } from "@/context/UserImagesContext";
 import { useGetPositionsKmeansMutation, useGetPositionsThemesMutation } from "@/features/mapInterface/getPositionsApi";
 
+import GalleryEditTour from "./GalleryEditTour.tsx";
+import { isUser } from "@/features/userImages/imagesTypes";
+
 const { ACTION } = CameraControlsImpl;
 
 const SceneController = ({ ref, bgImg, rows, cols, color }) => {
@@ -54,6 +57,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [dragging, setDragging] = useState(TransformBox.COUNT)
   const [visible, setVisible] = useState(false);
   const [keepAspectRatio, setKeepAspectRatio] = useState(false)
+  const [activePane, setActivePane] = useState('details'); // Track which pane to show
 
   // gallery cosmetics
   const [color, setColor] = useState(gallery.backgroundColor)
@@ -82,6 +86,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   function handleClick(image) {
     if (image === currImgId || !image) return
     setVisible(true)
+    setActivePane('details')
     setCurrImgId(image)
     const index = images.findIndex(img => img.imageId._id === image)
     const details = imageRefs.current[index].getImageDetails()
@@ -195,6 +200,15 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
 
   function handleSidePanel() {
     setVisible(!visible)
+    if (!visible) {
+      setActivePane('details') // Default to details pane when opening via gear button
+    }
+  }
+
+  function handleOpenAddImage() {
+    setCurrImgId(null) // Clear selected image
+    setActivePane('upload') // Set to upload pane
+    setVisible(true) // Open the side panel
   }
 
   function handleLighting(color, intensity) {
@@ -378,6 +392,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   })
 
   const isRealGallery = gallery && gallery._id !== "111111111111111111111111";
+  const posterId = (isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId)
+  const isOwner = (gallery && currentUser === posterId)
 
   // notes about CameraControls:
   // - dolly doesn't seem to work as well for 2d (unlike orbitcontrols), replaced dolly controls with zoom
@@ -391,22 +407,41 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           &nbsp; &nbsp;
           {isRealGallery && <UserLabel userId={gallery.posterId} />}
         </div>
+        {!isEditing && isOwner && (
+          <div className="d-flex p-3" style={{ position: 'absolute', zIndex: 1, right: 0 }}>
+            <button
+              onClick={() => navigate(`edit`)}
+              className="btn btn-primary"
+            >
+              Edit Gallery
+            </button>
+          </div>
+        )}
         
           <div className="d-flex p-3" style={{ position: 'absolute', zIndex: 1, right: 0 }}>
             {isEditing &&
             <>
-            <BasicConfirm
-              title="Save & Exit"
-              body="Save changes made to gallery? You will be sent back to the Gallery Details Page afterwards."
-              disabled={false}
-              handleConfirm={saveGallery}
-              isConfirming={isSaving}
-            />
+            <div className="save-and-exit-button">
+              <BasicConfirm
+                title="Save & Exit"
+                body="Save changes made to gallery? You will be sent back to the Gallery Details Page afterwards."
+                disabled={false}
+                handleConfirm={saveGallery}
+                isConfirming={isSaving}
+              />
+            </div>
             &nbsp; &nbsp;
             <Button onClick={handleSidePanel}>
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-gear" viewBox="0 0 16 16">
                 <path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0" />
                 <path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z" />
+              </svg>
+            </Button>
+            &nbsp; &nbsp;
+            <Button onClick={handleOpenAddImage} className="add-images-shortcut-button">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-images" viewBox="0 0 16 16">
+                <path d="M4.502 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"/>
+                <path d="M14.002 13a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2V5A2 2 0 0 1 2 3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-1.998 2M14 2H4a1 1 0 0 0-1 1h9.002a2 2 0 0 1 2 2v7A1 1 0 0 0 15 11V3a1 1 0 0 0-1-1M2.002 4a1 1 0 0 0-1 1v8l2.646-2.354a.5.5 0 0 1 .63-.062l2.66 1.773 3.71-3.71a.5.5 0 0 1 .577-.094l1.777 1.947V5a1 1 0 0 0-1-1z"/>
               </svg>
             </Button>
             &nbsp; &nbsp;
@@ -479,7 +514,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         <ImageSidePanel imageId={currImgId} currentUser={currentUser} gallery={gallery} handlePanelVisible={handleSidePanel} visible={visible}
           isEditing={isEditing} handleBgColor={changeBgColor} handleRemove={handleRemove} handleBgEffects={toggleStars} handleLighting={handleLighting}
           handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={userImages}
-          getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} processingTheme={processingTheme | processingKmeans}
+          getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} activePane={activePane} processingTheme={processingTheme | processingKmeans}
           handleImageZChange={changeImageZIndex} galleryImageEffects={currImgDetails} inGalleryImages={images} sidePanelScrollRef={sidePanelScrollRef}
           isRealGallery={isRealGallery} handleImageLighting={handleImageLighting}
         />
@@ -499,7 +534,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
             </svg>
           </button>
         </div>
-        <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10 }}>
+        <div className="justify-end py-3 gallery-map-interface-zoom-in-re-center-zoom-out-buttons" style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10 }}>
           <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-2" onClick={() => cameraControlRef.current.zoom(-1, true)}>
             <span className="tw:text-2xl tw:-translate-y-0.5">-</span>
           </button>
@@ -516,6 +551,12 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           </button>
         </div>
       </div>
+      <GalleryEditTour
+        currentUser={currentUser}
+        isEditing={isEditing}
+        visible={visible}
+        onOpenSidePanel={handleSidePanel}
+      />
     </>
   );
 }

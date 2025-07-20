@@ -27,12 +27,18 @@ export interface Comment {
   comment: string;
 };
 
+export interface UserSettings {
+  hasSeenProfilePageTour?: boolean;
+  hasSeenGalleryEditTour?: boolean;
+}
+
 // Note: many components uses this
 export interface User {
   _id: string;
   username: string;
   image: string;
   bio: string;
+  settings: UserSettings;
   createdAt: Date;
   updatedAt: Date;
 };
