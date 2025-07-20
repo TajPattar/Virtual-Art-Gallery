@@ -11,11 +11,11 @@ interface GalleryEditTourProps {
   onOpenSidePanel: () => void;
 }
 
-const GalleryEditTour: React.FC<GalleryEditTourProps> = ({ 
-  currentUser, 
-  isEditing, 
-  visible, 
-  onOpenSidePanel 
+const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
+  currentUser,
+  isEditing,
+  visible,
+  onOpenSidePanel
 }) => {
   const [runTour, setRunTour] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
@@ -27,7 +27,7 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
 
   const expandSidePanel = () => {
     const settingsButton = document.querySelector('.btn:has(.bi-gear)') as HTMLElement;
-    
+
     if (settingsButton && !visible) {
       settingsButton.click();
     }
@@ -69,7 +69,7 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
   useEffect(() => {
     if (shouldAutoStartTour) {
       expandSidePanel();
-      
+
       // Wait for side panel to be fully rendered
       const timer = setTimeout(async () => {
         // Wait for the first tab element to exist before starting tour
@@ -83,7 +83,7 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
   // Manually start tour by clicking the help button
   const startTour = async () => {
     expandSidePanel();
-    
+
     setTimeout(async () => {
       await waitForElement('.sidenav, .nav-tabs, .sidebar');
       setStepIndex(0);
@@ -217,6 +217,7 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
         target: '.save-and-exit-button',
         content: createStepContent('Be sure to save your changes before exiting.'),
         placement: 'left' as Placement,
+        spotlightClicks: false
       },
       {
         target: '.btn:has(.bi-gear)',
@@ -252,7 +253,7 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
       // Check if target exists before proceeding
       const steps = getSteps();
       const currentStep = steps[index];
-      
+
       if (currentStep && !elementExists(currentStep.target as string)) {
         console.warn(`Target not found for step ${index}: ${currentStep.target}`);
         // Skip to next step if target doesn't exist
@@ -261,7 +262,7 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
         }, 100);
         return;
       }
-      
+
       // Add a small delay before each step to ensure elements are positioned correctly
       setTimeout(() => {
         window.dispatchEvent(new Event('resize'));
@@ -330,6 +331,8 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
             // next two line prevent the user from being able to click outside of the tour:
             disableOverlay={false}
             disableOverlayClose={true}
+            spotlightClicks={true}
+            beaconComponent={() => null}
             styles={{
               options: {
                 primaryColor: '#007bff',
