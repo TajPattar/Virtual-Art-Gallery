@@ -137,28 +137,34 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
                             </>
                         }
                     </div>
-                    <ImageDetail
-                        image={data}
-                        isAuthenticated={isAuthenticated}
-                        isImageOwner={isOwner}
-                        imageId={imageId}
-                        onSubmitEditChanges={handleEdit}
-                        isUpdating={isUpdating}
-                        visibilityDisabled={true}
-                    />
-                    {!isEditing &&
-                        <>
-                            <CommentsList
-                                isAuthenticated={isAuthenticated}
-                                currentUserId={currentUser}
-                                comments={image.comments}
-                                entityId={image._id}
-                                onAddComment={handleAddComment}
-                                isAddingComment={isAddingComment}
-                                onDeleteComment={handleDeleteComment}
-                                isDeletingComment={isDeletingComment}
-                            />
-                        </>}
+                    <div style={{width: '32vw'}}>
+                        <div>
+                        <ImageDetail
+                            image={data}
+                            isAuthenticated={isAuthenticated}
+                            isImageOwner={isOwner}
+                            imageId={imageId}
+                            onSubmitEditChanges={handleEdit}
+                            isUpdating={isUpdating}
+                            visibilityDisabled={true}
+                        />
+                        </div>
+                        <div>
+                            {!isEditing &&
+                            <>
+                                <CommentsList
+                                    isAuthenticated={isAuthenticated}
+                                    currentUserId={currentUser}
+                                    comments={image.comments}
+                                    entityId={image._id}
+                                    onAddComment={handleAddComment}
+                                    isAddingComment={isAddingComment}
+                                    onDeleteComment={handleDeleteComment}
+                                    isDeletingComment={isDeletingComment}
+                                />
+                            </>}
+                        </div>
+                    </div>
                 </div>
             }
         </div>
