@@ -14,12 +14,9 @@ export const ProfilePage = () => {
   if (!userId) return "userId not provided"
 
   const { data, error, isLoading } = useGetUserDetailsByIdQuery(userId);
-  const [runTour, setRunTour] = useState(false);
   if (isLoading) return <Loading />
   if (error) return <Error error={error} />
   if (!data) return "NULL DATA"
-
-  
 
   return (
     <Container className="d-flex flex-column tw:min-h-screen">

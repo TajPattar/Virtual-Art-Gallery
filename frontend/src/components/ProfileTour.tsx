@@ -28,6 +28,12 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
     if (navbarToggler && navbarCollapse && !navbarCollapse.classList.contains('show')) {
       navbarToggler.click();
     }
+
+    const editButton = document.querySelector(".edit-profile-button") as HTMLElement
+    if (!editButton) {
+      const editCancelButton = document.querySelector(".tour-profile-edit-cancel") as HTMLElement
+      editCancelButton.click()
+    }
   };
 
   const elementExists = (selector: string): boolean => {
