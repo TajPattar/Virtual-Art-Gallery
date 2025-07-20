@@ -50,6 +50,40 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [dragging, setDragging] = useState(0)
   const [visible, setVisible] = useState(false);
   const [activePane, setActivePane] = useState('details'); // Track which pane to show
+  const [isDirty, setIsDirty] = useState(false);
+
+
+  //https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
+  //https://www.geeksforgeeks.org/javascript/javascript-addeventlistener-with-examples/
+
+  useEffect(() => {
+    const handleBeforeUnload = (event) => {
+      if (isDirty) {
+        event.preventDefault();
+        event.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [isDirty]);
+
+
+  const handleNavigationConfirm = (path) => {
+    if (isDirty) {
+      if (window.confirm("You have unsaved changes that will be lost. Are you sure you want to leave?")) {
+        navigate(path);
+      }
+    } else {
+      navigate(path);
+    }
+  };
+
+
+
+  
+
 
   // gallery cosmetics
   const [color, setColor] = useState(gallery.backgroundColor)
@@ -100,6 +134,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       const index = images.findIndex(img => img.imageId._id === currImgId)
       clientToCanvasCoord(event)
       transformRefs.current[index].handleResize(vector)
+      setIsDirty(true);
     }
   }
 
@@ -122,7 +157,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     let newImages = images.slice()
     newImages.splice(index, 1)
     setImages([...newImages])
-
+    setIsDirty(true);
     setCurrImgId(null)
     setVisible(false)
   }
@@ -153,6 +188,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     formData.append('backgroundImageCols', cols);
     try {
       await updateGallery({ galleryId: gallery._id, changes: formData }).unwrap();
+      setIsDirty(false);
       navigate(`/galleries/${gallery._id}`, { replace: true, state: { from } });
     } catch (err) {
       console.error("Failed to save gallery changes:", err);
@@ -161,26 +197,31 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
 
   function changeBgColor(newColor) {
     setColor(newColor)
+    setIsDirty(true);
   }
 
   function toggleStars() {
     setStars(!stars)
+    setIsDirty(true);
   }
 
   function changeBgImg(img, file) {
     setBgFile(file)
     setBgImg(img)
     sceneControlRef.current.updateSceneBg(img, rows, cols)
+    setIsDirty(true);
   }
 
   function changeNumRows(rows) {
     setRows(rows)
     sceneControlRef.current.updateSceneBg(bgImg, rows, cols)
+    setIsDirty(true);
   }
 
   function changeNumCols(cols) {
     setCols(cols)
     sceneControlRef.current.updateSceneBg(bgImg, rows, cols)
+    setIsDirty(true);
   }
 
   function handleSidePanel() {
@@ -199,10 +240,11 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   function handleLighting(color, intensity) {
     setLightingColor(color)
     setLightingIntensity(intensity)
+    setIsDirty(true);
   }
 
   // ref: https://stackblitz.com/edit/js-q39ien?file=index.js
-  // ref: https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API 
+  // ref: https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API
   function addNewImage(event) {
     const imageId = event.dataTransfer.getData("text/plain");
     const newImage = userImages.find(img => img._id === imageId)
@@ -223,6 +265,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         height: 10
       })
       setImages(newImages)
+      setIsDirty(true);
     } else {
       console.log("already have image " + imageId + " in the gallery.")
     }
@@ -289,6 +332,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       newImages.splice(index, 1)
     })
     setImages([...newImages])
+    setIsDirty(true)
     console.log(newImages)
   }
 
@@ -372,6 +416,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const cameraControlRef = useRef()
   const sceneControlRef = useRef()
 
+  const markAsDirty = () => setIsDirty(true);
   const renderedImages = images.map((img, index) => {
     return (
       <GalleryImage
@@ -387,6 +432,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         rotation={img.rotation}
         imageDetailsRef={(e) => imageRefs.current.splice(index, 1, e)}
         updatePositionRef={(e) => positionRefs.current.splice(index, 1, e)}
+        onModified={markAsDirty}
       />
     )
   })
@@ -402,10 +448,16 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     <>
       <div className="">
         <div className="d-flex px-3" style={{ position: 'absolute', zIndex: 1, maxWidth: '1000px' }}>
-          {isRealGallery && <BackButton />}
+          {/*{isRealGallery && <BackButton />}*/}
+          {isRealGallery && (
+              <BackButton onClick={() => handleNavigationConfirm(from || `/galleries/${gallery._id}`)} />
+          )}
           <h1 className="text-light text-truncate">{gallery.name}</h1>
           &nbsp; &nbsp;
-          {isRealGallery && <UserLabel userId={gallery.posterId} />}
+          {/*{isRealGallery && <UserLabel userId={gallery.posterId} />}*/}
+          {isRealGallery && (
+              <UserLabel userId={gallery.posterId} onClick={() => handleNavigationConfirm(`/users/${gallery.posterId._id}`)} />
+          )}
         </div>
         {!isEditing && isOwner && (
           <div className="d-flex p-3" style={{ position: 'absolute', zIndex: 1, right: 0 }}>
