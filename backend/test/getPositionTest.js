@@ -29,7 +29,6 @@ makeSuite('Test getImagePositions', function () {
         const galleryRes = await request(app).get(`/api/galleries/`);
         expect(galleryRes.status).to.equal(200);
         for (const gallery of galleryRes.body) {
-            console.log(gallery.images)
             if (gallery.images.length > 0) galleryId = gallery._id
         }
 

@@ -2,6 +2,7 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { CameraControls, Center, CameraControlsImpl, Stars } from "@react-three/drei";
 import { useState, useRef, useImperativeHandle, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { RectAreaLightUniformsLib } from "three/examples/jsm/Addons.js";
 import * as THREE from "three";
 import { Button } from "react-bootstrap";
 
@@ -220,7 +221,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         positionY: vector.y,
         positionZ: 0,
         width: ratio * 10,
-        height: 10
+        height: 10,
+        lightingColor: "#ffffff",
+        lightingIntensity: 0
       }
       setImages([...newImages, newGalleryImage])
     } else {
@@ -241,7 +244,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     }
   }
   function handleNextImage(index) {
-    const currIndex = currImgId ? images.findIndex(img => img.imageId._id === currImgId) : -1
+    const currIndex = images.findIndex(img => img.imageId._id === currImgId)
     // clamp ref: https://www.omarileon.me/blog/javascript-clamp
     const newIndex = Math.min(Math.max(currIndex + index, 0), images.length - 1);
     goToImageHelper(newIndex, currIndex)
@@ -314,12 +317,18 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     imageRefs.current[index].updateImagePosition(null, null, newZ, null)
   }
 
+  function handleImageLighting(color, intensity) {
+    const index = images.findIndex(img => img.imageId._id === currImgId)
+    imageRefs.current[index].changeLighting(color, intensity)
+  }
+
   // ref: https://stackoverflow.com/questions/3916191/download-data-url-file
   function takeScreenshot() {
     // TODO: open file explorer and let user save image
     // checkout: https://developer.mozilla.org/en-US/docs/Web/API/Window/showSaveFilePicker
     // showSaveFilePicker()
-
+    const currIndex = images.findIndex(img => img.imageId._id === currImgId)
+    if (currIndex !== -1) imageRefs.current[currIndex].setActive(false)
     const img = canvasRef.current?.toDataURL('image/png')
     const link = document.createElement("a");
     link.href = img;
@@ -329,7 +338,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
 
   // TODO: prevent getting same image twice in a row
   function goToRandomImage() {
-    const currIndex = currImgId ? images.findIndex(img => img.imageId._id === currImgId) : -1
+    const currIndex = images.findIndex(img => img.imageId._id === currImgId)
     const newIndex = Math.floor(Math.random() * images.length)
     goToImageHelper(newIndex, currIndex)
   }
@@ -348,6 +357,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const imageRefs = useRef(new Array(images.length))
   const cameraControlRef = useRef()
   const sceneControlRef = useRef()
+  RectAreaLightUniformsLib.init();
 
   const renderedImages = images.map((img, index) => {
     return (
@@ -361,6 +371,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         ref={(e) => imageRefs.current.splice(index, 1, e)}
         isEditing={isEditing}
         rotation={img.rotation}
+        initLightingColor={img.lightingColor}
+        initLightingIntensity={img.lightingIntensity}
       />
     )
   })
@@ -469,7 +481,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={userImages}
           getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} processingTheme={processingTheme | processingKmeans}
           handleImageZChange={changeImageZIndex} galleryImageEffects={currImgDetails} inGalleryImages={images} sidePanelScrollRef={sidePanelScrollRef}
-          isRealGallery={isRealGallery}
+          isRealGallery={isRealGallery} handleImageLighting={handleImageLighting}
         />
         <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
           {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}

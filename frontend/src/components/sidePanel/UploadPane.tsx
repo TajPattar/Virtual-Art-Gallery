@@ -66,7 +66,7 @@ export const UploadPane = ({inGalleryImages} : {inGalleryImages : GalleryImage[]
             if (query.trim() !== "") {
                 message = "No images match your search."
             } else {
-                message = "You don't have any images to add! Why not go upload some?"
+                message = "You don't have any more images to add! Why not go upload some?"
             }
             return (
                 <div className="p-3 pt-5 text-center h5">
@@ -82,7 +82,7 @@ export const UploadPane = ({inGalleryImages} : {inGalleryImages : GalleryImage[]
     }
 
     const renderFetchingMessage = () => {
-        if (images.length !== 0) {
+        if (unincludedImages.length !== 0) {
             if (isFetching) {
                 return (
                     <Spinner animation="border" role="status" variant="primary">

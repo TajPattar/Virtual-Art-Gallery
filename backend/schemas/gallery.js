@@ -15,7 +15,9 @@ const galleryImageSchema = new mongoose.Schema({
   positionY: { type: Number, required: true },
   positionZ: { type: Number, default: 0 },
   width: { type: Number, required: true, min: 0 },
-  height: { type: Number, required: true, min: 0 }
+  height: { type: Number, required: true, min: 0 },
+  lightingColor: { type: String, default: "#ffffff" },
+  lightingIntensity: { type: Number, min: 0, default: 0 },
 }, { _id: false });
 
 const gallerySchema = new mongoose.Schema({

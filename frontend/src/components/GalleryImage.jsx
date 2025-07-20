@@ -53,17 +53,19 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
 
 // ref for drawing a box: https://stackoverflow.com/questions/68061538/difficulty-creating-basic-line-react-three-fiber-and-typescript 
 export const GalleryImage = memo(({ position, size, imageUrl, handleClick, ref, 
-  handleDragStart, isEditing, rotation }) => {
+  handleDragStart, isEditing, rotation, initLightingColor, initLightingIntensity }) => {
   const [hovered, setHovered] = useState(false);
   const [clicked, setClicked] = useState(false)
   const [mode, setMode] = useState(TransformBox.COUNT)
   const [dragStartVertices, setDragStartVertices] = useState(null)
+  const [lightingColor, setLightingColor] = useState(initLightingColor)
+  const [lightingIntensity, setLightingIntensity] = useState(initLightingIntensity)
 
   // set once and reuse
   const worldPosition = new THREE.Vector3();
   const imageRef = useRef()
   
-  useImperativeHandle(ref, () => ({ handleResize, handleResizeEnd, getImageDetails, updateImagePosition, setActive }));
+  useImperativeHandle(ref, () => ({ handleResize, handleResizeEnd, getImageDetails, updateImagePosition, setActive, changeLighting }));
 
   const borderRef = useRef()
 
@@ -166,7 +168,9 @@ export const GalleryImage = memo(({ position, size, imageUrl, handleClick, ref,
       positionZ: worldPosition.z,
       width: width,
       height: height,
-      rotation: imageRef.current.rotation.z
+      rotation: imageRef.current.rotation.z,
+      lightingColor: lightingColor,
+      lightingIntensity: lightingIntensity
     }
   }
 
@@ -177,6 +181,11 @@ export const GalleryImage = memo(({ position, size, imageUrl, handleClick, ref,
     else {
       setClicked(false)
     }
+  }
+
+  function changeLighting(color, intensity) {
+    setLightingColor(color)
+    setLightingIntensity(intensity)
   }
 
   function updateImagePosition(x, y, z, rotation) {
@@ -302,6 +311,10 @@ export const GalleryImage = memo(({ position, size, imageUrl, handleClick, ref,
     imageRef.current.geometry.attributes.position.needsUpdate = true
   }
 
+  const vertices = imageRef.current ? imageRef.current.geometry.attributes.position.array : null
+  const width = vertices ? Math.abs(vertices[0] - vertices[9]) : size[0]
+  const height = vertices ? Math.abs(vertices[0+1] - vertices[9+1]) : size[1]
+
   // drag controls: to not let it interfere with camera controls, set camera controls to default!
   // also interesting property of stacking images if dragging one on top of another (?)
   return (
@@ -315,9 +328,9 @@ export const GalleryImage = memo(({ position, size, imageUrl, handleClick, ref,
           ref={imageRef}
           rotation={[0, 0, rotation]}
         >
-          {/* <directionalLight position={[0, 1, 1]} color="yellow" target={imageRef.current} intensity={2} /> */}
+          <rectAreaLight intensity={lightingIntensity} width={width} height={height}/>
           <planeGeometry args={size} />
-          <meshStandardMaterial map={img} toneMapped={false}/>
+          <meshStandardMaterial map={img} toneMapped={false} transparent color={lightingColor} />
           <Line
             ref={borderRef}
             points={points}
