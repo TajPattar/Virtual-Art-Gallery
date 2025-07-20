@@ -23,7 +23,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
     const [deleteComment, { isLoading: isDeletingComment }] = useDeleteCommentFromImageMutation();
 
     // TODO: fix this so it doesn't query when the id is null
-    const { data, error, isLoading } = useGetImageDetailByIdQuery(imageId!)
+    const { data, error, isLoading } = useGetImageDetailByIdQuery(imageId!, { skip: !imageId })
     const image = data
 
     if (isLoading) return <Loading />
@@ -47,10 +47,10 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
         handleRemove()
     }
 
-    const handleEdit = async (imageId: string, title: string, description: string, tags: string[]) => {
+    const handleEdit = async (imageId: string, title: string, description: string, tags: string[], visibility: string) => {
         if (!isAuthenticated || !isOwner || !currentUser) return
         try {
-            await updateImage({ imageId, title, description, tags }).unwrap()
+            await updateImage({ imageId, title, description, tags, visibility }).unwrap()
         } catch (err) {
             console.error(err);
             toast("Unable to update image. Please try again later.", { type: "error" });
@@ -148,6 +148,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
                         imageId={imageId}
                         onSubmitEditChanges={handleEdit}
                         isUpdating={isUpdating}
+                        visibilityDisabled={true}
                     />
                     {!isEditing &&
                         <>

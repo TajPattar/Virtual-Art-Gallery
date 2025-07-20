@@ -50,8 +50,6 @@ makeSuite('Test Galleries', function () {
             expect(res.status).to.equal(200);
             expect(res.body).to.be.an('array');
             expect(res.body).to.have.members([
-                "mock",
-                "image",
                 "quick brown fox",
                 "brown fox",
                 "quick fox",
@@ -60,7 +58,9 @@ makeSuite('Test Galleries', function () {
                 "dog",
                 "jump",
                 "tag1",
-                "tag2"
+                "debug",
+                "programming",
+                "error"
             ]);
         });
     });
@@ -103,6 +103,26 @@ makeSuite('Test Galleries', function () {
             expect(res.body.name).to.equal('Updated Gallery Name');
         });
 
+
+
+        it('should allow the owner to update the gallery visibility', async () => {
+            let updatePayload = { visibility: 'Private'};
+            let res = await request(app)
+                .patch(`/api/galleries/${galleryId}`)
+                .set('Authorization', `Bearer ${ownerToken}`)
+                .send(updatePayload);
+
+            expect(res.status).to.equal(200);
+            expect(res.body.visibility).to.equal('Private');
+            updatePayload = { visibility: 'Public'};
+            res = await request(app)
+                .patch(`/api/galleries/${galleryId}`)
+                .set('Authorization', `Bearer ${ownerToken}`)
+                .send(updatePayload);
+
+            expect(res.status).to.equal(200);
+            expect(res.body.visibility).to.equal('Public');
+        });
 
         it('should allow the owner to update the gallery thumbnail', async () => {
 

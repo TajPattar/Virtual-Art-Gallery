@@ -3,9 +3,10 @@ import UserLabel from "./UserLabel";
 import { Comment, User } from "@/features/userImages/imagesTypes";
 import LoadingButton from "./buttons/LoadingButton";
 import { useState } from "react";
+import { TimeWrapper } from "./TimeWrapper";
 
-function CommentCard({commentObj,currentUserId,onDelete, isDeleting, }: 
-    { commentObj: Comment; currentUserId: string | null; onDelete?: (commentId: string) => Promise<void>;  isDeleting?: boolean;}) {
+function CommentCard({ commentObj, currentUserId, onDelete, isDeleting, }:
+    { commentObj: Comment; currentUserId: string | null; onDelete?: (commentId: string) => Promise<void>; isDeleting?: boolean; }) {
 
     // https://christopher-dent.medium.com/adding-a-delete-confirmation-to-your-react-app-55221701daa6
 
@@ -27,25 +28,25 @@ function CommentCard({commentObj,currentUserId,onDelete, isDeleting, }:
 
     return (
         <>
-    <Card className="mb-2">
-        <Card.Body>
-      <CardSubtitle>
-        <UserLabel userId={commentObj.userId as User} />
-      </CardSubtitle>
-      <CardText>
-        <span className="tw:whitespace-pre-wrap">{commentObj.comment}</span>
-      </CardText>
-            {showDeleteButton && (
-                <LoadingButton
-                    variant="outline-danger"
-                    size="sm"
-                    onClick={handleShow}
-                >
-                    Delete
-                </LoadingButton>
-            )}
-        </Card.Body>
-    </Card>
+            <Card className="mb-2">
+                <Card.Body>
+                    <TimeWrapper date={commentObj.createdAt}>
+                        <UserLabel userId={commentObj.userId as User} />
+                    </TimeWrapper>
+                    <CardText>
+                        <span className="tw:whitespace-pre-wrap">{commentObj.comment}</span>
+                    </CardText>
+                    {showDeleteButton && (
+                        <LoadingButton
+                            variant="outline-danger"
+                            size="sm"
+                            onClick={handleShow}
+                        >
+                            Delete
+                        </LoadingButton>
+                    )}
+                </Card.Body>
+            </Card>
             <Modal show={showConfirm} onHide={handleClose} centered>
                 <Modal.Header closeButton>
                     <Modal.Title>Confirm Deletion</Modal.Title>

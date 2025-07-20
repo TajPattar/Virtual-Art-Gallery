@@ -1,14 +1,78 @@
 {
   "images": [
     {
-      "id": 8,
+      "id": 1,
       "posterId": 1,
-      "imageUrl": "/mockImage.jpg",
-      "title": "title",
-      "description": "Mock image",
+      "imageUrl": "/mockImage.png",
+      "title": "title4",
+      "description": "description2",
       "tags": [
-        "mock",
-        "image"
+        "tag1"
+      ],
+      "comments": [
+        {
+          "userId": 1,
+          "comment": "comment1"
+        }
+      ],
+      "userLikes": [2],
+      "width": 309,
+      "height": 354,
+      "inPlatformGallery": true
+    },
+    {
+      "id": 2,
+      "posterId": 1,
+      "imageUrl": "/mockImage.png",
+      "title": "Debugging is made unnecessarily difficult with how hard it is to look up solutions to common problems",
+      "description": "Why is it so hard to find something related to a common programming error?",
+      "tags": [
+        "debug",
+        "programming",
+        "error"
+      ],
+      "comments": [
+        {
+          "userId": 1,
+          "comment": "comment1"
+        }
+      ],
+      "userLikes": [2],
+      "width": 309,
+      "height": 354,
+      "inPlatformGallery": true
+    },
+    {
+      "id": 3,
+      "posterId": 2,
+      "imageUrl": "/mockImage.png",
+      "title": "Don't use Docker unless you really have to",
+      "description": "Docker caused Alex to lose at least 10% on A3",
+      "tags": [
+        "docker",
+        "A3",
+        "Alex"
+      ],
+      "comments": [
+        {
+          "userId": 1,
+          "comment": "comment1"
+        }
+      ],
+      "userLikes": [1],
+      "width": 309,
+      "height": 354,
+      "inPlatformGallery": true
+    },
+    {
+      "id": 4,
+      "posterId": 2,
+      "imageUrl": "/mockImage.png",
+      "title": "title",
+      "description": "description",
+      "tags": [
+        "tag1",
+        "tag2"
       ],
       "comments": [
         {
@@ -20,55 +84,9 @@
           "comment": "comment2"
         }
       ],
-      "userLikes": [2],
-      "width": 184,
-      "height": 184,
-      "inPlatformGallery": false
-    },
-    {
-      "id": 7,
-      "posterId": 1,
-      "imageUrl": "/mockImage.jpg",
-      "title": "quick brown fox",
-      "description": "A quick brown fox jumping over a lazy dog (well, is it?)",
-      "tags": [
-        "quick brown fox",
-        "brown fox",
-        "quick fox",
-        "fox",
-        "lazy dog",
-        "dog",
-        "jump"
-      ],
-      "comments": [
-        {
-          "userId": 1,
-          "comment": "comment1"
-        }
-      ],
-      "userLikes": [2],
-      "width": 184,
-      "height": 184,
-      "inPlatformGallery": false
-    },
-    {
-      "id": 6,
-      "posterId": 2,
-      "imageUrl": "/mockImage2.png",
-      "title": "title3",
-      "description": "description2",
-      "tags": [
-        "tag1"
-      ],
-      "comments": [
-        {
-          "userId": 1,
-          "comment": "comment1"
-        }
-      ],
       "userLikes": [],
-      "width": 249,
-      "height": 210,
+      "width": 309,
+      "height": 354,
       "inPlatformGallery": true
     },
     {
@@ -98,14 +116,60 @@
       "inPlatformGallery": false
     },
     {
-      "id": 4,
+      "id": 6,
       "posterId": 2,
-      "imageUrl": "/mockImage.png",
-      "title": "title",
-      "description": "description",
+      "imageUrl": "/mockImage2.png",
+      "title": "title3",
+      "description": "description2",
       "tags": [
-        "tag1",
-        "tag2"
+        "tag1"
+      ],
+      "comments": [
+        {
+          "userId": 1,
+          "comment": "comment1"
+        }
+      ],
+      "userLikes": [],
+      "width": 249,
+      "height": 210,
+      "inPlatformGallery": true
+    },
+    {
+      "id": 7,
+      "posterId": 1,
+      "imageUrl": "/mockImage.jpg",
+      "title": "quick brown fox",
+      "description": "A quick brown fox jumping over a lazy dog (well, is it?)",
+      "tags": [
+        "quick brown fox",
+        "brown fox",
+        "quick fox",
+        "fox",
+        "lazy dog",
+        "dog",
+        "jump"
+      ],
+      "comments": [
+        {
+          "userId": 1,
+          "comment": "comment1"
+        }
+      ],
+      "userLikes": [2],
+      "width": 184,
+      "height": 184,
+      "inPlatformGallery": false
+    },
+    {
+      "id": 8,
+      "posterId": 1,
+      "imageUrl": "/mockImage.jpg",
+      "title": "title",
+      "description": "Mock image",
+      "tags": [
+        "mock",
+        "image"
       ],
       "comments": [
         {
@@ -117,74 +181,10 @@
           "comment": "comment2"
         }
       ],
-      "userLikes": [],
-      "width": 309,
-      "height": 354,
-      "inPlatformGallery": true
-    },
-    {
-      "id": 3,
-      "posterId": 2,
-      "imageUrl": "/mockImage.png",
-      "title": "Don't use Docker unless you really have to",
-      "description": "Docker caused Alex to lose at least 10% on A3",
-      "tags": [
-        "docker",
-        "A3",
-        "Alex"
-      ],
-      "comments": [
-        {
-          "userId": 1,
-          "comment": "comment1"
-        }
-      ],
-      "userLikes": [1],
-      "width": 309,
-      "height": 354,
-      "inPlatformGallery": true
-    },
-    {
-      "id": 2,
-      "posterId": 1,
-      "imageUrl": "/mockImage.png",
-      "title": "Debugging is made unnecessarily difficult with how hard it is to look up solutions to common problems",
-      "description": "Why is it so hard to find something related to a common programming error?",
-      "tags": [
-        "debug",
-        "programming",
-        "error"
-      ],
-      "comments": [
-        {
-          "userId": 1,
-          "comment": "comment1"
-        }
-      ],
       "userLikes": [2],
-      "width": 309,
-      "height": 354,
-      "inPlatformGallery": true
-    },
-    {
-      "id": 1,
-      "posterId": 1,
-      "imageUrl": "/mockImage.png",
-      "title": "title4",
-      "description": "description2",
-      "tags": [
-        "tag1"
-      ],
-      "comments": [
-        {
-          "userId": 1,
-          "comment": "comment1"
-        }
-      ],
-      "userLikes": [2],
-      "width": 309,
-      "height": 354,
-      "inPlatformGallery": true
+      "width": 184,
+      "height": 184,
+      "inPlatformGallery": false
     },
     {
       "id": 9,
@@ -205,6 +205,27 @@
       "width": 1196,
       "height": 303,
       "inPlatformGallery": true
+    },
+    {
+      "id": 10,
+      "posterId": 1,
+      "imageUrl": "/mockImage4.png",
+      "title": "Private Image",
+      "description": "keep this private",
+      "tags": [
+        "wow"
+      ],
+      "comments": [
+        {
+          "userId": 1,
+          "comment": "comment1"
+        }
+      ],
+      "userLikes": [],
+      "width": 1196,
+      "height": 303,
+      "inPlatformGallery": false,
+      "visibility": "Private"
     }
   ],
   "users": [
@@ -274,6 +295,48 @@
   "galleries": [
     {
       "image": "/UBCLOGO.jpg",
+      "name": "name2 222",
+      "id": 1,
+      "description": "222 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec n",
+      "posterId": 2,
+      "comments": [],
+      "userLikes": [1],
+      "bgColor": "#e66465",
+      "bgImage": "",
+      "bgRepeatRows": 1,
+      "bgRepeatColumns": 1,
+      "bgEffects": {"stars": false},
+      "lightingColor": "#ffffff",
+      "lightingIntensity": 2.75,
+      "images": [
+        {
+          "id": 1,
+          "rotation": 0,
+          "positionX": 10,
+          "positionY": 10,
+          "width": 20,
+          "height": 20
+        },
+        {
+          "id": 2,
+          "rotation": 0,
+          "positionX": 20,
+          "positionY": 50,
+          "width": 10,
+          "height": 10
+        },
+        {
+          "id": 5,
+          "rotation": 0,
+          "positionX": 0,
+          "positionY": -10,
+          "width": 5,
+          "height": 10
+        }
+      ]
+    },
+    {
+      "image": "/UBCLOGO.jpg",
       "name": "name",
       "id": 2,
       "posterId": 1,
@@ -320,13 +383,13 @@
       ]
     },
     {
-      "image": "/UBCLOGO.jpg",
-      "name": "name2 222",
-      "id": 1,
-      "description": "222 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec egestas lacus velit, sed auctor velit tempor a. Cras vel nunc nec n",
-      "posterId": 2,
+      "image": "/default.jpg",
+      "name": "private gallery",
+      "id": 3,
+      "description": "keeping this private",
+      "posterId": 1,
       "comments": [],
-      "userLikes": [1],
+      "userLikes": [],
       "bgColor": "#e66465",
       "bgImage": "",
       "bgRepeatRows": 1,
@@ -335,31 +398,8 @@
       "lightingColor": "#ffffff",
       "lightingIntensity": 2.75,
       "images": [
-        {
-          "id": 1,
-          "rotation": 0,
-          "positionX": 10,
-          "positionY": 10,
-          "width": 20,
-          "height": 20
-        },
-        {
-          "id": 2,
-          "rotation": 0,
-          "positionX": 20,
-          "positionY": 50,
-          "width": 10,
-          "height": 10
-        },
-        {
-          "id": 5,
-          "rotation": 0,
-          "positionX": 0,
-          "positionY": -10,
-          "width": 5,
-          "height": 10
-        }
-      ]
+      ],
+      "visibility": "Private"
     }
   ]
 }
