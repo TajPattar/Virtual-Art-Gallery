@@ -143,7 +143,7 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
     },
     {
         target: '.about-tab',
-        content: createStepContent('Learn more about this user in the About section.'),
+        content: createStepContent('Your bio can be found in the About section.'),
         placement: 'bottom',
     },
     {
