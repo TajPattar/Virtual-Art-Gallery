@@ -16,7 +16,7 @@ function LikeButton({ isAuthenticated, currentUserId, isOwner, numberLikes, enti
 ) {
 
   const handleLike = () => {
-    if (!isAuthenticated || !currentUserId || isOwner) return
+    if (!isAuthenticated || !currentUserId) return
 
     // entityId is of Comment.id or Gallery.id
     onLike()
@@ -39,7 +39,7 @@ function LikeButton({ isAuthenticated, currentUserId, isOwner, numberLikes, enti
   }
 
   const getClass = () => {
-    if (!isAuthenticated || isOwner) return "outline-danger disabled"
+    if (!isAuthenticated) return "outline-danger disabled"
     let className = ""
     if (hasLiked()) {
       className = "danger"

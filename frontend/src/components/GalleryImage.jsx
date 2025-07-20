@@ -1,6 +1,6 @@
 import { useThree, useLoader } from "@react-three/fiber";
 import { DragControls, useCursor, Line } from "@react-three/drei";
-import { useState, useRef, useImperativeHandle, useEffect, memo } from "react";
+import { useState, useRef, useImperativeHandle, useEffect } from "react";
 import * as THREE from "three"
 
 import { TransformBox } from "@/api/constants";
@@ -52,8 +52,8 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
 }
 
 // ref for drawing a box: https://stackoverflow.com/questions/68061538/difficulty-creating-basic-line-react-three-fiber-and-typescript 
-export const GalleryImage = memo(({ position, size, imageUrl, handleClick, ref, 
-  handleDragStart, isEditing, rotation, initLightingColor, initLightingIntensity }) => {
+export const GalleryImage = ({ position, size, imageUrl, handleClick, ref, 
+  handleDragStart, isEditing, rotation, initLightingColor, initLightingIntensity, onModified }) => {
   const [hovered, setHovered] = useState(false);
   const [clicked, setClicked] = useState(false)
   const [mode, setMode] = useState(TransformBox.COUNT)
@@ -240,6 +240,9 @@ export const GalleryImage = memo(({ position, size, imageUrl, handleClick, ref,
         })
       }
     }
+    if (onModified) {
+      onModified();
+    }
     setDragStartVertices(null)
     setMode(TransformBox.COUNT)
     defaultControls.enabled = true
@@ -327,6 +330,12 @@ export const GalleryImage = memo(({ position, size, imageUrl, handleClick, ref,
           onPointerOut={(e) => setHovered(false)}
           ref={imageRef}
           rotation={[0, 0, rotation]}
+          onPointerUp={() => {
+            if (isEditing && onModified) {
+              onModified();
+            }
+          }}
+
         >
           <rectAreaLight intensity={lightingIntensity} width={width} height={height}/>
           <planeGeometry args={size} />
@@ -346,4 +355,4 @@ export const GalleryImage = memo(({ position, size, imageUrl, handleClick, ref,
       </DragControls>
     </>
   );
-})
+}
