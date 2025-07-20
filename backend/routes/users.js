@@ -6,7 +6,7 @@ import { queryImages } from './images.js';
 import { queryGalleries } from './galleries.js';
 import upload from '../middlewares/uploadMiddleware.js';
 import authMiddleware from '../middlewares/authMiddleware.js';
-
+import z from 'zod';
 
 var router = Router();
 
@@ -99,7 +99,15 @@ router.patch("/:userId", authMiddleware, upload.single('image'), async (req, res
     if (req.user.userId != user._id.toString()) {
       return next(createHttpError(403, `You need to be the owner of this profile to make changes.`))
     }
-    if (bio) user.bio = bio;
+    if (bio) {
+      try {
+        z.string().parse(bio);
+      } catch (err) {
+        return next(createHttpError(400, err.message));
+      }
+
+      user.bio = bio;
+    }
     if (req.file) {
       user.image = req.file.filename || req.file.originalname;
     }

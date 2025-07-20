@@ -96,7 +96,7 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
       try {
         z.string().parse(title);
       } catch (err) {
-        next(createHttpError(400, err.message));
+        return next(createHttpError(400, err.message));
       }
       image.title = title
     }
@@ -104,7 +104,7 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
       try {
         z.string().parse(description);
       } catch (err) {
-        next(createHttpError(400, err.message));
+        return next(createHttpError(400, err.message));
       }
       image.description = description
     }
@@ -112,7 +112,7 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
       try {
         z.array(z.string()).parse(tags);
       } catch (err) {
-        next(createHttpError(400, err.message));
+        return next(createHttpError(400, err.message));
       }
       image.tags = tags
     }
@@ -182,6 +182,12 @@ router.post("/:imageId/comments", authMiddleware, async (req, res, next) => {
       return next(createHttpError(400, "Comment should not be empty."))
     }
 
+    try {
+      z.string().parse(comment);
+    } catch (err) {
+      return next(createHttpError(400, err.message));
+    }
+
     const user = await User.findById(userId)
       .select(["username", "image"])
       .lean()
@@ -249,6 +255,22 @@ router.post('/upload', upload.single('image'), async (req, res, next) => {
     const { posterId, title, description, tags, width, height } = req.body;
     if (!posterId || !title || !width || !height) {
       return next(createHttpError(400, 'Missing required fields'));
+    }
+
+    const AddImageParams = z.object({
+      posterId: z.any(), // TODO: correct type?
+      title: z.string(),
+      description: z.string().optional(),
+      tags: z.any().optional(),  // TODO: correct type?
+      // TODO: confirm the type of the width and height sent, then use that instead of any
+      width: z.any(),
+      height: z.any()
+    });
+
+    try {
+      AddImageParams.parse(req.body);
+    } catch (err) {
+      return next(createHttpError(400, err.message));
     }
 
     const widthNum = Number(width);

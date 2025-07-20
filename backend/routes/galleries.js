@@ -20,16 +20,17 @@ router.post('/', authMiddleware, async (req, res, next) => {
             return next(createHttpError(400, "Gallery name, imageUrl, and posterId are required."));
         }
 
-        const GalleryCreateParams = z.looseObject({
+        const GalleryCreateParams = z.object({
             name: z.string(),
-            description: z.string(),
-            imageUrl: z.string()
+            description: z.string().optional(),
+            imageUrl: z.string(),
+            images: z.array(z.any()).optional()  // TODO: correct type?
         });
 
         try {
             GalleryCreateParams.parse(req.body);
         } catch (err) {
-            next(createHttpError(400, err.message));
+            return next(createHttpError(400, err.message));
         }
 
         const newGallery = new Gallery({
@@ -123,11 +124,38 @@ router.patch('/:galleryId', authMiddleware, upload.single('image'), async (req, 
             return next(createHttpError(403, "Forbidden: You do not have permission to edit this gallery."));
         }
         if (req.file && req.body.thumbnail) {
+            try {
+                z.string().parse(req.body.thumbnail);
+            } catch (err) {
+                return next(createHttpError(400, err.message));
+            }
+
             const field = req.body.thumbnail === 'background' ? 'backgroundImage' : 'imageUrl';
             gallery[field] = req.file.filename || req.file.originalname;
         }
-        if (req.body.imaging) gallery.images = JSON.parse(req.body.imaging);
-        if (req.body.backgroundEffecting) gallery.backgroundEffects = JSON.parse(req.body.backgroundEffecting);
+        // TODO: validate these with zod as well?
+        if (req.body.imaging) {
+            gallery.images = JSON.parse(req.body.imaging);
+            const GalleryImages = z.array(z.any());
+
+            try {
+                GalleryImages.parse(gallery.images);
+            } catch (err) {
+                return next(createHttpError(400, err.message));
+            }
+        }
+        if (req.body.backgroundEffecting) {
+            gallery.backgroundEffects = JSON.parse(req.body.backgroundEffecting);
+            const BackgroundEffect = z.object({
+                stars: z.any()
+            });
+
+            try {
+                BackgroundEffect.parse(gallery.backgroundEffects);
+            } catch (err) {
+                return next(createHttpError(400, err.message));
+            }
+        }
 
         gallery.set(req.body);
         await gallery.save();
@@ -178,7 +206,7 @@ router.post('/:galleryId/comments', authMiddleware, async (req, res, next) => {
         try {
             z.string().parse(comment);
         } catch (err) {
-            next(createHttpError(400, err.message));
+            return next(createHttpError(400, err.message));
         }
 
         const gallery = await Gallery.findById(req.params.galleryId);
