@@ -69,7 +69,7 @@ function ImageDetailsPage() {
   }
 
   const handleLike = () => {
-    if (!isAuthenticated || !currentUserId || isImageOwner) return
+    if (!isAuthenticated || !currentUserId) return
     // TODO: refactor like button to let the parent handle the authentication/permissions
     toggleLike({ imageId })
   }
