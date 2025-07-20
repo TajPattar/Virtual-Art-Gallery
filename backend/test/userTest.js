@@ -26,7 +26,7 @@ makeSuite('test_users', function () {
     id = oldUser.user._id;
 
     userPayload = {
-      username: "test user",
+      username: "test_user",
       image: "/default.jpg",
       bio: "just testing"
     }
@@ -205,35 +205,6 @@ makeSuite('test_users', function () {
 
   // test update bio
   describe('PATCH /api/:userId', () => {
-    let newId;
-    let userPayload;
-    let userPasswordPayload;
-    let testUserJwtToken
-
-    before(async () => {
-
-      userPayload = {
-        username: "test_user",
-        image: "/default.jpg",
-        bio: "just testing"
-      }
-      const user = await User.create(userPayload)
-      newId = user._id.toString()
-
-      userPasswordPayload = {
-        user: user,
-        password: "$2b$10$isjsPPCo/mibTIwn8AQ4QuvRds3fw3xm8Sm57NMhWIMPXOoztcSve" // hash of "user1password"
-      }
-
-      await UserPassword.create(userPasswordPayload)
-
-      // generate jwt:
-      const loginResponse = await request(app)
-        .post('/api/auth/login')
-        .send({ username: user.username, password: 'user1password' });
-      expect(loginResponse.status).to.equal(200);
-      testUserJwtToken = loginResponse.body.token;
-    });
 
     it('update profile bio test', async () => {
       const patchResponse = await request(app).patch(`/api/users/${newId}`)

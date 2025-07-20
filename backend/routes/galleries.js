@@ -8,6 +8,14 @@ import z from 'zod';
 
 var router = Router();
 
+const galleryImage = z.object({
+    imageId: z.union([z.string(), z.instanceof(Object).transform((id) => id.toString())]),
+    rotation: z.number(),
+    positionX: z.number(),
+    positionY: z.number(),
+    width: z.number(),
+    height: z.number(),
+});
 
 // Creating a gallery
 router.post('/', authMiddleware, async (req, res, next) => {
@@ -19,17 +27,17 @@ router.post('/', authMiddleware, async (req, res, next) => {
         if (!name || !imageUrl || !posterId) {
             return next(createHttpError(400, "Gallery name, imageUrl, and posterId are required."));
         }
-
         const GalleryCreateParams = z.object({
             name: z.string(),
             description: z.string().optional(),
             imageUrl: z.string(),
-            images: z.array(z.any()).optional()  // TODO: correct type?
+            images: z.array(galleryImage).optional()
         });
 
         try {
             GalleryCreateParams.parse(req.body);
         } catch (err) {
+            console.log(err.message)
             return next(createHttpError(400, err.message));
         }
 
@@ -138,8 +146,7 @@ router.patch('/:galleryId', authMiddleware, upload.single('image'), async (req, 
         }
         if (req.body.imaging) {
             gallery.images = JSON.parse(req.body.imaging);
-            const GalleryImages = z.array(z.any());  // TODO: correct type?
-
+            const GalleryImages = z.array(galleryImage);
             try {
                 GalleryImages.parse(gallery.images);
             } catch (err) {
@@ -149,7 +156,7 @@ router.patch('/:galleryId', authMiddleware, upload.single('image'), async (req, 
         if (req.body.backgroundEffecting) {
             gallery.backgroundEffects = JSON.parse(req.body.backgroundEffecting);
             const BackgroundEffects = z.object({
-                stars: z.any()  // TODO: correct type?
+                stars: z.boolean()
             });
 
             try {

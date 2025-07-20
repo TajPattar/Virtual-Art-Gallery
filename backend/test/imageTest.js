@@ -16,6 +16,7 @@ makeSuite('Test Images', function () {
         let user;
         let payload;
         let userToken;
+        let sentPayload;
 
         before(async () => {
             // get id via getting all users for now
@@ -46,7 +47,6 @@ makeSuite('Test Images', function () {
         it("Valid user upload", async function () {
             let response = await request(app)
                 .post(`/api/images/upload`)
-                .field('posterId', id)
                 .field('title', 'Test Image')
                 .field('description', 'test description')
                 .field('tags', 'test,upload')
@@ -54,6 +54,7 @@ makeSuite('Test Images', function () {
                 .field('height', '600')
                 .field('visibility', 'Private')
                 .attach('image', Buffer.from("image"), "image.jpg")
+                .set("Authorization", `Bearer ${userToken}`)
                 .expect(200);
 
             const imageId = response.body._id
@@ -63,7 +64,6 @@ makeSuite('Test Images', function () {
                 description: "test description",
                 imageUrl: "image.jpg",
                 inPlatformGallery: false,
-                posterId: user,
                 tags: ["test", "upload"],
                 title: "Test Image",
                 userLikes: [],
@@ -91,22 +91,25 @@ makeSuite('Test Images', function () {
         });
 
         it("nonexistent user upload", async function () {
-            payload.posterId = "123456789012345678901234";
             const response = await request(app).post(`/api/images/upload`).send(payload);
-            expect(response.status).to.equal(404);
-            expect(response.body).to.have.property('message').and.include(`User not found.`);
+            expect(response.status).to.equal(403);
+            expect(response.body).to.have.property('message').and.include(`No token provided`);
         });
 
         it("invalid user id upload", async function () {
-            payload.posterId = "who";
-            const response = await request(app).post(`/api/images/upload`).send(payload);
-            expect(response.status).to.equal(404);
-            expect(response.body).to.have.property('message').and.include(`Invalid user id`);
+            const response = await request(app).post(`/api/images/upload`).send(payload).set("Authorization", `Bearer 123456789012345678901234`);
+            expect(response.status).to.equal(401);
+            expect(response.body).to.have.property('message').and.include(`Invalid or expired token`);
         });
 
         it("upload request missing fields", async function () {
-            payload.posterId = null;
-            const response = await request(app).post(`/api/images/upload`).send(payload);
+            const sentPayload = {
+            ...payload,
+            tags: "test,upload",
+            height: "800",
+            width: "600"
+            };
+            const response = await request(app).post(`/api/images/upload`).send(sentPayload).set("Authorization", `Bearer ${userToken}`);
             expect(response.status).to.equal(400);
             expect(response.body).to.have.property('message').and.include('Missing required fields');
         });

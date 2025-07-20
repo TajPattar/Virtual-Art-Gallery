@@ -361,31 +361,31 @@ router.delete("/:imageId/comments/:commentId", authMiddleware, async (req, res, 
 })
 
 // add images
-router.post('/upload', upload.single('image'), async (req, res, next) => {
+router.post('/upload', authMiddleware, upload.single('image'), async (req, res, next) => {
   try {
-    const { posterId, title, description, tags, width, height, visibility } = req.body;
-    if (!posterId || !title || !width || !height) {
+    const { title, description, tags, width, height, visibility } = req.body;
+    if (!title || !width || !height) {
       return next(createHttpError(400, 'Missing required fields'));
     }
+    const posterId = req.user.userId
 
     const AddImageParams = z.object({
-      posterId: z.any(), // TODO: correct type?
       title: z.string(),
       description: z.string().optional(),
-      tags: z.any().optional(),  // TODO: correct type?
-      // TODO: confirm the type of the width and height sent, then use that instead of any
-      width: z.any(),
-      height: z.any()
+      tags: z.string().optional(),
+      width: z.string(),
+      height: z.string()
     });
 
     try {
       AddImageParams.parse(req.body);
     } catch (err) {
-      return next(createHttpError(400, err.message));
+      return next(createHttpError(401, err.message));
     }
 
     const widthNum = Number(width);
     const heightNum = Number(height);
+
     if (typeof posterId === 'string' && !isObjectIdOrHexString(posterId)) {
       return next(createHttpError(404, `Invalid user id`));
     }
@@ -410,6 +410,8 @@ router.post('/upload', upload.single('image'), async (req, res, next) => {
 
     if (req.file) {
       newImage.imageUrl = req.file.filename || req.file.originalname;
+    } else {
+      return next(createHttpError(400, 'Missing required fields'));
     }
 
     const savedImage = await newImage.save();
