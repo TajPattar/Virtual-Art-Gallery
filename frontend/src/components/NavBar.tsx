@@ -32,7 +32,7 @@ export const NavBar = () => {
           console.log('Token verification failed:', error)
         })
     }
-  }, [location.pathname, isAuthenticated, verifyToken]) // Removed dispatch and navigate from dependencies
+  }, [location.pathname, isAuthenticated, verifyToken, currentUser])
 
   // lazy method to hide nav bar on gallery map pages
   const page = useLocation().pathname

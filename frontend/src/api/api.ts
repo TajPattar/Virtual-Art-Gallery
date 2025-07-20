@@ -5,11 +5,10 @@ import { userLoggedOut } from '@/features/auth/authslice';
 
 const baseQuery = fetchBaseQuery({
   baseUrl: SERVER_URL,
+  credentials: 'include',
   prepareHeaders: (headers, { getState }) => {
-    const token = (getState() as RootState).auth.token;
-    if (token) {
-      headers.set('authorization', `Bearer ${token}`);
-    }
+    // Remove token logic since it's now in httpOnly cookie
+    // The browser will automatically include the cookie
     return headers;
   },
 });
@@ -19,17 +18,30 @@ export const baseQueryWithAuth: BaseQueryFn<
   unknown,
   FetchBaseQueryError
 > = async (args, api, extraOptions) => {
-  const result = await baseQuery(args, api, extraOptions);
+  let result = await baseQuery(args, api, extraOptions);
 
-  // If response from backend is 401, automatically logout (on frontend)
+  // if receive 401, try to refresh the token
   if (result.error && result.error.status === 401) {
-    // Dispatch logout action
-    api.dispatch(userLoggedOut());
+    console.log('Token expired, attempting refresh...');
+    
+    const refreshResult = await baseQuery(
+      { url: '/auth/refresh', method: 'POST' },
+      api,
+      extraOptions
+    );
 
-    // Navigate to login page with toast message parameter // toast message will appear after you are redirected to the login page, see the Login.tsx file for details.
-    window.location.href = '/login?expired=true';
+    if (refreshResult.data) {
+      // Token refreshed successfully, retry the original request
+      console.log('Token refreshed, retrying original request...');
+      result = await baseQuery(args, api, extraOptions);
+    } else {
+      console.log('Token refresh failed, logging out...');
+      api.dispatch(userLoggedOut());
+      if (typeof window !== 'undefined') {
+        window.location.href = '/login?expired=true';
+      }
+    }
   }
-
   return result;
 };
 

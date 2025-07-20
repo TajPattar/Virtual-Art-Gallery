@@ -1,4 +1,8 @@
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom'
+import { useDispatch } from 'react-redux';
+import { useLazyVerifyTokenQuery } from '@/features/auth/authApi';
+import { setAuthFromToken } from '@/features/auth/authslice';
 import { AllFavouriteImages } from './features/profile/AllFavouriteImages';
 import { AllFavouriteGalleries } from './features/profile/AllFavouriteGalleries';
 import { AllImages } from './features/profile/AllImages';
@@ -22,8 +26,32 @@ import SearchPage from './features/search/SearchPage';
 import Verify from './features/auth/Verify';
 import { ProfilePage } from './features/profile/ProfilePage';
 import { Bounce, ToastContainer } from 'react-toastify';
+import { userLoggedOut } from '@/features/auth/authslice';
+import LoadingButton from './components/buttons/LoadingButton';
 
 function App() {
+  const dispatch = useDispatch();
+  const [verifyToken, { data: tokenData, isLoading, error }] = useLazyVerifyTokenQuery();
+
+  useEffect(() => {
+    // Verify token on app startup to check if user is already logged in
+    verifyToken();
+  }, [verifyToken]);
+
+  useEffect(() => {
+    if (tokenData?.valid && tokenData.user) {
+      // Token is valid, set user in Redux state
+      dispatch(setAuthFromToken({ user: tokenData.user }));
+    } else if (error && 'status' in error && (error.status === 401 || error.status === 403)) {
+      dispatch(userLoggedOut());
+    }
+  }, [tokenData, error, dispatch]);
+
+  // Show loading spinner while checking authentication status
+  if (isLoading) {
+    return <LoadingButton />;
+  }
+
   return (
     <Router>
       <NavBar />
@@ -55,14 +83,13 @@ function App() {
         <Route path="/images/:imageId" element={<ImageDetailsPage />} />
         <Route path="/galleries/:galleryId" element={<GalleryDetailsPage />} />
         <Route path="/galleries/:galleryId/edit" element={<EditGalleryDetailsPage />} />
-
         <Route path="/galleries/:galleryId/map" element={<UserGalleryMapPage />} />
         <Route path="/galleries/:galleryId/map/edit" element={<EditGalleryMapPage />} />
-        <Route path="*" element={<h3>Oops... Page not found.</h3>} />
         <Route path="/search" element={<SearchPage />} />
+        <Route path="*" element={<h3>Oops... Page not found.</h3>} />
       </Routes>
     </Router>
   )
-};
+}
 
 export default App;

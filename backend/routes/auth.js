@@ -26,9 +26,14 @@ router.get('/verify', authMiddleware, (req, res) => { // adding "authMiddleware"
     // } else { // you are not the owner
     //     // return (do not delete the image).
     // }
-
-
-    res.status(200).json({valid: true, jwtUserPayload: req.user});
+    res.status(200).json({
+        valid: true, 
+        jwtUserPayload: req.user,
+        user: {
+            _id: req.user.userId,
+            username: req.user.user
+        }
+    });
 })
 
 // Login to an account

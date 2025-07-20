@@ -50,11 +50,10 @@ function Login(): JSX.Element {
             try {
                 // call the API
                 const response = await loginMutation({ username, password }).unwrap();
-                const { token, user } = response; // response is of type AuthResponse
+                const { user } = response; // response is of type AuthResponse
 
                 dispatch(userLoggedIn({
-                    user: user,
-                    token: token
+                    user: user
                 }));
 
                 navigate(`/users/${user._id}/images`);

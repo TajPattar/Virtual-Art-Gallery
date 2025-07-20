@@ -19,7 +19,7 @@ app.use(logger('dev'));
 app.use(cors({
   origin: ['http://localhost:3000', 'http://127.0.0.1:3000'], // Add frontend URLs
   credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 app.use(express.json());
