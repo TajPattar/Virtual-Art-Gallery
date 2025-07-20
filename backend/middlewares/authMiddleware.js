@@ -4,7 +4,7 @@ import { User } from '../schemas/user.js';
 import createHttpError from 'http-errors';
 
 const authMiddleware = async (req, res, next) => {
-  const token = req.headers['authorization'];
+  const token = req.cookies.accessToken;
   console.log("authMiddleware is checking this token: " + token);
 
   if (!token && req.authNotRequired) {
@@ -24,7 +24,7 @@ const authMiddleware = async (req, res, next) => {
   // TODO: .env file for secret
   let payload
   try {
-    payload = jwt.verify(tokenToVerify, `secret-key-will-be-changed`)
+    payload = jwt.verify(tokenToVerify, process.env.JWT_SECRET)
   } catch (err) {
     console.log('JWT verification error:', err.message);
     return next(createHttpError(401, 'Invalid or expired token'));

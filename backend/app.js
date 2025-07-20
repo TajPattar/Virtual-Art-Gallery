@@ -16,7 +16,9 @@ var app = express();
 const apiRouter = express.Router();
 
 app.use(logger('dev'));
-app.use(cors());
+app.use(cors({
+  credentials: true
+}));
 app.use(express.json());
 app.use(cookieParser());
 app.use('/api/static', express.static(path.resolve('public')));
