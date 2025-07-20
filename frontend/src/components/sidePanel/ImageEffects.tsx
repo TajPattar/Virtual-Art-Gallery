@@ -16,7 +16,7 @@ export const ImageEffectsPane = ({imageId, galleryImageEffects, isEditing, handl
     }
     return (
             <div className="p-3">
-                <Form.Group className="py-3">
+                <Form.Group className="p-3">
                     <Form.Label>Z-Index</Form.Label>
                     <Form.Control
                         type="number"

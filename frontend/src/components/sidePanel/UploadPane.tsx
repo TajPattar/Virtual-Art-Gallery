@@ -62,7 +62,7 @@ export const UploadPane = ({inGalleryImages} : {inGalleryImages : GalleryImage[]
 
     const renderMessage = () => {
         let message
-        if (images.length === 0) {
+        if (unincludedImages.length === 0) {
             if (query.trim() !== "") {
                 message = "No images match your search."
             } else {

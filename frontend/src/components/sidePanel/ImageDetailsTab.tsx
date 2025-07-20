@@ -137,8 +137,8 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
                             </>
                         }
                     </div>
-                    <div style={{width: '32vw'}}>
-                        <div>
+                    <div className='d-flex justify-content-center'>
+                        <div style={{width: '32vw'}}>
                         <ImageDetail
                             image={data}
                             isAuthenticated={isAuthenticated}
@@ -149,7 +149,9 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
                             visibilityDisabled={true}
                         />
                         </div>
-                        <div>
+                    </div>
+                    <div className='d-flex justify-content-center'>
+                        <div style={{width: '32vw'}}>
                             {!isEditing &&
                             <>
                                 <CommentsList
