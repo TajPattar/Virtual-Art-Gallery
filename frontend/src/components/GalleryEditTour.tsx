@@ -182,62 +182,74 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
         target: '.tour-image-tab',
         content: createStepContent('The Image tab shows details about the currently selected image. Click on any image in your gallery to view and edit its properties here.'),
         placement: 'right' as Placement,
+        disableBeacon: true,
       },
       {
         target: '.tour-image-effects-tab',
         content: createStepContent('Use the Image Effects tab to apply visual filters and effects to your selected image.'),
         placement: 'right' as Placement,
+        disableBeacon: true,
       },
       {
         target: '.tour-gallery-tab',
         content: createStepContent('The Gallery tab contains settings for your entire gallery, including its name, description, and visibility options.'),
         placement: 'right' as Placement,
+        disableBeacon: true,
       },
       {
         target: '.tour-background-tab',
         content: createStepContent('Customize your gallery\'s background here. You can change colors, add background images, adjust lighting, and enable visual effects like stars.'),
         placement: 'right' as Placement,
+        disableBeacon: true,
       },
       {
         target: '.tour-add-images-tab',
         content: createStepContent('Use this tab to add new images to your gallery. Drag and drop images onto your gallery'),
         placement: 'right' as Placement,
+        disableBeacon: true,
       },
       {
         target: '.tour-position-images-tab',
         content: createStepContent('The Position Images tab provides AI and machine learning powered tools to automatically arrange your images using themes or color-based clustering.'),
         placement: 'right' as Placement,
+        disableBeacon: true,
       },
       {
         target: '.tour-close-button',
         content: createStepContent('Click the x button anytime to close the side panel and return to your gallery view.'),
         placement: 'left' as Placement,
+        disableBeacon: true,
       },
       {
         target: '.save-and-exit-button',
         content: createStepContent('Be sure to save your changes before exiting.'),
         placement: 'left' as Placement,
+        disableBeacon: true,
         spotlightClicks: false
       },
       {
         target: '.btn:has(.bi-gear)',
         content: createStepContent('You can always reopen the side panel by clicking the settings gear icon.'),
         placement: 'left' as Placement,
+        disableBeacon: true,
       },
       {
         target: '.add-images-shortcut-button',
         content: createStepContent('This button directly takes you to the Add images page in the side panel.'),
         placement: 'left' as Placement,
+        disableBeacon: true,
       },
       {
         target: '.gallery-map-interface-zoom-in-re-center-zoom-out-buttons',
         content: createStepContent('You can use these buttons to zoom in, zoom out, and re-center.'),
         placement: 'left' as Placement,
+        disableBeacon: true,
       },
       {
         target: '.gallery-edit-tour-help-button',
         content: createStepContent('If you need help, just click the question mark icon. Happy editing!'),
         placement: 'left' as Placement,
+        disableBeacon: true,
       },
     ];
   };
@@ -332,7 +344,6 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
             disableOverlay={false}
             disableOverlayClose={true}
             spotlightClicks={true}
-            beaconComponent={() => null}
             styles={{
               options: {
                 primaryColor: '#007bff',

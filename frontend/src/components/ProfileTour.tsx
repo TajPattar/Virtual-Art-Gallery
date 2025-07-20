@@ -90,66 +90,79 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
       target: '.NavBar-Virtual-Art-Gallery-Button',
       content: createStepContent('View images that have been shared to the platform wide gallery. You can share images by clicking the star icon on any image you upload.'),
       placement: 'bottom',
+      disableBeacon: true,
     },
     {
       target: '.NavBar-My-Galleries-Button-Within-Dropdown-Menu',
       content: createStepContent('You can also quickly access your image galleries here.'),
       placement: 'bottom',
+      disableBeacon: true,
     },
     {
       target: '.NavBar-Upload-Images-Button-Within-Dropdown-Menu',
       content: createStepContent('Click here to upload new images to your account. This will allow you to add images to your galleries.'),
       placement: 'bottom',
+      disableBeacon: true,
     },
     {
       target: '.NavBar-Search-Button-Within-Dropdown-Menu',
       content: createStepContent('Search for images, users, tags, galleries and more.'),
       placement: 'bottom',
+      disableBeacon: true,
     },
     {
       target: '.NavBar-Profile-Button-Within-Dropdown-Menu',
       content: createStepContent('Manage your profile here.'),
       placement: 'bottom',
+      disableBeacon: true,
     },
     {
       target: '.edit-profile-button',
       content: createStepContent('Click here to edit your profile information, including your bio and profile picture.'),
       placement: 'bottom',
+      disableBeacon: true,
     },
     {
       target: '.images-tab',
       content: createStepContent('View all your uploaded images in the Images tab.'),
       placement: 'bottom',
+      disableBeacon: true,
     },
     {
       target: '.galleries-tab',
       content: createStepContent('Browse and manage your image galleries here.'),
       placement: 'bottom',
+      disableBeacon: true,
     },
     {
       target: '.liked-images-tab',
       content: createStepContent('See all the images you have liked in this section.'),
       placement: 'bottom',
+      disableBeacon: true,
     },
     {
       target: '.liked-galleries-tab',
       content: createStepContent('View galleries you have marked as favorites.'),
       placement: 'bottom',
+      disableBeacon: true,
     },
     {
       target: '.platform-gallery-images-tab',
       content: createStepContent('Explore images you\'ve shrared to the platform gallery.'),
       placement: 'bottom',
+      disableBeacon: true,
     },
     {
       target: '.about-tab',
       content: createStepContent('Your bio can be found in the About section.'),
       placement: 'bottom',
+      disableBeacon: true,
     },
     {
       target: '.profiletour-question-mark-button',
       content: createStepContent('If you need help, just click the question mark icon.'),
       placement: 'bottom',
+      disableBeacon: true,
     },
   ];
 
@@ -228,7 +241,6 @@ const ProfileTour: React.FC<ProfileTourProps> = () => {
             // next two line prevent the user from being able to click outside of the tour:
             disableOverlay={false}
             disableOverlayClose={true}
-            beaconComponent={() => null}
             styles={{
               options: {
                 primaryColor: '#007bff',
