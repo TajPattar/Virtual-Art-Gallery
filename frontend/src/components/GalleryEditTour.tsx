@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Joyride, { CallBackProps, STATUS, Step, Placement } from 'react-joyride';
 import { useAppSelector } from '@/app/hooks';
 import { selectCurrentUserId } from '@/features/auth/authslice';
 import { useGetUserDetailsByIdQuery, useUpdateUserDetailsMutation } from '@/features/users/usersApi';
+import { Spinner } from 'react-bootstrap';
 
 interface GalleryEditTourProps {
   currentUser: string | null;
@@ -10,6 +11,8 @@ interface GalleryEditTourProps {
   visible: boolean;
   onOpenSidePanel: () => void;
 }
+
+// TODO: refactor, similar to profile tour
 
 const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
   currentUser,
@@ -22,6 +25,8 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
   const currentUserId = useAppSelector(selectCurrentUserId);
   const { data: userData } = useGetUserDetailsByIdQuery(currentUserId || '');
   const [updateUser] = useUpdateUserDetailsMutation();
+  const [isTourLoading, setIsTourLoading] = useState(false)
+  const [tourKey, setTourKey] = useState(0)
 
   const shouldAutoStartTour = isEditing && currentUserId === currentUser && userData && !userData.settings?.hasSeenGalleryEditTour;
 
@@ -67,28 +72,32 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
 
   // Auto-start tour if user hasn't seen it before and is in editing mode
   useEffect(() => {
-    if (shouldAutoStartTour) {
-      expandSidePanel();
+    let isMounted = true
 
-      // Wait for side panel to be fully rendered
-      const timer = setTimeout(async () => {
-        // Wait for the first tab element to exist before starting tour
-        await waitForElement('.sidenav, .nav-tabs, .sidebar');
-        setRunTour(true);
-      }, 1);
-      return () => clearTimeout(timer);
+    const startAutoTour = async () => {
+      if (shouldAutoStartTour) {
+        expandSidePanel();
+        await waitForElement('.sidenav, .nav-tabs, .sidebar', 1000);
+        if (isMounted) setRunTour(true)
+      }
+    }
+
+    startAutoTour()
+    return () => {
+      isMounted = false
     }
   }, [shouldAutoStartTour]);
 
   // Manually start tour by clicking the help button
   const startTour = async () => {
     expandSidePanel();
+    setRunTour(false)
 
-    setTimeout(async () => {
-      await waitForElement('.sidenav, .nav-tabs, .sidebar');
-      setStepIndex(0);
-      setRunTour(true);
-    }, 1);
+    await new Promise(resolve => setTimeout(resolve, 150))
+    await waitForElement('.sidenav, .nav-tabs, .sidebar', 1000);
+    setStepIndex(0);
+    setTourKey(prev => prev + 1)
+    setRunTour(true);
   };
 
   const onTourEnd = async () => {
@@ -109,6 +118,27 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
     }
   };
 
+
+  const toggleTour = async () => {
+    if (isTourLoading) {
+      return
+    }
+
+    setIsTourLoading(true)
+
+    if (runTour) {
+      setRunTour(false)
+      setStepIndex(0)
+      onTourEnd()
+    } else {
+      await startTour()
+    }
+
+    setTimeout(() => {
+      setIsTourLoading(false)
+    }, 500)
+  }
+
   const createStepContent = (mainContent: string) => (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -119,141 +149,6 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
     </div>
   );
 
-  const getSteps = (): Step[] => {
-    // // Use the new data-tour attributes and class names for reliable targeting
-    // const tabSelectors = {
-    //   image: [
-    //     '.tour-image-tab',
-    //     '[data-tour="image-tab"]',
-    //     '.sidenav .nav-link[eventkey="Image"]'
-    //   ],
-    //   imageEffects: [
-    //     '.tour-image-effects-tab',
-    //     '[data-tour="image-effects-tab"]',
-    //     '.sidenav .nav-link[eventkey="Image Effects"]'
-    //   ],
-    //   gallery: [
-    //     '.tour-gallery-tab',
-    //     '[data-tour="gallery-tab"]',
-    //     '.sidenav .nav-link[eventkey="Gallery"]'
-    //   ],
-    //   background: [
-    //     '.tour-background-tab',
-    //     '[data-tour="background-tab"]',
-    //     '.sidenav .nav-link[eventkey="Background"]'
-    //   ],
-    //   addImages: [
-    //     '.tour-add-images-tab',
-    //     '[data-tour="add-images-tab"]',
-    //     '.sidenav .nav-link[eventkey="Add Images"]'
-    //   ],
-    //   positionImages: [
-    //     '.tour-position-images-tab',
-    //     '[data-tour="position-images-tab"]',
-    //     '.sidenav .nav-link[eventkey="Position Images"]'
-    //   ]
-    // };
-
-    // const closeButtonSelectors = [
-    //   '.tour-close-button',
-    //   '[data-tour="close-button"]',
-    //   '.sidenav .btn-danger'
-    // ];
-
-    // // Function to find the first existing selector
-    // const findWorkingSelector = (selectors: string[]): string => {
-    //   for (const selector of selectors) {
-    //     if (elementExists(selector)) {
-    //       return selector;
-    //     }
-    //   }
-    //   return selectors[0]; // Return first as fallback
-    // };
-
-    return [
-      {
-        target: 'body',
-        content: createStepContent('Welcome to Gallery Editing Mode! This tour will show you how to customize and manage your gallery using the side panel tools.'),
-        placement: 'center' as Placement,
-        disableBeacon: true,
-        showSkipButton: false
-      },
-      {
-        target: '.tour-image-tab',
-        content: createStepContent('The Image tab shows details about the currently selected image. Click on any image in your gallery to view and edit its properties here.'),
-        placement: 'right' as Placement,
-        disableBeacon: true,
-      },
-      {
-        target: '.tour-image-effects-tab',
-        content: createStepContent('Use the Image Effects tab to apply visual filters and effects to your selected image.'),
-        placement: 'right' as Placement,
-        disableBeacon: true,
-      },
-      {
-        target: '.tour-gallery-tab',
-        content: createStepContent('The Gallery tab contains settings for your entire gallery, including its name, description, and visibility options.'),
-        placement: 'right' as Placement,
-        disableBeacon: true,
-      },
-      {
-        target: '.tour-background-tab',
-        content: createStepContent('Customize your gallery\'s background here. You can change colors, add background images, adjust lighting, and enable visual effects like stars.'),
-        placement: 'right' as Placement,
-        disableBeacon: true,
-      },
-      {
-        target: '.tour-add-images-tab',
-        content: createStepContent('Use this tab to add new images to your gallery. Drag and drop images onto your gallery'),
-        placement: 'right' as Placement,
-        disableBeacon: true,
-      },
-      {
-        target: '.tour-position-images-tab',
-        content: createStepContent('The Position Images tab provides AI and machine learning powered tools to automatically arrange your images using themes or color-based clustering.'),
-        placement: 'right' as Placement,
-        disableBeacon: true,
-      },
-      {
-        target: '.tour-close-button',
-        content: createStepContent('Click the x button anytime to close the side panel and return to your gallery view.'),
-        placement: 'left' as Placement,
-        disableBeacon: true,
-      },
-      {
-        target: '.save-and-exit-button',
-        content: createStepContent('Be sure to save your changes before exiting.'),
-        placement: 'left' as Placement,
-        disableBeacon: true,
-        spotlightClicks: false
-      },
-      {
-        target: '.btn:has(.bi-gear)',
-        content: createStepContent('You can always reopen the side panel by clicking the settings gear icon.'),
-        placement: 'left' as Placement,
-        disableBeacon: true,
-      },
-      {
-        target: '.add-images-shortcut-button',
-        content: createStepContent('This button directly takes you to the Add images page in the side panel.'),
-        placement: 'left' as Placement,
-        disableBeacon: true,
-      },
-      {
-        target: '.gallery-map-interface-zoom-in-re-center-zoom-out-buttons',
-        content: createStepContent('You can use these buttons to zoom in, zoom out, and re-center.'),
-        placement: 'left' as Placement,
-        disableBeacon: true,
-      },
-      {
-        target: '.gallery-edit-tour-help-button',
-        content: createStepContent('If you need help, just click the question mark icon. Happy editing!'),
-        placement: 'left' as Placement,
-        disableBeacon: true,
-      },
-    ];
-  };
-
   const handleJoyrideCallback = (data: CallBackProps) => {
     const { status, type, index, action } = data;
     const finishedStatuses: string[] = [STATUS.FINISHED, STATUS.SKIPPED];
@@ -263,11 +158,9 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
       onTourEnd();
     } else if (type === 'step:before') {
       // Check if target exists before proceeding
-      const steps = getSteps();
       const currentStep = steps[index];
 
       if (currentStep && !elementExists(currentStep.target as string)) {
-        console.warn(`Target not found for step ${index}: ${currentStep.target}`);
         // Skip to next step if target doesn't exist
         setTimeout(() => {
           setStepIndex(index + 1);
@@ -300,14 +193,97 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
     return null;
   }
 
+  const steps: Step[] = [
+    {
+      target: 'body',
+      content: createStepContent('Welcome to Gallery Editing Mode! This tour will show you how to customize and manage your gallery using the side panel tools.'),
+      placement: 'center' as Placement,
+      disableBeacon: true,
+      showSkipButton: false
+    },
+    {
+      target: '.tour-image-tab',
+      content: createStepContent('The Image tab shows details about the currently selected image. Click on any image in your gallery to view and edit its properties here.'),
+      placement: 'right' as Placement,
+      disableBeacon: true,
+    },
+    {
+      target: '.tour-image-effects-tab',
+      content: createStepContent('Use the Image Effects tab to apply visual filters and effects to your selected image.'),
+      placement: 'right' as Placement,
+      disableBeacon: true,
+    },
+    {
+      target: '.tour-gallery-tab',
+      content: createStepContent('The Gallery tab contains settings for your entire gallery, including its name, description, and visibility options.'),
+      placement: 'right' as Placement,
+      disableBeacon: true,
+    },
+    {
+      target: '.tour-background-tab',
+      content: createStepContent('Customize your gallery\'s background here. You can change colors, add background images, adjust lighting, and enable visual effects like stars.'),
+      placement: 'right' as Placement,
+      disableBeacon: true,
+    },
+    {
+      target: '.tour-add-images-tab',
+      content: createStepContent('Use this tab to add new images to your gallery. Drag and drop images onto your gallery'),
+      placement: 'right' as Placement,
+      disableBeacon: true,
+    },
+    {
+      target: '.tour-position-images-tab',
+      content: createStepContent('The Position Images tab provides AI and machine learning powered tools to automatically arrange your images using themes or color-based clustering.'),
+      placement: 'right' as Placement,
+      disableBeacon: true,
+    },
+    {
+      target: '.tour-close-button',
+      content: createStepContent('Click the x button anytime to close the side panel and return to your gallery view.'),
+      placement: 'left' as Placement,
+      disableBeacon: true,
+    },
+    {
+      target: '.save-and-exit-button',
+      content: createStepContent('Be sure to save your changes before exiting.'),
+      placement: 'left' as Placement,
+      disableBeacon: true,
+      spotlightClicks: false
+    },
+    {
+      target: '.btn:has(.bi-gear)',
+      content: createStepContent('You can always reopen the side panel by clicking the settings gear icon.'),
+      placement: 'left' as Placement,
+      disableBeacon: true,
+    },
+    {
+      target: '.add-images-shortcut-button',
+      content: createStepContent('This button directly takes you to the Add images page in the side panel.'),
+      placement: 'left' as Placement,
+      disableBeacon: true,
+    },
+    {
+      target: '.gallery-map-interface-zoom-in-re-center-zoom-out-buttons',
+      content: createStepContent('You can use these buttons to zoom in, zoom out, and re-center.'),
+      placement: 'left' as Placement,
+      disableBeacon: true,
+    },
+    {
+      target: '.gallery-edit-tour-help-button',
+      content: createStepContent('If you need help, just click the question mark icon. Happy editing!'),
+      placement: 'left' as Placement,
+      disableBeacon: true,
+    },
+  ];
+
   return (
     <>
       {/* Tour Help Button - only show if user has permission to edit */}
       {currentUserId === currentUser && (
         <>
           <button
-            onClick={startTour}
-            className="btn btn-primary rounded-circle position-fixed gallery-edit-tour-help-button"
+            onClick={toggleTour}
+            className={`btn btn-primary rounded-circle position-fixed gallery-edit-tour-help-button ${isTourLoading ? 'disabled' : ''}`}
             style={{
               top: '80px',
               right: '20px',
@@ -321,15 +297,17 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
               fontSize: '18px',
               boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
               border: '2px solid white',
+              opacity: isTourLoading ? 0.7 : 1
             }}
-            title="Start Gallery Editing Tour"
+            title={isTourLoading ? "Loading tour..." : "Start Gallery Editing Tour"}
           >
-            ?
+            {isTourLoading ? <Spinner size="sm" /> : "?"}
           </button>
 
           <Joyride
+            key={tourKey}
             hideCloseButton
-            steps={getSteps()}
+            steps={steps}
             run={runTour}
             continuous={true}
             showProgress={true}

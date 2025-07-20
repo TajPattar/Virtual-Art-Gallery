@@ -14,7 +14,7 @@ import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galler
 import { BasicConfirm } from "./BasicConfirm";
 import { useUserImagesContext } from "@/context/UserImagesContext";
 
-import  GalleryEditTour  from "./GalleryEditTour.tsx";
+import GalleryEditTour from "./GalleryEditTour.tsx";
 import { isUser } from "@/features/userImages/imagesTypes";
 
 const { ACTION } = CameraControlsImpl;
@@ -73,12 +73,10 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
 
   // better to handle this per image for dragging, after all
   function handleClick(image) {
-    setCurrImgId(image)
-    setVisible(true)
-    setActivePane('details') // Show details pane when clicking on an image
     if (image) {
       setCurrImgId(image)
       setVisible(true)
+      setActivePane('details') // Show details pane when clicking on an image
     }
   }
 
@@ -411,24 +409,24 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         </div>
         {!isEditing && isOwner && (
           <div className="d-flex p-3" style={{ position: 'absolute', zIndex: 1, right: 0 }}>
-              <button
-                onClick={() => navigate(`edit`)}
-                className="btn btn-primary"
-              >
+            <button
+              onClick={() => navigate(`edit`)}
+              className="btn btn-primary"
+            >
               Edit Gallery
             </button>
-        </div>
+          </div>
         )}
         {isEditing &&
           <div className="d-flex p-3" style={{ position: 'absolute', zIndex: 1, right: 0 }}>
             <div className="save-and-exit-button">
-            <BasicConfirm
-              title="Save & Exit"
-              body="Save changes made to gallery? You will be sent back to the Gallery Details Page afterwards."
-              disabled={false}
-              handleConfirm={saveGallery}
-              isConfirming={isSaving}
-            />
+              <BasicConfirm
+                title="Save & Exit"
+                body="Save changes made to gallery? You will be sent back to the Gallery Details Page afterwards."
+                disabled={false}
+                handleConfirm={saveGallery}
+                isConfirming={isSaving}
+              />
             </div>
             &nbsp; &nbsp;
             <Button onClick={handleSidePanel}>
