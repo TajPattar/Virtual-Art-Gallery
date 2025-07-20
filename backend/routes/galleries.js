@@ -136,10 +136,9 @@ router.patch('/:galleryId', authMiddleware, upload.single('image'), async (req, 
             const field = req.body.thumbnail === 'background' ? 'backgroundImage' : 'imageUrl';
             gallery[field] = req.file.filename || req.file.originalname;
         }
-        // TODO: validate these with zod as well?
         if (req.body.imaging) {
             gallery.images = JSON.parse(req.body.imaging);
-            const GalleryImages = z.array(z.any());
+            const GalleryImages = z.array(z.any());  // TODO: correct type?
 
             try {
                 GalleryImages.parse(gallery.images);
@@ -149,12 +148,12 @@ router.patch('/:galleryId', authMiddleware, upload.single('image'), async (req, 
         }
         if (req.body.backgroundEffecting) {
             gallery.backgroundEffects = JSON.parse(req.body.backgroundEffecting);
-            const BackgroundEffect = z.object({
-                stars: z.any()
+            const BackgroundEffects = z.object({
+                stars: z.any()  // TODO: correct type?
             });
 
             try {
-                BackgroundEffect.parse(gallery.backgroundEffects);
+                BackgroundEffects.parse(gallery.backgroundEffects);
             } catch (err) {
                 return next(createHttpError(400, err.message));
             }
