@@ -1,5 +1,5 @@
 import { injectStaticUrlToUser, toStaticUrl } from '@/api/urls'
-import { User } from '@/api/utils';
+import { User } from '../userImages/imagesTypes';
 import { api } from '@/api/api';
 
 // Define the response types for your auth endpoints

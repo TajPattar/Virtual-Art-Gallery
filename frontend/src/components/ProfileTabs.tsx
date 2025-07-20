@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import Container from 'react-bootstrap/Container'
-import { type User } from '@/api/utils'
+import { type User } from '@/features/userImages/imagesTypes'
 
 const tabs = [
   { label: "Images", path: "images" },

@@ -1,5 +1,5 @@
 import { SERVER_STATIC_URL } from "@/api/dockerenv"
-import { User } from "./utils"
+import { User } from "@/features/userImages/imagesTypes"
 
 export const toStaticUrl = (rawPath: string): string => {
   const path = rawPath?.trim()

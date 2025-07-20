@@ -1,4 +1,4 @@
-import { User } from "@/api/utils"
+import { User } from "../userImages/imagesTypes"
 import UserThumbnail from "./UserThumbnail"
 
 function UserThumbnailList({ userThumbnails }: { userThumbnails: User[] }) {

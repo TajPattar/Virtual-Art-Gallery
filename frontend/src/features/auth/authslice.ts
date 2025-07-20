@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 import type { RootState } from '@/app/store'
-import { User } from '@/api/utils'
+import { User } from '../userImages/imagesTypes'
 import { injectStaticUrlToUser, toStaticUrl } from '@/api/urls'
 
 // Auth state interface
@@ -98,16 +98,12 @@ export const {
 export default authSlice.reducer
 
 export const selectCurrentUser = (state: RootState) => state.auth.user
-export const selectCurrentUsername = (state: RootState) => state.auth.user?.username ?? null
 export const selectCurrentUserId = (state: RootState) => state.auth.user?._id ?? null
-export const selectAuthToken = (state: RootState) => state.auth.token
 export const selectIsAuthenticated = (state: RootState) => state.auth.isAuthenticated
 
-export const selectUserById = (state: RootState, userId: string) =>
-    state.users.find(user => user._id === userId)
-
-export const selectAllUsers = (state: RootState) => state.users
-
+// TODO: the following functions are never used, consider removing them
+export const selectCurrentUsername = (state: RootState) => state.auth.user?.username ?? null
+export const selectAuthToken = (state: RootState) => state.auth.token
 export const selectUserForAPI = (state: RootState) => ({
     user: state.auth.user,
     token: state.auth.token,

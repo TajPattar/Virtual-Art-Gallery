@@ -1,4 +1,4 @@
-import { Images } from "@/api/utils";
+import { Images } from "@/features/userImages/imagesTypes";
 import { FC, JSX, MouseEventHandler, RefObject, useRef, useState } from "react";
 
 // To make the map draggable, I followed Stack Overflow user codewithfeeling's answer here:

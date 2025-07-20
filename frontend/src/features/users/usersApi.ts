@@ -1,4 +1,4 @@
-import { User } from '@/api/utils'
+import { User } from '../userImages/imagesTypes'
 import { toStaticUrl } from '@/api/urls'
 import { api } from '@/api/api'
 

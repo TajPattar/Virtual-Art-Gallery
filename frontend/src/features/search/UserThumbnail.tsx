@@ -1,4 +1,4 @@
-import { User } from "@/api/utils"
+import { User } from "../userImages/imagesTypes"
 import { Card, Image } from "react-bootstrap"
 import { Link } from "react-router-dom"
 

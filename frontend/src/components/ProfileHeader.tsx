@@ -1,5 +1,5 @@
 import { useAppSelector } from "@/app/hooks";
-import { selectAuthToken, selectCurrentUserId, selectCurrentUsername, userProfileUpdated } from "@/features/auth/authslice";
+import { selectCurrentUserId, userProfileUpdated } from "@/features/auth/authslice";
 import { useRef, useState } from "react";
 import { Container } from "react-bootstrap"
 import { Link, useParams } from "react-router-dom"

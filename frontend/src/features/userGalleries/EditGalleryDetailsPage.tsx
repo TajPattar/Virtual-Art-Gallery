@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { useAppSelector, useAppDispatch } from '@/app/hooks';
-import { selectCurrentUserId, selectCurrentUsername } from '@/features/auth/authslice';
+import { selectCurrentUserId } from '@/features/auth/authslice';
 import UserLabel from '@/components/UserLabel';
 import { Container } from 'react-bootstrap';
 

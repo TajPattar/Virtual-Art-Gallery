@@ -47,7 +47,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
             if (isGalleryList) {
                 await Promise.all(
                     selectedImages.map(gallery => {
-                        return deleteGallery({ galleryId: gallery.id, userId: currentUserId }).unwrap()
+                        return deleteGallery({ galleryId: gallery.id, userId: currentUserId! }).unwrap()
                     })
                 )
             } else {
@@ -88,7 +88,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
             const newGallery = await createNewGallery({
                 name: "Untitled",
                 imageUrl: "/UBCLOGO.jpg",
-                posterId: currentUserId,
+                posterId: currentUserId!,
                 description: "",
                 visibility: galleryVisibility,
                 images: galleryImages // TODO: inconsistency - createNewGallery uses imageTypes.Gallery[], but set galleryImages above uses utils.Gallery[] 
