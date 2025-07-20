@@ -5,6 +5,8 @@ import { useGetUserDetailsByIdQuery } from "../users/usersApi"
 import Loading from "@/components/Loading"
 import Error from "@/components/Error"
 import { Container } from "react-bootstrap"
+import ProfileTour from "@/components/ProfileTour";
+import { useState } from 'react';
 
 // https://medium.com/@shruti.latthe/understanding-react-outlet-a-comprehensive-guide-b122b1e5e7ff
 export const ProfilePage = () => {
@@ -21,6 +23,7 @@ export const ProfilePage = () => {
       <Container>
         <ProfileHeader />
         <ProfileTabs user={data} />
+        <ProfileTour />
       </Container>
       <Outlet />
     </Container>

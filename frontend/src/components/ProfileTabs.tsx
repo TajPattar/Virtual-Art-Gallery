@@ -25,6 +25,12 @@ export const ProfileTabs = ({ user }: { user: User }) => {
               key={index}
               to={`${userPage}/${tab.path}`}
               className={({ isActive }) => `tw:no-underline tw:py-2 tw:text-center tw:border-t-2
+                ${tab.path === 'images' ? 'images-tab' : ''}
+                ${tab.path === 'galleries' ? 'galleries-tab' : ''}
+                ${tab.path === 'favorite-images' ? 'liked-images-tab' : ''}
+                ${tab.path === 'favorite-galleries' ? 'liked-galleries-tab' : ''}
+                ${tab.path === 'platform-images' ? 'platform-gallery-images-tab' : ''}
+                ${tab.path === 'about' ? 'about-tab' : ''}
                 ${isActive ? "tw:border-black tw:text-black" : "tw:border-transparent tw:text-gray-500"}`
               }>
               {tab.label}

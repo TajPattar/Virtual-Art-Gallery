@@ -73,7 +73,7 @@ export const galleriesApi = api.injectEndpoints({
                 ...gallery,
                 imageUrl: toStaticUrl(gallery.imageUrl)
             })),
-            providesTags: (result, error, userId) => [{ type: 'Gallery', id: `gallery-favorites` }],
+            providesTags: (result, error, userId) => [{ type: 'Gallery', id: `gallery-favorites-${userId}` }],
         }),
 
         getFavoriteGalleriesByUserIdPaginated: builder.query<PaginatedResults<Gallery>, { userId: string, page?: number, limit?: number, query?: string }>({
@@ -151,7 +151,10 @@ export const galleriesApi = api.injectEndpoints({
                 method: 'POST',
                 // body: { userId },
             }),
-            invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }, { type: 'Gallery', id: `gallery-favorites` }],
+            invalidatesTags: (result, error, arg) => [
+                { type: 'Gallery', id: arg.galleryId }, 
+                { type: 'Gallery', id: `gallery-favorites-${arg.userId}` }
+            ],
         }),
     }),
     overrideExisting: false,
