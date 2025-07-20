@@ -105,6 +105,7 @@ router.patch("/:userId", authMiddleware, upload.single('image'), async (req, res
     if (req.user.userId != user._id.toString()) {
       return next(createHttpError(403, `You need to be the owner of this profile to make changes.`))
     }
+
     if (bio) {
       try {
         z.string().parse(bio);
@@ -114,9 +115,31 @@ router.patch("/:userId", authMiddleware, upload.single('image'), async (req, res
 
       user.bio = bio;
     }
+
     if (req.file) {
       user.image = req.file.filename || req.file.originalname;
     }
+    
+    // Handle settings updates
+    if (req.body.hasSeenProfilePageTour !== undefined) {
+      // Initialize settings object if it doesn't exist
+      if (!user.settings) {
+        user.settings = {};
+      }
+      if (req.body.hasSeenProfilePageTour === 'true') {
+        user.settings.hasSeenProfilePageTour = true
+      }
+    }
+    if (req.body.hasSeenGalleryEditTour !== undefined) {
+      // Initialize settings object if it doesn't exist
+      if (!user.settings) {
+        user.settings = {};
+      }
+      if (req.body.hasSeenGalleryEditTour === 'true') {
+        user.settings.hasSeenGalleryEditTour = true
+      }
+    }
+    
     await user.save();
     res.status(200).json(user);
   } catch (err) {

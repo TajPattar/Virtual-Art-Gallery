@@ -4,9 +4,10 @@ import CommentsList from '@/components/CommentsList';
 import LikeButton from '@/components/buttons/LikeButton';
 import UserLabel from '@/components/UserLabel';
 import { selectCurrentUserId } from '@/features/auth/authslice';
+import { useLocation, useNavigate, useParams, Link } from 'react-router-dom';
 import { Button, Container, Stack } from 'react-bootstrap';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { User, isUser } from '../userImages/imagesTypes';
+import { ConfirmDelete } from '@/components/ConfirmDelete';
 
 import {
     useGetGalleryByIdQuery,
@@ -53,7 +54,7 @@ function GalleryDetailsPage() {
         if (!isGalleryOwner || !currentUserId || !galleryId) return;
         try {
             await deleteGallery({ galleryId, userId: currentUserId }).unwrap();
-            navigate(`/users/${gallery.posterId}/galleries`); // Navigate away after successful delete
+            navigate(`/users/${posterIdString}/galleries`); // Navigate away after successful delete
         } catch (err) {
             console.error('Failed to delete the gallery: ', err);
             toast("Unable to delete gallery. Please try again later.", { type: "error" });
@@ -91,20 +92,29 @@ function GalleryDetailsPage() {
                 <div className="row" style={{ flex: '1 1 auto', marginBottom: '1rem' }}>
                     {/* Upper Left - Thumbnail */}
                     <div className="col-md-8 d-flex justify-content-center align-items-start">
-                        <div className="border border-dark p-3 w-100 h-100 text-center rounded"
-                            style={{ display: 'flex', flexDirection: 'column' }}>
+                        <div
+                            className="border border-dark p-3 w-100 h-100 text-center rounded"
+                            style={{ display: 'flex', flexDirection: 'column' }}
+                        >
+                            <Link
+                            to={`/galleries/${galleryId}/map`}
+                            state={{ from }}
+                            style={{ flex: '1 1 auto' }}
+                            >
                             <img
                                 src={gallery.imageUrl}
                                 alt="Gallery Thumbnail"
                                 className="img-fluid"
                                 style={{
-                                    maxHeight: '80vh',
-                                    width: 'auto',
-                                    objectFit: 'cover',
-                                    borderRadius: '8px',
-                                    flex: '1 1 auto'
+                                maxHeight: '80vh',
+                                width: 'auto',
+                                objectFit: 'cover',
+                                borderRadius: '8px',
+                                flex: '1 1 auto',
+                                cursor: 'pointer',
                                 }}
                             />
+                            </Link>
                         </div>
                     </div>
 
@@ -123,7 +133,7 @@ function GalleryDetailsPage() {
                             </p>
 
                             {/* likes */}
-                            <div>
+                            <div className="mb-3">
                                 <LikeButton
                                     isAuthenticated={isAuthenticated}
                                     currentUserId={currentUserId}
@@ -135,8 +145,37 @@ function GalleryDetailsPage() {
                                     isLoading={isTogglingLike}
                                 />
                             </div>
+
+                            {/* action buttons */}
+                            <div className="d-flex flex-column gap-2">
+                                <button
+                                    className="btn btn-primary tw:pointer-events-auto"
+                                    onClick={() => navigate(`/galleries/${galleryId}/map`, { state: { from } })}>
+                                    View Gallery
+                                </button>
+                                {isAuthenticated && isGalleryOwner &&
+                                    <>
+                                        <button
+                                            className="btn btn-primary tw:pointer-events-auto"
+                                            onClick={() => navigate(`/galleries/${galleryId}/map/edit`, { state: { from } })}>
+                                            Edit Gallery Map
+                                        </button>
+                                        <button
+                                            className="btn btn-primary tw:pointer-events-auto"
+                                            onClick={() => navigate(`/galleries/${galleryId}/edit`, { state: { from } })}>
+                                            Edit Gallery Details
+                                        </button>
+                                        <ConfirmDelete
+                                            numDeleting={-1}
+                                            handleDelete={handleDelete}
+                                            isDeleting={isDeleting}
+                                        />
+                                    </>
+                                }
+                            </div>
                         </div>
                     </div>
+
                 </div>
 
                 {/* Comments*/}
@@ -158,7 +197,7 @@ function GalleryDetailsPage() {
                 {/* Buttons */}
 
 
-                <div className="row mt-4 sticky-bottom bg-transparent tw:pointer-events-none">
+                {/* <div className="row mt-4 sticky-bottom bg-transparent tw:pointer-events-none">
 
                     <div className="col d-flex justify-content-between p-3">
                         <button className="btn btn-primary w-25 tw:pointer-events-auto"
@@ -179,7 +218,7 @@ function GalleryDetailsPage() {
                             </>
                         }
                     </div>
-                </div>
+                </div> */}
             </div>
         </Container>
     );

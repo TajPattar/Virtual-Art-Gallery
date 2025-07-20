@@ -121,7 +121,7 @@ function ProfileHeader() {
               </h1>
               {isProfileOwner && !isEditingProfile &&
                 <div>
-                  <button className='btn btn-primary btn-sm' onClick={() => setIsEditingProfile(true)}>Edit Profile</button>
+                  <button className='btn btn-primary btn-sm edit-profile-button' onClick={() => setIsEditingProfile(true)}>Edit Profile</button>
                 </div>
               }
             </div>
@@ -144,7 +144,7 @@ function ProfileHeader() {
         <div className="tw:flex tw:flex-row tw:items-center tw:justify-end">
           {isProfileOwner && isEditingProfile &&
             <div className="bg-yellow-500">
-              <button className="btn btn-secondary mt-2 ml-2" onClick={handleCancelChanges}>Cancel</button>
+              <button className="btn btn-secondary mt-2 ml-2 tour-profile-edit-cancel" onClick={handleCancelChanges}>Cancel</button>
               &nbsp;
               <LoadingButton className="btn btn-success mt-2" onClick={() => handleSaveChanges(previewBio, previewImage)} isLoading={isUpdating}>
                 Save Changes
