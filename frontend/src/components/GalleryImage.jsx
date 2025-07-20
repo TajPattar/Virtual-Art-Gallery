@@ -322,7 +322,12 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
   // also interesting property of stacking images if dragging one on top of another (?)
   return (
     <>
-      <DragControls autoTransform={mode === TransformBox.COUNT && isEditing && clicked}>
+      <DragControls autoTransform={mode === TransformBox.COUNT && isEditing && clicked} 
+      onDragEnd={() => {
+        if (isEditing && onModified) {
+          onModified();
+        }
+      }}>
         <mesh position={[position[0], position[1], position[2]]}
           onClick={handleImageClick}
           onPointerMissed={(e) => e.type === 'click' && (setClicked(false))}
@@ -330,12 +335,6 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
           onPointerOut={(e) => setHovered(false)}
           ref={imageRef}
           rotation={[0, 0, rotation]}
-          onPointerUp={() => {
-            if (isEditing && onModified) {
-              onModified();
-            }
-          }}
-
         >
           <rectAreaLight intensity={lightingIntensity} width={width} height={height}/>
           <planeGeometry args={size} />
