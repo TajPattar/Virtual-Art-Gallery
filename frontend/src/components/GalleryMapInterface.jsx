@@ -18,20 +18,23 @@ import { useGetPositionsKmeansMutation, useGetPositionsThemesMutation } from "@/
 
 const { ACTION } = CameraControlsImpl;
 
-const SceneController = ({ ref, bgImg, rows, cols }) => {
+const SceneController = ({ ref, bgImg, rows, cols, color }) => {
   const { scene } = useThree()
 
   useEffect(() => {
-    updateSceneBg(bgImg, rows, cols)
+    updateSceneBg(bgImg, rows, cols, color)
   }, []);
 
-  function updateSceneBg(bgImg, rows, cols) {
+  function updateSceneBg(bgImg, rows, cols, color) {
     const texture = new THREE.TextureLoader().load(bgImg);
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
     texture.repeat.set(rows, cols); // num rows, num columns
     texture.colorSpace = THREE.SRGBColorSpace;
     scene.background = texture
+    if (!bgImg && color) {
+      scene.background = new THREE.Color(color)
+    }
   }
 
   useImperativeHandle(ref, () => ({ updateSceneBg }));
@@ -70,6 +73,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const navigate = useNavigate()
   const from = useLocation().state?.from
   const sidePanelScrollRef = useRef(null)
+  const canvasRef = useRef()
 
   const vector = new THREE.Vector3();
 
@@ -165,6 +169,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
 
   function changeBgColor(newColor) {
     setColor(newColor)
+    sceneControlRef.current.updateSceneBg(bgImg, rows, cols, newColor)
   }
 
   function toggleStars() {
@@ -174,17 +179,17 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   function changeBgImg(img, file) {
     setBgFile(file)
     setBgImg(img)
-    sceneControlRef.current.updateSceneBg(img, rows, cols)
+    sceneControlRef.current.updateSceneBg(img, rows, cols, color)
   }
 
   function changeNumRows(rows) {
     setRows(rows)
-    sceneControlRef.current.updateSceneBg(bgImg, rows, cols)
+    sceneControlRef.current.updateSceneBg(bgImg, rows, cols, color)
   }
 
   function changeNumCols(cols) {
     setCols(cols)
-    sceneControlRef.current.updateSceneBg(bgImg, rows, cols)
+    sceneControlRef.current.updateSceneBg(bgImg, rows, cols, color)
   }
 
   function handleSidePanel() {
@@ -314,6 +319,18 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     imageRefs.current[index].updateImagePosition(null, null, newZ, null)
   }
 
+  function takeScreenshot() {
+    // TODO: open file explorer and let user save image
+    // checkout: https://developer.mozilla.org/en-US/docs/Web/API/Window/showSaveFilePicker
+    // showSaveFilePicker()
+
+    const img = canvasRef.current?.toDataURL('image/png')
+    const link = document.createElement("a");
+    link.href = img;
+    link.download = "download";
+    link.click();
+  }
+
   // ref for refs: https://mattclaffey.medium.com/adding-react-refs-to-an-array-of-items-96e9a12ab40c
   const imageRefs = useRef(new Array(userImages.length))
   const cameraControlRef = useRef()
@@ -349,8 +366,10 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           &nbsp; &nbsp;
           {isRealGallery && <UserLabel userId={gallery.posterId} />}
         </div>
-        {isEditing &&
+        
           <div className="d-flex p-3" style={{ position: 'absolute', zIndex: 1, right: 0 }}>
+            {isEditing &&
+            <>
             <BasicConfirm
               title="Save & Exit"
               body="Save changes made to gallery? You will be sent back to the Gallery Details Page afterwards."
@@ -365,14 +384,22 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
                 <path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z" />
               </svg>
             </Button>
+            &nbsp; &nbsp;
+            </>
+            }
+            <Button onClick={takeScreenshot}>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-camera" viewBox="0 0 16 16">
+                <path d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4z"/>
+                <path d="M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5m0 1a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M3 6.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"/>
+              </svg>
+            </Button>
           </div>
-        }
+
       </div>
       <div className="box" style={{ height: '100vh' }}>
         {/* To make canvas focusable and receive keydown events: https://stackoverflow.com/questions/12886286/addeventlistener-for-keydown-on-canvas */}
         <Canvas orthographic camera={{ zoom: 10, position: [0, 0, 100] }}
           tabIndex='1'
-          style={{ background: color }}
           onPointerMissed={() => { setCurrImgId(null), setVisible(false) }}
           onMouseMove={(e) => handleMouseMove(e)}
           onPointerUp={handleResizeEnd}
@@ -385,12 +412,15 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           onKeyUp={(e) => {
             if (e.code === "ShiftLeft") setKeepAspectRatio(false)
           }}
+          gl={{ preserveDrawingBuffer: true }}
+          ref={canvasRef}
         >
           {stars && <Stars radius={1} depth={50} count={500} factor={1} saturation={0} fade speed={1} />}
           <SceneController ref={sceneControlRef}
             bgImg={bgImg}
             rows={rows}
             cols={cols}
+            color={color}
           />
           <Center />
             <ambientLight intensity={lightingIntensity} color={lightingColor} />

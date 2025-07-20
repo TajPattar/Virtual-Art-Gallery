@@ -29,7 +29,8 @@ export const PlatformGalleryMapPage = () => {
             positionX: pos,
             positionY: 0,
             width: 10,
-            height: 10
+            height: 10,
+            positionZ: 0
         })
     })
     const gallery = {
