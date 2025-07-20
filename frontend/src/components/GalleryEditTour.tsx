@@ -75,7 +75,7 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
         // Wait for the first tab element to exist before starting tour
         await waitForElement('.sidenav, .nav-tabs, .sidebar');
         setRunTour(true);
-      }, 1500);
+      }, 1);
       return () => clearTimeout(timer);
     }
   }, [shouldAutoStartTour]);
@@ -88,7 +88,7 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
       await waitForElement('.sidenav, .nav-tabs, .sidebar');
       setStepIndex(0);
       setRunTour(true);
-    }, 300);
+    }, 1);
   };
 
   const onTourEnd = async () => {
