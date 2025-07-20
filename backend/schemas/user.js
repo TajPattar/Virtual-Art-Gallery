@@ -18,6 +18,16 @@ const userSchema = new mongoose.Schema({
     type: String,
     unique: false,
     default: ""
+  },
+  settings: {
+    hasSeenProfilePageTour: {
+      type: Boolean,
+      default: false
+    },
+    hasSeenGalleryEditTour: {
+      type: Boolean,
+      default: false
+    }
   }
 }, { timestamps: true })
 
