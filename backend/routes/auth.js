@@ -58,7 +58,7 @@ router.post('/login', async (req, res, next) => { // the json web token isn't se
         if (!same) return next(createHttpError(401, '!same - Username or password is incorrect'));
 
         // store token in cookie and implement refreshToken https://www.wisp.blog/blog/ultimate-guide-to-securing-jwt-authentication-with-httponly-cookies#client-side-implementation
-        const token = jwt.sign({ userId: user._id, user: username}, process.env.JWT_SECRET, {expiresIn: '15m'});
+        const accessToken = jwt.sign({ userId: user._id, user: username}, process.env.JWT_SECRET, {expiresIn: '15m'});
         const refreshToken = jwt.sign({ userId: user._id, user: username}, process.env.JWT_REFRESH_SECRET, {expiresIn: '7d'})
 
         res.cookie('accessToken', accessToken, {
@@ -68,11 +68,11 @@ router.post('/login', async (req, res, next) => { // the json web token isn't se
             maxAge: 15 * 60 * 1000 // 15 minutes
         })
 
-        res.cookie('refreshTOken', refreshToken, {
+        res.cookie('refreshToken', refreshToken, {
             httpOnly: true,
             secure: true,
-            sameSite: 'strit',
-            path: '/api/refresh', // only sent to refresh endpoint
+            sameSite: 'strict',
+            path: '/api/auth/refresh', // only sent to refresh endpoint
             maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
         })
 
@@ -120,7 +120,7 @@ router.post('/register', async (req, res, next) => {
     });
     const userPassword = await newUserPassword.save();
 
-    const token = jwt.sign({ userId: user._id, user: username}, process.env.JWT_SECRET, {expiresIn: '15m'});
+    const accessToken = jwt.sign({ userId: user._id, user: username}, process.env.JWT_SECRET, {expiresIn: '15m'});
     const refreshToken = jwt.sign({ userId: user._id, user: username}, process.env.JWT_REFRESH_SECRET, {expiresIn: '7d'})
 
     res.cookie('accessToken', accessToken, {
@@ -130,11 +130,11 @@ router.post('/register', async (req, res, next) => {
         maxAge: 15 * 60 * 1000 // 15 minutes
     })
 
-    res.cookie('refreshTOken', refreshToken, {
+    res.cookie('refreshToken', refreshToken, {
         httpOnly: true,
         secure: true,
-        sameSite: 'strit',
-        path: '/api/refresh', // only sent to refresh endpoint
+        sameSite: 'strict',
+        path: '/api/auth/refresh', // only sent to refresh endpoint
         maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
     })
 
@@ -170,13 +170,16 @@ router.post('/refresh', async (req, res, next) => {
 
     let payload
     try {
-        payload = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET)
+        payload = jwt.verify(refreshTokenToVerify, process.env.JWT_REFRESH_SECRET)
     } catch (err) {
         console.log('JWT verification error:', err.message);
         return next(createHttpError(401, 'Invalid or expired token'));
     }
 
-    // const userPassword = await UserPassword.findOne({user: payload.userId });
+    const user = await User.findById(payload.userId);
+    if (!user) {
+        return next(createHttpError(401, 'User not found'));
+    }
 
     const accessToken = jwt.sign({ userId: payload.userId, user: payload.user}, process.env.JWT_SECRET, {expiresIn: '15m'}); // should I query the database for this user before issuing another access token?
 
@@ -199,7 +202,7 @@ router.post('/refresh', async (req, res, next) => {
 
 router.post('/logout', (req, res, next) => {
     res.clearCookie('accessToken');
-    res.clearCookie('refreshToken', { path: '/refresh' });
+    res.clearCookie('refreshToken', { path: '/api/auth/refresh' });
     res.status(200).json({ message: 'Logged out successfully' });
 })
 
