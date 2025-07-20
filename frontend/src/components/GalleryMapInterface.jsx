@@ -241,15 +241,10 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     }
   }
   function handleNextImage(index) {
-    const currIndex = images.findIndex(img => img.imageId._id === currImgId)
-    imageRefs.current[currIndex].setActive(false)
+    const currIndex = currImgId ? images.findIndex(img => img.imageId._id === currImgId) : -1
     // clamp ref: https://www.omarileon.me/blog/javascript-clamp
     const newIndex = Math.min(Math.max(currIndex + index, 0), images.length - 1);
-    imageRefs.current[newIndex].setActive(true)
-    setCurrImgId(images[newIndex].imageId._id)
-    const details = imageRefs.current[newIndex].getImageDetails()
-    setCurrImgDetails({...details})
-    cameraControlRef.current._targetEnd = new THREE.Vector3(details.positionX, details.positionY, 0)
+    goToImageHelper(newIndex, currIndex)
   }
 
   function prepareMLInput() {
@@ -319,6 +314,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     imageRefs.current[index].updateImagePosition(null, null, newZ, null)
   }
 
+  // ref: https://stackoverflow.com/questions/3916191/download-data-url-file
   function takeScreenshot() {
     // TODO: open file explorer and let user save image
     // checkout: https://developer.mozilla.org/en-US/docs/Web/API/Window/showSaveFilePicker
@@ -333,10 +329,16 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
 
   // TODO: prevent getting same image twice in a row
   function goToRandomImage() {
-    const index = Math.floor(Math.random() * images.length)
-    imageRefs.current[index].setActive(true)
-    setCurrImgId(images[index].imageId._id)
-    const details = imageRefs.current[index].getImageDetails()
+    const currIndex = currImgId ? images.findIndex(img => img.imageId._id === currImgId) : -1
+    const newIndex = Math.floor(Math.random() * images.length)
+    goToImageHelper(newIndex, currIndex)
+  }
+
+  function goToImageHelper(newIndex, currIndex) {
+    if (currIndex !== -1) imageRefs.current[currIndex].setActive(false)
+    imageRefs.current[newIndex].setActive(true)
+    setCurrImgId(images[newIndex].imageId._id)
+    const details = imageRefs.current[newIndex].getImageDetails()
     setCurrImgDetails({...details})
     cameraControlRef.current._targetEnd = new THREE.Vector3(details.positionX, details.positionY, 0)
     setVisible(true)
@@ -363,7 +365,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     )
   })
 
-  const isRealGallery = gallery && gallery._id;
+  const isRealGallery = gallery && gallery._id !== "111111111111111111111111";
 
   // notes about CameraControls:
   // - dolly doesn't seem to work as well for 2d (unlike orbitcontrols), replaced dolly controls with zoom
@@ -405,7 +407,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
               </svg>
             </Button>
             &nbsp; &nbsp;
-            <Button onClick={goToRandomImage}>
+            <Button onClick={goToRandomImage} disabled={images.length === 0}>
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-image" viewBox="0 0 16 16">
                 <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/>
                 <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1z"/>
@@ -467,6 +469,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={userImages}
           getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} processingTheme={processingTheme | processingKmeans}
           handleImageZChange={changeImageZIndex} galleryImageEffects={currImgDetails} inGalleryImages={images} sidePanelScrollRef={sidePanelScrollRef}
+          isRealGallery={isRealGallery}
         />
         <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
           {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}
@@ -497,7 +500,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
             </svg>
           </button>
           <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-3" onClick={() => { cameraControlRef.current.zoom(1, true) }}>
-
             <span className="tw:text-2xl tw:-translate-y-0.5">+</span>
           </button>
         </div>

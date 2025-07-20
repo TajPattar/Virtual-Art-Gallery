@@ -31,15 +31,17 @@ interface ImageSidePanelProps {
     getImgPositionsTheme: () => void
     getImgPositionsKmeans: (refImg: string) => void
     sidePanelScrollRef?: React.RefObject<HTMLDivElement>
-    processingTheme: boolean, handleImageZChange: (newZ : number) => void,
+    processingTheme: boolean
+    handleImageZChange: (newZ : number) => void
     galleryImageEffects: GalleryImage | null
     inGalleryImages : GalleryImage[]
+    isRealGallery: boolean
 }
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ imageId, currentUser, gallery, isEditing, visible, handlePanelVisible, handleRemove, handleBgColor,
     handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans, 
-    sidePanelScrollRef, processingTheme, handleImageZChange, galleryImageEffects, inGalleryImages }) => {
+    sidePanelScrollRef, processingTheme, handleImageZChange, galleryImageEffects, inGalleryImages, isRealGallery }) => {
 
     const [key, setKey] = useState<string>('Image');
 
@@ -48,8 +50,6 @@ export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ i
             setKey("Image")
         }
     }, [imageId]);
-
-    const isRealGallery = gallery && gallery._id;
 
     // ref: https://react-bootstrap.netlify.app/docs/components/tabs/#custom-tab-layout
     return (

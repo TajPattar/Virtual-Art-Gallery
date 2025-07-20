@@ -14,13 +14,16 @@ from PIL import UnidentifiedImageError
 from sklearn.utils import _param_validation
 from imgPositions.exceptions import ImagePositionsError
 
+@csrf_exempt
+def home(request):
+    return JsonResponse({"message":"ok"}, status=200)
+
 # expected input: images: [{img id, img url, img width, img height}]
 # expected output: galleryImages: [{img id, img width, img height, img x, img y, rotation=0}]
 @csrf_exempt
 def imagePositions_theme(request):
     if request.method == 'POST':
         data = JSONParser().parse(request)
-        # print(data)
         try:
             serializer = InputImageSerializer(data=data['inputImages'], many=True)
             if not serializer.is_valid():

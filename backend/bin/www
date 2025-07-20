@@ -6,7 +6,9 @@
 import 'dotenv/config'
 import app from '../app.js';
 import mongoose from 'mongoose'
+import { CronJob } from 'cron';
 import { seed } from '../seed.js';
+import { updatePlatformGallery } from '../updatePlatformGallery.js';
 
 /**
  * Get port from environment and store in Express.
@@ -25,6 +27,20 @@ db.on('error', error => console.error(error))
 db.once('open', async () => {
   console.log("Connected to database")
   await seed()
+  // do this on startup
+  await updatePlatformGallery()
+
+  // ref: https://www.npmjs.com/package/cron
+  // schedule this task every 10 minutes
+  const job = new CronJob(
+    '0-59/10 * * * *', // cronTime
+    async () => {
+      await updatePlatformGallery()
+    }, // onTick
+    null, // onComplete
+    true, // start
+    'America/Los_Angeles' // timeZone
+  );
 })
 
 /**

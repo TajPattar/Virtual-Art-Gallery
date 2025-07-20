@@ -5,9 +5,7 @@ import { makeSuite } from './setupTests.js';
 
 const expect = chai.expect;
 const mlBackendUrl = process.env.TEST_ML_URL
-
-// TODO: declare this in a better way
-const staticImageUrl = "http://localhost:5001/api/static"
+const staticImageUrl = process.env.STATIC_IMAGES_URL
 
 // ref: https://www.codu.co/articles/converting-an-image-to-a-data-uri-string-in-node-js-dznt83ha 
 function toDataUri(img, format) {

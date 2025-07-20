@@ -264,6 +264,12 @@
       "username": "asdfjkl",
       "image": "/mockImage4.png",
       "bio": "Lorem ipsum"
+    },
+    {
+      "id": 7,
+      "username": "admin",
+      "image": "/mockImage.png",
+      "bio": ""
     }
   ],
   "userPasswords": [
@@ -290,9 +296,30 @@
     {
       "id": 6,
       "password": "$2b$10$isjsPPCo/mibTIwn8AQ4QuvRds3fw3xm8Sm57NMhWIMPXOoztcSve"
+    },
+    {
+      "id": 7,
+      "password": "$2b$10$isjsPPCo/mibTIwn8AQ4QuvRds3fw3xm8Sm57NMhWIMPXOoztcSve"
     }
   ],
   "galleries": [
+    {
+      "image": "/default.jpg",
+      "name": "Platform-Wide Gallery",
+      "id": 0,
+      "description": "This is the platform-wide gallery where all users can share their images to.",
+      "posterId": 7,
+      "comments": [],
+      "userLikes": [],
+      "bgColor": "#272730",
+      "bgImage": "",
+      "bgRepeatRows": 1,
+      "bgRepeatColumns": 1,
+      "bgEffects": {"stars": false},
+      "lightingColor": "#ffffff",
+      "lightingIntensity": 2.75,
+      "images": []
+    },
     {
       "image": "/UBCLOGO.jpg",
       "name": "name2 222",
