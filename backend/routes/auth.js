@@ -13,7 +13,7 @@ var router = Router();
 const saltRounds = 10;
 
 // https://embed17.medium.com/protect-your-express-js-routes-a-simple-authentication-middleware-tutoria-cd720ef19cb3
-router.get('/verify', authMiddleware, (req, res) => { // adding "authMiddleware" here AUTHENTICATES the user, ie. it ensures that only logged in users can access this route
+router.get('/verify', authMiddleware, async (req, res) => { // adding "authMiddleware" here AUTHENTICATES the user, ie. it ensures that only logged in users can access this route
     console.log("auth verify rout started"); // this line will not run if user is not logged in, instead the authMiddleware.js file will return 403 (no token provided) or 401 (invalid token).
     console.log("auth.js req.user: ", req.user);
     console.log("auth.js req.user.id: ", req.user.userId);
@@ -26,15 +26,29 @@ router.get('/verify', authMiddleware, (req, res) => { // adding "authMiddleware"
     // } else { // you are not the owner
     //     // return (do not delete the image).
     // }
-    res.status(200).json({
-        valid: true, 
-        jwtUserPayload: req.user,
-        user: {
-            _id: req.user.userId,
-            username: req.user.user
+
+    try {
+        const user = await User.findById(req.user.userId);
+        if (!user) {
+            return next(createHttpError(400, 'User not found'));
         }
-    });
-})
+
+        res.status(200).json({
+            valid: true, 
+            jwtUserPayload: req.user,
+            user: {
+                _id: req.user.userId,
+                username: user.username,
+                image: user.image,
+                bio: user.bio,
+                settings: user.settings
+            }
+        });
+    } catch (error) {
+        console.error('error fetching user data in verify route:', error);
+        return next(createHttpError(500, 'server error'));
+    }
+});
 
 // Login to an account
 router.post('/login', async (req, res, next) => { // the json web token isn't sent here right? this needs to return a jwt token
@@ -63,8 +77,8 @@ router.post('/login', async (req, res, next) => { // the json web token isn't se
         if (!same) return next(createHttpError(401, '!same - Username or password is incorrect'));
 
         // store token in cookie and implement refreshToken https://www.wisp.blog/blog/ultimate-guide-to-securing-jwt-authentication-with-httponly-cookies#client-side-implementation
-        const accessToken = jwt.sign({ userId: user._id, user: username}, process.env.JWT_SECRET, {expiresIn: '15m'});
-        const refreshToken = jwt.sign({ userId: user._id, user: username}, process.env.JWT_REFRESH_SECRET, {expiresIn: '7d'})
+        const accessToken = jwt.sign({ userId: user._id, username: username}, process.env.JWT_SECRET, {expiresIn: '15m'});
+        const refreshToken = jwt.sign({ userId: user._id, username: username}, process.env.JWT_REFRESH_SECRET, {expiresIn: '7d'})
 
         res.cookie('accessToken', accessToken, {
             httpOnly: true,
@@ -125,8 +139,8 @@ router.post('/register', async (req, res, next) => {
     });
     const userPassword = await newUserPassword.save();
 
-    const accessToken = jwt.sign({ userId: user._id, user: username}, process.env.JWT_SECRET, {expiresIn: '15m'});
-    const refreshToken = jwt.sign({ userId: user._id, user: username}, process.env.JWT_REFRESH_SECRET, {expiresIn: '7d'})
+    const accessToken = jwt.sign({ userId: user._id, username: username}, process.env.JWT_SECRET, {expiresIn: '15m'});
+    const refreshToken = jwt.sign({ userId: user._id, username: username}, process.env.JWT_REFRESH_SECRET, {expiresIn: '7d'})
 
     res.cookie('accessToken', accessToken, {
         httpOnly: true,
@@ -186,7 +200,7 @@ router.post('/refresh', async (req, res, next) => {
         return next(createHttpError(401, 'User not found'));
     }
 
-    const accessToken = jwt.sign({ userId: payload.userId, user: payload.user}, process.env.JWT_SECRET, {expiresIn: '15m'}); // should I query the database for this user before issuing another access token?
+    const accessToken = jwt.sign({ userId: payload.userId, username: payload.username}, process.env.JWT_SECRET, {expiresIn: '15m'}); // should I query the database for this user before issuing another access token?
 
     res.cookie('accessToken', accessToken, {
         httpOnly: true,

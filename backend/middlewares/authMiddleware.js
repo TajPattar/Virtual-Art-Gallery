@@ -34,7 +34,7 @@ const authMiddleware = async (req, res, next) => {
     payload is
     {
     userId: '686b574d20516c91f8f1890b',
-    user: 'a',
+    username: 'a', // updated (previously: user)
     iat: 1752214113,
     exp: 1752217713
     }

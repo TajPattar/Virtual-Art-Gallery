@@ -14,7 +14,7 @@ interface AuthRequest {
 
 interface JwtUserPayload {
     userId: string;
-    user: string;
+    username: string;
     iat: number;
     exp: number;
 }
