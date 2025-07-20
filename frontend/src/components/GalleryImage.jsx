@@ -1,6 +1,6 @@
 import { useThree, useLoader } from "@react-three/fiber";
 import { DragControls, useCursor, Line } from "@react-three/drei";
-import { useState, useRef, useImperativeHandle, useEffect } from "react";
+import { useState, useRef, useImperativeHandle, useEffect, forwardRef } from "react";
 import * as THREE from "three"
 
 const TransformBox = {
@@ -61,8 +61,8 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
 }
 
 // ref for drawing a box: https://stackoverflow.com/questions/68061538/difficulty-creating-basic-line-react-three-fiber-and-typescript 
-export const GalleryImage = ({ position, size, imageUrl, handleClick, ref, 
-  handleDragStart, resizeEndRef, isEditing, rotation, imageDetailsRef, updatePositionRef }) => {
+export const GalleryImage = forwardRef(({ position, size, imageUrl, handleClick,
+  handleDragStart, resizeEndRef, isEditing, rotation, imageDetailsRef, updatePositionRef, onModified }, ref) => {
   const [hovered, setHovered] = useState(false);
   const [clicked, setClicked] = useState(false)
   const [mode, setMode] = useState(TransformBox.NONE)
@@ -193,6 +193,9 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
         // translateXY(rotateLineRef, 0, yDiff)
       }
     }
+    if (onModified) {
+      onModified();
+    }
     setDragStartVertices(null)
     setMode(TransformBox.NONE)
     defaultControls.enabled = true
@@ -261,6 +264,12 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
           onPointerOver={(e) => (e.stopPropagation(), setHovered(true))}
           onPointerOut={(e) => setHovered(false)}
           ref={imageRef}
+              onPointerUp={() => {
+                if (isEditing && onModified) {
+                  onModified();
+                }
+              }}
+
         >
           {/* <directionalLight position={[0, 1, 1]} color="yellow" target={imageRef.current} intensity={2} /> */}
           <planeGeometry args={size} />
@@ -289,4 +298,4 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
       </DragControls>
     </>
   );
-}
+});
