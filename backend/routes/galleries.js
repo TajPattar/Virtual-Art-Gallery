@@ -11,7 +11,7 @@ var router = Router();
 // Creating a gallery
 router.post('/', authMiddleware, async (req, res, next) => {
     try {
-        const { name, description, imageUrl, images } = req.body;
+        const { name, description, imageUrl, images, visibility } = req.body;
 
         const posterId = req.user.userId;
 
@@ -27,6 +27,7 @@ router.post('/', authMiddleware, async (req, res, next) => {
             images: images || [],
             comments: [],
             userLikes: [],
+            visibility: visibility || "Public"
         });
 
         await newGallery.save();
@@ -45,18 +46,16 @@ router.post('/', authMiddleware, async (req, res, next) => {
         next(createHttpError(500, err.message));
     }
 });*/
+
 router.get('/', async (req, res, next) => {
     try {
         const filter = {};
         const userId = req.params.userId;
 
-
         if (req.originalUrl.includes('favorite-galleries')) {
-
             filter.userLikes = { $in: [userId] };
         }
         else if (userId) {
-
             filter.posterId = userId;
         }
 
@@ -77,10 +76,14 @@ router.get('/:galleryId', async (req, res, next) => {
             // .populate('userLikes', 'username image') // based on frontend, Gallery.userLikes should be string[]
             .populate('images.imageId')
             .lean();
-            
+
         if (!gallery) {
             return next(createHttpError(404, `Gallery with id ${req.params.galleryId} not found.`));
         }
+
+        // probably a better way to do this using aggregate
+        // descending order (newest):
+        gallery.comments.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
 
         res.status(200).json(gallery);
     } catch (err) {
@@ -290,6 +293,9 @@ export const queryGalleries = async (req, res, next) => {
         const filter = {}
         const userId = req.params.userId
         const userIdFavourites = req.params.userIdFavourites
+        let limit = req.query.limit || ""
+        let page = req.query.page || ""
+        const query = req.query.query?.trim() || ""
 
         if (!req.user) filter.visibility = "Public"
         else if (req.user.userId != userId) filter.visibility = "Public"
@@ -297,12 +303,55 @@ export const queryGalleries = async (req, res, next) => {
         if (userIdFavourites) filter.userLikes = { $in: [userId] };
         else if (userId) filter.posterId = userId;
 
-        const galleries = await Gallery.find(filter)
-            .populate("posterId")
-            .select(["posterId", "imageUrl", "name", "description", "visibility"])
-            .lean()
+        // same as image.js queryImages
+        if (query) {
+            // from search.js
+            const escapeSpecialChars = term => term.replace(/[.*+?^${}()|+,\[\]\\<>_-]/g, '\\$&')
+            const terms = query.split(/\s+/).map(term => new RegExp(escapeSpecialChars(term), "i"))
+            const fieldsToSearch = ["name", "description"]
+            filter.$and = terms.map(termRegex => ({
+                $or: fieldsToSearch.map(field => ({ [field]: { $regex: termRegex } }))
+            }))
+        }
 
-        res.status(200).json(galleries);
+        const selectedFields = ["posterId", "imageUrl", "name", "description", "visibility"]
+
+        // if page and limit are not specified -> keep original tests
+        if (!page && !limit) {
+            const galleries = await Gallery.find(filter)
+                .populate("posterId")
+                .sort({ createdAt: "desc" })
+                .select(selectedFields)
+                .lean()
+            return res.status(200).json(galleries);
+        }
+
+        // TODO: refactor, pagination part is similar to queryImages
+
+        // paginate
+        const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
+
+        // frontend: const LIMITS = [12, 24, 48, 96, 144]
+        // users can choose their own limits in the url
+        limit = clamp(parseInt(limit) || 48, 12, 144)
+
+        const totalDocuments = await Gallery.countDocuments(filter)
+        const totalPages = Math.max(1, Math.ceil(totalDocuments / limit))
+
+        page = clamp(parseInt(page) || 1, 1, totalPages)
+
+        const options = {
+            page,
+            limit,
+            sort: { createdAt: "desc" },
+            select: selectedFields,
+            populate: "posterId",
+            lean: true,
+            leanWithId: false
+        }
+
+        const result = await Gallery.paginate(filter, options)
+        return res.status(200).json(result)
     } catch (err) {
         next(createHttpError(500, err.message))
     }
@@ -318,8 +367,5 @@ export async function findGalleriesContainingImage(image, visibility = null) {
     return Gallery.find(filter);
 }
 
-
 export default router;
-
-
 

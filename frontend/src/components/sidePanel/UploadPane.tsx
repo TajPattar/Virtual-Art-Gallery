@@ -1,14 +1,40 @@
-import { Image, isUser } from "@/features/userImages/imagesTypes";
+import { isUser } from "@/features/userImages/imagesTypes";
 import { ImageThumbnail, Thumbnail } from "../ImageThumbnail"
+import { useUserImagesContext } from "@/context/UserImagesContext";
+import Loading from "../Loading";
+import Error from "../Error";
+import { InputGroup, Spinner } from "react-bootstrap";
+import { QueryBar } from "@/features/search/QueryBar";
+import { useQueryParams } from "@/hooks/useQueryParams";
+import { useEffect, useRef } from "react";
 
-export const UploadPane = ({currentUser, images} : {currentUser:string | null, images: Image[]}) => {
-    if (images.length === 0) {
-        return(
-            <div className="p-3">
-                You don't have any images to add! Why not go upload some?
-            </div>
-        )
-    }
+export const UploadPane = ({ currentUser }: { currentUser: string | null }) => {
+    const { images, isLoading, error, hasNextPage, isFetching, fetchNextPage } = useUserImagesContext()
+    const { query } = useQueryParams()
+    const loadMoreDivRef = useRef<HTMLDivElement>(null)
+
+    // intersection observer for automatic fetch
+    // https://dev.to/producthackers/intersection-observer-using-react-49ko
+    // https://medium.com/@serifcolakel/utilizing-intersection-observer-with-custom-react-hook-in-typescript-5a27575ee154
+    useEffect(() => {
+        const currentRef = loadMoreDivRef?.current
+        if (!currentRef) return
+        const options = {
+            root: null,
+            rootMargin: "0px",
+            threshold: 0.8
+        }
+        const obs = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting && hasNextPage && !isFetching) {
+                fetchNextPage()
+            }
+        }, options)
+        obs.observe(currentRef)
+        return () => { obs.unobserve(currentRef) }
+    }, [loadMoreDivRef, hasNextPage, isFetching, fetchNextPage])
+
+    if (isLoading) return <Loading />
+    if (error) return <Error error={error} />
 
     const thumbnails: Thumbnail[] = images.map(image => {
         const thumbnail: Thumbnail = {
@@ -23,17 +49,59 @@ export const UploadPane = ({currentUser, images} : {currentUser:string | null, i
     })
 
     const renderedImages = thumbnails.map((thumbnail, index) => {
-        
         return (
-            <div className="col-sm-8" key={`${thumbnail.id}-${index}`}>
-                <ImageThumbnail thumbnail={thumbnail} selecting={false} handleSelect={() => {}} isGallery={false} isSimpleMode={true}/>
+            <div className="col-8 col-xl-6" key={`${thumbnail.id}-${index}`}>
+                <ImageThumbnail thumbnail={thumbnail} selecting={false} handleSelect={() => { }} isGallery={false} isSimpleMode={true} />
             </div>
         )
     })
-    
-    return(
-        <div className="p-3 row justify-content-center">
-            {renderedImages}
+
+    const renderMessage = () => {
+        let message
+        if (images.length === 0) {
+            if (query.trim() !== "") {
+                message = "No images match your search."
+            } else {
+                message = "You don't have any images to add! Why not go upload some?"
+            }
+            return (
+                <div className="p-3 pt-5 text-center h5">
+                    {message}
+                </div>
+            )
+        }
+    }
+
+    const renderFetchingMessage = () => {
+        if (images.length !== 0) {
+            if (isFetching) {
+                return (
+                    <Spinner animation="border" role="status" variant="primary">
+                        <span className="visually-hidden">Loading...</span>
+                    </Spinner>
+                )
+            } else if (hasNextPage) {
+                return "Scroll to load more"
+            } else {
+                return "End of results."
+            }
+        }
+    }
+
+    return (
+        <div className="col">
+            <div className="col col-8 mx-auto mt-3 justify-content-center">
+                <InputGroup>
+                    <QueryBar placeholder="Search your images" />
+                </InputGroup>
+            </div>
+            {renderMessage()}
+            <div className="p-3 row justify-content-center">
+                {renderedImages}
+            </div>
+            <div className="h5 pb-5 pt-2 text-center" ref={loadMoreDivRef}>
+                {renderFetchingMessage()}
+            </div>
         </div>
     )
 }

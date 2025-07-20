@@ -1,16 +1,12 @@
 // https://subhranil2605.medium.com/mastering-cache-management-with-providestags-in-redux-toolkit-query-rtk-query-c9deec36b550
 // https://redux-toolkit.js.org/rtk-query/overview
 
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
-import type { Comment, Image } from './imagesTypes'
+import type { Comment, Image, PaginatedResults } from './imagesTypes'
 import { toStaticUrl } from '@/api/urls'
-import { baseQueryWithAuth } from '@/api/baseQueryWithAuth'
+import { api } from '@/api/api'
 import { galleriesApi } from '../userGalleries/galleriesAPI'
 
-export const ImagesApi = createApi({
-  reducerPath: 'ImagesApi',
-  baseQuery: baseQueryWithAuth,
-  tagTypes: ["Image"],
+export const ImagesApi = api.injectEndpoints({
   endpoints: (build) => ({
     uploadImage: build.mutation<Image, { userId: string, changes: FormData }>({
       query: ({ userId, changes }) => ({
@@ -20,6 +16,7 @@ export const ImagesApi = createApi({
       }),
       invalidatesTags: (result, error, arg) => [{ type: 'Image', id: "LIST" }],
     }),
+
     getImageDetailById: build.query<Image, string>({
       query: (id) => `/images/${id}`,
       transformResponse: (response: Image): Image => ({
@@ -29,6 +26,7 @@ export const ImagesApi = createApi({
       }),
       providesTags: (result, error, id) => [{ type: "Image", id }],
     }),
+
     getPlatformImages: build.query<Image[], void>({
       query: () => `/images?inPlatformGallery=true`,
       transformResponse: (response: Image[]): Image[] => response.map(image => ({
@@ -40,10 +38,11 @@ export const ImagesApi = createApi({
         ...(result?.map((image) => ({ type: "Image" as const, id: image._id })) || [])
       ]
     }),
+
     getImagesByUserId: build.query<Image[], { userId: string; visibility?: string }>({
       query: ({ userId, visibility }) => ({
         url: `/users/${userId}/images`,
-        params: visibility === "Public" ? { public: 'Public' } : {},
+        params: { visibility },
       }),
       transformResponse: (response: Image[]): Image[] => response.map(image => ({
         ...image,
@@ -54,6 +53,53 @@ export const ImagesApi = createApi({
         ...(result?.map((image) => ({ type: "Image" as const, id: image._id })) || [])
       ]
     }),
+
+    getImagesByUserIdPaginated: build.query<PaginatedResults<Image>, { userId: string, page?: number, limit?: number, query?: string, visibility?: string }>({
+      query: ({ userId, page, limit, query, visibility }) => ({
+        url: `/users/${userId}/images`,
+        params: { page, limit, query, visibility }
+      }),
+      transformResponse: (response: PaginatedResults<Image>): PaginatedResults<Image> => ({
+        ...response,
+        docs: response.docs.map(img => ({
+          ...img,
+          imageUrl: toStaticUrl(img.imageUrl)
+        }))
+      }),
+      providesTags: (result) => [
+        { type: "Image", id: "LIST" },
+        ...(result?.docs.map(image => ({ type: "Image" as const, id: image._id })) || [])
+      ]
+    }),
+
+    getImagesByUserIdScroll: build.infiniteQuery<PaginatedResults<Image>, { userId: string, query?: string, visibility?: string }, number>({
+      infiniteQueryOptions: {
+        initialPageParam: 1,
+        getNextPageParam: (
+          lastPage,
+          allPages,
+          lastPageParam,
+          allPageParams,
+          queryArg,
+        ) => lastPage.hasNextPage ? lastPage.page + 1 : undefined
+      },
+      query: ({ queryArg: { userId, query, visibility }, pageParam }) => ({
+        url: `/users/${userId}/images`,
+        params: { query, page: pageParam, limit: 48, visibility }
+      }),
+      transformResponse: (response: PaginatedResults<Image>): PaginatedResults<Image> => ({
+        ...response,
+        docs: response.docs.map(img => ({
+          ...img,
+          imageUrl: toStaticUrl(img.imageUrl)
+        }))
+      }),
+      providesTags: (result) => [
+        { type: "Image", id: "LIST" },
+        ...(result?.pages.flatMap(page => page.docs.map(image => ({ type: "Image" as const, id: image._id }))) || [])
+      ]
+    }),
+
     getFavoriteImagesByUserId: build.query<Image[], string>({
       query: (userId) => `/users/${userId}/favorite-images`,
       transformResponse: (response: Image[]): Image[] => response.map(image => ({
@@ -65,6 +111,25 @@ export const ImagesApi = createApi({
         ...(result?.map((image) => ({ type: "Image" as const, id: image._id })) || [])
       ]
     }),
+
+    getFavoriteImagesByUserIdPaginated: build.query<PaginatedResults<Image>, { userId: string, page?: number, limit?: number, query?: string }>({
+      query: ({ userId, page, limit, query }) => ({
+        url: `/users/${userId}/favorite-images`,
+        params: { page, limit, query }
+      }),
+      transformResponse: (response: PaginatedResults<Image>): PaginatedResults<Image> => ({
+        ...response,
+        docs: response.docs.map(img => ({
+          ...img,
+          imageUrl: toStaticUrl(img.imageUrl)
+        }))
+      }),
+      providesTags: (result) => [
+        { type: "Image", id: "liked-images" },
+        ...(result?.docs.map((image) => ({ type: "Image" as const, id: image._id })) || [])
+      ]
+    }),
+
     getPlatformGalleryImagesByUserId: build.query<Image[], string>({
       query: (userId) => `/users/${userId}/platform-images`,
       transformResponse: (response: Image[]): Image[] => response.map(image => ({
@@ -76,12 +141,35 @@ export const ImagesApi = createApi({
         ...(result?.map((image) => ({ type: "Image" as const, id: image._id })) || [])
       ]
     }),
+
+    getPlatformGalleryImagesByUserIdPaginated: build.query<PaginatedResults<Image>, { userId: string, page?: number, limit?: number, query?: string }>({
+      query: ({ userId, page, limit, query }) => ({
+        url: `/users/${userId}/platform-images`,
+        params: { page, limit, query }
+      }),
+      transformResponse: (response: PaginatedResults<Image>): PaginatedResults<Image> => ({
+        ...response,
+        docs: response.docs.map(img => ({
+          ...img,
+          imageUrl: toStaticUrl(img.imageUrl)
+        }))
+      }),
+      providesTags: (result) => [
+        { type: "Image", id: "platform-gallery-list" },
+        ...(result?.docs.map((image) => ({ type: "Image" as const, id: image._id })) || [])
+      ]
+    }),
+
     deleteImageById: build.mutation<void, { imageId: string }>({
       query: ({ imageId }) => ({
         url: `/images/${imageId}`,
         method: "DELETE",
       }),
-      invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }],
+      invalidatesTags: (result, error, { imageId }) => [
+        { type: "Image", id: "LIST" },
+        { type: "Image", id: "platform-gallery-list" },
+        { type: "Image", id: "liked-images" }
+      ],
       async onQueryStarted({ imageId }, { dispatch, queryFulfilled }) {
         try {
           const { data: result } = await queryFulfilled;
@@ -97,6 +185,7 @@ export const ImagesApi = createApi({
         }
       },
     }),
+
     updateImageById: build.mutation<Image, { imageId: string, title: string, description: string, tags: string[], visibility: string }>({
       query: ({ imageId, title, description, tags, visibility }) => ({
         url: `/images/${imageId}`,
@@ -119,6 +208,7 @@ export const ImagesApi = createApi({
         }
       },
     }),
+
     toggleImageLike: build.mutation<Image, { imageId: string }>({
       query: ({ imageId }) => ({
         url: `/images/${imageId}`,
@@ -127,6 +217,7 @@ export const ImagesApi = createApi({
       }),
       invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }, { type: "Image", id: "liked-images" }],
     }),
+
     toggleImageInPlatformGallery: build.mutation<Image, { imageId: string }>({
       query: ({ imageId }) => ({
         url: `/images/${imageId}`,
@@ -135,6 +226,7 @@ export const ImagesApi = createApi({
       }),
       invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }, { type: "Image", id: "platform-gallery-list" }],
     }),
+
     addCommentToImage: build.mutation<Comment, { imageId: string, comment: string }>({
       query: ({ imageId, comment }) => ({
         url: `/images/${imageId}/comments`,
@@ -143,16 +235,16 @@ export const ImagesApi = createApi({
       }),
       invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }],
     }),
-    // TODO: add way to delete comment from image on frontend
+
     deleteCommentFromImage: build.mutation<void, { imageId: string, commentId: string }>({
       query: ({ imageId, commentId }) => ({
         url: `/images/${imageId}/comments/${commentId}`,
         method: "DELETE",
-        // body: { userId } // we use auth
       }),
       invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }],
     }),
   }),
+  overrideExisting: false,
 })
 
 export const {
@@ -167,5 +259,9 @@ export const {
   useAddCommentToImageMutation,
   useDeleteCommentFromImageMutation,
   useDeleteImageByIdMutation,
-  useGetPlatformImagesQuery
+  useGetPlatformImagesQuery,
+  useGetImagesByUserIdPaginatedQuery,
+  useGetFavoriteImagesByUserIdPaginatedQuery,
+  useGetPlatformGalleryImagesByUserIdPaginatedQuery,
+  useGetImagesByUserIdScrollInfiniteQuery
 } = ImagesApi

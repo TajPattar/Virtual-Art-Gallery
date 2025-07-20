@@ -1,12 +1,8 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import { User } from '@/api/utils'
 import { toStaticUrl } from '@/api/urls'
-import { baseQueryWithAuth } from '@/api/baseQueryWithAuth'
+import { api } from '@/api/api'
 
-export const UsersApi = createApi({
-    reducerPath: 'UsersApi',
-    baseQuery: baseQueryWithAuth,
-    tagTypes: ["User"],
+export const UsersApi = api.injectEndpoints({
     endpoints: (builder) => ({
         getUserDetailsById: builder.query<User, string>({
             query: (id) => `users/${id}`,
@@ -25,6 +21,7 @@ export const UsersApi = createApi({
             invalidatesTags: (result, error, arg) => [{ type: 'User', id: arg.userId }],
         }),
     }),
+    overrideExisting: false
 })
 
 export const {

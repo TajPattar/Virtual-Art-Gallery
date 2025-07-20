@@ -80,7 +80,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
 
     return (
         <div
-            className="card thumbnailDiv p-0 position-relative"
+            className="card thumbnailDiv p-0 position-relative my-2"
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
             onClick={handleImageClick}
@@ -118,6 +118,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
                 className="card-img"
                 alt={thumbnail.title}
                 style={{ height: '18rem', objectFit: 'cover', width: '100%' }}
+                loading="lazy"
             />
 
             {/* Always displayed when selecting or not selecting and hovering, since hovering, the title is repeated information */}
