@@ -118,7 +118,6 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
     }
   };
 
-
   const toggleTour = async () => {
     if (isTourLoading) {
       return
