@@ -102,8 +102,8 @@ makeSuite('Test Images', function () {
             expect(response.body).to.have.property('message').and.include(`Invalid or expired token`);
         });
 
-        it("upload request missing fields", async function () {
-            const sentPayload = {
+        it("upload request missing image fields", async function () {
+            sentPayload = {
             ...payload,
             tags: "test,upload",
             height: "800",
@@ -112,6 +112,15 @@ makeSuite('Test Images', function () {
             const response = await request(app).post(`/api/images/upload`).send(sentPayload).set("Authorization", `Bearer ${userToken}`);
             expect(response.status).to.equal(400);
             expect(response.body).to.have.property('message').and.include('Missing required fields');
+        });
+
+        it("upload request with incorrect format for fields", async function () {
+            const response = await request(app).post(`/api/images/upload`).send(payload).set("Authorization", `Bearer ${userToken}`);
+            expect(response.status).to.equal(400);
+            expect(response.body).to.have.property('message')
+            expect(response.body.message).to.include(`"tags"`);
+            expect(response.body.message).to.include(`"width"`);
+            expect(response.body.message).to.include(`"height"`);
         });
     })
 
