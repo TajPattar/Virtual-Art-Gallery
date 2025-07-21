@@ -35,7 +35,9 @@ export const AllGalleries = () => {
         title: gallery.name,
         imageUrl: gallery.imageUrl,
         description: gallery.description,
-        visibility: gallery.visibility
+        visibility: gallery.visibility,
+        width: 0,
+        height: 0
     }));
 
     return (

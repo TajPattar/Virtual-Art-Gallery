@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
-import { Form, Modal } from "react-bootstrap";
-import { Button } from "react-bootstrap";
+import { Form, Modal, Button } from "react-bootstrap";
+import LoadingButton from "../buttons/LoadingButton";
 
 interface position {
     x: number,
@@ -10,7 +10,8 @@ interface position {
 // ref for fetching offsetX/y: https://stackoverflow.com/questions/31519758/reacts-mouseevent-doesnt-have-offsetx-offsety
 // ref for drawing canvas: https://github.com/mrdoob/three.js/blob/master/examples/webgl_materials_texture_canvas.html 
 // additional ref for brush sizes (notice how we need to use context.begin to separate strokes): https://codepen.io/javascriptacademy-stash/pen/porpeoJ 
-export const DrawingPane = ({hideDrawingPane, saveDrawingImage} : {hideDrawingPane: () => void, saveDrawingImage: (refImage:string) => void}) => {
+export const DrawingPane = ({hideDrawingPane, saveDrawingImage, processingRequest} : 
+    {hideDrawingPane: () => void, saveDrawingImage: (refImage:string) => void, processingRequest: boolean}) => {
     const [painting, setPainting] = useState(false)
     const [drawingStartPos, setDrawingStartPos] = useState<position>({x: 0, y:0})
     const [color, setColor] = useState('#000000')
@@ -35,14 +36,23 @@ export const DrawingPane = ({hideDrawingPane, saveDrawingImage} : {hideDrawingPa
 
     useEffect(() => {
         if (canvasRef.current && uploadedDrawing) {
-            console.log("drawing!")
             const drawContext = canvasRef.current.getContext("2d");
             if (drawContext) {
-                const img = new Image(); // Create new img element
-                const ratio = Math.min(canvasRef.current.width / img.width, canvasRef.current.height / img.height)  
+                // clear canvas first
+                drawContext.fillStyle = '#FFFFFF';
+				drawContext.fillRect( 0, 0, canvasRef.current.width, canvasRef.current.height );
+
+                // upload image
+                const img = new Image();
                 img.src = uploadedDrawing
-                  img.onload = () => {
-                    drawContext.drawImage(img, 0,0); 
+                img.onload = () => {
+                    if (!canvasRef.current) return
+                    // ref to fit image: https://stackoverflow.com/questions/23104582/scaling-an-image-to-fit-on-canvas
+                    // note the main idea is to resize + recenter
+                    var ratio = Math.min (canvasRef.current.width / img.width, canvasRef.current.height / img.height);
+                    var centerShift_x = (canvasRef.current.width - img.width * ratio) / 2;
+                    var centerShift_y = (canvasRef.current.height - img.height * ratio) / 2;  
+                    drawContext.drawImage(img, 0,0, img.width, img.height, centerShift_x, centerShift_y, img.width * ratio, img.height * ratio); 
                 };
             }
         }
@@ -74,7 +84,7 @@ export const DrawingPane = ({hideDrawingPane, saveDrawingImage} : {hideDrawingPa
     // ref for saving image: https://stackoverflow.com/questions/923885/capture-html-canvas-as-gif-jpg-png-pdf 
     function handleSaveImage() {
         const img = canvasRef.current?.toDataURL('image/png')
-        console.log(img)
+        // console.log(img)
         if(img) {
             saveDrawingImage(img)
         }
@@ -121,7 +131,7 @@ export const DrawingPane = ({hideDrawingPane, saveDrawingImage} : {hideDrawingPa
                 </Form.Group>
                 <Form.Group className="py-3">
                     <Form.Label>Upload Image</Form.Label>
-                    <Form.Control type="file" onChange={uploadDrawing}/>
+                    <Form.Control type="file" accept="image/*" onChange={uploadDrawing} />
                 </Form.Group>
             </div>
             <div className="bg-light">
@@ -152,9 +162,13 @@ export const DrawingPane = ({hideDrawingPane, saveDrawingImage} : {hideDrawingPa
             <Button variant="secondary" onClick={hideDrawingPane}>
                 Cancel
             </Button>
-            <Button variant="primary" onClick={handleSaveImage}>
+            <LoadingButton
+                variant="primary"
+                onClick={handleSaveImage}
+                isLoading={processingRequest}
+            >
                 Confirm
-            </Button>
+            </LoadingButton>
         </Modal.Footer>
         </>
     )

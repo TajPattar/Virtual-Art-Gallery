@@ -72,16 +72,18 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
     async function handleNewGallery() {
         if (!isProfileOwner) return;
         let offset = 0;
+        let prev = 0;
         const galleryVisibility = selectedImages.some((img) => img.visibility === "Private") ? "Private" : "Public";
-
         const galleryImages = selectedImages.map((img) => {
-            offset += 10;
+            const newHeight = img.width / img.height * 10
+            offset += prev / 2 + newHeight / 2;
+            prev = img.width / img.height * 10
             return {
                 imageId: img.id,
                 rotation: 0,
                 positionX: offset,
                 positionY: 0,
-                width: 10,
+                width: newHeight,
                 height: 10
             };
         });

@@ -3,14 +3,8 @@ import authReducer from '@/features/auth/authslice'
 import imageReducer from '@/features/userImages/imagesslice'
 import userReducer from '@/features/users/usersslice'
 import galleriesReducer from '@/features/userGalleries/galleriesSlice'
-import { SearchApi } from '@/features/search/searchApi'
-import { UsersApi } from '@/features/users/usersApi'
-import { ImagesApi } from '@/features/userImages/imagesApi'
-
-import { AuthApi } from '@/features/auth/authApi'
-import { setupListeners } from '@reduxjs/toolkit/query'
-import { galleriesApi } from '@/features/userGalleries/galleriesAPI';
 import { api } from '@/api/api'
+import { GetPositionsAPI } from '@/features/mapInterface/getPositionsApi'
 
 export const store = configureStore({
   // Pass in the root reducer setup as the `reducer` argument
@@ -20,10 +14,12 @@ export const store = configureStore({
     users: userReducer,
     galleries: galleriesReducer,
     [api.reducerPath]: api.reducer,
+    [GetPositionsAPI.reducerPath]: GetPositionsAPI.reducer
   },
   middleware: (getDefaultMiddleware) =>  
     getDefaultMiddleware()
       .concat(api.middleware)
+      .concat(GetPositionsAPI.middleware)
 })
 
 // --- keep track of types, so export these too --- //

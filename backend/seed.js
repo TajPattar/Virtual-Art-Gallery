@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { User } from "./schemas/user.js";
 import { Gallery } from "./schemas/gallery.js";
 import { Image } from "./schemas/image.js";
@@ -112,6 +113,13 @@ async function createGallery(index, galleryData) {
 
     galleryDataCopy.userLikes = await populateLikes(galleryData.userLikes)
     const gallery = new Gallery({ ...galleryDataCopy, imageUrl: galleryData.image }) // small naming inconsistency
+
+    // special case: this is the platform gallery
+    if (index === 0) {
+        // TODO: there's probably a better way than hardcoding this
+        gallery._id = new mongoose.mongo.ObjectId(process.env.PLATFORM_GALLERY_ID);
+    }
+
     await gallery.save();
     galleries[index] = gallery
 }

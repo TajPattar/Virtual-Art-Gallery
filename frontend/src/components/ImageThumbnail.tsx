@@ -16,6 +16,8 @@ export interface Thumbnail {
     tags?: string[];
     inPlatformGallery?: boolean;
     visibility?: string;
+    width: number
+    height: number
 }
 
 export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, isSimpleMode }:

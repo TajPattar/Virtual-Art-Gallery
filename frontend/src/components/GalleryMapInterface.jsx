@@ -2,6 +2,7 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { CameraControls, Center, CameraControlsImpl, Stars } from "@react-three/drei";
 import { useState, useRef, useImperativeHandle, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { RectAreaLightUniformsLib } from "three/examples/jsm/Addons.js";
 import * as THREE from "three";
 import { Button } from "react-bootstrap";
 
@@ -9,31 +10,36 @@ import { ImageSidePanel } from "./sidePanel/ImageSidePanel";
 import { GalleryImage } from "./GalleryImage";
 import UserLabel from "./UserLabel";
 import BackButton from "./buttons/BackButton";
+import { TransformBox } from "@/api/constants";
 
 import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galleriesAPI";
 import { BasicConfirm } from "./BasicConfirm";
 import { useUserImagesContext } from "@/context/UserImagesContext";
+import { useGetPositionsKmeansMutation, useGetPositionsThemesMutation } from "@/features/mapInterface/getPositionsApi";
 import { toast } from "react-toastify";
 
-import GalleryEditTour from "./GalleryEditTour.tsx";
+import GalleryEditTour from "./tours/GalleryEditTour";
 import { isUser } from "@/features/userImages/imagesTypes";
 
 const { ACTION } = CameraControlsImpl;
 
-const SceneController = ({ ref, bgImg, rows, cols }) => {
+const SceneController = ({ ref, bgImg, rows, cols, color }) => {
   const { scene } = useThree()
 
   useEffect(() => {
-    updateSceneBg(bgImg, rows, cols)
+    updateSceneBg(bgImg, rows, cols, color)
   }, []);
 
-  function updateSceneBg(bgImg, rows, cols) {
+  function updateSceneBg(bgImg, rows, cols, color) {
     const texture = new THREE.TextureLoader().load(bgImg);
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
     texture.repeat.set(rows, cols); // num rows, num columns
     texture.colorSpace = THREE.SRGBColorSpace;
     scene.background = texture
+    if (!bgImg && color) {
+      scene.background = new THREE.Color(color)
+    }
   }
 
   useImperativeHandle(ref, () => ({ updateSceneBg }));
@@ -48,8 +54,10 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [images, setImages] = useState(gallery.images)
   const { images: userImages } = useUserImagesContext()
   const [currImgId, setCurrImgId] = useState(null)
-  const [dragging, setDragging] = useState(0)
+  const [currImgDetails, setCurrImgDetails] = useState(null)
+  const [dragging, setDragging] = useState(TransformBox.COUNT)
   const [visible, setVisible] = useState(false);
+  const [keepAspectRatio, setKeepAspectRatio] = useState(false)
   const [activePane, setActivePane] = useState('details'); // Track which pane to show
   const [isDirty, setIsDirty] = useState(false);
 
@@ -81,11 +89,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     }
   };
 
-
-
-  
-
-
   // gallery cosmetics
   const [color, setColor] = useState(gallery.backgroundColor)
   const [stars, setStars] = useState(gallery.backgroundEffects.stars)
@@ -99,20 +102,26 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [lightingIntensity, setLightingIntensity] = useState(gallery.lightingIntensity)
 
   const [updateGallery, { isLoading: isSaving }] = useUpdateGalleryDetailsMutation();
+  const [getPositionsTheme, {isLoading: processingTheme}] = useGetPositionsThemesMutation();
+  const [getPositionsKmeans, {isLoading: processingKmeans}] = useGetPositionsKmeansMutation();
 
   const navigate = useNavigate()
   const from = useLocation().state?.from
   const sidePanelScrollRef = useRef(null)
+  const canvasRef = useRef()
 
   const vector = new THREE.Vector3();
 
   // better to handle this per image for dragging, after all
   function handleClick(image) {
-    if (image) {
-      setCurrImgId(image)
-      setVisible(true)
-      setActivePane('details') // Show details pane when clicking on an image
-    }
+    if (image === currImgId || !image) return
+    setVisible(true)
+    setActivePane('details')
+    setCurrImgId(image)
+    const index = images.findIndex(img => img.imageId._id === image)
+    const details = imageRefs.current[index].getImageDetails()
+    setCurrImgDetails({...details})
+    cameraControlRef.current._targetEnd = new THREE.Vector3(details.positionX, details.positionY, 0)
   }
 
   function handleResizeStart(mode) {
@@ -123,18 +132,18 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   // than waiting for it to propogate from children ->
   // which causes delays and still resizes AFTER letting go!
   function handleResizeEnd() {
-    if (currImgId && dragging) {
+    if (currImgId && dragging !== TransformBox.COUNT) {
       const index = images.findIndex(img => img.imageId._id === currImgId)
-      transformEndRefs.current[index].handleResizeEnd(dragging)
+      imageRefs.current[index].handleResizeEnd(dragging)
     }
-    setDragging(0)
+    setDragging(TransformBox.COUNT)
   }
 
   function handleMouseMove(event) {
-    if (currImgId && dragging) {
+    if (currImgId && dragging !== TransformBox.COUNT) {
       const index = images.findIndex(img => img.imageId._id === currImgId)
       clientToCanvasCoord(event)
-      transformRefs.current[index].handleResize(vector)
+      imageRefs.current[index].handleResize(vector, keepAspectRatio)
       setIsDirty(true);
     }
   }
@@ -151,7 +160,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     vector.unproject(camera);
   }
 
-  // doesn't actually remove from gallery
+  // doesn't actually remove from gallery (yet), changes will be applied on save
   function handleRemove() {
     const index = images.findIndex(img => img.imageId._id === currImgId)
 
@@ -160,7 +169,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     setImages([...newImages])
     setIsDirty(true);
     setCurrImgId(null)
-    setVisible(false)
+    // setVisible(false) // closing the tab repeatedly is actually pretty annoying
   }
 
   async function saveGallery() {
@@ -199,6 +208,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
 
   function changeBgColor(newColor) {
     setColor(newColor)
+    sceneControlRef.current.updateSceneBg(bgImg, rows, cols, newColor)
     setIsDirty(true);
   }
 
@@ -210,19 +220,19 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   function changeBgImg(img, file) {
     setBgFile(file)
     setBgImg(img)
-    sceneControlRef.current.updateSceneBg(img, rows, cols)
+    sceneControlRef.current.updateSceneBg(img, rows, cols, color)
     setIsDirty(true);
   }
 
   function changeNumRows(rows) {
     setRows(rows)
-    sceneControlRef.current.updateSceneBg(bgImg, rows, cols)
+    sceneControlRef.current.updateSceneBg(bgImg, rows, cols, color)
     setIsDirty(true);
   }
 
   function changeNumCols(cols) {
     setCols(cols)
-    sceneControlRef.current.updateSceneBg(bgImg, rows, cols)
+    sceneControlRef.current.updateSceneBg(bgImg, rows, cols, color)
     setIsDirty(true);
   }
 
@@ -245,28 +255,30 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     setIsDirty(true);
   }
 
-  // ref: https://stackblitz.com/edit/js-q39ien?file=index.js
-  // ref: https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API
+  // drag and drop to canvas example ref: https://stackblitz.com/edit/js-q39ien?file=index.js
+  // drag and drop ref: https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API
   function addNewImage(event) {
     const imageId = event.dataTransfer.getData("text/plain");
-    const newImage = userImages.find(img => img._id === imageId)
-    // make sure we don't already have this image; can consider allowing dupes?
-    if (!images.find(img => img.imageId._id == imageId) && newImage) {
+    const newImageIndex = userImages.findIndex(img => img._id === imageId)
+    // make sure we don't already have this image
+    if (newImageIndex !== -1) {
+      const newImage = userImages[newImageIndex]
       console.log("adding new image: " + imageId)
       clientToCanvasCoord(event)
       let newImages = images.slice()
       const ratio = newImage.width / newImage.height
-      // console.log(newImage)
-      // console.log(ratio)
-      newImages.push({
+      const newGalleryImage = {
         imageId: newImage,
         rotation: 0,
         positionX: vector.x,
         positionY: vector.y,
+        positionZ: 0,
         width: ratio * 10,
-        height: 10
-      })
-      setImages(newImages)
+        height: 10,
+        lightingColor: "#ffffff",
+        lightingIntensity: 0
+      }
+      setImages([...newImages, newGalleryImage])
       setIsDirty(true);
     } else {
       console.log("already have image " + imageId + " in the gallery.")
@@ -285,15 +297,11 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       // document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
     }
   }
-
-  // TODO: make it so the newly selected image is highlighted
   function handleNextImage(index) {
     const currIndex = images.findIndex(img => img.imageId._id === currImgId)
     // clamp ref: https://www.omarileon.me/blog/javascript-clamp
     const newIndex = Math.min(Math.max(currIndex + index, 0), images.length - 1);
-    setCurrImgId(images[newIndex].imageId._id)
-    const details = imageRefs.current[newIndex].getImageDetails()
-    cameraControlRef.current._targetEnd = new THREE.Vector3(details.positionX, details.positionY, 0)
+    goToImageHelper(newIndex, currIndex)
   }
 
   function prepareMLInput() {
@@ -323,8 +331,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         toBeRemoved.push(index)
       } else {
         console.log("updating")
-        positionRefs.current[index].updateImagePosition(output[outputIndex].positionX,
-          output[outputIndex].positionY, output[outputIndex].rotation)
+        imageRefs.current[index].updateImagePosition(output[outputIndex].positionX,
+          output[outputIndex].positionY, output[outputIndex].positionZ, output[outputIndex].rotation)
         outputIndex++
       }
     })
@@ -338,108 +346,95 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     console.log(newImages)
   }
 
-  const postImagePositionsKmeans = async (data) => {
-    const response = await fetch(
-      `http://127.0.0.1:8000/imgPositionsKmeans/`,
-      {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-        },
-        body: JSON.stringify(data),
-      }
-    );
-    return response.json();
-  };
-
   const fetchImgPositionsKmeans = async (ref) => {
     try {
       const inputImages = prepareMLInput()
-      // const refImage = ref
-      // TODO: remove placeholder once uploading ref image fixed
-      const refImage = "http://localhost:5001/api/static/example2.png"
-      const response = await postImagePositionsKmeans({
-        inputImages,
-        refImage
-      });
-      if (response.message) {
-        throw new Error(response.message)
-      }
+      const response = await getPositionsKmeans({inputImages: inputImages, refImage: ref}).unwrap();
       applyMLOutput(response)
     } catch (err) {
-      console.log(err)
+      console.error(err.data.message);
     }
   }
-
-  const postImagePositionsTheme = async (data) => {
-    const response = await fetch(
-      `http://127.0.0.1:8000/imgPositionsTheme/`,
-      {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-        },
-        body: JSON.stringify(data),
-      }
-    );
-    return response.json();
-  };
 
   const fetchImgPositionsTheme = async () => {
     try {
       const inputImages = prepareMLInput()
-      const response = await postImagePositionsTheme({
-        inputImages
-      });
-      // TODO: http responses don't seem to be very standard? Don't have all the commented out stuff
-      // console.log(response)
-      // if (!response.ok) {
-      //   throw new Error(`HTTP error`);
-      // }
-      // let positions = await response.json();
-      if (response.message) {
-        throw new Error(response.message)
-      }
+      const response = await getPositionsTheme({inputImages: inputImages}).unwrap();
       applyMLOutput(response)
     } catch (err) {
-      console.log(err)
-      // setError(err.message);
-      // setData(null);
-    } finally {
-      // setLoading(false);
+      console.error(err.data.message);
     }
+  }
+
+  function changeImageZIndex(newZ) {
+    if (!currImgId) return
+    const index = images.findIndex(img => img.imageId._id === currImgId)
+    imageRefs.current[index].updateImagePosition(null, null, newZ, null)
+  }
+
+  function handleImageLighting(color, intensity) {
+    const index = images.findIndex(img => img.imageId._id === currImgId)
+    imageRefs.current[index].changeLighting(color, intensity)
+  }
+
+  // ref: https://stackoverflow.com/questions/3916191/download-data-url-file
+  function takeScreenshot() {
+    // TODO: open file explorer and let user save image
+    // checkout: https://developer.mozilla.org/en-US/docs/Web/API/Window/showSaveFilePicker
+    // showSaveFilePicker()
+    const currIndex = images.findIndex(img => img.imageId._id === currImgId)
+    if (currIndex !== -1) imageRefs.current[currIndex].setActive(false)
+    const img = canvasRef.current?.toDataURL('image/png')
+    const link = document.createElement("a");
+    link.href = img;
+    link.download = "download";
+    link.click();
+  }
+
+  // TODO: prevent getting same image twice in a row
+  function goToRandomImage() {
+    const currIndex = images.findIndex(img => img.imageId._id === currImgId)
+    const newIndex = Math.floor(Math.random() * images.length)
+    goToImageHelper(newIndex, currIndex)
+  }
+
+  function goToImageHelper(newIndex, currIndex) {
+    if (currIndex !== -1) imageRefs.current[currIndex].setActive(false)
+    imageRefs.current[newIndex].setActive(true)
+    setCurrImgId(images[newIndex].imageId._id)
+    const details = imageRefs.current[newIndex].getImageDetails()
+    setCurrImgDetails({...details})
+    cameraControlRef.current._targetEnd = new THREE.Vector3(details.positionX, details.positionY, 0)
+    setVisible(true)
   }
 
   // ref for refs: https://mattclaffey.medium.com/adding-react-refs-to-an-array-of-items-96e9a12ab40c
   const imageRefs = useRef(new Array(images.length))
-  const transformEndRefs = useRef(new Array(images.length))
-  const transformRefs = useRef(new Array(images.length))
-  const positionRefs = useRef(new Array(images.length))
   const cameraControlRef = useRef()
   const sceneControlRef = useRef()
+  RectAreaLightUniformsLib.init();
 
   const markAsDirty = () => setIsDirty(true);
   const renderedImages = images.map((img, index) => {
     return (
       <GalleryImage
-        position={[img.positionX, img.positionY, 0]}
+        position={[img.positionX, img.positionY, img.positionZ]}
         size={[img.width, img.height]}
         imageUrl={img.imageId.imageUrl}
         handleClick={() => handleClick(img.imageId._id)}
         key={img.imageId._id}
         handleDragStart={handleResizeStart}
-        ref={(e) => transformRefs.current.splice(index, 1, e)}
-        resizeEndRef={(e) => transformEndRefs.current.splice(index, 1, e)}
+        ref={(e) => imageRefs.current.splice(index, 1, e)}
         isEditing={isEditing}
         rotation={img.rotation}
-        imageDetailsRef={(e) => imageRefs.current.splice(index, 1, e)}
-        updatePositionRef={(e) => positionRefs.current.splice(index, 1, e)}
+        initLightingColor={img.lightingColor}
+        initLightingIntensity={img.lightingIntensity}
         onModified={markAsDirty}
       />
     )
   })
 
-  const isRealGallery = gallery && gallery._id;
+  const isRealGallery = gallery && gallery._id !== "111111111111111111111111";
   const posterId = (isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId)
   const isOwner = (gallery && currentUser === posterId)
 
@@ -461,18 +456,21 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
               <UserLabel userId={gallery.posterId} onClick={() => handleNavigationConfirm(`/users/${gallery.posterId._id}`)} />
           )}
         </div>
-        {!isEditing && isOwner && (
+
           <div className="d-flex p-3" style={{ position: 'absolute', zIndex: 1, right: 0 }}>
-            <button
-              onClick={() => navigate(`edit`)}
-              className="btn btn-primary"
-            >
-              Edit Gallery
-            </button>
-          </div>
-        )}
-        {isEditing &&
-          <div className="d-flex p-3" style={{ position: 'absolute', zIndex: 1, right: 0 }}>
+            {!isEditing && isOwner && (
+              <>
+                <button
+                  onClick={() => navigate(`edit`)}
+                  className="btn btn-primary"
+                >
+                  Edit Gallery
+                </button>
+                &nbsp; &nbsp;
+                </>
+            )}
+            {isEditing &&
+            <>
             <div className="save-and-exit-button">
               <BasicConfirm
                 title="Save & Exit"
@@ -490,27 +488,59 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
               </svg>
             </Button>
             &nbsp; &nbsp;
-            <Button onClick={handleOpenAddImage} className="add-images-shortcut-button">Add Image</Button>
+            <Button onClick={handleOpenAddImage} className="add-images-shortcut-button">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-images" viewBox="0 0 16 16">
+                <path d="M4.502 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"/>
+                <path d="M14.002 13a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2V5A2 2 0 0 1 2 3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-1.998 2M14 2H4a1 1 0 0 0-1 1h9.002a2 2 0 0 1 2 2v7A1 1 0 0 0 15 11V3a1 1 0 0 0-1-1M2.002 4a1 1 0 0 0-1 1v8l2.646-2.354a.5.5 0 0 1 .63-.062l2.66 1.773 3.71-3.71a.5.5 0 0 1 .577-.094l1.777 1.947V5a1 1 0 0 0-1-1z"/>
+              </svg>
+            </Button>
+            &nbsp; &nbsp;
+            </>
+            }
+            <Button onClick={takeScreenshot} className="screenshot-button">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-camera" viewBox="0 0 16 16">
+                <path d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4z"/>
+                <path d="M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5m0 1a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M3 6.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"/>
+              </svg>
+            </Button>
+            &nbsp; &nbsp;
+            <Button onClick={goToRandomImage} disabled={images.length === 0} className="randomImage-button">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-image" viewBox="0 0 16 16">
+                <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/>
+                <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1z"/>
+              </svg>
+            </Button>
           </div>
-        }
+
       </div>
       <div className="box" style={{ height: '100vh' }}>
-        <Canvas orthographic camera={{ zoom: 10, position: [0, 0, 100] }}
-          style={{ background: color }}
+        {/* To make canvas focusable and receive keydown events: https://stackoverflow.com/questions/12886286/addeventlistener-for-keydown-on-canvas */}
+        <Canvas className = "gallery-map-canvas"
+          orthographic camera={{ zoom: 10, position: [0, 0, 100] }}
+          tabIndex='1'
           onPointerMissed={() => { setCurrImgId(null), setVisible(false) }}
           onMouseMove={(e) => handleMouseMove(e)}
           onPointerUp={handleResizeEnd}
           onDragEnter={(e) => e.preventDefault()}
           onDrop={(e) => addNewImage(e)}
           onDragOver={(e) => e.preventDefault()}
+          onKeyDown={(e) => {
+            if (e.code === "ShiftLeft") setKeepAspectRatio(true)
+          }}
+          onKeyUp={(e) => {
+            if (e.code === "ShiftLeft") setKeepAspectRatio(false)
+          }}
+          gl={{ preserveDrawingBuffer: true }}
+          ref={canvasRef}
         >
           {stars && <Stars radius={1} depth={50} count={500} factor={1} saturation={0} fade speed={1} />}
           <SceneController ref={sceneControlRef}
             bgImg={bgImg}
             rows={rows}
             cols={cols}
+            color={color}
           />
-          <Center>
+          <Center />
             <ambientLight intensity={lightingIntensity} color={lightingColor} />
             {renderedImages}
             <CameraControls
@@ -529,14 +559,15 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
                 three: ACTION.TOUCH_ZOOM_TRUCK,
               }}
             />
-          </Center>
         </Canvas>
       </div>
       <div>
         <ImageSidePanel imageId={currImgId} currentUser={currentUser} gallery={gallery} handlePanelVisible={handleSidePanel} visible={visible}
           isEditing={isEditing} handleBgColor={changeBgColor} handleRemove={handleRemove} handleBgEffects={toggleStars} handleLighting={handleLighting}
-          handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage}
-          getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} activePane={activePane} sidePanelScrollRef={sidePanelScrollRef}
+          handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={userImages}
+          getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} activePane={activePane} processingTheme={processingTheme | processingKmeans}
+          handleImageZChange={changeImageZIndex} galleryImageEffects={currImgDetails} inGalleryImages={images} sidePanelScrollRef={sidePanelScrollRef}
+          isRealGallery={isRealGallery} handleImageLighting={handleImageLighting}
         />
         <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
           {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}
@@ -553,7 +584,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
               <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="m5 15 7-7 7 7" />
             </svg>
           </button>
-
         </div>
         <div className="justify-end py-3 gallery-map-interface-zoom-in-re-center-zoom-out-buttons" style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10 }}>
           <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-2" onClick={() => cameraControlRef.current.zoom(-1, true)}>
@@ -568,13 +598,12 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
             </svg>
           </button>
           <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-3" onClick={() => { cameraControlRef.current.zoom(1, true) }}>
-
             <span className="tw:text-2xl tw:-translate-y-0.5">+</span>
           </button>
         </div>
       </div>
       <GalleryEditTour
-        currentUser={currentUser}
+        userId={gallery.posterId._id.toString()}
         isEditing={isEditing}
         visible={visible}
         onOpenSidePanel={handleSidePanel}
