@@ -122,7 +122,7 @@ router.post('/login', async (req, res, next) => {
             httpOnly: true,
             secure: true,
             sameSite: 'strict',
-            path: '/api/auth/refresh', // only sent to refresh endpoint
+            // path: '/api/auth/refresh', // only sent to refresh endpoint
             maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
         })
 
@@ -186,7 +186,7 @@ router.post('/register', async (req, res, next) => {
             httpOnly: true,
             secure: true,
             sameSite: 'strict',
-            path: '/api/auth/refresh', // only sent to refresh endpoint
+            // path: '/api/auth/refresh', // only sent to refresh endpoint
             maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
         })
 
@@ -303,6 +303,7 @@ router.post('/logout', async (req, res, next) => {
     console.log("logout started");
     try {
         const refreshToken = req.cookies.refreshToken;
+        console.log("refreshToken exists:", !!refreshToken);
         
         if (refreshToken) {
             let refreshTokenToVerify;
@@ -314,11 +315,17 @@ router.post('/logout', async (req, res, next) => {
 
             try {
                 const payload = jwt.verify(refreshTokenToVerify, process.env.JWT_REFRESH_SECRET);
+                console.log("JWT payload verified:", payload.username);
 
                 const userPassword = await UserPassword.findOne({ user: payload.userId }); 
+                console.log("UserPassword found:", !!userPassword);
+                console.log("Number of refresh tokens:", userPassword?.refreshTokens?.length || 0);
+                
                 if (userPassword) {
                     // Find and invalidate the matching refresh token
                     console.log(`Found ${userPassword.refreshTokens.length} refresh tokens for user ${payload.username}`);
+                    
+                    let foundMatch = false;
                     
                     for (let i = 0; i < userPassword.refreshTokens.length; i++) {
                         const storedTokenObj = userPassword.refreshTokens[i];
@@ -334,23 +341,33 @@ router.post('/logout', async (req, res, next) => {
                             console.log(`Token comparison at index ${i}: ${tokenMatches}`);
                             
                             if (tokenMatches) {
-                                console.log(`Invalidating refresh token at index ${i} for user ${payload.username}`);
+                                console.log(`MATCH FOUND. Invalidating refresh token at index ${i} for user ${payload.username}`);
                                 userPassword.refreshTokens[i].valid = false;
                                 await userPassword.save();
                                 console.log("logout - just about to start removing expired refresh tokens");
                                 await removeExpiredRefreshTokens(userPassword, payload.username);
+                                foundMatch = true;
                                 break;
                             }
                         } catch (err) {
-                            console.log(`Not this token - Error comparing token during logout at index ${i}`);
+                            console.log(`Error comparing token during logout at index ${i}:`, err.message);
                             continue;
                         }
                     }
+                    
+                    if (!foundMatch) {
+                        console.log("NO MATCHING TOKEN FOUND - removeExpiredRefreshTokens not called");
+                        console.log("Still calling removeExpiredRefreshTokens to clean up...");
+                        await removeExpiredRefreshTokens(userPassword, payload.username);
+                    }
                 }
             } catch (err) {
-                console.log('JWT verification error during logout (this is OK)');
+                console.log('JWT verification error during logout:', err.message);
             }
+        } else {
+            console.log("No refresh token in cookies");
         }
+        
         res.clearCookie('accessToken');
         res.clearCookie('refreshToken', { path: '/api/auth/refresh' });
         res.status(200).json({ message: 'Logged out successfully' });
