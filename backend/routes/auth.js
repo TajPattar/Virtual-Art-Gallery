@@ -1,9 +1,6 @@
 import { Router } from 'express';
-import { Image } from '../schemas/image.js';
 import createHttpError from 'http-errors';
-import { Gallery } from '../schemas/gallery.js';
 import { User, UserPassword } from '../schemas/user.js';
-import { isObjectIdOrHexString } from 'mongoose';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 // import 'dotenv/config'; // https://www.npmjs.com/package/dotenv#how-do-i-use-dotenv-with-import
@@ -20,6 +17,7 @@ async function removeExpiredRefreshTokens(userPassword, username) {
     const invalidTokens = [];
 
     userPassword.refreshTokens.forEach((tokenObj, index) => {
+        console.log("token: " + index + " - " + tokenObj);
         if (!tokenObj.valid) {
             invalidTokens.push({ index, reason: 'marked as invalid', createdAt: tokenObj.createdAt });
         } else if (tokenObj.expiry <= currentTime) {
@@ -62,7 +60,6 @@ router.get('/verify', authMiddleware, async (req, res, next) => { // adding "aut
         if (!user) {
             return next(createHttpError(400, 'User not found'));
         }
-
         res.status(200).json({
             valid: true, 
             jwtUserPayload: req.user,
@@ -83,13 +80,11 @@ router.get('/verify', authMiddleware, async (req, res, next) => { // adding "aut
 router.post('/login', async (req, res, next) => {
     try {
         const { username, password } = req.body;
-
         if (!username || !password) {
             return next(createHttpError(400, 'Missing required fields'));
         }
 
         const user = await User.findOne({ username })
-
         if (!user) {
             return next(createHttpError(401, '!user therefore Username or password is incorrect.'));
         }
@@ -103,20 +98,17 @@ router.post('/login', async (req, res, next) => {
         const same = await bcrypt.compare(req.body.password, userPassword.password);
         if (!same) return next(createHttpError(401, '!same - Username or password is incorrect'));
 
+        await removeExpiredRefreshTokens(userPassword, username);
+
         // store token in cookie and implement refreshToken https://www.wisp.blog/blog/ultimate-guide-to-securing-jwt-authentication-with-httponly-cookies#client-side-implementation
         const accessToken = jwt.sign({ userId: user._id, username: username }, process.env.JWT_SECRET, { expiresIn: '5s' });
         const refreshToken = jwt.sign({ userId: user._id, username: username }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' })
-
-        await removeExpiredRefreshTokens(userPassword, username);
-
         const hashedAndSaltedRefreshToken = await bcrypt.hash(refreshToken, saltRounds);
-        // add new token:
         userPassword.refreshTokens.push({
             token: hashedAndSaltedRefreshToken,
             expiry: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
             valid: true
         });
-
         await userPassword.save();
 
         res.cookie('accessToken', accessToken, {
@@ -167,6 +159,7 @@ router.post('/register', async (req, res, next) => {
             username,
         });
         const user = await newUser.save();
+        
         const accessToken = jwt.sign({ userId: user._id, username: username }, process.env.JWT_SECRET, { expiresIn: '5s' });
         const refreshToken = jwt.sign({ userId: user._id, username: username }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' })
         const hashedAndSaltedRefreshToken = await bcrypt.hash(refreshToken, saltRounds)
@@ -236,12 +229,13 @@ router.post('/refresh', async (req, res, next) => {
             return next(createHttpError(401, 'Invalid or expired token'));
         }
 
-        // Next part is verifying that the token has not been marked as invalid within the database:
         const user = await User.findById(payload.userId);
         if (!user) {
-            return next(createHttpError(401, 'User not found'));
+            return next(createHttpError(401, 'User password record not found'));
         }
-        const userPassword = await UserPassword.findOne({ user: user._id });
+
+        // Next part is verifying that the token has not been marked as invalid within the database:
+        const userPassword = await UserPassword.findOne({ user: payload.userId });
         if (!userPassword) {
             return next(createHttpError(401, 'User password record not found'));
         }
@@ -267,15 +261,15 @@ router.post('/refresh', async (req, res, next) => {
                     console.log(`Found matching refresh token at index ${i}`);
                     break;
                 }
-            } catch (compareError) {
-                console.log(`Error comparing token at index ${i}:`, compareError.message);
+            } catch (err) {
+                console.log(`It is not this token - Error comparing token at index ${i}`);
                 continue;
             }
         }
 
         if (!isTokenValid || matchingTokenIndex === -1) {
             console.log('Refresh token not found in database or invalid');
-            return next(createHttpError(401, 'Invalid refresh token'));
+            return next(createHttpError(401, 'Your refresh token has expired - Invalid refresh token'));
         }
 
         const accessToken = jwt.sign(
@@ -299,7 +293,6 @@ router.post('/refresh', async (req, res, next) => {
                 bio: user.bio
             }
         });
-
     } catch (error) {
         console.error('Error in refresh route:', error);
         return next(createHttpError(500, 'Server error during token refresh'));
@@ -322,7 +315,7 @@ router.post('/logout', async (req, res, next) => {
             try {
                 const payload = jwt.verify(refreshTokenToVerify, process.env.JWT_REFRESH_SECRET);
 
-                const userPassword = await UserPassword.findById(payload.userId);    
+                const userPassword = await UserPassword.findOne({ user: payload.userId }); 
                 if (userPassword) {
                     // Find and invalidate the matching refresh token
                     console.log(`Found ${userPassword.refreshTokens.length} refresh tokens for user ${payload.username}`);
@@ -348,14 +341,14 @@ router.post('/logout', async (req, res, next) => {
                                 await removeExpiredRefreshTokens(userPassword, payload.username);
                                 break;
                             }
-                        } catch (compareError) {
-                            console.log(`Not this token - Error comparing token during logout at index ${i}:`, compareError.message);
+                        } catch (err) {
+                            console.log(`Not this token - Error comparing token during logout at index ${i}`);
                             continue;
                         }
                     }
                 }
-            } catch (jwtError) {
-                console.log('JWT verification error during logout (this is OK):', jwtError.message);
+            } catch (err) {
+                console.log('JWT verification error during logout (this is OK)');
             }
         }
         res.clearCookie('accessToken');
