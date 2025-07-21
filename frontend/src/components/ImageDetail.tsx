@@ -83,7 +83,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
   }
 
   return (
-    <Card className="mb-3">
+    <Card className="mb-3 p-3 pb-0">
       <Card.Body>
         <div className="d-flex justify-content-between">
           <TimeWrapper date={image.createdAt}>
