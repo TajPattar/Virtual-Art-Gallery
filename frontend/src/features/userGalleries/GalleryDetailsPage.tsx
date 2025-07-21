@@ -93,23 +93,23 @@ function GalleryDetailsPage() {
                             style={{ display: 'flex', flexDirection: 'column' }}
                         >
                             <Link
-                            to={`/galleries/${galleryId}/map`}
-                            state={{ from }}
-                            style={{ flex: '1 1 auto' }}
+                                to={`/galleries/${galleryId}/map`}
+                                state={{ from }}
+                                style={{ flex: '1 1 auto' }}
                             >
-                            <img
-                                src={gallery.imageUrl}
-                                alt="Gallery Thumbnail"
-                                className="img-fluid"
-                                style={{
-                                maxHeight: '80vh',
-                                width: 'auto',
-                                objectFit: 'cover',
-                                borderRadius: '8px',
-                                flex: '1 1 auto',
-                                cursor: 'pointer',
-                                }}
-                            />
+                                <img
+                                    src={gallery.imageUrl}
+                                    alt="Gallery Thumbnail"
+                                    className="img-fluid"
+                                    style={{
+                                        maxHeight: '80vh',
+                                        width: 'auto',
+                                        objectFit: 'cover',
+                                        borderRadius: '8px',
+                                        flex: '1 1 auto',
+                                        cursor: 'pointer',
+                                    }}
+                                />
                             </Link>
                         </div>
                     </div>
@@ -143,7 +143,8 @@ function GalleryDetailsPage() {
                             </div>
 
                             {/* action buttons */}
-                            <div className="d-flex flex-column gap-2">
+                            {/* You can change this later if preferred */}
+                            <div className="tw:grid tw:grid-cols-2 tw:gap-2">
                                 <button
                                     className="btn btn-primary tw:pointer-events-auto"
                                     onClick={() => navigate(`/galleries/${galleryId}/map`, { state: { from } })}>
