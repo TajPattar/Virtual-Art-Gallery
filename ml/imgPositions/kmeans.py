@@ -7,7 +7,12 @@ import numpy as np
 import math
 import urllib.request
 from imgPositions.models import OutImage
+from imgPositions.exceptions import ImagePositionsError
 from ml.utils import urlToDockerVersion
+import base64
+from io import BytesIO
+from PIL import UnidentifiedImageError
+import extcolors
 
 # NOTE: refimage should be of png quality, because jpg suffers image compression/noisiness issues
 def computePositionsKmeans(refImageUrl, inputImages):
@@ -15,21 +20,42 @@ def computePositionsKmeans(refImageUrl, inputImages):
     model.eval()  # model in train mode by default, impacts some models with BatchNorm or stochastic depth active
 
     # --- 1: identify the different number of groups in the reference image (diff colour = diff group)
-    with urllib.request.urlopen(urlToDockerVersion(refImageUrl.get('refImage'))) as url:
-        refImage = Image.open(url)
 
+    # make sure to remove extra stuff attached by canvas.to_url()!!! ref: https://stackoverflow.com/questions/15685698/getting-binary-base64-data-from-html5-canvas-readasbinarystring
+    # ref for reading base 64 in pillow: https://stackoverflow.com/questions/26070547/decoding-base64-from-post-to-use-in-pil
+    # ref for padding: https://stackoverflow.com/questions/2941995/python-ignore-incorrect-padding-error-when-base64-decoding
+    if ';base64,' not in refImageUrl.get("refImage"):
+        raise UnidentifiedImageError()
+
+    im_bytes = base64.b64decode(refImageUrl.get("refImage").split(';base64,')[1] + '==', validate=False)
+    im_file = BytesIO(im_bytes)  # convert image to file-like object
+    refImage = Image.open(im_file)   # img is now PIL Image object
     refImage = refImage.convert('RGB')
 
-    # preprocess image - simplify to 3 different colours + white bg for now
-    refImage = refImage.quantize(4, dither=Image.Dither.NONE)
+    # figure out diff number of colours 
+    baseColors, pixel_count = extcolors.extract_from_image(refImage)
+    # baseColors = refImage.getcolors()
+
+    # note: if there are too many colors (> 256), getcolors() returns none
+    # throw an error for now, maybe can fix if import another library (like https://pypi.org/project/extcolors/) later
+    # if baseColors == None:
+    #     raise ImagePositionsError("Too many colors in ref image. Make sure the number of distinct colours is less than 256.")
+    # totalPixels = refImage.width * refImage.height
+    numWhitePixels = sum(c[1] for c in baseColors if c[0] == (255, 255, 255))
+    if numWhitePixels == pixel_count:
+        raise ImagePositionsError("Must have at least 1 colour in ref image (other than white).")
+
+    # note: count & rgb is flipped in extcolors (why)
+    numUniqueColors = sum(1 for c in baseColors if c[1] / (pixel_count - numWhitePixels) > 0.05 ) # very naive algorithm: discard color if less than 5% presence
+    print(numUniqueColors)
+
+    # preprocess image
+    refImage = refImage.quantize(numUniqueColors, dither=Image.Dither.NONE)
 
     # grab colour freq and the simplified palette
     colors = refImage.getcolors()
     palette = refImage.palette.colors
     numGroups = len(colors) - 1
-
-    print(colors)
-    print(numGroups)
 
     # --- 2: perform k-means -> group small photos into k groups
     # read in input images
@@ -109,7 +135,7 @@ def computePositionsKmeans(refImageUrl, inputImages):
                     continue
                 currentImage = inputImages[kmeans_groups_ranked[square][groupCounters[square]]]
                 x, y = j * currentImage['height'], i * currentImage['width'] # remember organized by rows -> cols, so need to flip here
-                outputPositions.append(OutImage(currentImage['imageId'], currentImage['width'], currentImage['height'], x, y))
+                outputPositions.append(OutImage(currentImage['imageId'], currentImage['width'], currentImage['height'], x, y, 0))
                 groupCounters[square] += 1
 
     return outputPositions

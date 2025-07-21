@@ -2,53 +2,23 @@ import { createRef } from 'react';
 import { useAppSelector } from '@/app/hooks.js';
 import { selectCurrentUserId } from '../auth/authslice';
 import { GalleryMapInterface } from "../../components/GalleryMapInterface"
-import { useGetPlatformImagesQuery } from '../userImages/imagesApi';
 import Loading from '@/components/Loading';
 import Error from '@/components/Error';
 import { UserImagesProvider } from '@/context/UserImagesContext';
+import { useGetGalleryByIdQuery } from '../userGalleries/galleriesAPI';
 
 export const PlatformGalleryMapPage = () => {
     const currUser = useAppSelector(selectCurrentUserId)
-
-    let pos = 0
+    
     const {
-        data: images,
+        data: gallery,
         isLoading,
         error
-    }  =  useGetPlatformImagesQuery()
+    } = useGetGalleryByIdQuery("111111111111111111111111");
+
     if (isLoading) return <Loading />
     if (error) return <Error error={error} />
-    if (!images) {
-        return <p>Gallery does not exist.</p>;
-    }
-    const galleryImages = images.map((img) => {
-        pos += 10
-        return({
-            imageId: img,
-            rotation: 0,
-            positionX: pos,
-            positionY: 0,
-            width: 10,
-            height: 10
-        })
-    })
-    const gallery = {
-        id: 0,
-        name: "Platform-Wide Gallery",
-        imageUrl: "",
-        posterId: -1,
-        description: "",
-        comments: [],
-        userLikes: [],
-        images: galleryImages,
-        backgroundColor: "#272730",
-        backgroundEffects: {"stars": false},
-        backgroundImage: "",
-        backgroundImageRows: 1,
-        backgroundImageCols: 1,
-        lightingColor: "#ffffff",
-        lightingIntensity: 2.75
-    }
+    if (!gallery) return <p>Gallery does not exist</p>
 
     function scrollToCanvas() {
         if(canvasRef.current)

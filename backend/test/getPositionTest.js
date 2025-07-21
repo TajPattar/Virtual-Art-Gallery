@@ -5,24 +5,34 @@ import { makeSuite } from './setupTests.js';
 
 const expect = chai.expect;
 const mlBackendUrl = process.env.TEST_ML_URL
+const staticImageUrl = process.env.STATIC_IMAGES_URL
 
-// TODO: declare this in a better way
-const staticImageUrl = "http://localhost:5001/api/static"
+// ref: https://www.codu.co/articles/converting-an-image-to-a-data-uri-string-in-node-js-dznt83ha 
+function toDataUri(img, format) {
+    // convert binary data to base64 encoded string
+    const base64Image = Buffer.from(img).toString('base64');
+    // complete data URI
+    const uri = `data:image/${format};base64,${base64Image}`;
+    return uri;
+}
 
 makeSuite('Test getImagePositions', function () {
     let inputImages;
     let allImages;
     let galleryId;
     let refImage;
+    let blankRefImage;
+    let tooManyColorsRefImage;
     
     before(async () => {
         // grab some images in a gallery as sample images
         const galleryRes = await request(app).get(`/api/galleries/`);
         expect(galleryRes.status).to.equal(200);
-        galleryId = galleryRes.body[0]._id
+        for (const gallery of galleryRes.body) {
+            if (gallery.images.length > 0) galleryId = gallery._id
+        }
 
         // need to refetch again, because all galleries doesn't populate images by default
-        // TODO: make sure that the gallery being grabbed actually has images
         const imagesRes = await request(app).get(`/api/galleries/` + galleryId);
         expect(imagesRes.status).to.equal(200);
         allImages = imagesRes.body.images
@@ -30,11 +40,19 @@ makeSuite('Test getImagePositions', function () {
             imageId: img.imageId._id,
             imageUrl: staticImageUrl + img.imageId.imageUrl,
             width: img.width,
-            height: img.height
+            height: img.height,
         }))
+        const refImageRes = await request(app).get(`/api/static/example2.png`)
+        expect(refImageRes.status).to.equal(200);
+        refImage = toDataUri(refImageRes.body, 'png')
 
-        // TODO: make sure this example image actually exists!
-        refImage = staticImageUrl + "/example2.png"
+        const blankImageRes = await request(app).get(`/api/static/blank.png`)
+        expect(blankImageRes.status).to.equal(200);
+        blankRefImage = toDataUri(blankImageRes.body, 'png')
+
+        const tooManyColorsRes = await request(app).get(`/api/static/example.png`)
+        expect(tooManyColorsRes.status).to.equal(200);
+        tooManyColorsRefImage = toDataUri(tooManyColorsRes.body, 'png')
     });
 
     // NOTE: extra fields are ignored by api as per standard of most requests
@@ -52,6 +70,7 @@ makeSuite('Test getImagePositions', function () {
                 expect(img.rotation).to.equal(allImages[index].rotation)
                 expect(img.positionX).to.not.deep.equal(undefined)
                 expect(img.positionY).to.not.deep.equal(undefined)
+                expect(img.positionZ).to.not.deep.equal(undefined)
             })
         });
 
@@ -118,7 +137,7 @@ makeSuite('Test getImagePositions', function () {
         it('not found: image url resource not found', async function () {
             let invalidImage = {
                 ...inputImages[0],
-                imageUrl: "http://localhost:5001/api/static/nonexistentImage.png"
+                imageUrl: staticImageUrl + "/nonexistentImage.png"
             }
             let invalidInputImages = [...inputImages, invalidImage]
             const response = await request(mlBackendUrl).post(`/imgPositionsTheme/`).send({inputImages: invalidInputImages})
@@ -142,6 +161,7 @@ makeSuite('Test getImagePositions', function () {
                 expect(img.rotation).to.equal(allImages[index].rotation)
                 expect(img.positionX).to.not.deep.equal(undefined)
                 expect(img.positionY).to.not.deep.equal(undefined)
+                expect(img.positionZ).to.not.deep.equal(undefined)
             })
         });
 
@@ -157,7 +177,29 @@ makeSuite('Test getImagePositions', function () {
                 expect(img.rotation).to.equal(allImages[index].rotation)
                 expect(img.positionX).to.not.deep.equal(undefined)
                 expect(img.positionY).to.not.deep.equal(undefined)
+                expect(img.positionZ).to.not.deep.equal(undefined)
             })
+        });
+
+        it('invalid input images: 0 images', async function () {
+            const response = await request(mlBackendUrl).post(`/imgPositionsKmeans/`).send({inputImages: [], refImage})
+            expect(response.status).to.equal(400);
+            expect(response.body).to.have.property('message')
+            expect(response.body.message).to.deep.include("Make sure the number of input images is greater than or equal to the number of distinct colours in the ref image.");
+        });
+
+        it('invalid ref image: blank ref image', async function () {
+            const response = await request(mlBackendUrl).post(`/imgPositionsKmeans/`).send({inputImages, refImage: blankRefImage})
+            expect(response.status).to.equal(400);
+            expect(response.body).to.have.property('message')
+            expect(response.body.message).to.deep.include("Must have at least 1 colour in ref image (other than white).");
+        });
+
+        it('invalid input: ref image has more colours than number of input images', async function () {
+            const response = await request(mlBackendUrl).post(`/imgPositionsKmeans/`).send({inputImages: inputImages.slice(0,1), refImage: tooManyColorsRefImage})
+            expect(response.status).to.equal(400);
+            expect(response.body).to.have.property('message')
+            expect(response.body.message).to.deep.include("Make sure the number of input images is greater than or equal to the number of distinct colours in the ref image.");
         });
 
         it('invalid input: missing field in body "refImage', async function () {
@@ -225,18 +267,36 @@ makeSuite('Test getImagePositions', function () {
             expect(response.body.message).to.include("Not Found");
         });
 
-        it('invalid input: refImage is of improper format (incorrect image URL format)', async function () {
-            const response = await request(mlBackendUrl).post(`/imgPositionsKmeans/`).send({inputImages, refImage: "nonexistent.com"})
+        it('invalid input: input images have improper fields (incorrect image URL format)', async function () {
+            let invalidImage = {
+                ...inputImages[0],
+                imageUrl: "nonexistent.com"
+            }
+            let invalidInputImages = [...inputImages, invalidImage]
+            const response = await request(mlBackendUrl).post(`/imgPositionsTheme/`).send({inputImages: invalidInputImages, refImage})
             expect(response.status).to.equal(400);
             expect(response.body).to.have.property('message')
-            expect(response.body.message).to.deep.include({refImage: ["Enter a valid URL."]});
+            expect(response.body.message).to.deep.include({imageUrl: ["Enter a valid URL."]});
         });
 
-        it('not found: ref image url resource not found', async function () {
-            const response = await request(mlBackendUrl).post(`/imgPositionsKmeans/`).send({inputImages, refImage: "http://localhost:5001/api/static/nonexistentImage.png"})
+        it('not found: image url resource not found', async function () {
+            let invalidImage = {
+                ...inputImages[0],
+                imageUrl: "http://localhost:5001/api/static/nonexistentImage.png"
+            }
+            let invalidInputImages = [...inputImages, invalidImage]
+            const response = await request(mlBackendUrl).post(`/imgPositionsTheme/`).send({inputImages: invalidInputImages, refImage})
             expect(response.status).to.equal(404);
             expect(response.body).to.have.property('message')
             expect(response.body.message).to.include("Not Found");
         });
+
+        it('invalid input: refImage is of improper format (incorrect image format)', async function () {
+            const response = await request(mlBackendUrl).post(`/imgPositionsKmeans/`).send({inputImages, refImage: "iawgbeiauldbakjbw"})
+            expect(response.status).to.equal(400);
+            expect(response.body).to.have.property('message')
+            expect(response.body.message).to.deep.include("Cannot open and read refImage. Make sure it is in the correct format (base 64 encoding).");
+        });
+
     })
 });
