@@ -64,9 +64,9 @@ export const baseQueryWithAuth: BaseQueryFn<
     } else {
       console.log('Token refresh failed, logging out...');
       api.dispatch(userLoggedOut());
-      if (typeof window !== 'undefined') {
-        window.location.href = '/login?expired=true';
-      }
+      // if (typeof window !== 'undefined') {
+      //   window.location.href = '/login?expired=true';
+      // }
     }
   } 
   // Handle other 401 errors (like invalid refresh tokens) directly
