@@ -28,8 +28,11 @@ import { ProfilePage } from './features/profile/ProfilePage';
 import { Bounce, ToastContainer } from 'react-toastify';
 import { userLoggedOut } from '@/features/auth/authslice';
 import LoadingButton from './components/buttons/LoadingButton';
+// import { useAuthInit } from './hooks/useAuthInit';
 
 function App() {
+  // const { isLoading } = useAuthInit();
+
   const dispatch = useDispatch();
   const [verifyToken, { data: tokenData, isLoading, error }] = useLazyVerifyTokenQuery();
 
@@ -46,8 +49,6 @@ function App() {
       dispatch(userLoggedOut());
     }
   }, [tokenData, error, dispatch]);
-
-  // Show loading spinner while checking authentication status
   if (isLoading) {
     return <LoadingButton />;
   }
