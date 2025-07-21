@@ -6,6 +6,7 @@ class OutputImageSerializer(serializers.Serializer):
     height = serializers.FloatField()
     positionX = serializers.FloatField()
     positionY = serializers.FloatField()
+    positionZ = serializers.FloatField()
     rotation = serializers.FloatField()
 
 class InputImageSerializer(serializers.Serializer):
@@ -24,6 +25,6 @@ class InputImageSerializer(serializers.Serializer):
         return value
 
 class RefImageSerializer(serializers.Serializer):
-    refImage = serializers.URLField(max_length=100)
+    refImage = serializers.CharField()
 
 
