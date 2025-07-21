@@ -46,7 +46,6 @@ const Credentials = z.object({
     password: z.string()
 });
 
-
 // https://embed17.medium.com/protect-your-express-js-routes-a-simple-authentication-middleware-tutoria-cd720ef19cb3
 router.get('/verify', authMiddleware, async (req, res, next) => { // adding "authMiddleware" here AUTHENTICATES the user, ie. it ensures that only logged in users can access this route
     console.log("auth verify rout started"); // this line will not run if user is not logged in, instead the authMiddleware.js file will return 403 (no token provided) or 401 (invalid token).
@@ -88,9 +87,6 @@ router.post('/login', async (req, res, next) => {
     try {
         const { username, password } = req.body;
         if (!username || !password) {
-            return next(createHttpError(400, 'Missing required fields'));
-        }
-        if (!username || !password ) {
             return next(createHttpError(400, 'Missing required fields'));
         }
 
@@ -159,48 +155,16 @@ router.post('/login', async (req, res, next) => {
 });
 
 router.post('/register', async (req, res, next) => {
-  try {
-    const { username, password } = req.body;
-    if (!username || !password ) {
-        return next(createHttpError(400, 'Missing required fields'));
-    }
-
     try {
-        Credentials.parse(req.body);
-    } catch (err) {
-        return next(createHttpError(400, err.message));
-    }
+        const { username, password } = req.body;
+        if (!username || !password) {
+            return next(createHttpError(400, 'Missing required fields'));
+        }
 
-    const usernameTaken = await User.findOne({username});
-    if (usernameTaken) {
-        return next(createHttpError(409, 'Username taken. Please choose another username.'));
-    }
-
-    // Reference: https://stackoverflow.com/a/48800914
-    const hashedAndSaltedPassword = await bcrypt.hash(password, saltRounds)
-
-    const newUser = new User({
-        username,
-
-    });
-    const user = await newUser.save();
-
-    const newUserPassword = new UserPassword({
-        user: user._id,
-        password: hashedAndSaltedPassword
-        // Note: there is no need to save the salt into the DB manually: https://security.stackexchange.com/questions/184799/bcrypt-no-need-to-store-salt
-    });
-    await newUserPassword.save();
-
-    var token = jwt.sign({ userId: user._id, user: username}, process.env.JWT_SECRET, {expiresIn: '1h'});
-
-    res.status(201).json({
-        token: token,
-        user: {
-            _id: user._id,
-            username: user.username,
-            image: user.image,
-            bio: user.bio
+        try {
+            Credentials.parse(req.body);
+        } catch (err) {
+            return next(createHttpError(400, err.message));
         }
 
         const usernameTaken = await User.findOne({ username });
@@ -209,7 +173,7 @@ router.post('/register', async (req, res, next) => {
         }
 
         // Reference: https://stackoverflow.com/a/48800914
-        const hashedAndSaltedPassword = await bcrypt.hash(password, saltRounds)
+        const hashedAndSaltedPassword = await bcrypt.hash(password, saltRounds);
 
         const newUser = new User({
             username,
@@ -217,8 +181,9 @@ router.post('/register', async (req, res, next) => {
         const user = await newUser.save();
         
         const accessToken = jwt.sign({ userId: user._id, username: username }, process.env.JWT_SECRET, { expiresIn: '15m' });
-        const refreshToken = jwt.sign({ userId: user._id, username: username }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' })
-        const hashedAndSaltedRefreshToken = await bcrypt.hash(refreshToken, saltRounds)
+        const refreshToken = jwt.sign({ userId: user._id, username: username }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' });
+        const hashedAndSaltedRefreshToken = await bcrypt.hash(refreshToken, saltRounds);
+        
         const newUserPassword = new UserPassword({
             user: user._id,
             password: hashedAndSaltedPassword,
@@ -229,14 +194,14 @@ router.post('/register', async (req, res, next) => {
             }]
             // Note: there is no need to save the salt into the DB manually: https://security.stackexchange.com/questions/184799/bcrypt-no-need-to-store-salt
         });
-        const userPassword = await newUserPassword.save();
+        await newUserPassword.save();
 
         res.cookie('accessToken', accessToken, {
             httpOnly: true,
             secure: true,
             sameSite: 'strict',
             maxAge: 15 * 60 * 1000 // 15 minutes
-        })
+        });
 
         res.cookie('refreshToken', refreshToken, {
             httpOnly: true,
@@ -244,7 +209,7 @@ router.post('/register', async (req, res, next) => {
             sameSite: 'strict',
             // path: '/api/auth/refresh', // only sent to refresh endpoint
             maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
-        })
+        });
 
         res.status(201).json({ // do not send the token
             user: {
@@ -353,7 +318,7 @@ router.post('/refresh', async (req, res, next) => {
         console.error('Error in refresh route:', error);
         return next(createHttpError(500, 'Server error during token refresh'));
     }
-})
+});
 
 router.post('/logout', async (req, res, next) => {
     console.log("logout started");
