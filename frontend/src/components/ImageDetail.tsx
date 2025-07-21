@@ -107,6 +107,14 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
             </>
           }
         </div>
+        {
+          image.visibility === "Private" &&
+          <div className="m-2">
+            <Badge bg="dark">
+              Private
+            </Badge>
+          </div>
+        }
         {!isEditing ?
           <div className="my-3">
             <Card.Title>

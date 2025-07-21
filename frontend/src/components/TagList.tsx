@@ -9,7 +9,7 @@ function TagList({ tags }: { tags: string[] }) {
       {tags.map((tag, index) => (
         <Link to={{
           pathname: "/search",
-          search: createSearchParams({ query: tag, category: "Image" }).toString()
+          search: createSearchParams({ query: tag, category: "Tags" }).toString()
         }} key={`${tag}+${index}`}>
           <Badge key={index} bg="dark m-1">
             {tag}

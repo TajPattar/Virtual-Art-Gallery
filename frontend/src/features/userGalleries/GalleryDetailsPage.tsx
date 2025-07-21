@@ -5,7 +5,7 @@ import LikeButton from '@/components/buttons/LikeButton';
 import UserLabel from '@/components/UserLabel';
 import { selectCurrentUserId } from '@/features/auth/authslice';
 import { useLocation, useNavigate, useParams, Link } from 'react-router-dom';
-import { Button, Container, Stack } from 'react-bootstrap';
+import { Badge, Button, Container, Stack } from 'react-bootstrap';
 import { User, isUser } from '../userImages/imagesTypes';
 import { ConfirmDelete } from '@/components/ConfirmDelete';
 
@@ -123,6 +123,14 @@ function GalleryDetailsPage() {
                             <TimeWrapper date={gallery.createdAt} className="mb-3">
                                 <UserLabel userId={gallery.posterId as User} />
                             </TimeWrapper>
+                            {
+                                gallery.visibility === "Private" &&
+                                <div className="mb-2 ms-1">
+                                    <Badge bg="dark">
+                                        Private
+                                    </Badge>
+                                </div>
+                            }
                             <h2 className="mb-3">{gallery.name}</h2>
                             <p className="text-secondary mb-4 tw:whitespace-pre-wrap tw:break-all">
                                 {gallery.description}
