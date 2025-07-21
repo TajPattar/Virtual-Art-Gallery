@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom"
 import { selectCurrentUserId } from "../auth/authslice";
 import { useAppSelector } from "../../app/hooks";
-import { Container, Row } from "react-bootstrap";
+import { Badge, Container, Row } from "react-bootstrap";
 import CommentsList from "../../components/CommentsList";
 import ImageDetail from "../../components/ImageDetail";
 import { ConfirmDelete } from "../../components/ConfirmDelete";
@@ -12,6 +12,7 @@ import { useDeleteCommentFromImageMutation, useAddCommentToImageMutation, useDel
 import Loading from "@/components/Loading";
 import Error from "@/components/Error";
 import { isUser } from "./imagesTypes";
+import { toast } from "react-toastify";
 
 /*
 Individual image page
@@ -55,6 +56,7 @@ function ImageDetailsPage() {
       navigate(`/users/${currentUserId}/images`)
     } catch (err) {
       console.error(err);
+      toast("Unable to delete image. Please try again later.", { type: "error" });
     }
   }
 
@@ -65,11 +67,12 @@ function ImageDetailsPage() {
       await addComment({ imageId: id, comment: comment.comment }).unwrap()
     } catch (err) {
       console.error(err)
+      toast("Unable to comment. Please try again later.", { type: "error" });
     }
   }
 
   const handleLike = () => {
-    if (!isAuthenticated || !currentUserId ) return
+    if (!isAuthenticated || !currentUserId) return
     // TODO: refactor like button to let the parent handle the authentication/permissions
     toggleLike({ imageId })
   }
@@ -85,6 +88,7 @@ function ImageDetailsPage() {
       await updateImage({ imageId, title, description, tags, visibility }).unwrap()
     } catch (err) {
       console.error(err);
+      toast("Unable to update image. Please try again later.", { type: "error" });
     }
   }
 
@@ -94,6 +98,7 @@ function ImageDetailsPage() {
       await deleteComment({ imageId, commentId }).unwrap();
     } catch (err) {
       console.error('Failed to delete comment: ', err);
+      toast("Unable to delete comment. Please try again later.", { type: "error" });
     }
   };
 
@@ -163,7 +168,3 @@ function ImageDetailsPage() {
 }
 
 export default ImageDetailsPage
-
-
-
-

@@ -52,6 +52,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
             await updateImage({ imageId, title, description, tags, visibility }).unwrap()
         } catch (err) {
             console.error(err);
+            toast("Unable to update image. Please try again later.", { type: "error" });
         }
     }
 
@@ -66,6 +67,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
             await addComment({ imageId: id, comment: comment.comment }).unwrap()
         } catch (err) {
             console.error(err);
+            toast("Unable to comment. Please try again later.", { type: "error" });
         }
     }
 
@@ -75,6 +77,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
             await deleteComment({ imageId, commentId }).unwrap();
         } catch (err) {
             console.error('Failed to delete comment: ', err);
+            toast("Unable to delete comment. Please try again later.", { type: "error" });
         }
     };
 

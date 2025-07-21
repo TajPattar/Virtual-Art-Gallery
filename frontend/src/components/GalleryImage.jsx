@@ -338,7 +338,7 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
         >
           <rectAreaLight intensity={lightingIntensity} width={width} height={height}/>
           <planeGeometry args={size} />
-          <meshStandardMaterial map={img} toneMapped={false} transparent color={lightingColor} />
+          <meshStandardMaterial map={img} toneMapped={false} transparent color={lightingIntensity !== 0? lightingColor : "white"} />
           <Line
             ref={borderRef}
             points={points}

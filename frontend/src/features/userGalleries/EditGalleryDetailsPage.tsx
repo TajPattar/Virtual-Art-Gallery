@@ -11,6 +11,7 @@ import { useGetGalleryByIdQuery, useUpdateGalleryDetailsMutation } from './galle
 import { User, isUser } from '../userImages/imagesTypes';
 import LoadingButton from '@/components/buttons/LoadingButton';
 import VisibilityDropdown from '@/components/buttons/VisibilityDropdown';
+import { toast } from 'react-toastify';
 
 const EditGalleryDetailsPage: React.FC = () => {
     const { galleryId } = useParams();
@@ -71,6 +72,7 @@ const EditGalleryDetailsPage: React.FC = () => {
             goBack();
         } catch (err) {
             console.error('Failed to update gallery:', err);
+            toast("Unable to update gallery details. Please try again later.", { type: "error" });
         }
     };
 

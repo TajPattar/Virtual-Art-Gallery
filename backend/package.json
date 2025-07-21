@@ -28,6 +28,7 @@
     "multer": "^2.0.1",
     "supertest": "^7.1.1",
     "uuid": "^11.1.0",
+    "zod": "^4.0.5",
     "wait-on": "^8.0.3"
   },
   "devDependencies": {

@@ -5,6 +5,7 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 // import 'dotenv/config'; // https://www.npmjs.com/package/dotenv#how-do-i-use-dotenv-with-import
 import authMiddleware from '../middlewares/authMiddleware.js'; // auth-part1
+import z from "zod";
 
 var router = Router();
 const saltRounds = 10;
@@ -39,6 +40,12 @@ async function removeExpiredRefreshTokens(userPassword, username) {
 
     await userPassword.save();
 }
+
+const Credentials = z.object({
+    username: z.string().regex(new RegExp("^[0-9a-zA-Z_-]+$")),
+    password: z.string()
+});
+
 
 // https://embed17.medium.com/protect-your-express-js-routes-a-simple-authentication-middleware-tutoria-cd720ef19cb3
 router.get('/verify', authMiddleware, async (req, res, next) => { // adding "authMiddleware" here AUTHENTICATES the user, ie. it ensures that only logged in users can access this route
@@ -83,13 +90,24 @@ router.post('/login', async (req, res, next) => {
         if (!username || !password) {
             return next(createHttpError(400, 'Missing required fields'));
         }
+        if (!username || !password ) {
+            return next(createHttpError(400, 'Missing required fields'));
+        }
 
-        const user = await User.findOne({ username })
+        try {
+            Credentials.parse(req.body);
+        } catch (err) {
+            return next(createHttpError(400, err.message));
+        }
+
+        const user = await User.findOne({username})
+
         if (!user) {
             return next(createHttpError(401, '!user therefore Username or password is incorrect.'));
         }
 
         const userPassword = await UserPassword.findOne({ user: user._id });
+
         if (!userPassword || !userPassword.password) {
             return next(createHttpError(401, '!userPassword or !userPassword.password therefore username or password is incorrect.')); // User does not exist, however, for security reasons, do not tell the frontend that.
         }
@@ -141,10 +159,48 @@ router.post('/login', async (req, res, next) => {
 });
 
 router.post('/register', async (req, res, next) => {
+  try {
+    const { username, password } = req.body;
+    if (!username || !password ) {
+        return next(createHttpError(400, 'Missing required fields'));
+    }
+
     try {
-        const { username, password } = req.body;
-        if (!username || !password) {
-            return next(createHttpError(400, 'Missing required fields'));
+        Credentials.parse(req.body);
+    } catch (err) {
+        return next(createHttpError(400, err.message));
+    }
+
+    const usernameTaken = await User.findOne({username});
+    if (usernameTaken) {
+        return next(createHttpError(409, 'Username taken. Please choose another username.'));
+    }
+
+    // Reference: https://stackoverflow.com/a/48800914
+    const hashedAndSaltedPassword = await bcrypt.hash(password, saltRounds)
+
+    const newUser = new User({
+        username,
+
+    });
+    const user = await newUser.save();
+
+    const newUserPassword = new UserPassword({
+        user: user._id,
+        password: hashedAndSaltedPassword
+        // Note: there is no need to save the salt into the DB manually: https://security.stackexchange.com/questions/184799/bcrypt-no-need-to-store-salt
+    });
+    await newUserPassword.save();
+
+    var token = jwt.sign({ userId: user._id, user: username}, process.env.JWT_SECRET, {expiresIn: '1h'});
+
+    res.status(201).json({
+        token: token,
+        user: {
+            _id: user._id,
+            username: user.username,
+            image: user.image,
+            bio: user.bio
         }
 
         const usernameTaken = await User.findOne({ username });
