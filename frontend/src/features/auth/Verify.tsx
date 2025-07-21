@@ -16,10 +16,10 @@ const ProtectedRouteTest: React.FC = () => {
     return (
       <div>
         <p>You are logged in.</p>
-        <p>User ID (from JWT token): {data.jwtUserPayload.userId}</p>
-        <p>Username (from JWT token): {data.jwtUserPayload.username}</p>
-        <p>iat (from JWT token): {data.jwtUserPayload.iat}</p>
-        <p>exp (from JWT token): {data.jwtUserPayload.exp}</p>
+        <p>User ID (from JWT access token): {data.jwtUserPayload.userId}</p>
+        <p>Username (from JWT access token): {data.jwtUserPayload.username}</p>
+        <p>iat (from JWT access token): {data.jwtUserPayload.iat}</p>
+        <p>exp (from JWT access token): {data.jwtUserPayload.exp}</p>
         <p>User object:</p>
         <p>Username: {data.user.username}</p>
         {data.user.bio && <p>Bio: {data.user.bio}</p>}
