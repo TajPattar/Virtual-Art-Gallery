@@ -57,6 +57,11 @@ Stretch goals that we plan to drop:
 - Implement an engagement-based algorithm for mapping images in galleries. This requires keeping track of stats like number of favourites, clicks, and so on. (This feature is already widely implemented across various image sharing platforms, and we instead wish to focus on features that make our app unique.)
 - Users can report images/galleries they find offensive. (This feature is also very common in many platforms, and not a very novel idea to add)
 
+Stretch goals that we plan to drop:
+- Implement an engagement-based algorithm for mapping images in galleries. This requires keeping track of stats like number of favourites, clicks, and so on. (This feature is already widely implemented across various image sharing platforms, and we instead wish to focus on features that make our app unique.)
+- Users can report images/galleries they find offensive. (This feature is also very common in many platforms, and not a very novel idea to add)
+- import images from other image sharing websites (may lead to legal trouble, hard to maintain accross multiple websites)
+
 ### Non-trivial Elements
 - Custom image-positioning algorithms that use machine learning (by image similarity, image-mapped clustering) 
 - Gallery map customization and custom image-transforming implemented with Three.js
