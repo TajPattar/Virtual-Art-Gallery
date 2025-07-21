@@ -84,7 +84,7 @@ export const DrawingPane = ({hideDrawingPane, saveDrawingImage, processingReques
     // ref for saving image: https://stackoverflow.com/questions/923885/capture-html-canvas-as-gif-jpg-png-pdf 
     function handleSaveImage() {
         const img = canvasRef.current?.toDataURL('image/png')
-        console.log(img)
+        // console.log(img)
         if(img) {
             saveDrawingImage(img)
         }
@@ -131,7 +131,7 @@ export const DrawingPane = ({hideDrawingPane, saveDrawingImage, processingReques
                 </Form.Group>
                 <Form.Group className="py-3">
                     <Form.Label>Upload Image</Form.Label>
-                    <Form.Control type="file" onChange={uploadDrawing}/>
+                    <Form.Control type="file" accept="image/*" onChange={uploadDrawing} />
                 </Form.Group>
             </div>
             <div className="bg-light">
