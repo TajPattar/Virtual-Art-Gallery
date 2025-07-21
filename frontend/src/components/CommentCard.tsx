@@ -28,23 +28,28 @@ function CommentCard({ commentObj, currentUserId, onDelete, isDeleting, }:
 
     return (
         <>
-            <Card className="mb-2">
+            <Card className="mb-2 p-1 px-2">
                 <Card.Body>
-                    <TimeWrapper date={commentObj.createdAt}>
-                        <UserLabel userId={commentObj.userId as User} />
-                    </TimeWrapper>
-                    <CardText>
+                    <div className="d-flex justify-content-between">
+                        <TimeWrapper date={commentObj.createdAt}>
+                            <UserLabel userId={commentObj.userId as User} />
+                        </TimeWrapper>
+                        <div>
+                            {showDeleteButton && (
+                                <LoadingButton
+                                    variant="outline-danger"
+                                    size="sm"
+                                    onClick={handleShow}
+                                >
+                                    Delete
+                                </LoadingButton>
+                            )}
+                        </div>
+                    </div>
+                    <CardText className="mt-1 tw:pl-10">
                         <span className="tw:whitespace-pre-wrap">{commentObj.comment}</span>
                     </CardText>
-                    {showDeleteButton && (
-                        <LoadingButton
-                            variant="outline-danger"
-                            size="sm"
-                            onClick={handleShow}
-                        >
-                            Delete
-                        </LoadingButton>
-                    )}
+
                 </Card.Body>
             </Card>
             <Modal show={showConfirm} onHide={handleClose} centered>

@@ -5,7 +5,7 @@ import LikeButton from '@/components/buttons/LikeButton';
 import UserLabel from '@/components/UserLabel';
 import { selectCurrentUserId } from '@/features/auth/authslice';
 import { useLocation, useNavigate, useParams, Link } from 'react-router-dom';
-import { Button, Container, Stack } from 'react-bootstrap';
+import { Badge, Button, Container, Stack } from 'react-bootstrap';
 import { User, isUser } from '../userImages/imagesTypes';
 import { ConfirmDelete } from '@/components/ConfirmDelete';
 
@@ -93,23 +93,23 @@ function GalleryDetailsPage() {
                             style={{ display: 'flex', flexDirection: 'column' }}
                         >
                             <Link
-                            to={`/galleries/${galleryId}/map`}
-                            state={{ from }}
-                            style={{ flex: '1 1 auto' }}
+                                to={`/galleries/${galleryId}/map`}
+                                state={{ from }}
+                                style={{ flex: '1 1 auto' }}
                             >
-                            <img
-                                src={gallery.imageUrl}
-                                alt="Gallery Thumbnail"
-                                className="img-fluid"
-                                style={{
-                                maxHeight: '80vh',
-                                width: 'auto',
-                                objectFit: 'cover',
-                                borderRadius: '8px',
-                                flex: '1 1 auto',
-                                cursor: 'pointer',
-                                }}
-                            />
+                                <img
+                                    src={gallery.imageUrl}
+                                    alt="Gallery Thumbnail"
+                                    className="img-fluid"
+                                    style={{
+                                        maxHeight: '80vh',
+                                        width: 'auto',
+                                        objectFit: 'cover',
+                                        borderRadius: '8px',
+                                        flex: '1 1 auto',
+                                        cursor: 'pointer',
+                                    }}
+                                />
                             </Link>
                         </div>
                     </div>
@@ -123,6 +123,14 @@ function GalleryDetailsPage() {
                             <TimeWrapper date={gallery.createdAt} className="mb-3">
                                 <UserLabel userId={gallery.posterId as User} />
                             </TimeWrapper>
+                            {
+                                gallery.visibility === "Private" &&
+                                <div className="mb-2 ms-1">
+                                    <Badge bg="dark">
+                                        Private
+                                    </Badge>
+                                </div>
+                            }
                             <h2 className="mb-3">{gallery.name}</h2>
                             <p className="text-secondary mb-4 tw:whitespace-pre-wrap tw:break-all">
                                 {gallery.description}
@@ -143,7 +151,8 @@ function GalleryDetailsPage() {
                             </div>
 
                             {/* action buttons */}
-                            <div className="d-flex flex-column gap-2">
+                            {/* You can change this later if preferred */}
+                            <div className="tw:grid tw:grid-cols-2 tw:gap-2">
                                 <button
                                     className="btn btn-primary tw:pointer-events-auto"
                                     onClick={() => navigate(`/galleries/${galleryId}/map`, { state: { from } })}>

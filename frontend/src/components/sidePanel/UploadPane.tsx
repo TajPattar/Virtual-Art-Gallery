@@ -8,7 +8,7 @@ import { QueryBar } from "@/features/search/QueryBar";
 import { useQueryParams } from "@/hooks/useQueryParams";
 import { useEffect, useRef } from "react";
 
-export const UploadPane = ({inGalleryImages} : {inGalleryImages : GalleryImage[]}) => {
+export const UploadPane = ({ inGalleryImages }: { inGalleryImages: GalleryImage[] }) => {
     const { images, isLoading, error, hasNextPage, isFetching, fetchNextPage } = useUserImagesContext()
     const { query } = useQueryParams()
     const loadMoreDivRef = useRef<HTMLDivElement>(null)
@@ -73,11 +73,6 @@ export const UploadPane = ({inGalleryImages} : {inGalleryImages : GalleryImage[]
                     {message}
                 </div>
             )
-        } else {
-            return (
-            <div className="p-3">
-                <p>Drag and drop images to add them to your gallery!</p>
-            </div>)
         }
     }
 
@@ -99,6 +94,9 @@ export const UploadPane = ({inGalleryImages} : {inGalleryImages : GalleryImage[]
 
     return (
         <div className="col">
+            <div className="pb-0 pt-3 text-center h5">
+                <p>Drag and drop images to add them to your gallery!</p>
+            </div>
             <div className="col col-8 mx-auto mt-3 justify-content-center">
                 <InputGroup>
                     <QueryBar placeholder="Search your images" />

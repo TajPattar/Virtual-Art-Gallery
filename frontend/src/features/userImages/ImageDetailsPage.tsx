@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom"
 import { selectCurrentUserId } from "../auth/authslice";
 import { useAppSelector } from "../../app/hooks";
-import { Container, Row } from "react-bootstrap";
+import { Badge, Container, Row } from "react-bootstrap";
 import CommentsList from "../../components/CommentsList";
 import ImageDetail from "../../components/ImageDetail";
 import { ConfirmDelete } from "../../components/ConfirmDelete";
@@ -69,7 +69,7 @@ function ImageDetailsPage() {
   }
 
   const handleLike = () => {
-    if (!isAuthenticated || !currentUserId ) return
+    if (!isAuthenticated || !currentUserId) return
     // TODO: refactor like button to let the parent handle the authentication/permissions
     toggleLike({ imageId })
   }
