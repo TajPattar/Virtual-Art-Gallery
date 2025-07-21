@@ -14,7 +14,7 @@ import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galler
 import { BasicConfirm } from "./BasicConfirm";
 import { useUserImagesContext } from "@/context/UserImagesContext";
 
-import GalleryEditTour from "./GalleryEditTour.tsx";
+import GalleryEditTour from "./tours/GalleryEditTour";
 import { isUser } from "@/features/userImages/imagesTypes";
 
 const { ACTION } = CameraControlsImpl;
@@ -520,7 +520,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         </div>
       </div>
       <GalleryEditTour
-        currentUser={currentUser}
+        userId={gallery.posterId._id.toString()}
         isEditing={isEditing}
         visible={visible}
         onOpenSidePanel={handleSidePanel}
