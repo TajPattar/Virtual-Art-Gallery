@@ -1,4 +1,4 @@
-import { isUser } from "@/features/userImages/imagesTypes";
+import { GalleryImage, isUser } from "@/features/userImages/imagesTypes";
 import { ImageThumbnail, Thumbnail } from "../ImageThumbnail"
 import { useUserImagesContext } from "@/context/UserImagesContext";
 import Loading from "../Loading";
@@ -8,7 +8,7 @@ import { QueryBar } from "@/features/search/QueryBar";
 import { useQueryParams } from "@/hooks/useQueryParams";
 import { useEffect, useRef } from "react";
 
-export const UploadPane = ({ currentUser }: { currentUser: string | null }) => {
+export const UploadPane = ({inGalleryImages} : {inGalleryImages : GalleryImage[]}) => {
     const { images, isLoading, error, hasNextPage, isFetching, fetchNextPage } = useUserImagesContext()
     const { query } = useQueryParams()
     const loadMoreDivRef = useRef<HTMLDivElement>(null)
@@ -36,14 +36,18 @@ export const UploadPane = ({ currentUser }: { currentUser: string | null }) => {
     if (isLoading) return <Loading />
     if (error) return <Error error={error} />
 
-    const thumbnails: Thumbnail[] = images.map(image => {
+    const unincludedImages = images.filter((img) => !inGalleryImages.find(galleryImg => galleryImg.imageId._id === img._id))
+
+    const thumbnails: Thumbnail[] = unincludedImages.map(image => {
         const thumbnail: Thumbnail = {
             id: image._id,
             title: image.title,
             imageUrl: image.imageUrl,
             description: image.description,
             posterId: isUser(image.posterId) ? image.posterId._id : image.posterId,
-            ...(image.tags ? { tags: image.tags } : {})
+            ...(image.tags ? { tags: image.tags } : {}),
+            width: image.width,
+            height: image.height
         }
         return thumbnail
     })
@@ -58,22 +62,27 @@ export const UploadPane = ({ currentUser }: { currentUser: string | null }) => {
 
     const renderMessage = () => {
         let message
-        if (images.length === 0) {
+        if (unincludedImages.length === 0) {
             if (query.trim() !== "") {
                 message = "No images match your search."
             } else {
-                message = "You don't have any images to add! Why not go upload some?"
+                message = "You don't have any more images to add! Why not go upload some?"
             }
             return (
                 <div className="p-3 pt-5 text-center h5">
                     {message}
                 </div>
             )
+        } else {
+            return (
+            <div className="p-3">
+                <p>Drag and drop images to add them to your gallery!</p>
+            </div>)
         }
     }
 
     const renderFetchingMessage = () => {
-        if (images.length !== 0) {
+        if (unincludedImages.length !== 0) {
             if (isFetching) {
                 return (
                     <Spinner animation="border" role="status" variant="primary">

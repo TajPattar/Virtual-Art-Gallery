@@ -1,14 +1,22 @@
 import { Form, Button, Modal } from "react-bootstrap"
 import { BasicConfirm } from "../BasicConfirm"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { DrawingPane } from "./DrawingPane"
 
-export const PositionPane = ({getImgPositionsTheme, getImgPositionsKmeans} : {getImgPositionsTheme: () => void, getImgPositionsKmeans: (refImage:string) => void}) => {
+export const PositionPane = ({getImgPositionsTheme, getImgPositionsKmeans, processingTheme} : 
+    {getImgPositionsTheme: () => void, getImgPositionsKmeans: (refImage:string) => void, processingTheme: boolean}) => {
     const [showDrawingPane, setShowDrawingPane] = useState(false)
+
+    useEffect(() => {
+        if (!processingTheme) {
+            // or maybe only close when there's no error?
+            setShowDrawingPane(false)
+        }
+    }, [processingTheme]);
 
     function getImagePosUsingRef(refImage:string) {
         getImgPositionsKmeans(refImage)
-        setShowDrawingPane(false)
+        // setShowDrawingPane(false)
     }
 
     return(
@@ -21,6 +29,7 @@ export const PositionPane = ({getImgPositionsTheme, getImgPositionsKmeans} : {ge
                         body="Generate new image positions based on theme using ML? WARNING: This will change all your current image positions!"
                         disabled={false}
                         handleConfirm={getImgPositionsTheme}
+                        isConfirming={processingTheme}
                     />
                 </div>
             </Form.Group>
@@ -35,6 +44,7 @@ export const PositionPane = ({getImgPositionsTheme, getImgPositionsKmeans} : {ge
                         <DrawingPane 
                             hideDrawingPane={() => setShowDrawingPane(false)}
                             saveDrawingImage={getImagePosUsingRef}
+                            processingRequest={processingTheme}
                         />
                     </Modal>
                 </div>
