@@ -11,6 +11,12 @@ const steps: Step[] = [
     showSkipButton: false
   },
   {
+    target: '.gallery-map-canvas',
+    content: createStepContent('This is the gallery map canvas, where you can position, scale and rotate images.\nTip: press and hold SHIFT to keep an image\'s ratio while scaling!'),
+    placement: 'center' as Placement,
+    disableBeacon: true,
+  },
+  {
     target: '.tour-image-tab',
     content: createStepContent('The Image tab shows details about the currently selected image. Click on any image in your gallery to view and edit its properties here.'),
     placement: 'right' as Placement,
@@ -47,7 +53,7 @@ const steps: Step[] = [
   },
   {
     target: '.tour-position-images-tab',
-    content: createStepContent('The Position Images tab provides AI and machine learning powered tools to automatically arrange your images using themes or color-based clustering.'),
+    content: createStepContent('The Position Images tab provides AI and machine learning powered tools to automatically arrange your images using themes or image-mapped clustering.'),
     placement: 'right' as Placement,
     disableBeacon: true,
     spotlightClicks: true
@@ -61,7 +67,7 @@ const steps: Step[] = [
   },
   {
     target: '.save-and-exit-button',
-    content: createStepContent('Be sure to save your changes before exiting.'),
+    content: createStepContent('Be sure to save your changes before exiting!'),
     placement: 'left' as Placement,
     disableBeacon: true,
     spotlightClicks: false
@@ -75,10 +81,22 @@ const steps: Step[] = [
   },
   {
     target: '.add-images-shortcut-button',
-    content: createStepContent('This button directly takes you to the Add images page in the side panel.'),
+    content: createStepContent('This button directly takes you to the Add Images tab in the side panel.'),
     placement: 'left' as Placement,
     disableBeacon: true,
     spotlightClicks: true
+  },
+  {
+    target: '.screenshot-button',
+    content: createStepContent('This button takes a screenshot of the current view of the gallery map and downloads it as a PNG image.'),
+    placement: 'left' as Placement,
+    disableBeacon: true,
+  },
+  {
+    target: '.randomImage-button',
+    content: createStepContent('This button brings you to a random image in the gallery. Useful if you want to find something new, or you\'re lost!'),
+    placement: 'left' as Placement,
+    disableBeacon: true,
   },
   {
     target: '.gallery-map-interface-zoom-in-re-center-zoom-out-buttons',
@@ -108,7 +126,7 @@ const GalleryEditTour: React.FC<GalleryEditTourProps> = ({
 }) => {
   if (!isEditing) return null
   if (!userId) return "UserId does not exist"
-  
+
   const expandSidePanel = () => {
     const settingsButton = document.querySelector('.btn:has(.bi-gear)') as HTMLElement;
 

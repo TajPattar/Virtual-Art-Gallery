@@ -68,7 +68,7 @@ export const BackgroundDetailsTab = ({isEditing, gallery, handleBgColor, handleB
             </Form.Group>
             <Form.Group className="p-3" controlId="formFile">
                 <Form.Label>Background Image</Form.Label>
-                    <Form.Control type="file" disabled={!isEditing} onChange={changeBackgroundImage}/>
+                    <Form.Control type="file" accept="image/*" disabled={!isEditing} onChange={changeBackgroundImage}/>
                     <div className="py-2">
                         <Button variant="primary" disabled={!isEditing} onClick={() => {handleBgImg("", null)}}>
                             Remove Image

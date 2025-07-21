@@ -2,7 +2,6 @@ import { useParams } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks.js';
 import { selectCurrentUserId } from '../auth/authslice';
 import { GalleryMapInterface } from "../../components/GalleryMapInterface"
-import { useGetImagesByUserIdQuery } from '../userImages/imagesApi';
 import { useGetGalleryByIdQuery } from '../userGalleries/galleriesAPI';
 import Loading from '@/components/Loading';
 import Error from '@/components/Error';
