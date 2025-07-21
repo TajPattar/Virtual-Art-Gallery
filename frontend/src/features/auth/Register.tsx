@@ -1,7 +1,7 @@
 // Citation: https://www.geeksforgeeks.org/react-hook-form-create-basic-reactjs-registration-and-login-form/
 // Citation: https://www.youtube.com/watch?v=brcHK3P6ChQ
 
-import React from "react";
+import React, { JSX } from "react";
 // import { Navigate } from "react-router-dom";
 import { userLoggedIn, selectIsAuthenticated } from "./authslice";
 import { Link, useNavigate } from "react-router-dom";
@@ -9,6 +9,7 @@ import { useAppSelector, useAppDispatch } from "@/app/hooks";
 import { useRegisterMutation } from "./authApi";
 import LoadingButton from "@/components/buttons/LoadingButton";
 import { toast } from "react-toastify";
+import { validateTextInput } from "../validation/validation";
 
 const debugModeOn = false;
 const API_BASE_URL = (import.meta as any).env.VITE_API_BASE_URL || "http://localhost:5001";
@@ -24,8 +25,7 @@ interface SerializedError {
     code?: string;
 }
 
-
-function Register(): any {
+function Register(): JSX.Element {
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
 
@@ -44,6 +44,10 @@ function Register(): any {
         const password = formData.get("password")?.toString();
 
         if (username && password) {
+            if (!validateTextInput(username, "Username", false)) {
+                return;
+            }
+
             try {
                 // call the API
                 const response = await registerMutation({ username, password }).unwrap();
@@ -82,7 +86,6 @@ function Register(): any {
 
     return (
         <div className="text-center">
-
             <h2 className="my-3">Register</h2>
             {!isAuthenticated ? (
                 <form className="Register mx-auto" style={{ maxWidth: "400px" }} onSubmit={handleRegister}>

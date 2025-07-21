@@ -102,7 +102,9 @@ makeSuite('Test Galleries', function () {
             expect(res.status).to.equal(200);
             expect(res.body.name).to.equal('Updated Gallery Name');
         });
-        
+
+
+
         it('should allow the owner to update the gallery visibility', async () => {
             let updatePayload = { visibility: 'Private'};
             let res = await request(app)
@@ -121,9 +123,9 @@ makeSuite('Test Galleries', function () {
             expect(res.status).to.equal(200);
             expect(res.body.visibility).to.equal('Public');
         });
-        
+
         it('should allow the owner to update the gallery thumbnail', async () => {
-            
+
             const res = await request(app)
                 .patch(`/api/galleries/${galleryId}`)
                 .set('Authorization', `Bearer ${ownerToken}`)
@@ -136,10 +138,10 @@ makeSuite('Test Galleries', function () {
             expect(res.body.imageUrl).to.equal('image.jpg')
 
         });
-        
-        
+
+
         it('should allow the owner to update the gallery background', async () => {
-            
+
             const res = await request(app)
                 .patch(`/api/galleries/${galleryId}`)
                 .set('Authorization', `Bearer ${ownerToken}`)
@@ -171,7 +173,7 @@ makeSuite('Test Galleries', function () {
                 .post(`/api/galleries/${galleryId}/comments`)
                 .set('Authorization', `Bearer ${ownerToken}`)
                 .send(commentPayload);
-            
+
             expect(res.status).to.equal(201);
             expect(res.body).to.have.property('comment', 'This is a new test comment');
             expect(res.body.userId).to.equal(ownerId);

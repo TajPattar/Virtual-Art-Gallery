@@ -16,6 +16,7 @@ import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galler
 import { BasicConfirm } from "./BasicConfirm";
 import { useUserImagesContext } from "@/context/UserImagesContext";
 import { useGetPositionsKmeansMutation, useGetPositionsThemesMutation } from "@/features/mapInterface/getPositionsApi";
+import { toast } from "react-toastify";
 
 import GalleryEditTour from "./tours/GalleryEditTour";
 import { isUser } from "@/features/userImages/imagesTypes";
@@ -201,6 +202,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       navigate(`/galleries/${gallery._id}`, { replace: true, state: { from } });
     } catch (err) {
       console.error("Failed to save gallery changes:", err);
+      toast("Unable to save gallery changes. Please try again later.", { type: "error" });
     }
   }
 
@@ -254,7 +256,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   }
 
   // drag and drop to canvas example ref: https://stackblitz.com/edit/js-q39ien?file=index.js
-  // drag and drop ref: https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API 
+  // drag and drop ref: https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API
   function addNewImage(event) {
     const imageId = event.dataTransfer.getData("text/plain");
     const newImageIndex = userImages.findIndex(img => img._id === imageId)
@@ -329,7 +331,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         toBeRemoved.push(index)
       } else {
         console.log("updating")
-        imageRefs.current[index].updateImagePosition(output[outputIndex].positionX, 
+        imageRefs.current[index].updateImagePosition(output[outputIndex].positionX,
           output[outputIndex].positionY, output[outputIndex].positionZ, output[outputIndex].rotation)
         outputIndex++
       }
@@ -454,7 +456,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
               <UserLabel userId={gallery.posterId} onClick={() => handleNavigationConfirm(`/users/${gallery.posterId._id}`)} />
           )}
         </div>
-        
+
           <div className="d-flex p-3" style={{ position: 'absolute', zIndex: 1, right: 0 }}>
             {!isEditing && isOwner && (
               <>
@@ -513,7 +515,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       </div>
       <div className="box" style={{ height: '100vh' }}>
         {/* To make canvas focusable and receive keydown events: https://stackoverflow.com/questions/12886286/addeventlistener-for-keydown-on-canvas */}
-        <Canvas className = "gallery-map-canvas" 
+        <Canvas className = "gallery-map-canvas"
           orthographic camera={{ zoom: 10, position: [0, 0, 100] }}
           tabIndex='1'
           onPointerMissed={() => { setCurrImgId(null), setVisible(false) }}

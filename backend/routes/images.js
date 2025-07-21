@@ -7,6 +7,7 @@ import { isObjectIdOrHexString } from 'mongoose';
 import upload from '../middlewares/uploadMiddleware.js';
 import authMiddleware from '../middlewares/authMiddleware.js';
 import { findGalleriesContainingImage } from './galleries.js';
+import z from 'zod';
 
 var router = Router();
 
@@ -153,16 +154,10 @@ router.get("/:imageId", async (req, res, next) => {
 router.patch("/:imageId", authMiddleware, async (req, res, next) => {
   try {
     const { title, description, tags, toggleLike, togglePlatformGallery, visibility } = req.body
-    const userId = req.user.userId
+    const userId = req.user.userId.toString()
 
     if (!isObjectIdOrHexString(req.params.imageId) || !isObjectIdOrHexString(userId)) {
       return next(createHttpError(404, `Invalid id`))
-    }
-
-    // TODO: remove redundant user check, already checked in auth middleware
-    const user = await User.exists({ _id: userId })
-    if (!user) {
-      return next(createHttpError(404, `Cannot find user with id: ${userId}`))
     }
 
     const image = await Image.findById(req.params.imageId).populate("posterId")
@@ -173,15 +168,35 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
     // NOTE: posterId is populated above!
     // this only applies to changing an image detail such as title, description, tags, and in platform gallery
     if ((title || description || tags || togglePlatformGallery || visibility) &&
-      userId.toString() !== image.posterId._id.toString()) {
+      userId !== image.posterId._id.toString()) {
       return next(createHttpError(403, `You cannot update image with id: ${req.params.imageId} because you are not the owner of this image.`))
     }
 
-    // TODO: validate req body types - e.g. title must be string
     // (use express-validator? - https://github.com/express-validator/express-validator)
-    if (title) image.title = title
-    if (description) image.description = description
-    if (tags) image.tags = tags
+    if (title) {
+      try {
+        z.string().parse(title);
+      } catch (err) {
+        return next(createHttpError(400, err.message));
+      }
+      image.title = title
+    }
+    if (description) {
+      try {
+        z.string().parse(description);
+      } catch (err) {
+        return next(createHttpError(400, err.message));
+      }
+      image.description = description
+    }
+    if (tags) {
+      try {
+        z.array(z.string()).parse(tags);
+      } catch (err) {
+        return next(createHttpError(400, err.message));
+      }
+      image.tags = tags
+    }
 
     const galleryIds = [];
     if (visibility && visibility != image.visibility) {
@@ -201,8 +216,8 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
     }
 
     if (toggleLike) {
-      const likedIndex = image.userLikes.findIndex(id => id.equals(user._id))
-      likedIndex === -1 ? image.userLikes.push(user._id) : image.userLikes.splice(likedIndex, 1);
+      const likedIndex = image.userLikes.findIndex(id => id.equals(userId))
+      likedIndex === -1 ? image.userLikes.push(userId) : image.userLikes.splice(likedIndex, 1);
     }
 
     if (togglePlatformGallery) {
@@ -254,7 +269,6 @@ router.delete("/:imageId", authMiddleware, async (req, res, next) => {
 
 router.post("/:imageId/comments", authMiddleware, async (req, res, next) => {
   try {
-    // TODO: check if user is authenticated, use middleware
     const { comment } = req.body
     const userId = req.user.userId
 
@@ -269,6 +283,12 @@ router.post("/:imageId/comments", authMiddleware, async (req, res, next) => {
 
     if (!comment || !comment.trim()) {
       return next(createHttpError(400, "Comment should not be empty."))
+    }
+
+    try {
+      z.string().parse(comment);
+    } catch (err) {
+      return next(createHttpError(400, err.message));
     }
 
     const user = await User.findById(userId)
@@ -302,12 +322,6 @@ router.delete("/:imageId/comments/:commentId", authMiddleware, async (req, res, 
     }
     const userId = req.user.userId
 
-    // TODO: remove redundant user check, already checked in auth middleware
-    const userExists = await User.exists({ _id: userId })
-    if (!userExists) {
-      return next(createHttpError(404, `Cannot find user with id: ${userId}`))
-    }
-
     const image = await Image.findById(req.params.imageId)
     if (!image) {
       return next(createHttpError(404, `Cannot find image with id: ${req.params.imageId}`))
@@ -333,15 +347,32 @@ router.delete("/:imageId/comments/:commentId", authMiddleware, async (req, res, 
 })
 
 // add images
-router.post('/upload', upload.single('image'), async (req, res, next) => {
+router.post('/upload', authMiddleware, upload.single('image'), async (req, res, next) => {
   try {
-    const { posterId, title, description, tags, width, height, visibility } = req.body;
-    if (!posterId || !title || !width || !height) {
+    const { title, description, tags, width, height, visibility } = req.body;
+    const posterId = req.user.userId
+    
+    if (!title || !width || !height) {
       return next(createHttpError(400, 'Missing required fields'));
+    }
+
+    const AddImageParams = z.object({
+      title: z.string(),
+      description: z.string().optional(),
+      tags: z.string().optional(),
+      width: z.string(),
+      height: z.string()
+    });
+
+    try {
+      AddImageParams.parse(req.body);
+    } catch (err) {
+      return next(createHttpError(400, err.message));
     }
 
     const widthNum = Number(width);
     const heightNum = Number(height);
+
     if (typeof posterId === 'string' && !isObjectIdOrHexString(posterId)) {
       return next(createHttpError(404, `Invalid user id`));
     }
@@ -366,6 +397,8 @@ router.post('/upload', upload.single('image'), async (req, res, next) => {
 
     if (req.file) {
       newImage.imageUrl = req.file.filename || req.file.originalname;
+    } else {
+      return next(createHttpError(400, 'Missing required fields'));
     }
 
     const savedImage = await newImage.save();

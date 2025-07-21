@@ -20,6 +20,7 @@ import {
 import Error from '@/components/Error';
 import Loading from '@/components/Loading';
 import { TimeWrapper } from '@/components/TimeWrapper';
+import { toast } from 'react-toastify';
 
 function GalleryDetailsPage() {
     const navigate = useNavigate();
@@ -56,6 +57,7 @@ function GalleryDetailsPage() {
             navigate(`/users/${posterIdString}/galleries`); // Navigate away after successful delete
         } catch (err) {
             console.error('Failed to delete the gallery: ', err);
+            toast("Unable to delete gallery. Please try again later.", { type: "error" });
         }
     };
 
@@ -70,6 +72,7 @@ function GalleryDetailsPage() {
             await addComment({ galleryId: id, comment }).unwrap()
         } catch (err) {
             console.error(err);
+            toast("Unable to comment. Please try again later.", { type: "error" });
         }
     };
 
@@ -79,6 +82,7 @@ function GalleryDetailsPage() {
             await deleteComment({ galleryId, commentId, userId: currentUserId }).unwrap();
         } catch (err) {
             console.error('Failed to delete the comment: ', err);
+            toast("Unable to delete comment. Please try again later.", { type: "error" });
         }
     };
 
