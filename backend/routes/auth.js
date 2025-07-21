@@ -115,7 +115,7 @@ router.post('/login', async (req, res, next) => {
         await removeExpiredRefreshTokens(userPassword, username);
 
         // store token in cookie and implement refreshToken https://www.wisp.blog/blog/ultimate-guide-to-securing-jwt-authentication-with-httponly-cookies#client-side-implementation
-        const accessToken = jwt.sign({ userId: user._id, username: username }, process.env.JWT_SECRET, { expiresIn: '15m' });
+        const accessToken = jwt.sign({ userId: user._id, username: username }, process.env.JWT_SECRET, { expiresIn: '12h' });
         const refreshToken = jwt.sign({ userId: user._id, username: username }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' })
         const hashedAndSaltedRefreshToken = await bcrypt.hash(refreshToken, saltRounds);
         userPassword.refreshTokens.push({
@@ -180,7 +180,7 @@ router.post('/register', async (req, res, next) => {
         });
         const user = await newUser.save();
         
-        const accessToken = jwt.sign({ userId: user._id, username: username }, process.env.JWT_SECRET, { expiresIn: '15m' });
+        const accessToken = jwt.sign({ userId: user._id, username: username }, process.env.JWT_SECRET, { expiresIn: '12h' });
         const refreshToken = jwt.sign({ userId: user._id, username: username }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' });
         const hashedAndSaltedRefreshToken = await bcrypt.hash(refreshToken, saltRounds);
         
@@ -296,7 +296,7 @@ router.post('/refresh', async (req, res, next) => {
         const accessToken = jwt.sign(
             { userId: payload.userId, username: payload.username }, 
             process.env.JWT_SECRET, 
-            { expiresIn: '15m' }
+            { expiresIn: '12h' }
         );
 
         res.cookie('accessToken', accessToken, {
