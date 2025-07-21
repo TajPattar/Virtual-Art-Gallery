@@ -5,7 +5,7 @@ import LikeButton from '@/components/buttons/LikeButton';
 import UserLabel from '@/components/UserLabel';
 import { selectCurrentUserId } from '@/features/auth/authslice';
 import { useLocation, useNavigate, useParams, Link } from 'react-router-dom';
-import { Button, Container, Stack } from 'react-bootstrap';
+import { Badge, Button, Container, Stack } from 'react-bootstrap';
 import { User, isUser } from '../userImages/imagesTypes';
 import { ConfirmDelete } from '@/components/ConfirmDelete';
 
@@ -20,6 +20,7 @@ import {
 import Error from '@/components/Error';
 import Loading from '@/components/Loading';
 import { TimeWrapper } from '@/components/TimeWrapper';
+import { toast } from 'react-toastify';
 
 function GalleryDetailsPage() {
     const navigate = useNavigate();
@@ -56,6 +57,7 @@ function GalleryDetailsPage() {
             navigate(`/users/${posterIdString}/galleries`); // Navigate away after successful delete
         } catch (err) {
             console.error('Failed to delete the gallery: ', err);
+            toast("Unable to delete gallery. Please try again later.", { type: "error" });
         }
     };
 
@@ -70,6 +72,7 @@ function GalleryDetailsPage() {
             await addComment({ galleryId: id, comment }).unwrap()
         } catch (err) {
             console.error(err);
+            toast("Unable to comment. Please try again later.", { type: "error" });
         }
     };
 
@@ -79,6 +82,7 @@ function GalleryDetailsPage() {
             await deleteComment({ galleryId, commentId, userId: currentUserId }).unwrap();
         } catch (err) {
             console.error('Failed to delete the comment: ', err);
+            toast("Unable to delete comment. Please try again later.", { type: "error" });
         }
     };
 
@@ -93,23 +97,23 @@ function GalleryDetailsPage() {
                             style={{ display: 'flex', flexDirection: 'column' }}
                         >
                             <Link
-                            to={`/galleries/${galleryId}/map`}
-                            state={{ from }}
-                            style={{ flex: '1 1 auto' }}
+                                to={`/galleries/${galleryId}/map`}
+                                state={{ from }}
+                                style={{ flex: '1 1 auto' }}
                             >
-                            <img
-                                src={gallery.imageUrl}
-                                alt="Gallery Thumbnail"
-                                className="img-fluid"
-                                style={{
-                                maxHeight: '80vh',
-                                width: 'auto',
-                                objectFit: 'cover',
-                                borderRadius: '8px',
-                                flex: '1 1 auto',
-                                cursor: 'pointer',
-                                }}
-                            />
+                                <img
+                                    src={gallery.imageUrl}
+                                    alt="Gallery Thumbnail"
+                                    className="img-fluid"
+                                    style={{
+                                        maxHeight: '80vh',
+                                        width: 'auto',
+                                        objectFit: 'cover',
+                                        borderRadius: '8px',
+                                        flex: '1 1 auto',
+                                        cursor: 'pointer',
+                                    }}
+                                />
                             </Link>
                         </div>
                     </div>
@@ -123,6 +127,14 @@ function GalleryDetailsPage() {
                             <TimeWrapper date={gallery.createdAt} className="mb-3">
                                 <UserLabel userId={gallery.posterId as User} />
                             </TimeWrapper>
+                            {
+                                gallery.visibility === "Private" &&
+                                <div className="mb-2 ms-1">
+                                    <Badge bg="dark">
+                                        Private
+                                    </Badge>
+                                </div>
+                            }
                             <h2 className="mb-3">{gallery.name}</h2>
                             <p className="text-secondary mb-4 tw:whitespace-pre-wrap tw:break-all">
                                 {gallery.description}
@@ -143,7 +155,8 @@ function GalleryDetailsPage() {
                             </div>
 
                             {/* action buttons */}
-                            <div className="d-flex flex-column gap-2">
+                            {/* You can change this later if preferred */}
+                            <div className="tw:grid tw:grid-cols-2 tw:gap-2">
                                 <button
                                     className="btn btn-primary tw:pointer-events-auto"
                                     onClick={() => navigate(`/galleries/${galleryId}/map`, { state: { from } })}>

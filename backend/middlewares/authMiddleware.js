@@ -4,7 +4,7 @@ import { User } from '../schemas/user.js';
 import createHttpError from 'http-errors';
 
 const authMiddleware = async (req, res, next) => {
-  const token = req.headers['authorization'];
+  const token = req.cookies.accessToken;
   console.log("authMiddleware is checking this token: " + token);
 
   if (!token && req.authNotRequired) {
@@ -24,17 +24,17 @@ const authMiddleware = async (req, res, next) => {
   // TODO: .env file for secret
   let payload
   try {
-    payload = jwt.verify(tokenToVerify, `secret-key-will-be-changed`)
+    payload = jwt.verify(tokenToVerify, process.env.JWT_SECRET)
   } catch (err) {
     console.log('JWT verification error:', err.message);
-    return next(createHttpError(401, 'Invalid or expired token'));
+    return next(createHttpError(401, 'Expired Token - redirect to login page'));
   }
 
   /*
     payload is
     {
     userId: '686b574d20516c91f8f1890b',
-    user: 'a',
+    username: 'a', // updated (previously: user)
     iat: 1752214113,
     exp: 1752217713
     }
@@ -43,7 +43,7 @@ const authMiddleware = async (req, res, next) => {
   // check if user exists
   const user = await User.exists({ _id: payload.userId })
   if (!user) {
-    return next(createHttpError(401, "Token no longer valid"))
+    return next(createHttpError(401, 'Expired Token - redirect to login page'))
   }
 
   req.user = payload;

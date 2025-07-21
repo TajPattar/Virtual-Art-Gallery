@@ -5,29 +5,80 @@ import { userLoggedOut } from '@/features/auth/authslice';
 
 const baseQuery = fetchBaseQuery({
   baseUrl: SERVER_URL,
+  credentials: 'include',
   prepareHeaders: (headers, { getState }) => {
-    const token = (getState() as RootState).auth.token;
-    if (token) {
-      headers.set('authorization', `Bearer ${token}`);
-    }
+    // Remove token logic since it's now in httpOnly cookie
+    // The browser will automatically include the cookie
     return headers;
   },
 });
 
+// Fixed baseQueryWithAuth to prevent infinite loops
 export const baseQueryWithAuth: BaseQueryFn<
   string | FetchArgs,
   unknown,
   FetchBaseQueryError
 > = async (args, api, extraOptions) => {
-  const result = await baseQuery(args, api, extraOptions);
+  let result = await baseQuery(args, api, extraOptions);
 
-  // If response from backend is 401, automatically logout (on frontend)
-  if (result.error && result.error.status === 401) {
-    // Dispatch logout action
-    api.dispatch(userLoggedOut());
+  console.log('API call result:', {
+    endpoint: typeof args === 'string' ? args : args.url,
+    status: result.error?.status,
+    errorData: result.error?.data
+  });
 
-    // Navigate to login page with toast message parameter // toast message will appear after you are redirected to the login page, see the Login.tsx file for details.
-    window.location.href = '/login?expired=true';
+  // Only attempt refresh for specific 401 errors from authMiddleware
+  if (
+    result.error &&
+    result.error.status === 401 &&
+    (result.error.data as { message?: string })?.message === 'Expired Token - redirect to login page'
+  ) {
+    console.log('Access token expired, attempting refresh...');
+    
+    // Prevent infinite recursion by checking if this is already a refresh request
+    const currentUrl = typeof args === 'string' ? args : args.url;
+    if (currentUrl.includes('/auth/refresh')) {
+      console.log('Refresh token also expired, logging out...');
+      api.dispatch(userLoggedOut());
+      if (typeof window !== 'undefined') {
+        window.location.href = '/login?expired=true';
+      }
+      return result;
+    }
+    
+    const refreshResult = await baseQuery(
+      { url: '/auth/refresh', method: 'POST' },
+      api,
+      extraOptions
+    );
+
+    console.log('Refresh attempt result:', {
+      success: !!refreshResult.data,
+      error: refreshResult.error
+    });
+
+    if (refreshResult.data) {
+      // Token refreshed successfully, retry the original request
+      console.log('Token refreshed successfully, retrying original request...');
+      result = await baseQuery(args, api, extraOptions);
+    } else {
+      console.log('Token refresh failed, logging out...');
+      api.dispatch(userLoggedOut());
+      // if (typeof window !== 'undefined') {
+      //   window.location.href = '/login?expired=true';
+      // }
+    }
+  } 
+  // Handle other 401 errors (like invalid refresh tokens) directly
+  else if (result.error && result.error.status === 401) {
+    const currentUrl = typeof args === 'string' ? args : args.url;
+    if (currentUrl.includes('/auth/refresh')) {
+      console.log('Refresh token invalid/expired, logging out...');
+      api.dispatch(userLoggedOut());
+      if (typeof window !== 'undefined') {
+        window.location.href = '/login?expired=true';
+      }
+    }
   }
 
   return result;

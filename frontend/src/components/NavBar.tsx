@@ -7,6 +7,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { NavDropdown } from 'react-bootstrap'
 import { useLazyVerifyTokenQuery } from "@/features/auth/authApi"
 import { useEffect } from 'react'
+import { useLogoutMutation } from '@/features/auth/authApi'
 
 export const NavBar = () => {
   const currentUser = useAppSelector(selectCurrentUser)
@@ -32,11 +33,24 @@ export const NavBar = () => {
           console.log('Token verification failed:', error)
         })
     }
-  }, [location.pathname, isAuthenticated, verifyToken]) // Removed dispatch and navigate from dependencies
+  }, [location.pathname, isAuthenticated, verifyToken, currentUser])
 
   // lazy method to hide nav bar on gallery map pages
   const page = useLocation().pathname
   const isGalleryMap = page.includes("map")
+
+  const [logout, { isLoading: isLoggingOut }] = useLogoutMutation();
+  const handleLogout = async () => {
+    try {
+      await logout().unwrap();
+      dispatch(userLoggedOut());
+      navigate('/login');
+    } catch (error) {
+      console.error('Logout failed:', error);
+      dispatch(userLoggedOut());
+      navigate('/login');
+    }
+  };
 
   return (
     <div className={isGalleryMap? 'hiddenNav-container' : ""}>
@@ -84,10 +98,7 @@ export const NavBar = () => {
                 id="collapsible-nav-dropdown" className="tw:ml-5 NavBar-Profile-Button-Within-Dropdown-Menu">
                   <NavDropdown.Item as={Link} to={`/users/${currentUser._id}/images`} eventKey={1}>Profile</NavDropdown.Item>
                   <NavDropdown.Item
-                    onClick={() => {
-                      dispatch(userLoggedOut());
-                      navigate('/login')
-                    }}
+                    onClick={handleLogout}
                     eventKey={3}
                   >
                     Logout

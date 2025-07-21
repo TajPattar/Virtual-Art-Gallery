@@ -76,7 +76,7 @@ export default function SearchBar() {
       </div>
       {/* https://getbootstrap.com/docs/5.0/components/button-group/ */}
       <div className="mb-3 d-flex justify-content-center">
-        <div className="d-flex align-items-center col col-2">
+        <div className="d-flex align-items-center col col-5 col-md-4 col-lg-3 col-xl-2">
           <label htmlFor="sortby" className="tw:whitespace-nowrap me-2">Sort by:</label>
           <Form.Select
             id="sortby"
