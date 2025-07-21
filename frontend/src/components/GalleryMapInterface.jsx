@@ -454,18 +454,19 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
               <UserLabel userId={gallery.posterId} onClick={() => handleNavigationConfirm(`/users/${gallery.posterId._id}`)} />
           )}
         </div>
-        {!isEditing && isOwner && (
-          <div className="d-flex p-3" style={{ position: 'absolute', zIndex: 1, right: 0 }}>
-            <button
-              onClick={() => navigate(`edit`)}
-              className="btn btn-primary"
-            >
-              Edit Gallery
-            </button>
-          </div>
-        )}
         
           <div className="d-flex p-3" style={{ position: 'absolute', zIndex: 1, right: 0 }}>
+            {!isEditing && isOwner && (
+              <>
+                <button
+                  onClick={() => navigate(`edit`)}
+                  className="btn btn-primary"
+                >
+                  Edit Gallery
+                </button>
+                &nbsp; &nbsp;
+                </>
+            )}
             {isEditing &&
             <>
             <div className="save-and-exit-button">
