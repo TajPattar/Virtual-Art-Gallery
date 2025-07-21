@@ -21,7 +21,13 @@ export const baseQueryWithAuth: BaseQueryFn<
   let result = await baseQuery(args, api, extraOptions);
 
   // if receive 401, try to refresh the token
-  if (result.error && result.error.status === 401) {
+  console.log('result.error.data:', JSON.stringify(result.error?.data, null, 2));
+
+  if (
+    result.error &&
+    result.error.status === 401 &&
+    (result.error.data as { message?: string })?.message === 'Expired Token - redirect to login page' // true if the 401 came from authMiddleware, false otherwise.
+  ) {
     console.log('Token expired, attempting refresh...');
     
     const refreshResult = await baseQuery(
