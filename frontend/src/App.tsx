@@ -38,7 +38,8 @@ function App() {
   useEffect(() => {
     // similar to localstorage, but stored in cookies
     // we do not verify on refresh if user has not logged in before
-    if (!Cookies.get("hasAuth")) return
+    if (!Cookies.get("authExpiry")) return
+    
     verifyToken()
       .unwrap()
       .then(data => {

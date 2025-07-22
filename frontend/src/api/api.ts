@@ -2,6 +2,7 @@ import { BaseQueryFn, createApi, FetchArgs, fetchBaseQuery, FetchBaseQueryError 
 import type { RootState } from '@/app/store';
 import { SERVER_URL } from '@/api/dockerenv';
 import { userLoggedOut } from '@/features/auth/authslice';
+import Cookies from 'js-cookie';
 
 const baseQuery = fetchBaseQuery({
   baseUrl: SERVER_URL,
@@ -19,6 +20,16 @@ export const baseQueryWithAuth: BaseQueryFn<
   unknown,
   FetchBaseQueryError
 > = async (args, api, extraOptions) => {
+  // proactive
+  const accessExpiresAt: string | undefined = Cookies.get("authExpiry")
+  if (accessExpiresAt) {
+    const bufferMs = 60 * 1000
+    const now = Date.now()
+    if (now >= parseInt(accessExpiresAt) - bufferMs) {
+      await baseQuery({ url: '/auth/refresh', method: 'POST' }, api, extraOptions)
+    }
+  }
+
   let result = await baseQuery(args, api, extraOptions);
 
   const currentUrl = typeof args === 'string' ? args : args.url;
@@ -28,6 +39,7 @@ export const baseQueryWithAuth: BaseQueryFn<
     errorData: result.error?.data
   });
 
+  // reactive
   // Only attempt refresh for specific 401 errors from authMiddleware
   if (result.error?.status === 401) {
     console.log('Access token expired, attempting refresh...');
