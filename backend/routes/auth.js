@@ -5,13 +5,35 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 // import 'dotenv/config'; // https://www.npmjs.com/package/dotenv#how-do-i-use-dotenv-with-import
 import authMiddleware from '../middlewares/authMiddleware.js'; // auth-part1
+import ms from 'ms'
 
 var router = Router();
 const saltRounds = 10;
 const ACCESS_TOKEN_EXPIRY = "1s"
-const REFRESH_TOKEN_EXPIRY = "3s"
+const REFRESH_TOKEN_EXPIRY = "10s"
+const ACCESS_TOKEN_EXPIRY_MS = ms(ACCESS_TOKEN_EXPIRY)
+const REFRESH_TOKEN_EXPIRY_MS = ms(REFRESH_TOKEN_EXPIRY)
 
-// TODO: REMOVE COOKIES ON 401/403 ERROR
+// TODO: fix tests due to updating some error codes and messages
+
+const clearAuthCookies = (res) => {
+    res.clearCookie('accessToken')
+    res.clearCookie('refreshToken')
+    res.clearCookie('hasAuth')
+}
+
+const cookieOptions = (maxAgeMs, httpOnly = true) => ({
+    httpOnly,
+    secure: true,
+    sameSite: "strict",
+    maxAge: maxAgeMs
+})
+
+const setAuthCookies = (res, { accessToken, refreshToken }) => {
+    res.cookie('accessToken', accessToken, cookieOptions(ACCESS_TOKEN_EXPIRY_MS))
+    res.cookie('refreshToken', refreshToken, cookieOptions(REFRESH_TOKEN_EXPIRY_MS))
+    res.cookie("hasAuth", "true", cookieOptions(REFRESH_TOKEN_EXPIRY_MS, false))
+}
 
 async function removeExpiredRefreshTokens(userPassword, username) {
     console.log("remove start");
@@ -95,32 +117,12 @@ router.post('/login', async (req, res, next) => {
         const hashedAndSaltedRefreshToken = await bcrypt.hash(refreshToken, saltRounds);
         userPassword.refreshTokens.push({
             token: hashedAndSaltedRefreshToken,
-            expiry: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+            expiry: new Date(Date.now() + REFRESH_TOKEN_EXPIRY_MS),
             valid: true
         });
         await userPassword.save();
-        // TODO: refactor, same cookies set in same places
-        res.cookie('accessToken', accessToken, {
-            httpOnly: true,
-            secure: true,
-            sameSite: 'strict',
-            maxAge: 15 * 60 * 1000 // 15 minutes
-        })
 
-        res.cookie('refreshToken', refreshToken, {
-            httpOnly: true,
-            secure: true,
-            sameSite: 'strict',
-            // path: '/api/auth/refresh', // only sent to refresh endpoint
-            maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
-        })
-
-        res.cookie("hasAuth", "true", {
-            httpOnly: false,
-            secure: true,
-            sameSite: 'strict',
-            maxAge: 7 * 24 * 60 * 60 * 1000
-        })
+        setAuthCookies(res, { accessToken, refreshToken })
 
         res.status(200).json({ // do not send the token
             user: {
@@ -164,34 +166,13 @@ router.post('/register', async (req, res, next) => {
             password: hashedAndSaltedPassword,
             refreshTokens: [{
                 token: hashedAndSaltedRefreshToken,
-                expiry: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+                expiry: new Date(Date.now() + REFRESH_TOKEN_EXPIRY_MS),
                 valid: true
             }]
-            // Note: there is no need to save the salt into the DB manually: https://security.stackexchange.com/questions/184799/bcrypt-no-need-to-store-salt
         });
-        const userPassword = await newUserPassword.save();
+        await newUserPassword.save();
 
-        res.cookie('accessToken', accessToken, {
-            httpOnly: true,
-            secure: true,
-            sameSite: 'strict',
-            maxAge: 15 * 60 * 1000 // 15 minutes
-        })
-
-        res.cookie('refreshToken', refreshToken, {
-            httpOnly: true,
-            secure: true,
-            sameSite: 'strict',
-            // path: '/api/auth/refresh', // only sent to refresh endpoint
-            maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
-        })
-
-        res.cookie("hasAuth", "true", {
-            httpOnly: false,
-            secure: true,
-            sameSite: 'strict',
-            maxAge: 7 * 24 * 60 * 60 * 1000
-        })
+        setAuthCookies(res, { accessToken, refreshToken })
 
         res.status(201).json({ // do not send the token
             user: {
@@ -272,6 +253,7 @@ router.post('/refresh', async (req, res, next) => {
 
         if (!isTokenValid || matchingTokenIndex === -1) {
             console.log('Refresh token not found in database or invalid');
+            // TODO: less implementation messages, more user based -> e.g. your session has expired, please login again
             return next(createHttpError(401, 'Your refresh token has expired - Invalid refresh token'));
         }
 
@@ -281,12 +263,7 @@ router.post('/refresh', async (req, res, next) => {
             { expiresIn: ACCESS_TOKEN_EXPIRY }
         );
 
-        res.cookie('accessToken', accessToken, {
-            httpOnly: true,
-            secure: true,
-            sameSite: 'strict',
-            maxAge: 15 * 60 * 1000 // 15 minutes
-        });
+        res.cookie('accessToken', accessToken, cookieOptions(ACCESS_TOKEN_EXPIRY_MS));
 
         res.status(200).json({
             user: {
@@ -316,71 +293,55 @@ router.post('/logout', async (req, res, next) => {
                 refreshTokenToVerify = refreshToken;
             }
 
-            try {
-                const payload = jwt.verify(refreshTokenToVerify, process.env.JWT_REFRESH_SECRET);
-                console.log("JWT payload verified:", payload.username);
+            const payload = jwt.verify(refreshTokenToVerify, process.env.JWT_REFRESH_SECRET);
+            console.log("JWT payload verified:", payload.username);
 
-                const userPassword = await UserPassword.findOne({ user: payload.userId });
-                console.log("UserPassword found:", !!userPassword);
-                console.log("Number of refresh tokens:", userPassword?.refreshTokens?.length || 0);
+            const userPassword = await UserPassword.findOne({ user: payload.userId });
+            console.log("UserPassword found:", !!userPassword);
+            console.log("Number of refresh tokens:", userPassword?.refreshTokens?.length || 0);
 
-                if (userPassword) {
-                    // Find and invalidate the matching refresh token
-                    console.log(`Found ${userPassword.refreshTokens.length} refresh tokens for user ${payload.username}`);
-
-                    let foundMatch = false;
-
-                    for (let i = 0; i < userPassword.refreshTokens.length; i++) {
-                        const storedTokenObj = userPassword.refreshTokens[i];
-                        console.log(`Checking token at index ${i}: valid=${storedTokenObj.valid}, expired=${storedTokenObj.expiry <= new Date()}`);
-
-                        if (!storedTokenObj.valid || storedTokenObj.expiry <= new Date()) {
-                            console.log(`Skipping token at index ${i} - invalid or expired`);
-                            continue;
-                        }
-
-                        try {
-                            const tokenMatches = await bcrypt.compare(refreshTokenToVerify, storedTokenObj.token);
-                            console.log(`Token comparison at index ${i}: ${tokenMatches}`);
-
-                            if (tokenMatches) {
-                                console.log(`MATCH FOUND. Invalidating refresh token at index ${i} for user ${payload.username}`);
-                                userPassword.refreshTokens[i].valid = false;
-                                await userPassword.save();
-                                console.log("logout - just about to start removing expired refresh tokens");
-                                await removeExpiredRefreshTokens(userPassword, payload.username);
-                                foundMatch = true;
-                                break;
-                            }
-                        } catch (err) {
-                            console.log(`Error comparing token during logout at index ${i}:`, err.message);
-                            continue;
-                        }
-                    }
-
-                    if (!foundMatch) {
-                        console.log("NO MATCHING TOKEN FOUND - removeExpiredRefreshTokens not called");
-                        console.log("Still calling removeExpiredRefreshTokens to clean up...");
-                        await removeExpiredRefreshTokens(userPassword, payload.username);
-                    }
-                }
-            } catch (err) {
-                console.log('JWT verification error during logout:', err.message);
+            if (!userPassword) {
+                return next(createHttpError(401, 'User password record not found'));
             }
+
+            // Find and invalidate the matching refresh token
+            console.log(`Found ${userPassword.refreshTokens.length} refresh tokens for user ${payload.username}`);
+
+            for (let i = 0; i < userPassword.refreshTokens.length; i++) {
+                const storedTokenObj = userPassword.refreshTokens[i];
+                console.log(`Checking token at index ${i}: valid=${storedTokenObj.valid}, expired=${storedTokenObj.expiry <= new Date()}`);
+
+                if (!storedTokenObj.valid || storedTokenObj.expiry <= new Date()) {
+                    console.log(`Skipping token at index ${i} - invalid or expired`);
+                    continue;
+                }
+
+                try {
+                    const tokenMatches = await bcrypt.compare(refreshTokenToVerify, storedTokenObj.token);
+                    console.log(`Token comparison at index ${i}: ${tokenMatches}`);
+
+                    if (tokenMatches) {
+                        userPassword.refreshTokens[i].valid = false;
+                        await userPassword.save();
+                        break;
+                    }
+                } catch (err) {
+                    console.log(`Error comparing token during logout at index ${i}:`, err.message);
+                    continue;
+                }
+            }
+
+            // whether or not we found match, we still remove expired refresh tokens
+            await removeExpiredRefreshTokens(userPassword, payload.username);
         } else {
             console.log("No refresh token in cookies");
         }
 
-        res.clearCookie('accessToken');
-        // res.clearCookie('refreshToken', { path: '/api/auth/refresh' });
-        res.clearCookie('refreshToken');
-        res.clearCookie("hasAuth")
+        clearAuthCookies(res)
         res.status(200).json({ message: 'Logged out successfully' });
     } catch (error) {
-        console.error('Error in logout route:', error);
-        res.clearCookie('accessToken');
-        res.clearCookie('refreshToken');
-        res.clearCookie("hasAuth")
+        console.error('Error in logout route:', error.message);
+        clearAuthCookies(res)
         res.status(200).json({ message: 'Logged out successfully' });
     }
 });

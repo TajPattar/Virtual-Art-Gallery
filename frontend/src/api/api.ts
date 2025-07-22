@@ -21,18 +21,18 @@ export const baseQueryWithAuth: BaseQueryFn<
 > = async (args, api, extraOptions) => {
   let result = await baseQuery(args, api, extraOptions);
 
+  const currentUrl = typeof args === 'string' ? args : args.url;
   console.log('API call result:', {
-    endpoint: typeof args === 'string' ? args : args.url,
+    endpoint: currentUrl,
     status: result.error?.status,
     errorData: result.error?.data
   });
 
   // Only attempt refresh for specific 401 errors from authMiddleware
-  if (result.error && result.error.status === 401) {
+  if (result.error?.status === 401) {
     console.log('Access token expired, attempting refresh...');
 
     // Prevent infinite recursion by checking if this is already a refresh request
-    const currentUrl = typeof args === 'string' ? args : args.url;
     if (currentUrl.includes('/auth/refresh')) {
       console.log('Refresh token also expired, logging out...');
       api.dispatch(userLoggedOut());
@@ -67,7 +67,7 @@ export const baseQueryWithAuth: BaseQueryFn<
   }
   // TODO: 
   // Handle other 401 errors (like invalid refresh tokens) directly
-  else if (result.error && result.error.status === 403) {
+  else if (result.error?.status === 403 && currentUrl.includes('/auth/refresh')) {
     api.dispatch(userLoggedOut());
 
     // const currentUrl = typeof args === 'string' ? args : args.url;

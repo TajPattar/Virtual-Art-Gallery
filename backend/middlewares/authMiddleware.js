@@ -12,7 +12,7 @@ const authMiddleware = async (req, res, next) => {
     return next()
   }
   if (!token) {
-    return next(createHttpError(403, 'No token provided'))
+    return next(createHttpError(401, 'No token provided'))
   }
   let tokenToVerify;
   if (token.startsWith('Bearer ')) {
@@ -27,7 +27,7 @@ const authMiddleware = async (req, res, next) => {
     payload = jwt.verify(tokenToVerify, process.env.JWT_SECRET)
   } catch (err) {
     console.log('JWT verification error:', err.message);
-    return next(createHttpError(401, 'Expired Token - redirect to login page'));
+    return next(createHttpError(401, 'Expired Token - redirect to login page')); // TODO: update message: Invalid or expired token
   }
 
   /*
