@@ -1,7 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 import type { RootState } from '@/app/store'
 import { User } from '@/api/utils'
-import { injectStaticUrlToUser, toStaticUrl } from '@/api/urls'
+import { injectStaticUrlToUser } from '@/api/urls'
 
 export interface AuthState {
     user: User | null
@@ -13,7 +13,6 @@ const initialState: AuthState = {
     isAuthenticated: false
 }
 
-// create the slice and pass in the initial state
 const authSlice = createSlice({
     name: 'auth',
     initialState,

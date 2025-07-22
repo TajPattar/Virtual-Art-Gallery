@@ -28,13 +28,9 @@ export const baseQueryWithAuth: BaseQueryFn<
   });
 
   // Only attempt refresh for specific 401 errors from authMiddleware
-  if (
-    result.error &&
-    result.error.status === 401 &&
-    (result.error.data as { message?: string })?.message === 'Expired Token - redirect to login page'
-  ) {
+  if (result.error && result.error.status === 401) {
     console.log('Access token expired, attempting refresh...');
-    
+
     // Prevent infinite recursion by checking if this is already a refresh request
     const currentUrl = typeof args === 'string' ? args : args.url;
     if (currentUrl.includes('/auth/refresh')) {
@@ -45,7 +41,7 @@ export const baseQueryWithAuth: BaseQueryFn<
       }
       return result;
     }
-    
+
     const refreshResult = await baseQuery(
       { url: '/auth/refresh', method: 'POST' },
       api,
@@ -68,17 +64,20 @@ export const baseQueryWithAuth: BaseQueryFn<
       //   window.location.href = '/login?expired=true';
       // }
     }
-  } 
+  }
+  // TODO: 
   // Handle other 401 errors (like invalid refresh tokens) directly
-  else if (result.error && result.error.status === 401) {
-    const currentUrl = typeof args === 'string' ? args : args.url;
-    if (currentUrl.includes('/auth/refresh')) {
-      console.log('Refresh token invalid/expired, logging out...');
-      api.dispatch(userLoggedOut());
-      if (typeof window !== 'undefined') {
-        window.location.href = '/login?expired=true';
-      }
-    }
+  else if (result.error && result.error.status === 403) {
+    api.dispatch(userLoggedOut());
+
+    // const currentUrl = typeof args === 'string' ? args : args.url;
+    // if (currentUrl.includes('/auth/refresh')) {
+    //   console.log('Refresh token invalid/expired, logging out...');
+    //   api.dispatch(userLoggedOut());
+    //   if (typeof window !== 'undefined') {
+    //     window.location.href = '/login?expired=true';
+    //   }
+    // }
   }
 
   return result;

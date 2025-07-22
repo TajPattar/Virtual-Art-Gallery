@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom'
 import { useDispatch } from 'react-redux';
 import { useLazyVerifyTokenQuery } from '@/features/auth/authApi';
-import { setAuthFromToken } from '@/features/auth/authslice';
+import { selectIsAuthenticated, setAuthFromToken } from '@/features/auth/authslice';
 import { AllFavouriteImages } from './features/profile/AllFavouriteImages';
 import { AllFavouriteGalleries } from './features/profile/AllFavouriteGalleries';
 import { AllImages } from './features/profile/AllImages';
@@ -27,29 +27,33 @@ import Verify from './features/auth/Verify';
 import { ProfilePage } from './features/profile/ProfilePage';
 import { Bounce, ToastContainer } from 'react-toastify';
 import { userLoggedOut } from '@/features/auth/authslice';
-import LoadingButton from './components/buttons/LoadingButton';
+import Loading from './components/Loading';
+import Cookies from 'js-cookie'
 
 function App() {
-
   const dispatch = useDispatch();
-  const [verifyToken, { data: tokenData, isLoading, error }] = useLazyVerifyTokenQuery();
+
+  const [verifyToken, { isLoading }] = useLazyVerifyTokenQuery();
 
   useEffect(() => {
-    // Verify token on app startup to check if user is already logged in
-    verifyToken();
-  }, [verifyToken]);
+    // similar to localstorage, but stored in cookies
+    // we do not verify on refresh if user has not logged in before
+    if (!Cookies.get("hasAuth")) return
+    verifyToken()
+      .unwrap()
+      .then(data => {
+        if (data?.valid && data.user) {
+          dispatch(setAuthFromToken({ user: data.user }));
+        }
+      })
+      .catch(err => {
+        if (err.status === 401) {
+          dispatch(userLoggedOut());
+        }
+      })
+  }, []);
 
-  useEffect(() => {
-    if (tokenData?.valid && tokenData.user) {
-      // Token is valid, set user in Redux state
-      dispatch(setAuthFromToken({ user: tokenData.user }));
-    } else if (error && 'status' in error && (error.status === 401 || error.status === 403)) {
-      dispatch(userLoggedOut());
-    }
-  }, [tokenData, error, dispatch]);
-  if (isLoading) {
-    return <LoadingButton />;
-  }
+  if (isLoading) return <Loading />
 
   return (
     <Router>

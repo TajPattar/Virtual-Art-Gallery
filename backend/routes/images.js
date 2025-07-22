@@ -332,6 +332,8 @@ router.delete("/:imageId/comments/:commentId", authMiddleware, async (req, res, 
   }
 })
 
+// TODO: add auth middleware to upload
+
 // add images
 router.post('/upload', upload.single('image'), async (req, res, next) => {
   try {

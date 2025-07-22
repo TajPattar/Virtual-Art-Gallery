@@ -7,7 +7,7 @@ const authMiddleware = async (req, res, next) => {
   const token = req.cookies.accessToken;
   console.log("authMiddleware is checking this token: " + token);
 
-  if (!token && req.authNotRequired) {
+  if (req.authNotRequired) {
     req.user = null;
     return next()
   }
@@ -43,7 +43,9 @@ const authMiddleware = async (req, res, next) => {
   // check if user exists
   const user = await User.exists({ _id: payload.userId })
   if (!user) {
-    return next(createHttpError(401, 'Expired Token - redirect to login page'))
+    // TODO: wrong message & status code?
+    // return next(createHttpError(401, 'Expired Token - redirect to login page'))
+    return next(createHttpError(404, 'User not found'))
   }
 
   req.user = payload;

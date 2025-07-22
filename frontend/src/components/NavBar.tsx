@@ -5,8 +5,6 @@ import { useAppSelector, useAppDispatch } from '@/app/hooks'
 import { selectCurrentUser, selectIsAuthenticated, userLoggedOut } from '@/features/auth/authslice'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { NavDropdown } from 'react-bootstrap'
-import { useLazyVerifyTokenQuery } from "@/features/auth/authApi"
-import { useEffect } from 'react'
 import { useLogoutMutation } from '@/features/auth/authApi'
 
 export const NavBar = () => {
@@ -16,27 +14,8 @@ export const NavBar = () => {
   const navigate = useNavigate()
   const location = useLocation()
 
-  // Use lazy query for token verification
-  const [verifyToken] = useLazyVerifyTokenQuery()
-
-  // Trigger token verification on every route change when user is authenticated
-  useEffect(() => {
-    if (isAuthenticated) {
-      verifyToken()
-        .unwrap()
-        .then(() => {
-          // Token is valid, continue
-          console.log('Token verified successfully')
-        })
-        .catch((error) => {
-          // Token verification failed - the baseQueryWithAuth will handle logout and navigation
-          console.log('Token verification failed:', error)
-        })
-    }
-  }, [location.pathname, isAuthenticated, verifyToken, currentUser])
-
   // lazy method to hide nav bar on gallery map pages
-  const page = useLocation().pathname
+  const page = location.pathname
   const isGalleryMap = page.includes("map")
 
   const [logout, { isLoading: isLoggingOut }] = useLogoutMutation();
