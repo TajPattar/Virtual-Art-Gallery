@@ -3,6 +3,7 @@ import LikeButton from '../buttons/LikeButton';
 import UserLabel from '../UserLabel';
 import CommentsList from '../CommentsList';
 import { useAddCommentToGalleryMutation, useToggleGalleryLikeMutation } from '@/features/userGalleries/galleriesAPI';
+import { toast } from 'react-toastify';
 
 export const GalleryDetailsTab = ({ isEditing, gallery, currentUser }:
     { isEditing: boolean, gallery: Gallery, currentUser: string | null }) => {
@@ -24,6 +25,7 @@ export const GalleryDetailsTab = ({ isEditing, gallery, currentUser }:
             await addComment({ galleryId: id, comment }).unwrap()
         } catch (err) {
             console.error(err);
+            toast("Unable to comment. Please try again later.", { type: "error" });
         }
     };
 

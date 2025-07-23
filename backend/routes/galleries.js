@@ -4,9 +4,18 @@ import createHttpError from 'http-errors';
 import mongoose from 'mongoose';
 import upload from '../middlewares/uploadMiddleware.js';
 import authMiddleware from '../middlewares/authMiddleware.js';
+import z from 'zod';
 
 var router = Router();
 
+const galleryImage = z.object({
+    imageId: z.union([z.string(), z.instanceof(Object).transform((id) => id.toString())]),
+    rotation: z.number(),
+    positionX: z.number(),
+    positionY: z.number(),
+    width: z.number(),
+    height: z.number(),
+});
 
 // Creating a gallery
 router.post('/', authMiddleware, async (req, res, next) => {
@@ -17,6 +26,19 @@ router.post('/', authMiddleware, async (req, res, next) => {
 
         if (!name || !imageUrl || !posterId) {
             return next(createHttpError(400, "Gallery name, imageUrl, and posterId are required."));
+        }
+        const GalleryCreateParams = z.object({
+            name: z.string(),
+            description: z.string().optional(),
+            imageUrl: z.string(),
+            images: z.array(galleryImage).optional()
+        });
+
+        try {
+            GalleryCreateParams.parse(req.body);
+        } catch (err) {
+            console.log(err.message)
+            return next(createHttpError(400, err.message));
         }
 
         const newGallery = new Gallery({
@@ -113,11 +135,36 @@ router.patch('/:galleryId', authMiddleware, upload.single('image'), async (req, 
             return next(createHttpError(403, "Forbidden: You do not have permission to edit this gallery."));
         }
         if (req.file && req.body.thumbnail) {
+            try {
+                z.string().parse(req.body.thumbnail);
+            } catch (err) {
+                return next(createHttpError(400, err.message));
+            }
+
             const field = req.body.thumbnail === 'background' ? 'backgroundImage' : 'imageUrl';
             gallery[field] = req.file.filename || req.file.originalname;
         }
-        if (req.body.imaging) gallery.images = JSON.parse(req.body.imaging);
-        if (req.body.backgroundEffecting) gallery.backgroundEffects = JSON.parse(req.body.backgroundEffecting);
+        if (req.body.imaging) {
+            gallery.images = JSON.parse(req.body.imaging);
+            const GalleryImages = z.array(galleryImage);
+            try {
+                GalleryImages.parse(gallery.images);
+            } catch (err) {
+                return next(createHttpError(400, err.message));
+            }
+        }
+        if (req.body.backgroundEffecting) {
+            gallery.backgroundEffects = JSON.parse(req.body.backgroundEffecting);
+            const BackgroundEffects = z.object({
+                stars: z.boolean()
+            });
+
+            try {
+                BackgroundEffects.parse(gallery.backgroundEffects);
+            } catch (err) {
+                return next(createHttpError(400, err.message));
+            }
+        }
 
         gallery.set(req.body);
         await gallery.save();
@@ -144,6 +191,7 @@ router.delete('/:galleryId', authMiddleware, async (req, res, next) => {
         }
 
         // AUTH
+        // TODO: remove - already checked in authMiddleware
         if (gallery.posterId.toString() !== userId) {
             return next(createHttpError(403, "Forbidden: You do not have permission to delete this gallery."));
         }
@@ -163,6 +211,12 @@ router.post('/:galleryId/comments', authMiddleware, async (req, res, next) => {
         const userId = req.user.userId;
         if (!userId || !comment) {
             return next(createHttpError(400, "userId and comment text are required."));
+        }
+
+        try {
+            z.string().parse(comment);
+        } catch (err) {
+            return next(createHttpError(400, err.message));
         }
 
         const gallery = await Gallery.findById(req.params.galleryId);
@@ -368,4 +422,3 @@ export async function findGalleriesContainingImage(image, visibility = null) {
 }
 
 export default router;
-

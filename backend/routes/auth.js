@@ -6,6 +6,7 @@ import bcrypt from 'bcryptjs';
 // import 'dotenv/config'; // https://www.npmjs.com/package/dotenv#how-do-i-use-dotenv-with-import
 import authMiddleware from '../middlewares/authMiddleware.js'; // auth-part1
 import ms from 'ms'
+import z from "zod";
 
 var router = Router();
 const saltRounds = 10;
@@ -13,6 +14,11 @@ const ACCESS_TOKEN_EXPIRY = "1s"
 const REFRESH_TOKEN_EXPIRY = "10s"
 const ACCESS_TOKEN_EXPIRY_MS = ms(ACCESS_TOKEN_EXPIRY)
 const REFRESH_TOKEN_EXPIRY_MS = ms(REFRESH_TOKEN_EXPIRY)
+
+const Credentials = z.object({
+    username: z.string().regex(new RegExp("^[0-9a-zA-Z_-]+$")),
+    password: z.string()
+});
 
 // TODO: fix tests due to updating some error codes and messages
 
@@ -75,6 +81,12 @@ router.get('/verify', authMiddleware, async (req, res, next) => {
 
 router.post('/login', async (req, res, next) => {
     try {
+        try {
+            Credentials.parse(req.body);
+        } catch (err) {
+            return next(createHttpError(400, err.message));
+        }
+
         const { username, password } = req.body;
         if (!username || !password) {
             return next(createHttpError(400, 'Missing required fields'));
@@ -124,6 +136,12 @@ router.post('/login', async (req, res, next) => {
 
 router.post('/register', async (req, res, next) => {
     try {
+        try {
+            Credentials.parse(req.body);
+        } catch (err) {
+            return next(createHttpError(400, err.message));
+        }
+
         const { username, password } = req.body;
         if (!username || !password) {
             return next(createHttpError(400, 'Missing required fields'));
