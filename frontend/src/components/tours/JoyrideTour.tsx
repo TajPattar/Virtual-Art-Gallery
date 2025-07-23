@@ -4,6 +4,7 @@ import { useGetUserDetailsByIdQuery, useUpdateUserDetailsMutation } from "@/feat
 import React, { useEffect, useState } from "react";
 import { Spinner } from "react-bootstrap";
 import Joyride, { CallBackProps, STATUS, Step } from 'react-joyride';
+import { Tooltip } from "react-tooltip";
 
 export const createStepContent = (mainContent: string) => (
   <div>
@@ -196,9 +197,12 @@ export const JoyrideTour: React.FunctionComponent<JoyrideTourProps> = ({
           opacity: isTourLoading ? 0.7 : 1
         }}
         title={isTourLoading ? 'Loading tour...' : helpButtonTitle}
+        data-tooltip-id="joyride-help-button-tooltip"
+        data-tooltip-content="Start tutoral"
       >
         {isTourLoading ? <Spinner size="sm" /> : '?'}
       </button>
+      <Tooltip id="joyride-help-button-tooltip" />
 
       <Joyride
         key={tourKey}
