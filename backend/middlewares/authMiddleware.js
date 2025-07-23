@@ -7,7 +7,7 @@ const authMiddleware = async (req, res, next) => {
   const token = req.cookies.accessToken;
   console.log("authMiddleware is checking this token: " + token);
 
-  if (req.authNotRequired) {
+  if (!token && req.authNotRequired) {
     req.user = null;
     return next()
   }

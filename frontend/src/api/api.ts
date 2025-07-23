@@ -1,17 +1,15 @@
 import { BaseQueryFn, createApi, FetchArgs, fetchBaseQuery, FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
-import type { RootState } from '@/app/store';
 import { SERVER_URL } from '@/api/dockerenv';
 import { userLoggedOut } from '@/features/auth/authslice';
 import Cookies from 'js-cookie';
+import { Mutex } from 'async-mutex'
+
+// https://redux-toolkit.js.org/rtk-query/usage/customizing-queries#preventing-multiple-unauthorized-errors
+const mutex = new Mutex()
 
 const baseQuery = fetchBaseQuery({
   baseUrl: SERVER_URL,
   credentials: 'include',
-  prepareHeaders: (headers, { getState }) => {
-    // Remove token logic since it's now in httpOnly cookie
-    // The browser will automatically include the cookie
-    return headers;
-  },
 });
 
 // Fixed baseQueryWithAuth to prevent infinite loops
@@ -25,60 +23,56 @@ export const baseQueryWithAuth: BaseQueryFn<
   if (accessExpiresAt) {
     const bufferMs = 60 * 1000
     const now = Date.now()
-    if (now >= parseInt(accessExpiresAt) - bufferMs) {
-      await baseQuery({ url: '/auth/refresh', method: 'POST' }, api, extraOptions)
+    const expiryTime = parseInt(accessExpiresAt)
+    if (!isNaN(expiryTime) && now >= expiryTime - bufferMs) {
+      if (!mutex.isLocked()) {
+        const release = await mutex.acquire()
+        try {
+          await baseQuery({ url: '/auth/refresh', method: 'POST' }, api, extraOptions)
+        } finally {
+          release()
+        }
+      }
     }
   }
 
+  await mutex.waitForUnlock()
   let result = await baseQuery(args, api, extraOptions);
 
   const currentUrl = typeof args === 'string' ? args : args.url;
-  console.log('API call result:', {
-    endpoint: currentUrl,
-    status: result.error?.status,
-    errorData: result.error?.data
-  });
+  console.log('API call result:', { endpoint: currentUrl, status: result.error?.status, errorData: result.error?.data });
 
   // reactive
-  // Only attempt refresh for specific 401 errors from authMiddleware
   if (result.error?.status === 401) {
-    console.log('Access token expired, attempting refresh...');
+    if (!mutex.isLocked()) {
+      const release = await mutex.acquire()
+      try {
+        if (currentUrl.includes('/auth/refresh')) {
+          api.dispatch(userLoggedOut());
+          if (typeof window !== 'undefined') {
+            window.location.href = '/login?expired=true';
+          }
+          return result;
+        }
 
-    // Prevent infinite recursion by checking if this is already a refresh request
-    if (currentUrl.includes('/auth/refresh')) {
-      console.log('Refresh token also expired, logging out...');
-      api.dispatch(userLoggedOut());
-      if (typeof window !== 'undefined') {
-        window.location.href = '/login?expired=true';
+        const refreshResult = await baseQuery({ url: '/auth/refresh', method: 'POST' }, api, extraOptions);
+
+        if (refreshResult.data) {
+          result = await baseQuery(args, api, extraOptions);
+        } else {
+          api.dispatch(userLoggedOut());
+          // if (typeof window !== 'undefined') {
+          //   window.location.href = '/login?expired=true';
+          // }
+        }
+      } finally {
+        release()
       }
-      return result;
-    }
-
-    const refreshResult = await baseQuery(
-      { url: '/auth/refresh', method: 'POST' },
-      api,
-      extraOptions
-    );
-
-    console.log('Refresh attempt result:', {
-      success: !!refreshResult.data,
-      error: refreshResult.error
-    });
-
-    if (refreshResult.data) {
-      // Token refreshed successfully, retry the original request
-      console.log('Token refreshed successfully, retrying original request...');
-      result = await baseQuery(args, api, extraOptions);
     } else {
-      console.log('Token refresh failed, logging out...');
-      api.dispatch(userLoggedOut());
-      // if (typeof window !== 'undefined') {
-      //   window.location.href = '/login?expired=true';
-      // }
+      await mutex.waitForUnlock()
+      result = await baseQuery(args, api, extraOptions);
     }
   }
-  // TODO: 
-  // Handle other 401 errors (like invalid refresh tokens) directly
   else if (result.error?.status === 403 && currentUrl.includes('/auth/refresh')) {
     api.dispatch(userLoggedOut());
 

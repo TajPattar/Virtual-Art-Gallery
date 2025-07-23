@@ -133,7 +133,7 @@ router.get("/:imageId", async (req, res, next) => {
     if (image.visibility == "Private" && !req.user) {
       return next(createHttpError(404, `Cannot view private unowned images`))
     }
-
+    
     if (image.visibility == "Private" && image.posterId._id != req.user.userId) {
       return next(createHttpError(404, `Cannot view private unowned images`))
     }
