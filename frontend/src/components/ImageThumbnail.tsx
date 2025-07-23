@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useState, useEffect, RefAttributes } from "react";
-import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
+import { OverlayTrigger } from "react-bootstrap";
 import Tooltip, { TooltipProps } from 'react-bootstrap/Tooltip';
 import { useAppSelector } from '@/app/hooks';
 import { selectCurrentUserId } from '@/features/auth/authslice';
@@ -161,12 +161,17 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
                 </div>
             )}
             {thumbnail.visibility == "Private" && (
+                <OverlayTrigger
+                placement="top"
+                overlay={<Tooltip>Private</Tooltip>}
+              >
                 <img
                     src={toStaticUrl("/private.jpg")}
                     alt="Locked"
                     className="position-absolute bottom-0 end-0 p-2"
                     style={{ width: '40px', height: '40px', objectFit: 'contain' }}
                 />
+                </OverlayTrigger>
             )}
         </div>
     );
