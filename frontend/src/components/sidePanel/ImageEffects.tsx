@@ -28,13 +28,16 @@ export const ImageEffectsPane = ({imageId, galleryImageEffects, isEditing, handl
                     <Form.Control
                         type="number"
                         step={1}
-                        max={999}
+                        min={0}
+                        max={989}
                         className="tw:[&::-webkit-inner-spin-button]:appearance-none tw:w-15"
                         id="zIndex"
                         value={zIndex}
                         disabled={!isEditing}
                         onChange={e => {
-                            const newZ = Number(e.target.value)
+                            let newZ = Number(e.target.value)
+                            if (newZ > 989) newZ = 989
+                            if (newZ < 0) newZ = 0
                             setZIndex(newZ)
                             handleImageZChange(newZ)
                         }}
