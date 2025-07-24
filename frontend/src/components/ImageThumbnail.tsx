@@ -109,6 +109,15 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
                             e.stopPropagation();
                             handleStarClick();
                         }}
+                        style={{
+                            position: 'absolute',
+                            top: 0,
+                            right: 0,
+                            width: '30px', // Matches star icon width in index.css
+                            height: '30px',
+                            zIndex: 3,
+                            cursor: 'pointer'
+                        }}
                     ></div>
                 </OverlayTrigger>
             }
