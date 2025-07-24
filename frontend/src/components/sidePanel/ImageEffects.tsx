@@ -28,6 +28,7 @@ export const ImageEffectsPane = ({imageId, galleryImageEffects, isEditing, handl
                     <Form.Control
                         type="number"
                         step={1}
+                        max={999}
                         className="tw:[&::-webkit-inner-spin-button]:appearance-none tw:w-15"
                         id="zIndex"
                         value={zIndex}

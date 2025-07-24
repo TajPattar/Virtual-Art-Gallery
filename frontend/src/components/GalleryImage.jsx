@@ -134,15 +134,8 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
   const img = useLoader(THREE.TextureLoader, imageUrl);
   img.colorSpace = THREE.SRGBColorSpace;
 
-  // move image latently into the right spot
-  // this is because I want to keep (local) position = 0
-  // so that box scales well with it
-  useEffect(() => {
-    if (imageRef.current) {
-      console.log("repositioning")
-      // updateImagePosition(position[0], position[1], rotation)
-    }
-  }, []); // empty here will make it only run once (tho it runs twice in dev)
+  // note: not a good idea to init position with use effect,
+  // because then on rerender will reposition image
 
   const defaultControls = useThree(
     (state) => state.controls

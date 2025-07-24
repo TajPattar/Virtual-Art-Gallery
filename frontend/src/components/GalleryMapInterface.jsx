@@ -57,7 +57,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [currImgDetails, setCurrImgDetails] = useState(null)
   const [dragging, setDragging] = useState(TransformBox.COUNT)
   const [visible, setVisible] = useState(false);
-  const [keepAspectRatio, setKeepAspectRatio] = useState(false)
   const [activePane, setActivePane] = useState('details'); // Track which pane to show
   const [isDirty, setIsDirty] = useState(false);
 
@@ -96,6 +95,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [cols, setCols] = useState(gallery.backgroundImageCols)
   const [bgImg, setBgImg] = useState(gallery.backgroundImage)
   const [bgFile, setBgFile] = useState(null);
+
+  const [keepAspectRatio, setKeepAspectRatio] = useState(false)
+  const [defaultKeepAspectRatio, setDefaultKeepAspectRatio] = useState(false)
 
   const originalBgImg = gallery.backgroundImage;
   const [lightingColor, setLightingColor] = useState(gallery.lightingColor)
@@ -143,7 +145,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     if (currImgId && dragging !== TransformBox.COUNT) {
       const index = images.findIndex(img => img.imageId._id === currImgId)
       clientToCanvasCoord(event)
-      imageRefs.current[index].handleResize(vector, keepAspectRatio)
+      imageRefs.current[index].handleResize(vector, 
+        defaultKeepAspectRatio ? !keepAspectRatio : keepAspectRatio) // invert controls if default is set alr
       setIsDirty(true);
     }
   }
@@ -516,7 +519,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       <div className="box" style={{ height: '100vh' }}>
         {/* To make canvas focusable and receive keydown events: https://stackoverflow.com/questions/12886286/addeventlistener-for-keydown-on-canvas */}
         <Canvas className = "gallery-map-canvas"
-          orthographic camera={{ zoom: 10, position: [0, 0, 100] }}
+          orthographic camera={{ zoom: 10, position: [0, 0, 1000] }}
           tabIndex='1'
           onPointerMissed={() => { setCurrImgId(null), setVisible(false) }}
           onMouseMove={(e) => handleMouseMove(e)}
@@ -567,7 +570,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={userImages}
           getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} activePane={activePane} processingTheme={processingTheme | processingKmeans}
           handleImageZChange={changeImageZIndex} galleryImageEffects={currImgDetails} inGalleryImages={images} sidePanelScrollRef={sidePanelScrollRef}
-          isRealGallery={isRealGallery} handleImageLighting={handleImageLighting}
+          isRealGallery={isRealGallery} handleImageLighting={handleImageLighting} 
+          handleKeepRatio={() => setDefaultKeepAspectRatio(!defaultKeepAspectRatio)}
         />
         <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
           {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}

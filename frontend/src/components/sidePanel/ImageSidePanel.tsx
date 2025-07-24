@@ -12,6 +12,7 @@ import { BackgroundDetailsTab } from './BackgroundDetailsTab';
 import { UploadPane } from './UploadPane';
 import { ImageEffectsPane } from './ImageEffects';
 import { PositionPane } from './PositionPane';
+import { TransformPane } from './TransformPane';
 
 interface ImageSidePanelProps {
     imageId: string | null
@@ -38,12 +39,14 @@ interface ImageSidePanelProps {
     inGalleryImages : GalleryImage[]
     isRealGallery: boolean
     activePane?: string
+    handleKeepRatio: () => void
 }
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ imageId, currentUser, gallery, isEditing, visible, handlePanelVisible, handleRemove, handleBgColor,
     handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans, 
-    activePane, sidePanelScrollRef, processingTheme, handleImageZChange, handleImageLighting, galleryImageEffects, inGalleryImages, isRealGallery }) => {
+    activePane, sidePanelScrollRef, processingTheme, handleImageZChange, handleImageLighting, galleryImageEffects, inGalleryImages, isRealGallery
+    handleKeepRatio }) => {
     const [key, setKey] = useState<string>('Image');
 
     useEffect(() => {
@@ -104,6 +107,15 @@ export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ i
                                         </Nav.Item>
                                         {isEditing &&
                                             <>
+                                                <Nav.Item>
+                                                    <Nav.Link
+                                                        eventKey="Transform Settings"
+                                                        className="tour-transform-settings-tab"
+                                                        data-tour="transform-settings-tab"
+                                                    >
+                                                        Transform Settings
+                                                    </Nav.Link>
+                                                </Nav.Item>
                                                 <Nav.Item>
                                                     <Nav.Link
                                                         eventKey="Add Images"
@@ -183,6 +195,11 @@ export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ i
                             />
                         </Tab.Pane>
                         {isEditing && <>
+                        <Tab.Pane eventKey="Transform Settings">
+                            <TransformPane 
+                                handleKeepRatio={handleKeepRatio}
+                            />
+                        </Tab.Pane>
                         <Tab.Pane eventKey="Add Images">
                             <UploadPane 
                                 inGalleryImages={inGalleryImages}
