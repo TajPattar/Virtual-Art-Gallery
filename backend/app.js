@@ -44,7 +44,7 @@ app.use('/api/test', express.static(path.resolve('mochawesome-report')))
 
 // catch 404 and forward to error handler
 app.use((req, res, next) => {
-  console.error(err)
+  console.error(`${req.method} ${req.originalUrl}`);
   next(createError(404, "API route not found."));
 });
 

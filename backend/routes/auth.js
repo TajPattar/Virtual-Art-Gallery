@@ -3,24 +3,33 @@ import createHttpError from 'http-errors';
 import { User, UserPassword } from '../schemas/user.js';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
-// import 'dotenv/config'; // https://www.npmjs.com/package/dotenv#how-do-i-use-dotenv-with-import
+import 'dotenv/config';
 import authMiddleware from '../middlewares/authMiddleware.js'; // auth-part1
 import ms from 'ms'
 import z from "zod";
 
 var router = Router();
 const saltRounds = 10;
-const ACCESS_TOKEN_EXPIRY = "1s"
-const REFRESH_TOKEN_EXPIRY = "10s"
+const ACCESS_TOKEN_EXPIRY = "10s"
+const REFRESH_TOKEN_EXPIRY = "30s"
 const ACCESS_TOKEN_EXPIRY_MS = ms(ACCESS_TOKEN_EXPIRY)
 const REFRESH_TOKEN_EXPIRY_MS = ms(REFRESH_TOKEN_EXPIRY)
 
+// TODO: make a register zod object for registering user
+// limit max chars, required symbols to make password secure, show frontend what they need to make password secure (add error message)
+// currently both login/register routes use one zod object
+// also maybe in register, make the user type the password twice to confirm -> can derive formErrors like how I used fieldErrors
 const Credentials = z.object({
-    username: z.string().regex(new RegExp("^[0-9a-zA-Z_-]+$")),
-    password: z.string()
+    username: z
+        .string()
+        .min(1, "Username is required")
+        .regex(new RegExp("^[0-9a-zA-Z_-]+$")),
+    password: z
+        .string()
+        .min(1, "Password is required")
 });
 
-// TODO: fix tests due to updating some error codes and messages
+// TODO: update messages to be more intuitive for frontend + fix tests if they break
 
 const clearAuthCookies = (res) => {
     res.clearCookie('accessToken')
@@ -30,7 +39,7 @@ const clearAuthCookies = (res) => {
 
 const cookieOptions = (maxAgeMs, httpOnly = true) => ({
     httpOnly,
-    secure: true,
+    secure: process.env.NODE_ENV === "prod",
     sameSite: "strict",
     maxAge: maxAgeMs,
 })
@@ -81,13 +90,16 @@ router.get('/verify', authMiddleware, async (req, res, next) => {
 
 router.post('/login', async (req, res, next) => {
     try {
-        try {
-            Credentials.parse(req.body);
-        } catch (err) {
-            return next(createHttpError(400, err.message));
+        const zodResult = Credentials.safeParse(req.body)
+        if (!zodResult.success) {
+            const { fieldErrors } = z.flattenError(zodResult.error)
+            return res.status(400).json({
+                message: "Validation failed",
+                fieldErrors,
+            })
         }
 
-        const { username, password } = req.body;
+        const { username, password } = zodResult.data
         if (!username || !password) {
             return next(createHttpError(400, 'Missing required fields'));
         }
@@ -136,13 +148,16 @@ router.post('/login', async (req, res, next) => {
 
 router.post('/register', async (req, res, next) => {
     try {
-        try {
-            Credentials.parse(req.body);
-        } catch (err) {
-            return next(createHttpError(400, err.message));
+        const zodResult = Credentials.safeParse(req.body)
+        if (!zodResult.success) {
+            const { fieldErrors } = z.flattenError(zodResult.error)
+            return res.status(400).json({
+                message: "Validation failed",
+                fieldErrors,
+            })
         }
 
-        const { username, password } = req.body;
+        const { username, password } = zodResult.data;
         if (!username || !password) {
             return next(createHttpError(400, 'Missing required fields'));
         }
