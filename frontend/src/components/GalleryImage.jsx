@@ -1,9 +1,86 @@
-import { useThree, useLoader } from "@react-three/fiber";
-import { DragControls, useCursor, Line } from "@react-three/drei";
+import { useThree, useLoader, extend } from "@react-three/fiber";
+import { DragControls, useCursor, Line, shaderMaterial } from "@react-three/drei";
 import { useState, useRef, useImperativeHandle, useEffect } from "react";
 import * as THREE from "three"
 
 import { TransformBox } from "@/api/constants";
+// import vertexShader from "@/shaders/vertex.glsl"
+// import fragmentShader from "@/shaders/fragment.glsl"
+
+const ImageShaderMaterial = shaderMaterial(
+  {
+    map: new THREE.Texture(),
+    cropping: new THREE.Vector4(0, 0, 0, 0),
+  },
+  /* glsl */`
+  // from: https://github.com/pmndrs/drei/blob/master/src/core/Image.tsx
+
+  varying vec2 vUv;
+  varying vec2 vPos;
+
+  void main() {
+    gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
+    vUv = uv;
+    vPos = position.xy;
+  }
+  `,
+  /* glsl */`
+  #ifdef GL_ES
+  precision mediump float;
+  #endif
+  // ref: https://codesandbox.io/p/sandbox/github/mysterybear/r3f-image-crop?file=%2Fsrc%2Fshaders%2Ffragment.glsl%3A5%2C1-14%2C2
+
+  varying vec2 vUv;
+  uniform sampler2D map;
+  uniform vec4 cropping;
+
+  // hsbc ref: https://discussions.unity.com/t/hue-saturation-brightness-contrast-shader/545966/3
+  // originally for unity, adapted for webgl
+  // changes:
+  // - changed unity's lerp to mix
+  // - changed all float3/4s to vec3/4s
+  // - changed all integer values (eg: 1) to floats/doubles (eg: 1.0). WebGL does not auto convert int to float/double
+  // - changed dot() to vec3(dot()). Unity seems to auto convert float to float3 if container is float3
+
+  vec3 applyHue(vec3 aColor, float aHue)
+  {
+      float angle = radians(aHue);
+      vec3 k = vec3(0.57735, 0.57735, 0.57735);
+      float cosAngle = cos(angle);
+      //Rodrigues' rotation formula
+      return aColor * cosAngle + cross(k, aColor) * sin(angle) + k * dot(k, aColor) * (1.0 - cosAngle);
+  }
+
+  vec4 applyHSBEffect(vec4 startColor, vec4 hsbc)
+  {
+      float hue = 360.0 * hsbc.r;
+      float brightness = hsbc.g * 2.0 - 1.0;
+      float contrast = hsbc.b * 2.0;
+      float saturation = hsbc.a * 2.0;
+
+      vec4 outputColor = startColor;
+      outputColor.rgb = applyHue(outputColor.rgb, hue);
+      outputColor.rgb = (outputColor.rgb - 0.5f) * (contrast) + 0.5f;
+      outputColor.rgb = outputColor.rgb + brightness;      
+      vec3 intensity = vec3(dot(outputColor.rgb, vec3(0.299,0.587,0.114)));
+      outputColor.rgb = mix(intensity, outputColor.rgb, saturation);
+
+      return outputColor;
+  }
+
+  void main() {
+    vec4 texture = texture2D(map, vUv);
+    float xMask = step(vUv.x, 1.0 - cropping.y) * step(cropping.w, vUv.x);
+    float yMask = step(vUv.y, 1.0 - cropping.x) * step(cropping.z, vUv.y);
+    gl_FragColor = vec4(xMask * yMask) * applyHSBEffect(texture, vec4(1.0, 0.5, 0.5, 0.5));
+
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+  `
+)
+
+extend({ ImageShaderMaterial })
 
 // cursor styles: https://developer.mozilla.org/en-US/docs/Web/CSS/cursor 
 function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
@@ -310,6 +387,9 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
   const vertices = imageRef.current ? imageRef.current.geometry.attributes.position.array : null
   const width = vertices ? Math.abs(vertices[0] - vertices[9]) : size[0]
   const height = vertices ? Math.abs(vertices[0+1] - vertices[9+1]) : size[1]
+  // TODO: figure out how values correspond; right now this crops bottom left corner-square
+  // TODO: need to resize after cropping & make sure fit mesh too; maybe investigate how three/drei's image does auto-cover
+  const cropping = new THREE.Vector4(0.5, 0.5, 0.0, 0.0)
 
   // drag controls: to not let it interfere with camera controls, set camera controls to default!
   // also interesting property of stacking images if dragging one on top of another (?)
@@ -329,9 +409,11 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
           ref={imageRef}
           rotation={[0, 0, rotation]}
         >
-          <rectAreaLight intensity={lightingIntensity} width={width} height={height}/>
+          {/* <rectAreaLight intensity={lightingIntensity} width={width} height={height}/> */}
           <planeGeometry args={size} />
-          <meshStandardMaterial map={img} toneMapped={false} transparent color={lightingIntensity !== 0? lightingColor : "white"} />
+          {/* transparent is an inherited prop! */}
+          <imageShaderMaterial map={img} cropping={cropping} transparent toneMapped={false}/>
+          {/* <meshStandardMaterial map={img} toneMapped={false} transparent color={lightingIntensity !== 0? lightingColor : "white"} /> */}
           <Line
             ref={borderRef}
             points={points}
