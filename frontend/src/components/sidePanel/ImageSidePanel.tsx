@@ -36,17 +36,19 @@ interface ImageSidePanelProps {
     handleImageZChange: (newZ : number) => void
     handleImageLighting: (color: string, intensity: number) => void
     galleryImageEffects: GalleryImage | null
+    galleryEffects: Gallery
     inGalleryImages : GalleryImage[]
     isRealGallery: boolean
     activePane?: string
     handleKeepRatio: () => void
+    handleImageHSBC: (hue: number, saturation: number, brightness: number, contrast: number) => void
 }
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ imageId, currentUser, gallery, isEditing, visible, handlePanelVisible, handleRemove, handleBgColor,
     handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans, 
     activePane, sidePanelScrollRef, processingTheme, handleImageZChange, handleImageLighting, galleryImageEffects, inGalleryImages, isRealGallery,
-    handleKeepRatio }) => {
+    handleKeepRatio, handleImageHSBC, galleryEffects }) => {
     const [key, setKey] = useState<string>('Image');
 
     useEffect(() => {
@@ -172,7 +174,7 @@ export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ i
                                 galleryImageEffects = {galleryImageEffects}
                                 isEditing={isEditing}
                                 handleImageZChange={handleImageZChange}
-                                handleImageLighting={handleImageLighting}
+                                handleImageHSBC={handleImageHSBC}
                             />
                         </Tab.Pane>
                         <Tab.Pane eventKey="Gallery">
@@ -186,7 +188,7 @@ export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ i
                             <BackgroundDetailsTab 
                                 isEditing={isEditing}
                                 handleBgColor = {handleBgColor}
-                                gallery={gallery}
+                                galleryEffects={galleryEffects}
                                 handleBgEffects = {handleBgEffects}
                                 handleBgImg={handleBgImg}
                                 handleNumCols={handleNumCols}

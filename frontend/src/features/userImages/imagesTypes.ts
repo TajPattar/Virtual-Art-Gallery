@@ -44,7 +44,10 @@ export interface GalleryImage {
   width: number;
   height: number;
   lightingColor: string;
-  lightingIntensity: number;
+  hue: number;
+  brightness: number;
+  contrast: number;
+  saturation: number;
 }
 
 export interface Gallery {

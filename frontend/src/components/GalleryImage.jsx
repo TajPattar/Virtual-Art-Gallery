@@ -4,83 +4,6 @@ import { useState, useRef, useImperativeHandle, useEffect } from "react";
 import * as THREE from "three"
 
 import { TransformBox } from "@/api/constants";
-// import vertexShader from "@/shaders/vertex.glsl"
-// import fragmentShader from "@/shaders/fragment.glsl"
-
-const ImageShaderMaterial = shaderMaterial(
-  {
-    map: new THREE.Texture(),
-    cropping: new THREE.Vector4(0, 0, 0, 0),
-  },
-  /* glsl */`
-  // from: https://github.com/pmndrs/drei/blob/master/src/core/Image.tsx
-
-  varying vec2 vUv;
-  varying vec2 vPos;
-
-  void main() {
-    gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
-    vUv = uv;
-    vPos = position.xy;
-  }
-  `,
-  /* glsl */`
-  #ifdef GL_ES
-  precision mediump float;
-  #endif
-  // ref: https://codesandbox.io/p/sandbox/github/mysterybear/r3f-image-crop?file=%2Fsrc%2Fshaders%2Ffragment.glsl%3A5%2C1-14%2C2
-
-  varying vec2 vUv;
-  uniform sampler2D map;
-  uniform vec4 cropping;
-
-  // hsbc ref: https://discussions.unity.com/t/hue-saturation-brightness-contrast-shader/545966/3
-  // originally for unity, adapted for webgl
-  // changes:
-  // - changed unity's lerp to mix
-  // - changed all float3/4s to vec3/4s
-  // - changed all integer values (eg: 1) to floats/doubles (eg: 1.0). WebGL does not auto convert int to float/double
-  // - changed dot() to vec3(dot()). Unity seems to auto convert float to float3 if container is float3
-
-  vec3 applyHue(vec3 aColor, float aHue)
-  {
-      float angle = radians(aHue);
-      vec3 k = vec3(0.57735, 0.57735, 0.57735);
-      float cosAngle = cos(angle);
-      //Rodrigues' rotation formula
-      return aColor * cosAngle + cross(k, aColor) * sin(angle) + k * dot(k, aColor) * (1.0 - cosAngle);
-  }
-
-  vec4 applyHSBEffect(vec4 startColor, vec4 hsbc)
-  {
-      float hue = 360.0 * hsbc.r;
-      float brightness = hsbc.g * 2.0 - 1.0;
-      float contrast = hsbc.b * 2.0;
-      float saturation = hsbc.a * 2.0;
-
-      vec4 outputColor = startColor;
-      outputColor.rgb = applyHue(outputColor.rgb, hue);
-      outputColor.rgb = (outputColor.rgb - 0.5f) * (contrast) + 0.5f;
-      outputColor.rgb = outputColor.rgb + brightness;      
-      vec3 intensity = vec3(dot(outputColor.rgb, vec3(0.299,0.587,0.114)));
-      outputColor.rgb = mix(intensity, outputColor.rgb, saturation);
-
-      return outputColor;
-  }
-
-  void main() {
-    vec4 texture = texture2D(map, vUv);
-    float xMask = step(vUv.x, 1.0 - cropping.y) * step(cropping.w, vUv.x);
-    float yMask = step(vUv.y, 1.0 - cropping.x) * step(cropping.z, vUv.y);
-    gl_FragColor = vec4(xMask * yMask) * applyHSBEffect(texture, vec4(1.0, 0.5, 0.5, 0.5));
-
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-  }
-  `
-)
-
-extend({ ImageShaderMaterial })
 
 // cursor styles: https://developer.mozilla.org/en-US/docs/Web/CSS/cursor 
 function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
@@ -127,23 +50,30 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
     </mesh>
   )
 }
-
+// position, size, imageUrl, rotation, hue, saturation, brightness
 // ref for drawing a box: https://stackoverflow.com/questions/68061538/difficulty-creating-basic-line-react-three-fiber-and-typescript 
-export const GalleryImage = ({ position, size, imageUrl, handleClick, ref, 
-  handleDragStart, isEditing, rotation, initLightingColor, initLightingIntensity, onModified }) => {
+export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragStart, isEditing, onModified, ref }) => {
   const [hovered, setHovered] = useState(false);
   const [clicked, setClicked] = useState(false)
   const [mode, setMode] = useState(TransformBox.COUNT)
   const [dragStartVertices, setDragStartVertices] = useState(null)
-  const [lightingColor, setLightingColor] = useState(initLightingColor)
-  const [lightingIntensity, setLightingIntensity] = useState(initLightingIntensity)
+
+  // image effects
+  const [hue, setHue] = useState(galleryImage.hue)
+  const [brightness, setBrightness] = useState(galleryImage.brightness)
+  const [saturation, setSaturation] = useState(galleryImage.saturation)
+  const [contrast, setContrast] = useState(galleryImage.contrast)
+
+  const position = [galleryImage.positionX, galleryImage.positionY, galleryImage.positionZ]
+  const size = [galleryImage.width, galleryImage.height]
+
+  useImperativeHandle(ref, () => ({ handleResize, handleResizeEnd, getImageDetails, 
+  updateImagePosition, setActive, changeHSBC }));
 
   // set once and reuse
   const worldPosition = new THREE.Vector3();
   const imageRef = useRef()
-  
-  useImperativeHandle(ref, () => ({ handleResize, handleResizeEnd, getImageDetails, updateImagePosition, setActive, changeLighting }));
-
+  const materialRef = useRef()
   const borderRef = useRef()
 
   const cornerRefs = useRef(new Array(TransformBox.COUNT))
@@ -239,8 +169,10 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
       width: width,
       height: height,
       rotation: imageRef.current.rotation.z,
-      lightingColor: lightingColor,
-      lightingIntensity: lightingIntensity
+      hue: hue,
+      saturation: saturation,
+      brightness: brightness,
+      contrast: contrast
     }
   }
 
@@ -253,9 +185,15 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
     }
   }
 
-  function changeLighting(color, intensity) {
-    setLightingColor(color)
-    setLightingIntensity(intensity)
+  function changeHSBC(hue, saturation, brightness, contrast) {
+    materialRef.current.userData.uniforms.in_hue.value = hue
+    materialRef.current.userData.uniforms.in_saturation.value = saturation
+    materialRef.current.userData.uniforms.in_brightness.value = brightness
+    materialRef.current.userData.uniforms.in_contrast.value = contrast
+    setHue(hue)
+    setSaturation(saturation)
+    setBrightness(brightness)
+    setContrast(contrast)
   }
 
   function updateImagePosition(x, y, z, rotation) {
@@ -387,9 +325,6 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
   const vertices = imageRef.current ? imageRef.current.geometry.attributes.position.array : null
   const width = vertices ? Math.abs(vertices[0] - vertices[9]) : size[0]
   const height = vertices ? Math.abs(vertices[0+1] - vertices[9+1]) : size[1]
-  // TODO: figure out how values correspond; right now this crops bottom left corner-square
-  // TODO: need to resize after cropping & make sure fit mesh too; maybe investigate how three/drei's image does auto-cover
-  const cropping = new THREE.Vector4(0.5, 0.5, 0.0, 0.0)
 
   // drag controls: to not let it interfere with camera controls, set camera controls to default!
   // also interesting property of stacking images if dragging one on top of another (?)
@@ -401,19 +336,93 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
           onModified();
         }
       }}>
-        <mesh position={[position[0], position[1], position[2]]}
+        <mesh position={position}
           onClick={handleImageClick}
           onPointerMissed={(e) => e.type === 'click' && (setClicked(false))}
           onPointerOver={(e) => (e.stopPropagation(), setHovered(true))}
           onPointerOut={(e) => setHovered(false)}
           ref={imageRef}
-          rotation={[0, 0, rotation]}
+          rotation={[0, 0, galleryImage.rotation]}
         >
-          {/* <rectAreaLight intensity={lightingIntensity} width={width} height={height}/> */}
           <planeGeometry args={size} />
-          {/* transparent is an inherited prop! */}
-          <imageShaderMaterial map={img} cropping={cropping} transparent toneMapped={false}/>
-          {/* <meshStandardMaterial map={img} toneMapped={false} transparent color={lightingIntensity !== 0? lightingColor : "white"} /> */}
+          <meshStandardMaterial ref={materialRef} map={img} toneMapped={false} transparent
+            onBeforeCompile={(shader) => {
+              // ref: https://github.com/mrdoob/three.js/blob/master/examples/webgl_materials_modified.html
+              // ref: https://github.com/mjurczyk/openvdb/blob/0fd970df144030b16d0e0075d8303d47f7031c07/src/openvdb/three/VolumeBasicMaterial.js#L108
+              // ref (original map shader chunk): https://github.com/mrdoob/three.js/blob/dev/src/renderers/shaders/ShaderChunk/map_fragment.glsl.js
+              // ref: https://jsfiddle.net/m8xs1you/1/
+              // alternative to onBeforeCompile = TSL: https://github.com/mrdoob/three.js/wiki/Three.js-Shading-Language
+
+              // set these defualt values
+              // TODO: figure out how values correspond; right now this crops bottom left corner-square
+              // TODO: need to resize after cropping & make sure fit mesh too; maybe investigate how three/drei's image does auto-cover
+              shader.uniforms.cropping = {value: new THREE.Vector4(0.5, 0.5, 0.0, 0.0)};
+              shader.uniforms.in_hue = {value: hue};
+              shader.uniforms.in_saturation = {value: saturation};    
+              shader.uniforms.in_brightness = {value: brightness};
+              shader.uniforms.in_contrast = {value: contrast};
+              
+              const shaderHelpers = `
+              // hsbc ref: https://discussions.unity.com/t/hue-saturation-brightness-contrast-shader/545966/3
+              // originally for unity, adapted for webgl
+              // changes:
+              // - changed unity's lerp to mix
+              // - changed all float3/4s to vec3/4s
+              // - changed all integer values (eg: 1) to floats/doubles (eg: 1.0). WebGL does not auto convert int to float/double
+              // - changed dot() to vec3(dot()). Unity seems to auto convert float to float3 if container is float3
+
+              vec3 applyHue(vec3 aColor, float aHue)
+              {
+                  float angle = radians(aHue);
+                  vec3 k = vec3(0.57735, 0.57735, 0.57735);
+                  float cosAngle = cos(angle);
+                  //Rodrigues' rotation formula
+                  return aColor * cosAngle + cross(k, aColor) * sin(angle) + k * dot(k, aColor) * (1.0 - cosAngle);
+              }
+
+              vec4 applyHSBEffect(vec4 startColor, vec4 hsbc)
+              {
+                  float final_hue = 360.0 * hsbc.r;
+                  float final_brightness = hsbc.g * 2.0 - 1.0;
+                  float final_contrast = hsbc.b * 2.0;
+                  float final_saturation = hsbc.a * 2.0;
+
+                  vec4 outputColor = startColor;
+                  outputColor.rgb = applyHue(outputColor.rgb, final_hue);
+                  outputColor.rgb = (outputColor.rgb - 0.5f) * (final_contrast) + 0.5f;
+                  outputColor.rgb = outputColor.rgb + final_brightness;      
+                  vec3 intensity = vec3(dot(outputColor.rgb, vec3(0.299,0.587,0.114)));
+                  outputColor.rgb = mix(intensity, outputColor.rgb, final_saturation);
+
+                  return outputColor;
+              }
+              `;
+
+              shader.fragmentShader = `
+                uniform vec4 cropping;
+                uniform float in_hue;
+                uniform float in_saturation;
+                uniform float in_brightness;
+                uniform float in_contrast;
+                
+                ${shaderHelpers}
+
+                ${shader.fragmentShader}
+                `.replace(
+                    `#include <map_fragment>`,
+                    `
+                    // ref: https://codesandbox.io/p/sandbox/github/mysterybear/r3f-image-crop?file=%2Fsrc%2Fshaders%2Ffragment.glsl%3A5%2C1-14%2C2
+
+                    vec4 texture = texture2D(map, vMapUv);
+                    float xMask = step(vMapUv.x, 1.0 - cropping.y) * step(cropping.w, vMapUv.x);
+                    float yMask = step(vMapUv.y, 1.0 - cropping.x) * step(cropping.z, vMapUv.y);
+                    diffuseColor *= applyHSBEffect(texture, vec4(in_hue, in_brightness, in_contrast, in_saturation));
+                  `
+                );
+
+                if (materialRef.current) materialRef.current.userData = shader
+            }}
+          />
           <Line
             ref={borderRef}
             points={points}

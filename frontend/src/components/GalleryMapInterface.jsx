@@ -60,7 +60,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [activePane, setActivePane] = useState('details'); // Track which pane to show
   const [isDirty, setIsDirty] = useState(false);
 
-
   //https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
   //https://www.geeksforgeeks.org/javascript/javascript-addeventlistener-with-examples/
 
@@ -95,13 +94,12 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [cols, setCols] = useState(gallery.backgroundImageCols)
   const [bgImg, setBgImg] = useState(gallery.backgroundImage)
   const [bgFile, setBgFile] = useState(null);
+  const [lightingColor, setLightingColor] = useState(gallery.lightingColor)
+  const [lightingIntensity, setLightingIntensity] = useState(gallery.lightingIntensity)
 
   const [keepAspectRatio, setKeepAspectRatio] = useState(false)
   const [defaultKeepAspectRatio, setDefaultKeepAspectRatio] = useState(false)
-
   const originalBgImg = gallery.backgroundImage;
-  const [lightingColor, setLightingColor] = useState(gallery.lightingColor)
-  const [lightingIntensity, setLightingIntensity] = useState(gallery.lightingIntensity)
 
   const [updateGallery, { isLoading: isSaving }] = useUpdateGalleryDetailsMutation();
   const [getPositionsTheme, {isLoading: processingTheme}] = useGetPositionsThemesMutation();
@@ -181,6 +179,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       newImages.push(imageRefs.current[i].getImageDetails())
       newImages[i].imageId = images[i].imageId._id
     }
+    console.log(newImages)
 
     const formData = new FormData();
     if (bgImg != originalBgImg) {
@@ -278,8 +277,10 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         positionZ: 0,
         width: ratio * 10,
         height: 10,
-        lightingColor: "#ffffff",
-        lightingIntensity: 0
+        hue: 0,
+        saturation: 0.5,
+        brightness: 0.5, 
+        contrast: 0.5
       }
       setImages([...newImages, newGalleryImage])
       setIsDirty(true);
@@ -380,6 +381,11 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     imageRefs.current[index].changeLighting(color, intensity)
   }
 
+  function handleImageHSBC(hue, saturation, brightness, intensity) {
+    const index = images.findIndex(img => img.imageId._id === currImgId)
+    imageRefs.current[index].changeHSBC(hue, saturation, brightness, intensity)
+  }
+
   // ref: https://stackoverflow.com/questions/3916191/download-data-url-file
   function takeScreenshot() {
     // TODO: open file explorer and let user save image
@@ -419,20 +425,18 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
 
   const markAsDirty = () => setIsDirty(true);
   const renderedImages = images.map((img, index) => {
+    const galleryImage = {...img, imageId: img.imageId._id}
     return (
       <GalleryImage
-        position={[img.positionX, img.positionY, img.positionZ]}
-        size={[img.width, img.height]}
         imageUrl={img.imageId.imageUrl}
+        galleryImage={galleryImage}
         handleClick={() => handleClick(img.imageId._id)}
         key={img.imageId._id}
         handleDragStart={handleResizeStart}
         ref={(e) => imageRefs.current.splice(index, 1, e)}
         isEditing={isEditing}
-        rotation={img.rotation}
-        initLightingColor={img.lightingColor}
-        initLightingIntensity={img.lightingIntensity}
         onModified={markAsDirty}
+        
       />
     )
   })
@@ -440,6 +444,11 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const isRealGallery = gallery && gallery._id !== "111111111111111111111111";
   const posterId = (isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId)
   const isOwner = (gallery && currentUser === posterId)
+
+  const galleryEffects = {... gallery, backgroundEffects: {stars: stars},
+    backgroundColor: color, backgroundImageCols: cols, backgroundImageRows: rows,
+    lightingColor: lightingColor, lightingIntensity: lightingIntensity
+  }
 
   // notes about CameraControls:
   // - dolly doesn't seem to work as well for 2d (unlike orbitcontrols), replaced dolly controls with zoom
@@ -570,8 +579,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={userImages}
           getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} activePane={activePane} processingTheme={processingTheme | processingKmeans}
           handleImageZChange={changeImageZIndex} galleryImageEffects={currImgDetails} inGalleryImages={images} sidePanelScrollRef={sidePanelScrollRef}
-          isRealGallery={isRealGallery} handleImageLighting={handleImageLighting} 
-          handleKeepRatio={() => setDefaultKeepAspectRatio(!defaultKeepAspectRatio)}
+          isRealGallery={isRealGallery} handleImageLighting={handleImageLighting} handleImageHSBC={handleImageHSBC}
+          handleKeepRatio={() => setDefaultKeepAspectRatio(!defaultKeepAspectRatio)} galleryEffects={galleryEffects}
         />
         <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
           {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}
