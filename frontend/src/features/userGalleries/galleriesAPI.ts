@@ -107,6 +107,9 @@ export const galleriesApi = api.injectEndpoints({
             invalidatesTags: [{ type: 'Gallery', id: 'gallery-list' }],
         }),
 
+        // Based on the EditGalleryDetailsPage, which uses this mutation, if you provide data for a field (for example: description, comments), then it replaces everything that is currently in the database with the data you provide.
+        // For example, if there are already 5 comments and you use this mutation and provide one comment, then the original 5 comments will be deleted.
+        // However, if you do not provide any comments, but you provide a description, then the comments will not be removed (only the description will be replaced, everything else will remain the same)
         updateGalleryDetails: builder.mutation<Gallery, { galleryId: string; changes: FormData }>({
             query: ({ galleryId, changes }) => ({
                 url: `galleries/${galleryId}`,

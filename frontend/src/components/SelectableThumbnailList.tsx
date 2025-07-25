@@ -6,7 +6,7 @@ import { selectCurrentUserId } from "../features/auth/authslice"
 import { ConfirmDelete } from "@/components/ConfirmDelete"
 import { BasicConfirm } from "@/components/BasicConfirm"
 import { ThumbnailList } from "./ThumbnailList"
-import { useCreateNewGalleryMutation, useDeleteGalleryMutation } from "@/features/userGalleries/galleriesAPI"
+import { useCreateNewGalleryMutation, useDeleteGalleryMutation, useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galleriesAPI"
 import { useDeleteImageByIdMutation } from "@/features/userImages/imagesApi"
 import { Container } from "react-bootstrap"
 import { toast } from "react-toastify"
@@ -22,6 +22,8 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
     const [createNewGallery, { isLoading: isCreating }] = useCreateNewGalleryMutation();
     const [deleteGallery, { isLoading: isDeletingGallery }] = useDeleteGalleryMutation();
     const [deleteImage, { isLoading: isDeletingImage }] = useDeleteImageByIdMutation()
+    const [addImagesToGallery, {isLoading: isAddingImagesToGallery }] = useUpdateGalleryDetailsMutation();
+    const [getGalleryById, {isLoading: isGettingGalleryById }] = useGetGalleryByIdQuery();
 
     // find user here to check user exists
     if (!userId) return "userId not provided"
@@ -105,6 +107,41 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
         }
     }
 
+    async function handleAddImagesToExistingGallery() {
+        if (!isProfileOwner) return;
+        let offset = 0;
+        let prev = 0;
+        const oldAndNewImages = // array of images.
+        // retrieve images from previous gallery:
+        const getGalleryById
+
+
+        // if any of your previous images already in the gallery or any new images about to be added to the gallery are marked as private, then mark the gallery as private:
+        const galleryVisibility = oldAndNewImages.some((img) => img.visibility === "Private") ? "Private" : "Public";
+        const galleryImages = selectedImages.map((img) => {
+            const newHeight = img.width / img.height * 10
+            offset += prev / 2 + newHeight / 2;
+            prev = img.width / img.height * 10
+            return {
+                imageId: img.id,
+                rotation: 0,
+                positionX: offset,
+                positionY: 0,
+                width: newHeight,
+                height: 10
+            };
+        });
+
+        try {
+            const newGallery = await addImagesToGallery({
+                body: oldAndNewImages}).unwrap();
+            navigate(`/galleries/${newGallery._id}/map/edit`);
+        } catch (err) {
+            console.error('Failed to create the gallery: ', err);
+            toast("Unable to create gallery. Please try again later.", { type: "error" });
+        }
+    }
+
     const renderActiveButtons = () => {
         if (!isProfileOwner) return
 
@@ -121,6 +158,21 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                             disabled={selectedImages.length === 0}
                             handleConfirm={handleNewGallery}
                             isConfirming={isCreating}
+                        />
+                    </>
+                }
+                {!isGalleryList &&
+                    <>
+                        <BasicConfirm
+                            body={"Add" +
+                                (selectedImages.length > 0 ? (selectedImages.length + " images to an existing gallery?")
+                                    : "") + "?"}
+                            title={"Add to Gallery"}
+                            disabled={selectedImages.length === 0}
+                            handleConfirm={handleAddImagesToExistingGallery}
+                            isConfirming={isAddingImagesToGallery}
+                            showGallerySelector={true}
+                            userId={currentUserId}
                         />
                     </>
                 }
