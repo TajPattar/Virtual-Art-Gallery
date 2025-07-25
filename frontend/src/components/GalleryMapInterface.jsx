@@ -450,28 +450,35 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           {isRealGallery && (
               <BackButton onClick={() => handleNavigationConfirm(from || `/galleries/${gallery._id}`)} />
           )}
+          {gallery.visibility == "Private" && ( // Referenced: ImageThumbnail.tsx lines 163 - 169
+              <img
+                  src={toStaticUrl("/private.jpg")}
+                  alt="Locked"
+                  // className="position-absolute"
+                  style={{ 
+                    width: '30px', 
+                    height: '30px', 
+                    objectFit: 'contain',
+                    marginRight: '8px',
+                    marginTop: '10px',
+                    filter: 'invert(1)' // make the lock white colour
+                }}
+              />
+          )}
           <h1 className="text-light text-truncate">{gallery.name}</h1>
           &nbsp; &nbsp;
           {/*{isRealGallery && <UserLabel userId={gallery.posterId} />}*/}
           {isRealGallery && (
               <UserLabel userId={gallery.posterId} onClick={() => handleNavigationConfirm(`/users/${gallery.posterId._id}`)} />
           )}
-          { // Referenced: GalleryDetailsPage.tsx lines 130 - 137
+          {/* { // Referenced: GalleryDetailsPage.tsx lines 130 - 137
               gallery.visibility === "Private" &&
               <div className="mt-3 ms-1">
                   <Badge bg="dark">
                       Private
                   </Badge>
               </div>
-          }
-          {gallery.visibility == "Private" && ( // Referenced: ImageThumbnail.tsx lines 163 - 169
-              <img
-                  src={toStaticUrl("/private.jpg")}
-                  alt="Locked"
-                  className="position-absolute"
-                  style={{ width: '30px', height: '30px', objectFit: 'contain', right: '-30px', top: '10px'}}
-              />
-          )}
+          } */}
         </div>
 
           <div className="d-flex p-3" style={{ position: 'absolute', zIndex: 1, right: 0 }}>
