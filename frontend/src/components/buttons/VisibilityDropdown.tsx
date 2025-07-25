@@ -7,6 +7,13 @@ interface VisibilityDropdownProps {
   disabled?: boolean;
 }
 
+const renderVisibilityDropDownTooltip = (props: TooltipProps & RefAttributes<HTMLDivElement>) => {
+  const isDisabled = props.disabled;
+  <Tooltip id="tooltip" {...props}>
+    {isDisabled && <>You can't change the visibility if the gallery still contains private images or you are currently editing in the gallery.</>}
+  </Tooltip>
+}
+
 const VisibilityDropdown: React.FC<VisibilityDropdownProps> = ({ visibility, setVisibility, disabled = false }) => {
 
   const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
@@ -18,7 +25,7 @@ const VisibilityDropdown: React.FC<VisibilityDropdownProps> = ({ visibility, set
       <label htmlFor="sortby" className="tw:whitespace-nowrap mb-2">Visibility</label>
       <OverlayTrigger
         placement="top"
-        overlay={disabled? <Tooltip>You can't change the visibility if the gallery still contains private images or you are currently editing in the gallery.</Tooltip> : ''}
+        overlay={renderVisibilityDropDownTooltip}
       >
         <Form.Select
           id="visibility-dropdown"
