@@ -34,14 +34,14 @@ export const ImageEffectsPane = ({imageId, galleryImageEffects, isEditing, handl
                         type="number"
                         step={1}
                         min={0}
-                        max={989}
+                        max={998}
                         className="tw:[&::-webkit-inner-spin-button]:appearance-none tw:w-15"
                         id="zIndex"
                         value={zIndex}
                         disabled={!isEditing}
                         onChange={e => {
                             let newZ = Number(e.target.value)
-                            if (newZ > 989) newZ = 989
+                            if (newZ > 998) newZ = 998
                             if (newZ < 0) newZ = 0
                             setZIndex(newZ)
                             handleImageZChange(newZ)

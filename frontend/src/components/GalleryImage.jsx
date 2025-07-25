@@ -84,39 +84,39 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
     switch (index) {
       case TransformBox.TOP_LEFT:
         style = "nwse-resize"
-        boxPositions[index] = function (width, height) { return [-width / 2, height / 2, 10]; }
+        boxPositions[index] = function (width, height) { return [-width / 2, height / 2, 1]; }
         break
       case TransformBox.TOP_RIGHT:
         style = "nesw-resize"
-        boxPositions[index] = function (width, height) { return [width / 2, height / 2, 10]; }
+        boxPositions[index] = function (width, height) { return [width / 2, height / 2, 1]; }
         break
       case TransformBox.BOTTOM_RIGHT:
         style = "nwse-resize"
-        boxPositions[index] = function (width, height) { return [width / 2, -height / 2, 10]; }
+        boxPositions[index] = function (width, height) { return [width / 2, -height / 2, 1]; }
         break
       case TransformBox.BOTTOM_LEFT:
         style = "nesw-resize"
-        boxPositions[index] = function (width, height) { return [-width / 2, -height / 2, 10]; }
+        boxPositions[index] = function (width, height) { return [-width / 2, -height / 2, 1]; }
         break
       case TransformBox.ROTATE:
         style = "crosshair"
-        boxPositions[index] = function (width, height) { return [0, height / 2 + 5, 10]; }
+        boxPositions[index] = function (width, height) { return [0, height / 2 + 5, 1]; }
         break
       case TransformBox.LEFT:
         style = "ew-resize"
-        boxPositions[index] = function (width, height) { return [-width / 2, 0, 10]; }
+        boxPositions[index] = function (width, height) { return [-width / 2, 0, 1]; }
         break
       case TransformBox.RIGHT:
         style = "ew-resize"
-        boxPositions[index] = function (width, height) { return [width / 2, 0, 10]; }
+        boxPositions[index] = function (width, height) { return [width / 2, 0, 1]; }
         break
       case TransformBox.TOP:
         style = "ns-resize"
-        boxPositions[index] = function (width, height) { return [0, height / 2, 10]; }
+        boxPositions[index] = function (width, height) { return [0, height / 2, 1]; }
         break
       case TransformBox.BOTTOM:
         style = "ns-resize"
-        boxPositions[index] = function (width, height) { return [0, -height / 2, 10]; }
+        boxPositions[index] = function (width, height) { return [0, -height / 2, 1]; }
         break
     }
     const position = boxPositions[index](size[0], size[1])
