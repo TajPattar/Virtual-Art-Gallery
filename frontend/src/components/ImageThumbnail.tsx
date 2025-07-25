@@ -95,10 +95,9 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
             {!selecting && !isGallery && isOwner && !isSimpleMode &&
                 // overlay trigger is what controls tooltip on star hover
                 <OverlayTrigger
-                    placement='right'
+                    placement='top'
                     delay={{ show: 250, hide: 250 }}
                     overlay={renderTooltip}
-                    flip
                 >
                     <div
                         className={`
