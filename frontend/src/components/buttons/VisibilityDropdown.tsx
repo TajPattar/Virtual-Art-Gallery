@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { RefAttributes} from 'react';
 import { Form, OverlayTrigger, Tooltip } from 'react-bootstrap';
+import { TooltipProps } from 'react-bootstrap/Tooltip';
 
 interface VisibilityDropdownProps {
   visibility: string;
@@ -7,18 +8,18 @@ interface VisibilityDropdownProps {
   disabled?: boolean;
 }
 
-const renderVisibilityDropDownTooltip = (props: TooltipProps & RefAttributes<HTMLDivElement>) => {
-  const isDisabled = props.disabled;
-  <Tooltip id="tooltip" {...props}>
-    {isDisabled && <>You can't change the visibility if the gallery still contains private images or you are currently editing in the gallery.</>}
-  </Tooltip>
-}
-
 const VisibilityDropdown: React.FC<VisibilityDropdownProps> = ({ visibility, setVisibility, disabled = false }) => {
 
   const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     setVisibility(event.target.value);
   };
+
+  const renderVisibilityDropDownTooltip = (props: TooltipProps & RefAttributes<HTMLDivElement>) => (
+    <Tooltip id="tooltip" {...props}>
+      {disabled && <>You can't change the visibility if the gallery still contains private images or you are currently editing in the gallery.</>}
+      {!disabled && <>Select whether this gallery is public or private.</>}
+    </Tooltip>
+  );
 
   return (
     <div className="tw:w-35 mb-3">
