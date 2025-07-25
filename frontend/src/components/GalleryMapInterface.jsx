@@ -396,7 +396,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     const img = canvasRef.current?.toDataURL('image/png')
     const link = document.createElement("a");
     link.href = img;
-    link.download = "download";
+    link.download = "gallery_screenshot";
     link.click();
   }
 
