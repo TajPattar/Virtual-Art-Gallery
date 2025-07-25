@@ -35,7 +35,7 @@ const VisibilityDropdown: React.FC<VisibilityDropdownProps> = ({ visibility, set
           onChange={handleChange}
           className="visibility-dropdown"
           disabled={disabled}
-          title={disabled ? "You can't change the visibility if the gallery still contains private images or you are currently editing in the gallery." : ''}
+          // title={disabled ? "You can't change the visibility if the gallery still contains private images or you are currently editing in the gallery." : ''}
         >
           <option value="Public">Public</option>
           <option value="Private">Private</option>
