@@ -6,7 +6,7 @@ import { selectCurrentUserId } from "../features/auth/authslice"
 import { ConfirmDelete } from "@/components/ConfirmDelete"
 import { BasicConfirm } from "@/components/BasicConfirm"
 import { ThumbnailList } from "./ThumbnailList"
-import { useCreateNewGalleryMutation, useDeleteGalleryMutation, useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galleriesAPI"
+import { useCreateNewGalleryMutation, useDeleteGalleryMutation, useUpdateGalleryDetailsMutation, useGetGalleryByIdQuery } from "@/features/userGalleries/galleriesAPI"
 import { useDeleteImageByIdMutation } from "@/features/userImages/imagesApi"
 import { Container } from "react-bootstrap"
 import { toast } from "react-toastify"
@@ -22,8 +22,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
     const [createNewGallery, { isLoading: isCreating }] = useCreateNewGalleryMutation();
     const [deleteGallery, { isLoading: isDeletingGallery }] = useDeleteGalleryMutation();
     const [deleteImage, { isLoading: isDeletingImage }] = useDeleteImageByIdMutation()
-    const [addImagesToGallery, {isLoading: isAddingImagesToGallery }] = useUpdateGalleryDetailsMutation();
-    const [getGalleryById, {isLoading: isGettingGalleryById }] = useGetGalleryByIdQuery();
+    const [updateGalleryDetails, {isLoading: isAddingImagesToGallery }] = useUpdateGalleryDetailsMutation();
 
     // find user here to check user exists
     if (!userId) return "userId not provided"
@@ -107,38 +106,67 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
         }
     }
 
-    async function handleAddImagesToExistingGallery() {
-        if (!isProfileOwner) return;
-        let offset = 0;
-        let prev = 0;
-        const oldAndNewImages = // array of images.
-        // retrieve images from previous gallery:
-        const getGalleryById
-
-
-        // if any of your previous images already in the gallery or any new images about to be added to the gallery are marked as private, then mark the gallery as private:
-        const galleryVisibility = oldAndNewImages.some((img) => img.visibility === "Private") ? "Private" : "Public";
-        const galleryImages = selectedImages.map((img) => {
-            const newHeight = img.width / img.height * 10
-            offset += prev / 2 + newHeight / 2;
-            prev = img.width / img.height * 10
-            return {
-                imageId: img.id,
-                rotation: 0,
-                positionX: offset,
-                positionY: 0,
-                width: newHeight,
-                height: 10
-            };
-        });
+    async function handleAddImagesToExistingGallery(galleryId?: string) {
+        if (!isProfileOwner || !galleryId) return;
+        
 
         try {
-            const newGallery = await addImagesToGallery({
-                body: oldAndNewImages}).unwrap();
-            navigate(`/galleries/${newGallery._id}/map/edit`);
+            const { data: existingGallery } = useGetGalleryByIdQuery(galleryId);
+
+            if (!existingGallery) {
+                toast("Gallery not found. Please try again later.", { type: "error" });
+                return;
+            }
+
+            const existingImages = existingGallery.images || [];
+            let offset = 0;
+            let prev = 0;
+
+            // Calculate the final position from existing images
+            if (existingImages.length > 0) {
+                const lastImage = existingImages[existingImages.length - 1];
+                offset = lastImage.positionX + lastImage.width / 2;
+                prev = lastImage.width;
+            }
+
+            // Process new images to add
+            const newGalleryImages = selectedImages.map((img) => {
+                const newHeight = img.width / img.height * 10
+                offset += prev / 2 + newHeight / 2;
+                prev = newHeight;
+                return {
+                    imageId: img.id,
+                    rotation: 0,
+                    positionX: offset,
+                    positionY: 0,
+                    width: newHeight,
+                    height: 10
+                };
+            });
+
+            const allImages = [...existingImages, ...newGalleryImages];
+
+            // const hasPrivateImages = allImages.some((img) => img.visibility === "Private");
+            const hasPrivateNewImages = selectedImages.some((img) => img.visibility === "Private");
+            const isExistingGalleryPrivate = existingGallery.visibility === "Private";
+
+            const galleryVisibility = (hasPrivateNewImages || isExistingGalleryPrivate) ? "Private" : "Public"; // please fix
+
+            const formData = new FormData();
+            formData.append('images', JSON.stringify(allImages));
+            formData.append('visibility', galleryVisibility);
+
+            await updateGalleryDetails({
+                galleryId,
+                changes: formData
+            }).unwrap();
+
+            toast("Images added to gallery successfully!", { type: "success" });
+            cancelSelecting();
+            navigate(`/galleries/${galleryId}/map/edit`);
         } catch (err) {
-            console.error('Failed to create the gallery: ', err);
-            toast("Unable to create gallery. Please try again later.", { type: "error" });
+            console.error('Failed to add images to gallery: ', err);
+            toast("Unable to add images to gallery. Please try again later.", { type: "error" });
         }
     }
 
