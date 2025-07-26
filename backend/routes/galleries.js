@@ -170,7 +170,9 @@ router.patch('/:galleryId', authMiddleware, upload.single('image'), async (req, 
         await gallery.save();
         res.status(200).json(gallery);
     } catch (err) {
+        console.log(err.message);
         next(createHttpError(500, err.message));
+
     }
 });
 

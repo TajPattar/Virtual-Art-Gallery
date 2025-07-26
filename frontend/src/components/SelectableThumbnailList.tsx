@@ -152,7 +152,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
             // };
 
             const formData = new FormData();
-            formData.append('images', JSON.stringify(allImages));
+            formData.append('imaging', JSON.stringify(allImages)); //fix: should be imaging and not image.
             formData.append('visibility', galleryVisibility);
     
             // Debug logging
@@ -172,10 +172,10 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
 
 
 
-await updateGalleryDetails({
-    galleryId: existingGallery._id,
-    changes: formData
-}).unwrap();
+            await updateGalleryDetails({
+                galleryId: existingGallery._id,
+                changes: formData
+            }).unwrap();
 
     
             toast("Images added to gallery successfully!", { type: "success" });
