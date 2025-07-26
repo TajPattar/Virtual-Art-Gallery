@@ -40,7 +40,7 @@ export const baseQueryWithAuth: BaseQueryFn<
   let result = await baseQuery(args, api, extraOptions);
 
   const currentUrl = typeof args === 'string' ? args : args.url;
-  console.log('API call result:', { endpoint: currentUrl, status: result.error?.status, errorData: result.error?.data });
+  // console.log('API call result:', { endpoint: currentUrl, status: result.error?.status, errorData: result.error?.data });
 
   // reactive
   if (result.error?.status === 401) {
@@ -61,9 +61,9 @@ export const baseQueryWithAuth: BaseQueryFn<
           result = await baseQuery(args, api, extraOptions);
         } else {
           api.dispatch(userLoggedOut());
-          // if (typeof window !== 'undefined') {
-          //   window.location.href = '/login?expired=true';
-          // }
+          if (typeof window !== 'undefined') {
+            window.location.href = '/login?expired=true';
+          }
         }
       } finally {
         release()
@@ -76,14 +76,14 @@ export const baseQueryWithAuth: BaseQueryFn<
   else if (result.error?.status === 403 && currentUrl.includes('/auth/refresh')) {
     api.dispatch(userLoggedOut());
 
-    // const currentUrl = typeof args === 'string' ? args : args.url;
-    // if (currentUrl.includes('/auth/refresh')) {
-    //   console.log('Refresh token invalid/expired, logging out...');
-    //   api.dispatch(userLoggedOut());
-    //   if (typeof window !== 'undefined') {
-    //     window.location.href = '/login?expired=true';
-    //   }
-    // }
+    const currentUrl = typeof args === 'string' ? args : args.url;
+    if (currentUrl.includes('/auth/refresh')) {
+      // console.log('Refresh token invalid/expired, logging out...');
+      api.dispatch(userLoggedOut());
+      if (typeof window !== 'undefined') {
+        window.location.href = '/login?expired=true';
+      }
+    }
   }
 
   return result;

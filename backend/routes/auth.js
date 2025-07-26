@@ -7,11 +7,12 @@ import 'dotenv/config';
 import authMiddleware from '../middlewares/authMiddleware.js'; // auth-part1
 import ms from 'ms'
 import z from "zod";
+import mongoose from 'mongoose';
 
 var router = Router();
 const saltRounds = 10;
-const ACCESS_TOKEN_EXPIRY = "10s"
-const REFRESH_TOKEN_EXPIRY = "30s"
+const ACCESS_TOKEN_EXPIRY = "10m"
+const REFRESH_TOKEN_EXPIRY = "3d"
 const ACCESS_TOKEN_EXPIRY_MS = ms(ACCESS_TOKEN_EXPIRY)
 const REFRESH_TOKEN_EXPIRY_MS = ms(REFRESH_TOKEN_EXPIRY)
 
@@ -55,19 +56,10 @@ const setAuthCookies = (res, accessToken, refreshToken) => {
 
 async function removeExpiredRefreshTokens(userPassword) {
     const currentTime = new Date();
-    await UserPassword.updateOne(
-        { _id: userPassword._id },
-        {
-            $pull: {
-                refreshTokens: {
-                    $or: [
-                        { valid: false },
-                        { expiry: { $lte: currentTime } }
-                    ]
-                }
-            }
-        }
+    userPassword.refreshTokens = userPassword.refreshTokens.filter(token =>
+        token.valid && token.expiry > currentTime
     )
+    await userPassword.save()
 }
 
 // https://embed17.medium.com/protect-your-express-js-routes-a-simple-authentication-middleware-tutoria-cd720ef19cb3
@@ -120,23 +112,20 @@ router.post('/login', async (req, res, next) => {
 
         await removeExpiredRefreshTokens(userPassword);
 
+
         // store token in cookie and implement refreshToken https://www.wisp.blog/blog/ultimate-guide-to-securing-jwt-authentication-with-httponly-cookies#client-side-implementation
-        const accessToken = jwt.sign({ userId: user._id, username: username }, process.env.JWT_SECRET, { expiresIn: ACCESS_TOKEN_EXPIRY });
+        const sessionId = new mongoose.Types.ObjectId()
         const refreshToken = jwt.sign({ userId: user._id, username: username }, process.env.JWT_REFRESH_SECRET, { expiresIn: REFRESH_TOKEN_EXPIRY })
         const hashedAndSaltedRefreshToken = await bcrypt.hash(refreshToken, saltRounds);
+        const accessToken = jwt.sign({ userId: user._id, username: username, sessionId }, process.env.JWT_SECRET, { expiresIn: ACCESS_TOKEN_EXPIRY });
 
-        await UserPassword.updateOne(
-            { _id: userPassword._id },
-            {
-                $push: {
-                    refreshTokens: {
-                        token: hashedAndSaltedRefreshToken,
-                        expiry: new Date(Date.now() + REFRESH_TOKEN_EXPIRY_MS),
-                        valid: true
-                    }
-                }
-            }
-        )
+        userPassword.refreshTokens.push({
+            token: hashedAndSaltedRefreshToken,
+            expiry: new Date(Date.now() + REFRESH_TOKEN_EXPIRY_MS),
+            valid: true,
+            _id: sessionId
+        });
+        await userPassword.save()
 
         setAuthCookies(res, accessToken, refreshToken)
 
@@ -174,8 +163,8 @@ router.post('/register', async (req, res, next) => {
             username,
         });
         const user = await newUser.save();
-
-        const accessToken = jwt.sign({ userId: user._id, username: username }, process.env.JWT_SECRET, { expiresIn: ACCESS_TOKEN_EXPIRY });
+        const sessionId = new mongoose.Types.ObjectId()
+        const accessToken = jwt.sign({ userId: user._id, username: username, sessionId }, process.env.JWT_SECRET, { expiresIn: ACCESS_TOKEN_EXPIRY });
         const refreshToken = jwt.sign({ userId: user._id, username: username }, process.env.JWT_REFRESH_SECRET, { expiresIn: REFRESH_TOKEN_EXPIRY })
         const hashedAndSaltedRefreshToken = await bcrypt.hash(refreshToken, saltRounds)
         await UserPassword.create({
@@ -184,7 +173,8 @@ router.post('/register', async (req, res, next) => {
             refreshTokens: [{
                 token: hashedAndSaltedRefreshToken,
                 expiry: new Date(Date.now() + REFRESH_TOKEN_EXPIRY_MS),
-                valid: true
+                valid: true,
+                _id: sessionId
             }]
         });
 
@@ -247,32 +237,28 @@ router.post('/refresh', async (req, res, next) => {
             return next(createHttpError(401, 'Your refresh token has expired - Invalid refresh token'));
         }
 
-        // positional operator $ - https://www.mongodb.com/docs/manual/reference/operator/update/positional/
-        await UserPassword.updateOne(
-            { _id: userPassword._id, "refreshTokens._id": foundTokenId },
-            { $set: { "refreshTokens.$.valid": false } }
-        );
+        const token = userPassword.refreshTokens.id(foundTokenId)
+        if (token) {
+            token.valid = false
+            await userPassword.save()
+        }
 
         // rotate refresh tokens
         const newRefreshToken = jwt.sign({ userId: payload.userId, username: payload.username }, process.env.JWT_REFRESH_SECRET, { expiresIn: REFRESH_TOKEN_EXPIRY })
+        const sessionId = new mongoose.Types.ObjectId()
         const hashedAndSaltedRefreshToken = await bcrypt.hash(newRefreshToken, saltRounds);
 
-        await UserPassword.updateOne(
-            { _id: userPassword._id, "refreshTokens._id": foundTokenId },
-            {
-                $push: {
-                    refreshTokens: {
-                        token: hashedAndSaltedRefreshToken,
-                        expiry: new Date(Date.now() + REFRESH_TOKEN_EXPIRY_MS),
-                        valid: true
-                    }
-                }
-            }
-        )
+        userPassword.refreshTokens.push({
+            token: hashedAndSaltedRefreshToken,
+            expiry: new Date(Date.now() + REFRESH_TOKEN_EXPIRY_MS),
+            valid: true,
+            _id: sessionId
+        });
+        await userPassword.save()
 
         await removeExpiredRefreshTokens(userPassword);
 
-        const newAccessToken = jwt.sign({ userId: payload.userId, username: payload.username }, process.env.JWT_SECRET, { expiresIn: ACCESS_TOKEN_EXPIRY });
+        const newAccessToken = jwt.sign({ userId: payload.userId, username: payload.username, sessionId }, process.env.JWT_SECRET, { expiresIn: ACCESS_TOKEN_EXPIRY });
 
         setAuthCookies(res, newAccessToken, newRefreshToken)
 
@@ -284,10 +270,37 @@ router.post('/refresh', async (req, res, next) => {
 })
 
 router.post('/logout', async (req, res, next) => {
-    console.log("logout started");
     try {
         const refreshToken = req.cookies.refreshToken;
-        console.log("refreshToken exists:", !!refreshToken);
+        const accessToken = req.cookies.accessToken
+
+        if (accessToken) {
+            let accessTokenToVerify;
+            if (accessToken.startsWith('Bearer ')) {
+                accessTokenToVerify = accessToken.split(' ')[1];
+            } else {
+                accessTokenToVerify = accessToken;
+            }
+
+            try {
+                const payload = jwt.verify(accessTokenToVerify, process.env.JWT_SECRET);
+                const sessionId = payload.sessionId;
+
+                if (sessionId) {
+                    const userPassword = await UserPassword.findOne({ "refreshTokens._id": sessionId })
+
+                    if (userPassword) {
+                        const token = userPassword.refreshTokens.id(sessionId);
+                        if (token) {
+                            token.valid = false;
+                            await userPassword.save();
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error(`${err.status} - ${err.message}`);
+            }
+        }
 
         if (refreshToken) {
             let refreshTokenToVerify;
@@ -298,11 +311,8 @@ router.post('/logout', async (req, res, next) => {
             }
 
             const payload = jwt.verify(refreshTokenToVerify, process.env.JWT_REFRESH_SECRET);
-            console.log("JWT payload verified:", payload.username);
 
             const userPassword = await UserPassword.findOne({ user: payload.userId });
-            console.log("UserPassword found:", !!userPassword);
-            console.log("Number of refresh tokens:", userPassword?.refreshTokens?.length || 0);
 
             if (!userPassword) {
                 return next(createHttpError(401, 'User password record not found'));
@@ -320,23 +330,22 @@ router.post('/logout', async (req, res, next) => {
             }
 
             if (foundTokenId) {
-                // positional operator $ - https://www.mongodb.com/docs/manual/reference/operator/update/positional/
-                await UserPassword.updateOne(
-                    { _id: userPassword._id, "refreshTokens._id": foundTokenId },
-                    { $set: { "refreshTokens.$.valid": false } }
-                )
+                const token = userPassword.refreshTokens.id(foundTokenId)
+                if (token) {
+                    token.valid = false
+                    await userPassword.save()
+                }
             }
-
             // whether or not we found match, we still remove expired refresh tokens
             await removeExpiredRefreshTokens(userPassword);
         } else {
-            console.log("No refresh token in cookies");
+            // console.log("No refresh token in cookies");
         }
-    } catch (error) {
-        console.error('Error in logout route:', error.message);
-    } finally {
         clearAuthCookies(res)
         res.status(200).json({ message: 'Logged out successfully' });
+    } catch (error) {
+        console.error('Error in logout route:', error.message);
+        res.status(500).json({ message: error.message });
     }
 });
 

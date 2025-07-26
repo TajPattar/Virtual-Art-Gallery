@@ -6,28 +6,14 @@ import { makeSuite } from './setupTests.js';
 const expect = chai.expect;
 
 makeSuite('Test Auth', function () {
-
-  // let id;
-  // const invalidUserId = 'invalid-id';
-  // const nonExistentUserId = '111111111111111111111111';
-  // const newBio = 'changing bio';
-  // const newImage = "/mockImage2.png"
-
   before(async () => {
-    // // get id via getting all users for now
-    // // TODO: use search to get id's
-    // const res = await request(app).get(`/api/users/`);
-    // expect(res.status).to.equal(200);
-
-    // const foundUser = res.body.find(user => user.username === 'username1');
-    // expect(foundUser).to.exist;
-    
-    // id = foundUser._id;
+    await request(app).post(`/api/auth/register`).send({ username: "user1000", password: "user1000password" });
+    await request(app).post("/api/auth/logout")
   });
 
   // Sean: test create a new account
-  it("Create account with username user1000 and password user1000password", async function () {
-    const response = await request(app).post(`/api/auth/register`).send({ username: "user1000", password: "user1000password" });
+  it("Create account with username user1002 and password user1000password", async function () {
+    const response = await request(app).post(`/api/auth/register`).send({ username: "user1002", password: "user1000password" });
     expect(response.status).to.equal(201); // 201 - created
 
     // Check that cookies are set
@@ -58,7 +44,7 @@ makeSuite('Test Auth', function () {
     // validate user structure
     const user = response.body.user;
     expect(user).to.have.property('_id').that.is.a('string');
-    expect(user).to.have.property('username', 'user1000');
+    expect(user).to.have.property('username', 'user1002');
     expect(user).to.have.property('image').that.is.a('string');
     expect(user).to.have.property('bio');
 });
