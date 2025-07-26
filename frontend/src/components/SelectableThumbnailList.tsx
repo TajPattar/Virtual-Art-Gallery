@@ -110,20 +110,23 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
     async function handleAddImagesToExistingGallery(existingGallery?: Gallery) {
         if (!isProfileOwner || !existingGallery) return;
         
-
         try {
             const existingImages = existingGallery.images || [];
             let offset = 0;
             let prev = 0;
 
-            // Calculate the final position from existing images
             if (existingImages.length > 0) {
                 const lastImage = existingImages[existingImages.length - 1];
                 offset = lastImage.positionX + lastImage.width / 2;
                 prev = lastImage.width;
             }
-
-            // Process new images to add
+    
+            // Normalize existing images to ensure consistent structure
+            const normalizedExistingImages = existingImages.map(img => ({
+                ...img,
+                imageId: typeof img.imageId === 'object' ? img.imageId._id || img.imageId.id : img.imageId
+            }));
+    
             const newGalleryImages = selectedImages.map((img) => {
                 const newHeight = img.width / img.height * 10
                 offset += prev / 2 + newHeight / 2;
@@ -137,29 +140,56 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                     height: 10
                 };
             });
-
-            const allImages = [...existingImages, ...newGalleryImages];
-
-            // const hasPrivateImages = allImages.some((img) => img.visibility === "Private");
+    
+            const allImages = [...normalizedExistingImages, ...newGalleryImages];
             const hasPrivateNewImages = selectedImages.some((img) => img.visibility === "Private");
             const isExistingGalleryPrivate = existingGallery.visibility === "Private";
-
             const galleryVisibility = (hasPrivateNewImages || isExistingGalleryPrivate) ? "Private" : "Public";
+    
+            // const updateData = {
+            //     images: allImages,
+            //     visibility: galleryVisibility
+            // };
 
             const formData = new FormData();
             formData.append('images', JSON.stringify(allImages));
             formData.append('visibility', galleryVisibility);
+    
+            // Debug logging
+            console.log('DEBUG INFO');
+            console.log('Gallery ID:', existingGallery._id);
+            console.log('Existing images count:', existingImages.length);
+            console.log('New images count:', newGalleryImages.length);
+            console.log('Total images count:', allImages.length);
+            console.log('Gallery visibility:', galleryVisibility);
+            console.log('Update data:', formData);
+            console.log('==================');
+    
+            // await updateGalleryDetails({
+            //     galleryId: existingGallery._id,
+            //     changes: updateData  // send as regular object instead of FormData
+            // }).unwrap();
 
-            await updateGalleryDetails({
-                galleryId: existingGallery._id,
-                changes: formData
-            }).unwrap();
 
+
+await updateGalleryDetails({
+    galleryId: existingGallery._id,
+    changes: formData
+}).unwrap();
+
+    
             toast("Images added to gallery successfully!", { type: "success" });
             cancelSelecting();
             navigate(`/galleries/${existingGallery._id}/map/edit`);
         } catch (err) {
-            console.error('Failed to add images to gallery: ', err);
+            console.error('ERROR DETAILS');
+            console.error('Full error object:', err);
+            console.error('Error status:', err?.status);
+            console.error('Error data:', err?.data);
+            console.error('Error message:', err?.data?.message || err?.message);
+            console.error('Selected gallery:', existingGallery);
+            console.error('Selected images:', selectedImages);
+            console.error('=====================');
             toast("Unable to add images to gallery. Please try again later.", { type: "error" });
         }
     }
