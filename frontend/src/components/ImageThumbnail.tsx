@@ -165,7 +165,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
                     src={toStaticUrl("/private.jpg")}
                     alt="Locked"
                     className="position-absolute bottom-0 end-0 p-2"
-                    style={{ width: '40px', height: '40px', objectFit: 'contain' }}
+                    style={{ width: '40px', height: '40px', objectFit: 'contain', filter: 'invert(1)' }}
                 />
             )}
         </div>
