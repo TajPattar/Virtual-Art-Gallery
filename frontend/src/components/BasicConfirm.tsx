@@ -10,7 +10,7 @@ export const BasicConfirm = ({ title, body, disabled, handleConfirm, isConfirmin
         title: string,
         body: string,
         disabled: boolean,
-        handleConfirm: (galleryId?: string) => void | Promise<void>,
+        handleConfirm: (gallery?: Gallery) => void | Promise<void>,
         isConfirming?: boolean,
         showGallerySelector?: boolean // optional, originally added for Adding multiple images to a gallery on the Images tab
         userId?: string; // optional, originally added for Adding multiple images to a gallery on the Images tab
@@ -38,14 +38,20 @@ export const BasicConfirm = ({ title, body, disabled, handleConfirm, isConfirmin
             return;
         }
 
-        try {
-            // Pass the selected gallery ID if gallery selector is enabled
-            await handleConfirm(showGallerySelector ? selectedGalleryId : undefined);
-            setShow(false);
-            setSelectedGalleryId("");
-        } catch (error) {
-            setErr(showGallerySelector ? "Failed to add images to gallery" : "An error occurred");
+        const selectedGallery = showGallerySelector 
+            ? galleries?.find(g => g._id === selectedGalleryId)
+            : undefined;
+
+        if (showGallerySelector && !selectedGallery) {
+            setErr("Please select a valid gallery");
+            return;
         }
+
+        await handleConfirm(selectedGallery);
+              
+        setShow(false);
+        setSelectedGalleryId("");
+        setErr("");
     }
 
     return (

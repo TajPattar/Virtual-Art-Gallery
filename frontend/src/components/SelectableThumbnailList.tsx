@@ -10,6 +10,7 @@ import { useCreateNewGalleryMutation, useDeleteGalleryMutation, useUpdateGallery
 import { useDeleteImageByIdMutation } from "@/features/userImages/imagesApi"
 import { Container } from "react-bootstrap"
 import { toast } from "react-toastify"
+import { Gallery } from "@/features/userImages/imagesTypes";
 
 export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalleryList: boolean, thumbnails: Thumbnail[] }) => {
     const [selecting, setSelecting] = useState(false)
@@ -106,18 +107,11 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
         }
     }
 
-    async function handleAddImagesToExistingGallery(galleryId?: string) {
-        if (!isProfileOwner || !galleryId) return;
+    async function handleAddImagesToExistingGallery(existingGallery?: Gallery) {
+        if (!isProfileOwner || !existingGallery) return;
         
 
         try {
-            const { data: existingGallery } = useGetGalleryByIdQuery(galleryId);
-
-            if (!existingGallery) {
-                toast("Gallery not found. Please try again later.", { type: "error" });
-                return;
-            }
-
             const existingImages = existingGallery.images || [];
             let offset = 0;
             let prev = 0;
@@ -150,20 +144,20 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
             const hasPrivateNewImages = selectedImages.some((img) => img.visibility === "Private");
             const isExistingGalleryPrivate = existingGallery.visibility === "Private";
 
-            const galleryVisibility = (hasPrivateNewImages || isExistingGalleryPrivate) ? "Private" : "Public"; // please fix
+            const galleryVisibility = (hasPrivateNewImages || isExistingGalleryPrivate) ? "Private" : "Public";
 
             const formData = new FormData();
             formData.append('images', JSON.stringify(allImages));
             formData.append('visibility', galleryVisibility);
 
             await updateGalleryDetails({
-                galleryId,
+                galleryId: existingGallery._id,
                 changes: formData
             }).unwrap();
 
             toast("Images added to gallery successfully!", { type: "success" });
             cancelSelecting();
-            navigate(`/galleries/${galleryId}/map/edit`);
+            navigate(`/galleries/${existingGallery._id}/map/edit`);
         } catch (err) {
             console.error('Failed to add images to gallery: ', err);
             toast("Unable to add images to gallery. Please try again later.", { type: "error" });
