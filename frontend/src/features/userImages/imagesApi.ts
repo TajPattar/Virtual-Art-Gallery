@@ -224,7 +224,7 @@ export const ImagesApi = api.injectEndpoints({
         method: "PATCH",
         body: { togglePlatformGallery: true }
       }),
-      invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }, { type: "Image", id: "platform-gallery-list" }],
+      invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }, { type: "Image", id: "platform-gallery-list" }, { type: "Gallery", id: "LIST" } ],
     }),
 
     addCommentToImage: build.mutation<Comment, { imageId: string, comment: string }>({
