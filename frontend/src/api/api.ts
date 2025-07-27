@@ -1,6 +1,6 @@
 import { BaseQueryFn, createApi, FetchArgs, fetchBaseQuery, FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
 import { SERVER_URL } from '@/api/dockerenv';
-import { userLoggedOut } from '@/features/auth/authslice';
+import { sessionExpired } from '@/features/auth/authslice';
 import Cookies from 'js-cookie';
 import { Mutex } from 'async-mutex'
 
@@ -48,10 +48,7 @@ export const baseQueryWithAuth: BaseQueryFn<
       const release = await mutex.acquire()
       try {
         if (currentUrl.includes('/auth/refresh')) {
-          api.dispatch(userLoggedOut());
-          if (typeof window !== 'undefined') {
-            window.location.href = '/login?expired=true';
-          }
+          api.dispatch(sessionExpired())
           return result;
         }
 
@@ -60,10 +57,7 @@ export const baseQueryWithAuth: BaseQueryFn<
         if (refreshResult.data) {
           result = await baseQuery(args, api, extraOptions);
         } else {
-          api.dispatch(userLoggedOut());
-          if (typeof window !== 'undefined') {
-            window.location.href = '/login?expired=true';
-          }
+          api.dispatch(sessionExpired())
         }
       } finally {
         release()
@@ -74,16 +68,7 @@ export const baseQueryWithAuth: BaseQueryFn<
     }
   }
   else if (result.error?.status === 403 && currentUrl.includes('/auth/refresh')) {
-    api.dispatch(userLoggedOut());
-
-    const currentUrl = typeof args === 'string' ? args : args.url;
-    if (currentUrl.includes('/auth/refresh')) {
-      // console.log('Refresh token invalid/expired, logging out...');
-      api.dispatch(userLoggedOut());
-      if (typeof window !== 'undefined') {
-        window.location.href = '/login?expired=true';
-      }
-    }
+    api.dispatch(sessionExpired());
   }
 
   return result;

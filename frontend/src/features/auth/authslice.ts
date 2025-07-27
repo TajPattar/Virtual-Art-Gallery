@@ -6,11 +6,13 @@ import { injectStaticUrlToUser } from '@/api/urls'
 export interface AuthState {
     user: User | null
     isAuthenticated: boolean
+    sessionExpired: boolean
 }
 
 const initialState: AuthState = {
     user: null,
-    isAuthenticated: false
+    isAuthenticated: false,
+    sessionExpired: false
 }
 
 const authSlice = createSlice({
@@ -20,10 +22,12 @@ const authSlice = createSlice({
         userLoggedIn(state, action: PayloadAction<{ user: User }>) {
             state.user = injectStaticUrlToUser(action.payload.user)
             state.isAuthenticated = true
+            state.sessionExpired = false
         },
         userLoggedOut(state) {
             state.user = null
             state.isAuthenticated = false
+            state.sessionExpired = false
             // server will clear the cookie
         },
         userProfileUpdated(state, action: PayloadAction<User>) {
@@ -35,7 +39,16 @@ const authSlice = createSlice({
         setAuthFromToken(state, action: PayloadAction<{ user: User }>) {
             state.user = injectStaticUrlToUser(action.payload.user)
             state.isAuthenticated = true
-        }
+            state.sessionExpired = false
+        },
+        sessionExpired(state) {
+            state.user = null
+            state.isAuthenticated = false
+            state.sessionExpired = true
+        },
+        clearSessionExpired(state) {
+            state.sessionExpired = false
+        },
     },
 })
 
@@ -43,7 +56,9 @@ export const {
     userLoggedIn,
     userLoggedOut,
     userProfileUpdated,
-    setAuthFromToken
+    setAuthFromToken,
+    sessionExpired,
+    clearSessionExpired
 } = authSlice.actions
 
 export default authSlice.reducer
@@ -52,13 +67,4 @@ export const selectCurrentUser = (state: RootState) => state.auth.user
 export const selectCurrentUsername = (state: RootState) => state.auth.user?.username ?? null
 export const selectCurrentUserId = (state: RootState) => state.auth.user?._id ?? null
 export const selectIsAuthenticated = (state: RootState) => state.auth.isAuthenticated
-
-export const selectUserById = (state: RootState, userId: string) =>
-    state.users.find(user => user._id === userId)
-
-export const selectAllUsers = (state: RootState) => state.users
-
-export const selectUserForAPI = (state: RootState) => ({
-    user: state.auth.user,
-    isAuthenticated: state.auth.isAuthenticated
-})
+export const selectSessionExpired = (state: RootState) => state.auth.sessionExpired

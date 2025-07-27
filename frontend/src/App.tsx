@@ -29,6 +29,7 @@ import { Bounce, ToastContainer } from 'react-toastify';
 import { userLoggedOut } from '@/features/auth/authslice';
 import Loading from './components/Loading';
 import Cookies from 'js-cookie'
+import { SessionObserver } from './components/SessionObserver';
 
 function App() {
   const dispatch = useDispatch();
@@ -39,7 +40,7 @@ function App() {
     // similar to localstorage, but stored in cookies
     // we do not verify on refresh if user has not logged in before
     if (!Cookies.get("authExpiry")) return
-    
+
     verifyToken()
       .unwrap()
       .then(data => {
@@ -58,6 +59,7 @@ function App() {
 
   return (
     <Router>
+      <SessionObserver />
       <NavBar />
       <ToastContainer
         position="top-right"
