@@ -155,12 +155,12 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                 const allImages = [...existingImages, ...newGalleryImages];
                 // const hasPrivateNewImages = newGalleryImages.some((img) => img.visibility === "Private"); // Property 'visibility' does not exist on type 'GalleryImage | { imageId: string; rotation: number; positionX: number; positionY: number; width: number; height: number; }'. Property 'visibility' does not exist on type 'GalleryImage'.ts(2339)
                 const atLeastOneNewGalleryImageIsPrivate = selectedImages.some((img) => img.visibility === "Private"); // Property 'visibility' does not exist on type 'GalleryImage'.
-                let galleryVisibility = "public";
-                if (existingGallery.visibility === "private") {
-                    galleryVisibility = "private";
+                let galleryVisibility = "Public";
+                if (existingGallery.visibility === "Private") {
+                    galleryVisibility = "Private";
                 }
                 if (atLeastOneNewGalleryImageIsPrivate) {
-                    galleryVisibility = "private";
+                    galleryVisibility = "Private";
                 }
                 const formData = new FormData();
                 formData.append('imaging', JSON.stringify(allImages)); //fix: should be imaging and not image.
