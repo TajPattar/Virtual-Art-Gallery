@@ -12,20 +12,26 @@ import { Container } from "react-bootstrap"
 import { toast } from "react-toastify"
 import { Gallery } from "@/features/userImages/imagesTypes"
 import { useAppDispatch } from '@/app/hooks'
+import { useGalleryUpload } from "@/hooks/useGalleryUpload"
 
 export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalleryList: boolean, thumbnails: Thumbnail[] }) => {
     const [selecting, setSelecting] = useState(false)
     const [selectedImages, setSelectedImages] = useState<Thumbnail[]>([]);
     const { userId } = useParams()
+    const {
+        handleNewGallery,
+        handleAddImagesToExistingGallery,
+        isCreating,
+        isAddingImagesToGallery
+    } = useGalleryUpload(selectedImages, cancelSelecting);
+    
     const currentUserId = useAppSelector(selectCurrentUserId)
     const isProfileOwner = currentUserId === userId
     const navigate = useNavigate()
     const dispatch = useAppDispatch();
 
-    const [createNewGallery, { isLoading: isCreating }] = useCreateNewGalleryMutation();
     const [deleteGallery, { isLoading: isDeletingGallery }] = useDeleteGalleryMutation();
     const [deleteImage, { isLoading: isDeletingImage }] = useDeleteImageByIdMutation()
-    const [updateGalleryDetails, {isLoading: isAddingImagesToGallery }] = useUpdateGalleryDetailsMutation();
 
     // find user here to check user exists
     if (!userId) return "userId not provided"
@@ -73,115 +79,6 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
         navigate("/upload")
     }
 
-    async function handleNewGallery() {
-        if (!isProfileOwner) return;
-        let offset = 0;
-        let prev = 0;
-        const galleryVisibility = selectedImages.some((img) => img.visibility === "Private") ? "Private" : "Public";
-        const galleryImages = selectedImages.map((img) => {
-            const newHeight = img.width / img.height * 10
-            offset += prev / 2 + newHeight / 2;
-            prev = img.width / img.height * 10
-            return {
-                imageId: img.id,
-                rotation: 0,
-                positionX: offset,
-                positionY: 0,
-                width: newHeight,
-                height: 10
-            };
-        });
-
-        try {
-            const newGallery = await createNewGallery({
-                name: "Untitled",
-                imageUrl: "/UBCLOGO.jpg",
-                posterId: currentUserId,
-                description: "",
-                visibility: galleryVisibility,
-                images: galleryImages // TODO: inconsistency - createNewGallery uses imageTypes.Gallery[], but set galleryImages above uses utils.Gallery[]
-            }).unwrap();
-
-            navigate(`/galleries/${newGallery._id}/map/edit`);
-        } catch (err) {
-            console.error('Failed to create the gallery: ', err);
-            toast("Unable to create gallery. Please try again later.", { type: "error" });
-        }
-    }
-
-    async function handleAddImagesToExistingGallery(existingGallery?: Gallery) { // does the patch endpoint expect GalleryImage[] or Image[]?
-        if (!isProfileOwner || !existingGallery) return;
-        
-        try {
-            // Fetch the full gallery details with images populated using RTK Query
-            const fullGalleryResponsePromise = dispatch(
-                galleriesApi.endpoints.getGalleryById.initiate(existingGallery._id)
-            );
-            const unsubscribe = fullGalleryResponsePromise.unsubscribe;
-            const fullGalleryResponse = await fullGalleryResponsePromise;
-            unsubscribe();
-            
-            if (!fullGalleryResponse.data) {
-                throw new Error("Could not fetch full gallery details");
-            }
-
-            if ("data" in fullGalleryResponse && fullGalleryResponse.status === "fulfilled") {
-                
-                const fullGallery = fullGalleryResponse.data as Gallery;
-                const existingImages = fullGallery.images || []; // This gets you GalleryImage[], which is not the same as Image[] (we want GalleryImage[])
-                let offset = 0;
-                let prev = 0;
-
-                if (existingImages.length > 0) { // add new images to the right of the rightmost existing image.
-                    const lastImage = existingImages[existingImages.length - 1];
-                    offset = lastImage.positionX + lastImage.width / 2;
-                    prev = lastImage.width;
-                }
-        
-                const newGalleryImages = selectedImages.map((img) => { // referenced handleNewGallery function
-                    const newHeight = img.width / img.height * 10
-                    offset += prev / 2 + newHeight / 2;
-                    prev = newHeight;
-                    return {
-                        imageId: img.id,
-                        rotation: 0,
-                        positionX: offset,
-                        positionY: 0,
-                        width: newHeight,
-                        height: 10
-                    };
-                });
-        
-                const allImages = [...existingImages, ...newGalleryImages];
-                // const hasPrivateNewImages = newGalleryImages.some((img) => img.visibility === "Private"); // Property 'visibility' does not exist on type 'GalleryImage | { imageId: string; rotation: number; positionX: number; positionY: number; width: number; height: number; }'. Property 'visibility' does not exist on type 'GalleryImage'.ts(2339)
-                const atLeastOneNewGalleryImageIsPrivate = selectedImages.some((img) => img.visibility === "Private"); // Property 'visibility' does not exist on type 'GalleryImage'.
-                let galleryVisibility = "Public";
-                if (existingGallery.visibility === "Private") {
-                    galleryVisibility = "Private";
-                }
-                if (atLeastOneNewGalleryImageIsPrivate) {
-                    galleryVisibility = "Private";
-                }
-                const formData = new FormData();
-                formData.append('imaging', JSON.stringify(allImages)); //fix: should be imaging and not image.
-                formData.append('visibility', galleryVisibility);
-                await updateGalleryDetails({
-                    galleryId: existingGallery._id,
-                    changes: formData
-                }).unwrap();
-                toast("Images added to gallery successfully!", { type: "success" });
-                cancelSelecting();
-                
-                navigate(`/galleries/${existingGallery._id}/map/edit`);
-            } else {
-                console.error('unable to load full gallery response data - ERROR');
-                toast("Unable to add images to gallery. Please try again later.", { type: "error" });
-            }
-        } catch (err) {
-            toast("Unable to add images to gallery. Please try again later.", { type: "error" });
-        }
-    }
-
     const renderActiveButtons = () => {
         if (!isProfileOwner) return
 
@@ -212,7 +109,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                         }
                         title={"Add to Gallery"}
                         disabled={selectedImages.length === 0}
-                        handleConfirm={handleAddImagesToExistingGallery}
+                        handleConfirm={handleAddImagesToExistingGallery} // error here
                         isConfirming={isAddingImagesToGallery}
                         showGallerySelector={true}
                         userId={currentUserId}
