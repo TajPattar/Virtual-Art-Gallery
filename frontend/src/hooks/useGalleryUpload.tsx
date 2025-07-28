@@ -54,6 +54,25 @@ export function useGalleryUpload(selectedImages: Thumbnail[], cancelSelecting: (
 
     }
 
+    const checkIfDuplicates = (existingImages: GalleryImage[], selectedImages: Thumbnail[]) => {
+        const existingImageIds = new Set(existingImages.map(img => img.imageId._id));
+        
+        // Filter out images that already exist in the gallery
+        let showDuplicateImageWarning = false;
+        const filteredSelectedImages = selectedImages.filter(img => {
+            if (existingImageIds.has(img.id)) {
+                showDuplicateImageWarning = true;
+                return false; // Discard this image
+            }
+            return true; // Keep this image
+        });
+
+        if (showDuplicateImageWarning) {
+            toast("Some images not added. You cannot add the same image to a gallery twice, if you want to do this, you will need to first upload the same image your profile again.", { type: "warning" });
+        }
+        return filteredSelectedImages;
+    }
+
     const handleAddImagesToExistingGallery = async (existingGallery?: Gallery) => {
         if (!isProfileOwner || !existingGallery) return;
                 
@@ -74,6 +93,13 @@ export function useGalleryUpload(selectedImages: Thumbnail[], cancelSelecting: (
                 
                 const fullGallery = fullGalleryResponse.data as Gallery;
                 const existingImages = fullGallery.images || []; // This gets you GalleryImage[], which is not the same as Image[] (we want GalleryImage[])
+
+                const filteredSelectedImages = checkIfDuplicates(existingImages, selectedImages);
+                // If all images were filtered out (all duplicates), return early
+                if (filteredSelectedImages.length === 0) {
+                    return;
+                }
+
                 let offset = 0;
                 let prev = 0;
 
@@ -83,7 +109,7 @@ export function useGalleryUpload(selectedImages: Thumbnail[], cancelSelecting: (
                     prev = lastImage.width;
                 }
         
-                const newGalleryImages = selectedImages.map((img) => { // referenced handleNewGallery function
+                const newGalleryImages = filteredSelectedImages.map((img) => { // Use filteredSelectedImages instead of selectedImages
                     const newHeight = img.width / img.height * 10
                     offset += prev / 2 + newHeight / 2;
                     prev = newHeight;
@@ -99,7 +125,7 @@ export function useGalleryUpload(selectedImages: Thumbnail[], cancelSelecting: (
         
                 const allImages = [...existingImages, ...newGalleryImages];
                 // const hasPrivateNewImages = newGalleryImages.some((img) => img.visibility === "Private"); // Property 'visibility' does not exist on type 'GalleryImage | { imageId: string; rotation: number; positionX: number; positionY: number; width: number; height: number; }'. Property 'visibility' does not exist on type 'GalleryImage'.ts(2339)
-                const atLeastOneNewGalleryImageIsPrivate = selectedImages.some((img) => img.visibility === "Private"); // Property 'visibility' does not exist on type 'GalleryImage'.
+                const atLeastOneNewGalleryImageIsPrivate = filteredSelectedImages.some((img) => img.visibility === "Private"); // Use filteredSelectedImages
                 let galleryVisibility = "Public";
                 if (existingGallery.visibility === "Private") {
                     galleryVisibility = "Private";
@@ -115,7 +141,7 @@ export function useGalleryUpload(selectedImages: Thumbnail[], cancelSelecting: (
                     changes: formData
                 }).unwrap();
                 toast("Images added to gallery successfully!", { type: "success" });
-                cancelSelecting(); // error here
+                cancelSelecting();
                 
                 navigate(`/galleries/${existingGallery._id}/map/edit`);
             } else {
