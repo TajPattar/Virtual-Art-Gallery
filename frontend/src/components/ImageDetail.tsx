@@ -7,6 +7,7 @@ import LoadingButton from "./buttons/LoadingButton";
 import { TimeWrapper } from "./TimeWrapper";
 
 import VisibilityDropdown from '@/components/buttons/VisibilityDropdown';
+import { FilterOverlay } from "./FilterOverlay";
 
 // NOTE: parent should provide handle function for calling api
 
@@ -164,6 +165,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
         }
       </Card.Body>
 
+      <FilterOverlay />
     </Card>
   )
 }
