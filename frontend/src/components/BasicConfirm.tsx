@@ -2,7 +2,7 @@ import { useState } from "react"
 import Modal from 'react-bootstrap/Modal';
 import Button from 'react-bootstrap/Button'
 import LoadingButton from "./buttons/LoadingButton";
-import { useGetGalleriesByUserIdQuery } from "@/features/userGalleries/galleriesAPI";
+import { useGetGalleriesByUserIdQuery, useGetGalleryByIdQuery } from "@/features/userGalleries/galleriesAPI";
 import { Gallery } from "@/features/userImages/imagesTypes";
 
 export const BasicConfirm = ({ title, body, disabled, handleConfirm, isConfirming, showGallerySelector = false, userId}:
@@ -47,8 +47,14 @@ export const BasicConfirm = ({ title, body, disabled, handleConfirm, isConfirmin
             return;
         }
 
-        await handleConfirm(selectedGallery);
-              
+        // if (selectedGallery === undefined) {
+        //     setErr("Please select a valid gallery");
+        //     return;
+        // }
+
+        // const galleryObject = useGetGalleryByIdQuery(selectedGallery._id);
+
+        await handleConfirm(selectedGallery); // only contains the fields _id, imageUrl, name, posterId, description, visibility.
         setShow(false);
         setSelectedGalleryId("");
         setErr("");

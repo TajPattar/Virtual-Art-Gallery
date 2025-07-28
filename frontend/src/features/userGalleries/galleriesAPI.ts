@@ -119,6 +119,15 @@ export const galleriesApi = api.injectEndpoints({
             invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }],
         }),
 
+        addImagesToGallery: builder.mutation<Gallery, { galleryId: string; changes: FormData }>({
+            query: ({ galleryId, changes }) => ({
+                url: `galleries/${galleryId}`,
+                method: 'PATCH',
+                body: changes,
+            }),
+            invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }],
+        }),
+
         deleteGallery: builder.mutation<void, { galleryId: string; userId: string }>({
             query: ({ galleryId, userId }) => ({
                 url: `galleries/${galleryId}`,

@@ -6,11 +6,12 @@ import { selectCurrentUserId } from "../features/auth/authslice"
 import { ConfirmDelete } from "@/components/ConfirmDelete"
 import { BasicConfirm } from "@/components/BasicConfirm"
 import { ThumbnailList } from "./ThumbnailList"
-import { useCreateNewGalleryMutation, useDeleteGalleryMutation, useUpdateGalleryDetailsMutation, useGetGalleryByIdQuery } from "@/features/userGalleries/galleriesAPI"
+import { useCreateNewGalleryMutation, useDeleteGalleryMutation, useUpdateGalleryDetailsMutation, galleriesApi, useGetGalleryByIdQuery } from "@/features/userGalleries/galleriesAPI"
 import { useDeleteImageByIdMutation } from "@/features/userImages/imagesApi"
 import { Container } from "react-bootstrap"
 import { toast } from "react-toastify"
-import { Gallery } from "@/features/userImages/imagesTypes";
+import { Gallery } from "@/features/userImages/imagesTypes"
+import { useAppDispatch } from '@/app/hooks'
 
 export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalleryList: boolean, thumbnails: Thumbnail[] }) => {
     const [selecting, setSelecting] = useState(false)
@@ -19,6 +20,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
     const currentUserId = useAppSelector(selectCurrentUserId)
     const isProfileOwner = currentUserId === userId
     const navigate = useNavigate()
+    const dispatch = useAppDispatch();
 
     const [createNewGallery, { isLoading: isCreating }] = useCreateNewGalleryMutation();
     const [deleteGallery, { isLoading: isDeletingGallery }] = useDeleteGalleryMutation();
@@ -107,80 +109,127 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
         }
     }
 
-    async function handleAddImagesToExistingGallery(existingGallery?: Gallery) {
+    async function handleAddImagesToExistingGallery(existingGallery?: Gallery) { // does the patch endpoint expect GalleryImage[] or Image[]?
         if (!isProfileOwner || !existingGallery) return;
         
         try {
-            const existingImages = existingGallery.images || [];
-            let offset = 0;
-            let prev = 0;
 
-            if (existingImages.length > 0) {
-                const lastImage = existingImages[existingImages.length - 1];
-                offset = lastImage.positionX + lastImage.width / 2;
-                prev = lastImage.width;
+            console.log("=== FETCHING FULL GALLERY DETAILS ===");
+            console.log("Basic gallery info:", existingGallery);
+            
+            // Fetch the full gallery details with images populated using RTK Query
+            const fullGalleryResponse = await dispatch(
+                galleriesApi.endpoints.getGalleryById.initiate(existingGallery._id)
+            );
+            
+            if (!fullGalleryResponse.data) {
+                throw new Error("Could not fetch full gallery details");
             }
-    
-            // Normalize existing images to ensure consistent structure
-            const normalizedExistingImages = existingImages.map(img => ({
-                ...img,
-                imageId: typeof img.imageId === 'object' ? img.imageId._id || img.imageId.id : img.imageId
-            }));
-    
-            const newGalleryImages = selectedImages.map((img) => {
-                const newHeight = img.width / img.height * 10
-                offset += prev / 2 + newHeight / 2;
-                prev = newHeight;
-                return {
-                    imageId: img.id,
-                    rotation: 0,
-                    positionX: offset,
-                    positionY: 0,
-                    width: newHeight,
-                    height: 10
-                };
-            });
-    
-            const allImages = [...normalizedExistingImages, ...newGalleryImages];
-            const hasPrivateNewImages = selectedImages.some((img) => img.visibility === "Private");
-            const isExistingGalleryPrivate = existingGallery.visibility === "Private";
-            const galleryVisibility = (hasPrivateNewImages || isExistingGalleryPrivate) ? "Private" : "Public";
-    
-            // const updateData = {
-            //     images: allImages,
-            //     visibility: galleryVisibility
-            // };
 
-            const formData = new FormData();
-            formData.append('imaging', JSON.stringify(allImages)); //fix: should be imaging and not image.
-            formData.append('visibility', galleryVisibility);
-    
-            // Debug logging
-            console.log('DEBUG INFO');
-            console.log('Gallery ID:', existingGallery._id);
-            console.log('Existing images count:', existingImages.length);
-            console.log('New images count:', newGalleryImages.length);
-            console.log('Total images count:', allImages.length);
-            console.log('Gallery visibility:', galleryVisibility);
-            console.log('Update data:', formData);
-            console.log('==================');
-    
-            // await updateGalleryDetails({
-            //     galleryId: existingGallery._id,
-            //     changes: updateData  // send as regular object instead of FormData
-            // }).unwrap();
+            if ("data" in fullGalleryResponse && fullGalleryResponse.status === "fulfilled") {
+                
+                const fullGallery = fullGalleryResponse.data as Gallery;
+                console.log("Full gallery with images:", fullGallery);
+                console.log("Full gallery images count:", fullGallery.images?.length || 0);
+                console.log("=====================================");
+                const existingImages = fullGallery.images || []; // This gets you GalleryImage[], which is not the same as Image[]
+                let offset = 0;
+                let prev = 0;
+
+                if (existingImages.length > 0) {
+                    const lastImage = existingImages[existingImages.length - 1];
+                    offset = lastImage.positionX + lastImage.width / 2;
+                    prev = lastImage.width;
+                }
+        
+                // // Normalize existing images to ensure consistent structure
+                // const normalizedExistingImages = existingImages.map(img => ({
+                //     ...img,
+                //     imageId: typeof img.imageId === 'object' ? img.imageId._id || img.imageId.id : img.imageId
+                // }));
+        
+                const newGalleryImages = selectedImages.map((img) => {
+                    const newHeight = img.width / img.height * 10
+                    offset += prev / 2 + newHeight / 2;
+                    prev = newHeight;
+                    return {
+                        imageId: img.id,
+                        rotation: 0,
+                        positionX: offset,
+                        positionY: 0,
+                        width: newHeight,
+                        height: 10
+                    };
+                });
+        
+                const allImages = [...existingImages, ...newGalleryImages];
+
+                console.log("=== ALL IMAGES DEBUG ===");
+    console.log("Total images count:", allImages.length);
+    console.log("Existing images count:", existingImages.length);
+    console.log("New images count:", newGalleryImages.length);
+
+    // Log each image separately
+    allImages.forEach((img, index) => {
+        console.log(`Image ${index}:`, img);
+        // Also log the structure to see if imageId is populated or not
+        if (typeof img.imageId === 'object') {
+            console.log(`  - imageId is object:`, img.imageId);
+        } else {
+            console.log(`  - imageId is string:`, img.imageId);
+        }
+    });
+                
+                // const hasPrivateNewImages = newGalleryImages.some((img) => img.visibility === "Private"); // Property 'visibility' does not exist on type 'GalleryImage | { imageId: string; rotation: number; positionX: number; positionY: number; width: number; height: number; }'. Property 'visibility' does not exist on type 'GalleryImage'.ts(2339)
+                
+                const atLeastOneNewGalleryImageIsPrivate = selectedImages.some((img) => img.visibility === "Private"); // Property 'visibility' does not exist on type 'GalleryImage'.
+                let galleryVisibility = "public";
+                if (existingGallery.visibility === "private") {
+                    galleryVisibility = "private";
+                }
+                if (atLeastOneNewGalleryImageIsPrivate) {
+                    galleryVisibility = "private";
+                }
+                
+        
+                // const updateData = {
+                //     images: allImages,
+                //     visibility: galleryVisibility
+                // };
+
+                const formData = new FormData();
+                formData.append('imaging', JSON.stringify(allImages)); //fix: should be imaging and not image.
+                formData.append('visibility', galleryVisibility);
+        
+                // Debug logging
+                console.log('DEBUG INFO');
+                console.log('Gallery ID:', existingGallery._id);
+                console.log('Existing images count:', existingImages.length);
+                console.log('New images count:', newGalleryImages.length);
+                console.log('Total images count:', allImages.length);
+                console.log('Gallery visibility:', galleryVisibility);
+                console.log('Update data:', formData);
+                console.log('==================');
+        
+                // await updateGalleryDetails({
+                //     galleryId: existingGallery._id,
+                //     changes: updateData  // send as regular object instead of FormData
+                // }).unwrap();
 
 
 
-            await updateGalleryDetails({
-                galleryId: existingGallery._id,
-                changes: formData
-            }).unwrap();
+                await updateGalleryDetails({
+                    galleryId: existingGallery._id,
+                    changes: formData
+                }).unwrap();
 
-    
-            toast("Images added to gallery successfully!", { type: "success" });
-            cancelSelecting();
-            navigate(`/galleries/${existingGallery._id}/map/edit`);
+        
+                toast("Images added to gallery successfully!", { type: "success" });
+                cancelSelecting();
+                navigate(`/galleries/${existingGallery._id}/map/edit`);
+            } else {
+                console.error('error');
+            }
         } catch (err) {
             console.error('ERROR DETAILS');
             console.error('Full error object:', err);
