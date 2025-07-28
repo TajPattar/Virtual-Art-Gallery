@@ -113,14 +113,13 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
         if (!isProfileOwner || !existingGallery) return;
         
         try {
-
-            console.log("=== FETCHING FULL GALLERY DETAILS ===");
-            console.log("Basic gallery info:", existingGallery);
-            
             // Fetch the full gallery details with images populated using RTK Query
-            const fullGalleryResponse = await dispatch(
+            const fullGalleryResponsePromise = dispatch(
                 galleriesApi.endpoints.getGalleryById.initiate(existingGallery._id)
             );
+            const unsubscribe = fullGalleryResponsePromise.unsubscribe;
+            const fullGalleryResponse = await fullGalleryResponsePromise;
+            unsubscribe();
             
             if (!fullGalleryResponse.data) {
                 throw new Error("Could not fetch full gallery details");
@@ -129,26 +128,17 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
             if ("data" in fullGalleryResponse && fullGalleryResponse.status === "fulfilled") {
                 
                 const fullGallery = fullGalleryResponse.data as Gallery;
-                console.log("Full gallery with images:", fullGallery);
-                console.log("Full gallery images count:", fullGallery.images?.length || 0);
-                console.log("=====================================");
-                const existingImages = fullGallery.images || []; // This gets you GalleryImage[], which is not the same as Image[]
+                const existingImages = fullGallery.images || []; // This gets you GalleryImage[], which is not the same as Image[] (we want GalleryImage[])
                 let offset = 0;
                 let prev = 0;
 
-                if (existingImages.length > 0) {
+                if (existingImages.length > 0) { // add new images to the right of the rightmost existing image.
                     const lastImage = existingImages[existingImages.length - 1];
                     offset = lastImage.positionX + lastImage.width / 2;
                     prev = lastImage.width;
                 }
         
-                // // Normalize existing images to ensure consistent structure
-                // const normalizedExistingImages = existingImages.map(img => ({
-                //     ...img,
-                //     imageId: typeof img.imageId === 'object' ? img.imageId._id || img.imageId.id : img.imageId
-                // }));
-        
-                const newGalleryImages = selectedImages.map((img) => {
+                const newGalleryImages = selectedImages.map((img) => { // referenced handleNewGallery function
                     const newHeight = img.width / img.height * 10
                     offset += prev / 2 + newHeight / 2;
                     prev = newHeight;
@@ -163,25 +153,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                 });
         
                 const allImages = [...existingImages, ...newGalleryImages];
-
-                console.log("=== ALL IMAGES DEBUG ===");
-    console.log("Total images count:", allImages.length);
-    console.log("Existing images count:", existingImages.length);
-    console.log("New images count:", newGalleryImages.length);
-
-    // Log each image separately
-    allImages.forEach((img, index) => {
-        console.log(`Image ${index}:`, img);
-        // Also log the structure to see if imageId is populated or not
-        if (typeof img.imageId === 'object') {
-            console.log(`  - imageId is object:`, img.imageId);
-        } else {
-            console.log(`  - imageId is string:`, img.imageId);
-        }
-    });
-                
                 // const hasPrivateNewImages = newGalleryImages.some((img) => img.visibility === "Private"); // Property 'visibility' does not exist on type 'GalleryImage | { imageId: string; rotation: number; positionX: number; positionY: number; width: number; height: number; }'. Property 'visibility' does not exist on type 'GalleryImage'.ts(2339)
-                
                 const atLeastOneNewGalleryImageIsPrivate = selectedImages.some((img) => img.visibility === "Private"); // Property 'visibility' does not exist on type 'GalleryImage'.
                 let galleryVisibility = "public";
                 if (existingGallery.visibility === "private") {
@@ -190,55 +162,22 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                 if (atLeastOneNewGalleryImageIsPrivate) {
                     galleryVisibility = "private";
                 }
-                
-        
-                // const updateData = {
-                //     images: allImages,
-                //     visibility: galleryVisibility
-                // };
-
                 const formData = new FormData();
                 formData.append('imaging', JSON.stringify(allImages)); //fix: should be imaging and not image.
                 formData.append('visibility', galleryVisibility);
-        
-                // Debug logging
-                console.log('DEBUG INFO');
-                console.log('Gallery ID:', existingGallery._id);
-                console.log('Existing images count:', existingImages.length);
-                console.log('New images count:', newGalleryImages.length);
-                console.log('Total images count:', allImages.length);
-                console.log('Gallery visibility:', galleryVisibility);
-                console.log('Update data:', formData);
-                console.log('==================');
-        
-                // await updateGalleryDetails({
-                //     galleryId: existingGallery._id,
-                //     changes: updateData  // send as regular object instead of FormData
-                // }).unwrap();
-
-
-
                 await updateGalleryDetails({
                     galleryId: existingGallery._id,
                     changes: formData
                 }).unwrap();
-
-        
                 toast("Images added to gallery successfully!", { type: "success" });
                 cancelSelecting();
+                
                 navigate(`/galleries/${existingGallery._id}/map/edit`);
             } else {
-                console.error('error');
+                console.error('unable to load full gallery response data - ERROR');
+                toast("Unable to add images to gallery. Please try again later.", { type: "error" });
             }
         } catch (err) {
-            console.error('ERROR DETAILS');
-            console.error('Full error object:', err);
-            console.error('Error status:', err?.status);
-            console.error('Error data:', err?.data);
-            console.error('Error message:', err?.data?.message || err?.message);
-            console.error('Selected gallery:', existingGallery);
-            console.error('Selected images:', selectedImages);
-            console.error('=====================');
             toast("Unable to add images to gallery. Please try again later.", { type: "error" });
         }
     }
@@ -249,34 +188,37 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
         return selecting ?
             <div className="d-flex justify-content-between p-3">
                 <button className="btn btn-primary tw:pointer-events-auto" onClick={cancelSelecting}>Cancel</button>
-                {!isGalleryList &&
-                    <>
-                        <BasicConfirm
-                            body={"Make a new gallery" +
-                                (selectedImages.length > 0 ? (" with " + selectedImages.length + " images")
-                                    : "") + "?"}
-                            title={"Create New Gallery"}
-                            disabled={selectedImages.length === 0}
-                            handleConfirm={handleNewGallery}
-                            isConfirming={isCreating}
-                        />
-                    </>
-                }
-                {!isGalleryList &&
-                    <>
-                        <BasicConfirm
-                            body={"Add" +
-                                (selectedImages.length > 0 ? (selectedImages.length + " images to an existing gallery?")
-                                    : "") + "?"}
-                            title={"Add to Gallery"}
-                            disabled={selectedImages.length === 0}
-                            handleConfirm={handleAddImagesToExistingGallery}
-                            isConfirming={isAddingImagesToGallery}
-                            showGallerySelector={true}
-                            userId={currentUserId}
-                        />
-                    </>
-                }
+                {!isGalleryList && (
+                    <div className="d-flex justify-content-center gap-3">
+                    <BasicConfirm
+                        body={
+                        "Make a new gallery" +
+                        (selectedImages.length > 0 ? " with " + selectedImages.length + " images" : "") +
+                        "?"
+                        }
+                        title={"Create New Gallery"}
+                        disabled={selectedImages.length === 0}
+                        handleConfirm={handleNewGallery}
+                        isConfirming={isCreating}
+                    />
+
+                    <BasicConfirm
+                        body={
+                        "Add" +
+                        (selectedImages.length > 0
+                            ? selectedImages.length + " images to an existing gallery?"
+                            : "") +
+                        "?"
+                        }
+                        title={"Add to Gallery"}
+                        disabled={selectedImages.length === 0}
+                        handleConfirm={handleAddImagesToExistingGallery}
+                        isConfirming={isAddingImagesToGallery}
+                        showGallerySelector={true}
+                        userId={currentUserId}
+                    />
+                    </div>
+                )}
                 <ConfirmDelete
                     numDeleting={selectedImages.length}
                     handleDelete={handleDelete}
