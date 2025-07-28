@@ -15,18 +15,21 @@ makeSuite('Test Images', function () {
         let id;
         let user;
         let payload;
-        let userToken;
         let sentPayload;
+        let agent
 
-        before(async () => {
-            // get id via getting all users for now
-            // TODO: use search to get id's
-            const res = await request(app).get(`/api/users/`);
-            expect(res.status).to.equal(200);
+        beforeEach(async () => {
+            await resetDatabase()
 
-            user = res.body.find(user => user.username === 'username1');
-            expect(user).to.exist;
-            id = user._id;
+            agent = request.agent(app)
+
+            const loginResponse = await agent
+                .post('/api/auth/login')
+                .send({ username: "username1", password: 'user1password' });
+            user = loginResponse.body.user
+            id = user._id
+            expect(loginResponse.status).to.equal(200);
+
             payload = {
                 posterId: id,
                 title: 'Test Image',
@@ -35,17 +38,11 @@ makeSuite('Test Images', function () {
                 width: 800,
                 height: 600
             };
-
-            const response = await request(app).post(`/api/auth/login`).send({ username: "username1", password: "user1password" });
-            const oldUser = JSON.parse(response.text)
-            userToken = oldUser.token;
-            id = oldUser.user._id;
-
         });
 
         // test uploading images
-        it("Valid user upload", async function () {
-            let response = await request(app)
+        it("Valid user upload", async () => {
+            let response = await agent
                 .post(`/api/images/upload`)
                 .field('title', 'Test Image')
                 .field('description', 'test description')
@@ -54,7 +51,6 @@ makeSuite('Test Images', function () {
                 .field('height', '600')
                 .field('visibility', 'Private')
                 .attach('image', Buffer.from("image"), "image.jpg")
-                .set("Authorization", `Bearer ${userToken}`)
                 .expect(200);
 
             const imageId = response.body._id
@@ -75,47 +71,54 @@ makeSuite('Test Images', function () {
             expect(response.body).to.deep.include(payload);
 
             // check if uploaded image is in both image and user
-            response = await request(app).get(`/api/images/${imageId}`).set("Authorization", `Bearer ${userToken}`)
+            response = await agent.get(`/api/images/${imageId}`)
             expect(response.status).to.equal(200);
             expect(response.body).to.deep.include(payload);
 
             // check if image is added to all images page
-            response = await request(app).get(`/api/users/${user._id}/images`).set("Authorization", `Bearer ${userToken}`)
+            response = await agent.get(`/api/users/${user._id}/images`)
             expect(response.status).to.equal(200);
             expect(response.body).to.be.an('array').and.have.lengthOf(7);
-            
+
             // check if newly generated image denies public access via setting to private
-            response = await request(app).get(`/api/images/${imageId}`)
+            await agent.post('/api/auth/logout')
+            response = await agent.get(`/api/images/${imageId}`)
             expect(response.status).to.equal(404)
             expect(response.body).to.have.property('message').and.include(`Cannot view private unowned images`);
         });
 
         it("nonexistent user upload", async function () {
-            const response = await request(app).post(`/api/images/upload`).send(payload);
-            expect(response.status).to.equal(403);
+            await agent.post('/api/auth/logout')
+            const response = await agent.post(`/api/images/upload`).send(payload);
+            expect(response.status).to.equal(401);
             expect(response.body).to.have.property('message').and.include(`No token provided`);
         });
 
         it("invalid user id upload", async function () {
-            const response = await request(app).post(`/api/images/upload`).send(payload).set("Authorization", `Bearer 123456789012345678901234`);
+            await agent.post('/api/auth/logout')
+            const response = await agent
+                .post(`/api/images/upload`)
+                .send(payload)
+                .set("Cookie", "accessToken=Bearer 123456789012345678901234")
+
             expect(response.status).to.equal(401);
             expect(response.body).to.have.property('message').and.include(`Invalid or expired token`);
         });
 
         it("upload request missing image fields", async function () {
             sentPayload = {
-            ...payload,
-            tags: "test,upload",
-            height: "800",
-            width: "600"
+                ...payload,
+                tags: "test,upload",
+                height: "800",
+                width: "600"
             };
-            const response = await request(app).post(`/api/images/upload`).send(sentPayload).set("Authorization", `Bearer ${userToken}`);
+            const response = await agent.post(`/api/images/upload`).send(sentPayload)
             expect(response.status).to.equal(400);
             expect(response.body).to.have.property('message').and.include('Missing required fields');
         });
 
         it("upload request with incorrect format for fields", async function () {
-            const response = await request(app).post(`/api/images/upload`).send(payload).set("Authorization", `Bearer ${userToken}`);
+            const response = await agent.post(`/api/images/upload`).send(payload)
             expect(response.status).to.equal(400);
             expect(response.body).to.have.property('message')
             expect(response.body.message).to.include(`"tags"`);
@@ -210,38 +213,27 @@ makeSuite('Test Images', function () {
             toggleLike: true,
             togglePlatformGallery: true
         }
-        let userPasswordPayload
-        let testUserJwtToken
         let agent
 
         beforeEach(async () => {
             await resetDatabaseNoSeed()
-            userPayload = {
-                username: "test_user",
-                image: "/default.jpg",
-                bio: "just testing"
-            }
-            const user = await User.create(userPayload)
-            testUserId = user._id
 
-            userPasswordPayload = {
-                user: user,
-                password: "$2b$10$isjsPPCo/mibTIwn8AQ4QuvRds3fw3xm8Sm57NMhWIMPXOoztcSve" // hash of "user1password"
-            }
+            agent = request.agent(app)
 
-            await UserPassword.create(userPasswordPayload)
+            const registerResponse = await agent
+                .post(`/api/auth/register`)
+                .send({ username: "user1000", password: "user1password" });
 
-            // generate jwt:
-            const loginResponse = await request(app)
+            userPayload = registerResponse.body.user
+            testUserId = userPayload._id
+
+            const loginResponse = await agent
                 .post('/api/auth/login')
-                .send({ username: user.username, password: 'user1password' });
+                .send({ username: userPayload.username, password: 'user1password' });
             expect(loginResponse.status).to.equal(200);
-            testUserJwtToken = loginResponse.body.token;
-
-            agent = request.agent(app).set("Authorization", `Bearer ${testUserJwtToken}`);
 
             imagePayload = {
-                posterId: user._id,
+                posterId: userPayload._id,
                 imageUrl: "/default.jpg",
                 title: "test image",
                 description: "just a test description",
@@ -356,39 +348,27 @@ makeSuite('Test Images', function () {
         let testImageId
         let imagePayload
         let userPayload
-        let userPasswordPayload
-        let testUserJwtToken
         let agent
 
         beforeEach(async () => {
             await resetDatabaseNoSeed()
-            userPayload = {
-                username: "test_user",
-                image: "/default.jpg",
-                bio: "just testing"
-            }
-            const user = await User.create(userPayload)
 
-            userPasswordPayload = {
-                user: user,
-                password: "$2b$10$isjsPPCo/mibTIwn8AQ4QuvRds3fw3xm8Sm57NMhWIMPXOoztcSve" // hash of "user1password"
-            }
+            agent = request.agent(app)
 
-            await UserPassword.create(userPasswordPayload)
+            const registerResponse = await agent
+                .post(`/api/auth/register`)
+                .send({ username: "user1000", password: "user1password" });
 
-            // generate jwt:
-            const loginResponse = await request(app)
+            userPayload = registerResponse.body.user
+            testUserId = userPayload._id
+
+            const loginResponse = await agent
                 .post('/api/auth/login')
-                .send({ username: user.username, password: 'user1password' });
+                .send({ username: userPayload.username, password: 'user1password' });
             expect(loginResponse.status).to.equal(200);
-            testUserJwtToken = loginResponse.body.token;
-
-            agent = request.agent(app).set("Authorization", `Bearer ${testUserJwtToken}`);
-
-            testUserId = user._id
 
             imagePayload = {
-                posterId: user._id,
+                posterId: userPayload._id,
                 imageUrl: "/default.jpg",
                 title: "test image",
                 description: "just a test description",
@@ -485,38 +465,28 @@ makeSuite('Test Images', function () {
         let imagePayload
         let userPayload
         let commentPayload
-        let userPasswordPayload
         let testUserJwtToken
         let agent
 
         beforeEach(async () => {
             await resetDatabaseNoSeed()
-            userPayload = {
-                username: "test_user",
-                image: "/default.jpg",
-                bio: "just testing"
-            }
-            const user = await User.create(userPayload)
-            testUserId = user._id
 
-            userPasswordPayload = {
-                user: user,
-                password: "$2b$10$isjsPPCo/mibTIwn8AQ4QuvRds3fw3xm8Sm57NMhWIMPXOoztcSve" // hash of "user1password"
-            }
+            agent = request.agent(app)
 
-            await UserPassword.create(userPasswordPayload)
+            const registerResponse = await agent
+                .post(`/api/auth/register`)
+                .send({ username: "user1000", password: "user1password" });
 
-            // generate jwt:
-            const loginResponse = await request(app)
+            userPayload = registerResponse.body.user
+            testUserId = userPayload._id
+
+            const loginResponse = await agent
                 .post('/api/auth/login')
-                .send({ username: user.username, password: 'user1password' });
+                .send({ username: userPayload.username, password: 'user1password' });
             expect(loginResponse.status).to.equal(200);
-            testUserJwtToken = loginResponse.body.token;
-
-            agent = request.agent(app).set("Authorization", `Bearer ${testUserJwtToken}`);
 
             imagePayload = {
-                posterId: user._id,
+                posterId: userPayload._id,
                 imageUrl: "/default.jpg",
                 title: "test image",
                 description: "just a test description",
@@ -542,9 +512,11 @@ makeSuite('Test Images', function () {
                 expect(response.status).to.equal(201)
                 expect(response.body).to.have.property("_id")
                 const { bio, ...restUserPayload } = userPayload
-                expect(response.body).to.have.property("userId").to.deep.equal({
+
+                expect(response.body).to.have.property("userId").to.include({
                     _id: testUserId.toString(),
-                    ...restUserPayload
+                    username: restUserPayload.username,
+                    image: restUserPayload.image,
                 })
                 expect(response.body).to.have.property("comment").to.equal(commentPayload.comment)
                 const image = await Image.findById(testImageId)
@@ -629,22 +601,21 @@ makeSuite('Test Images', function () {
                 expect(response.status).to.equal(201)
                 expect(response.body).to.have.property("_id")
                 const commentId = response.body._id
-                const otherUser = await User.create({
-                    username: "other_test_user",
-                    image: "/default.jpg",
-                    bio: "just testing"
-                })
-                await UserPassword.create({
-                    user: otherUser,
-                    password: "$2b$10$isjsPPCo/mibTIwn8AQ4QuvRds3fw3xm8Sm57NMhWIMPXOoztcSve" // hash of "user1password"
-                })
-                const loginResponse = await request(app)
+
+                const nonOwnerAgent = request.agent(app)
+
+                const registerResponse = await nonOwnerAgent
+                    .post(`/api/auth/register`)
+                    .send({ username: "other_test_user", password: "user1password" });
+
+                const nonOwnerUser = registerResponse.body.user
+
+                const loginResponse = await nonOwnerAgent
                     .post('/api/auth/login')
-                    .send({ username: otherUser.username, password: 'user1password' });
+                    .send({ username: nonOwnerUser.username, password: 'user1password' });
                 expect(loginResponse.status).to.equal(200);
-                testUserJwtToken = loginResponse.body.token;
-                agent = request.agent(app).set("Authorization", `Bearer ${testUserJwtToken}`);
-                response = await agent.delete(`/api/images/${testImageId}/comments/${commentId}`)
+
+                response = await nonOwnerAgent.delete(`/api/images/${testImageId}/comments/${commentId}`)
                 expect(response.status).to.equal(403)
                 expect(response.body.message).to.include(`You cannot delete comment with id: ${commentId} because you are not the owner of this comment.`)
             })
