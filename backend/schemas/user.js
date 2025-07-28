@@ -19,6 +19,10 @@ const userSchema = new mongoose.Schema({
     unique: false,
     default: ""
   },
+  warnOnPlatformGallery: {
+    type: Boolean,
+    default: true
+  },
   settings: {
     hasSeenProfilePageTour: {
       type: Boolean,
