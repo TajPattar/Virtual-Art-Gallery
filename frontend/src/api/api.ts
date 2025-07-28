@@ -44,6 +44,12 @@ export const baseQueryWithAuth: BaseQueryFn<
 
   // reactive
   if (result.error?.status === 401) {
+
+    // Don't attempt token refresh for login/register failures
+    if (currentUrl.includes('/auth/login') || currentUrl.includes('/auth/register')) {
+      return result; // Return the original error without attempting refresh
+    }
+
     if (!mutex.isLocked()) {
       const release = await mutex.acquire()
       try {
