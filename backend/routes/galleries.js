@@ -202,6 +202,7 @@ router.delete('/:galleryId', authMiddleware, async (req, res, next) => {
         }
 
         // AUTH
+        // TODO: remove - already checked in authMiddleware
         if (gallery.posterId.toString() !== userId) {
             return next(createHttpError(403, "Forbidden: You do not have permission to delete this gallery."));
         }

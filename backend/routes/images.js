@@ -148,7 +148,7 @@ router.get("/:imageId", async (req, res, next) => {
     if (image.visibility == "Private" && !req.user) {
       return next(createHttpError(404, `Cannot view private unowned images`))
     }
-
+    
     if (image.visibility == "Private" && image.posterId._id != req.user.userId) {
       return next(createHttpError(404, `Cannot view private unowned images`))
     }
@@ -359,6 +359,8 @@ router.delete("/:imageId/comments/:commentId", authMiddleware, async (req, res, 
     next(createHttpError(500, err.message))
   }
 })
+
+// TODO: add auth middleware to upload
 
 // add images
 router.post('/upload', authMiddleware, upload.single('image'), async (req, res, next) => {

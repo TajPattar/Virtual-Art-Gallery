@@ -40,7 +40,22 @@ const userPasswordSchema = new mongoose.Schema({
   user: { type: mongoose.Types.ObjectId, ref: "User", required: true },
   password: {
     type: String, required: true,
-  }
+  },
+  refreshTokens: [{ // array (one entry for each session). no special action required for access tokens since they are already stored by the browser
+    token: {
+      type: String
+    },
+    expiry: {
+      type: Date
+    },
+    valid: {
+      type: Boolean
+    },
+    createdAt: {
+      type: Date,
+      default: Date.now
+    }
+  }]
 })
 
 export const UserPassword = model("UserPassword", userPasswordSchema);

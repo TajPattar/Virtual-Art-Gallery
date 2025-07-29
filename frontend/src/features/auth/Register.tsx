@@ -52,11 +52,10 @@ function Register(): JSX.Element {
                 // call the API
                 const response = await registerMutation({ username, password }).unwrap();
 
-                const { token, user } = response; // response is of type AuthResponse
+                const { user } = response; // response is of type AuthResponse
 
                 dispatch(userLoggedIn({
-                    user: user,
-                    token: token
+                    user: user
                 }))
 
                 toast("Registration successful. Welcome to the Virtual Art Gallery!", {
