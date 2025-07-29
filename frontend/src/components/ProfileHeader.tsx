@@ -1,9 +1,9 @@
 import { useAppSelector } from "@/app/hooks";
 import { selectAuthToken, selectCurrentUserId, selectCurrentUsername, userProfileUpdated } from "@/features/auth/authslice";
-import { useRef, useState } from "react";
-import { Container } from "react-bootstrap"
+import { useRef, useState} from "react";
+import { Container, Form, Card, Badge } from "react-bootstrap"
 import { Link, useParams } from "react-router-dom"
-import { useGetUserDetailsByIdQuery, useUpdateUserDetailsMutation } from "@/features/users/usersApi";
+import { useGetUserDetailsByIdQuery, useUpdateUserDetailsMutation, useUpdateUserPreferencesMutation  } from "@/features/users/usersApi";
 import Loading from "@/components/Loading"
 import Error from "@/components/Error"
 import { useAppDispatch } from "@/app/hooks";
@@ -25,12 +25,14 @@ function ProfileHeader() {
   if (!data) return "NULL DATA"
 
   const [updateUser, { isLoading: isUpdating }] = useUpdateUserDetailsMutation();
+  const [updateUserPreferences, { isLoading: isUpdatingPrefs }] = useUpdateUserPreferencesMutation();
 
   const [previewBio, setPreviewBio] = useState(data.bio);
   const [bio, setBio] = useState(data.bio);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [newFile, setFile] = useState<File | null>(null);
+
 
   const handleBioChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
     setPreviewBio(event.target.value);
@@ -73,6 +75,16 @@ function ProfileHeader() {
     setPreviewBio(bio);
     setPreviewImage(null);
     setIsEditingProfile(false);
+  };
+
+  const handleWarningToggle = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!userId) return;
+    try {
+      await updateUserPreferences({ userId, warnOnPlatformGallery: e.target.checked }).unwrap();
+      toast.success("Preference updated!");
+    } catch (err) {
+      toast.error("Failed to update preference.");
+    }
   };
 
   return (
@@ -136,6 +148,19 @@ function ProfileHeader() {
               ) : (
                 <div>
                   <textarea value={previewBio} onChange={handleBioChange} className="form-control" rows={8} />
+                  <Card className="mt-3">
+                    <Card.Header>Settings</Card.Header>
+                    <Card.Body>
+                      <Form.Check
+                          type="switch"
+                          id="platform-gallery-warning-switch-header"
+                          label="Warn me before adding images to the Platform Gallery"
+                          checked={data.warnOnPlatformGallery}
+                          onChange={handleWarningToggle}
+                          disabled={isUpdatingPrefs}
+                      />
+                    </Card.Body>
+                  </Card>
                 </div>
               )}
             </div>
