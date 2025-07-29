@@ -82,6 +82,18 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
     }
   }
 
+  const handleEditDetailsClick = () => {
+    if (image) {
+      setTitle(image.title);
+      setDescription(image.description);
+      setTags(image.tags);
+      setTagField("");
+      setVisibility(image.visibility);
+    }
+
+    setIsEditing(true);
+  };
+
   return (
     <Card className="mb-3 p-3 pb-0">
       <Card.Body>
@@ -93,7 +105,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
           {isAuthenticated && isImageOwner &&
             <>
               {!isEditing ?
-                <Button variant="primary" onClick={() => setIsEditing(true)}>Edit Details</Button>
+                <Button variant="primary" onClick={handleEditDetailsClick}>Edit Details</Button>
                 :
                 <div>
                   <Stack direction="horizontal">

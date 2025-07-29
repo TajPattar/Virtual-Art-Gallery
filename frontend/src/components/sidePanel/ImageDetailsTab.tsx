@@ -9,6 +9,7 @@ import Loading from '../Loading'
 import Error from '../Error'
 import { useDeleteCommentFromImageMutation, useAddCommentToImageMutation, useGetImageDetailByIdQuery, useToggleImageLikeMutation, useUpdateImageByIdMutation } from '@/features/userImages/imagesApi'
 import { isUser } from '@/features/userImages/imagesTypes'
+import { toast } from 'react-toastify'
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove, handleNextImage }:
