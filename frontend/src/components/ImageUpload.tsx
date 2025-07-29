@@ -54,11 +54,12 @@ export const ImageUpload = () => {
 
                     image.onload = () => {
                         const reader = new FileReader();
+                        const titleFromFilenameWithoutExtensions = file.name.replace(/\.[^/.]+$/, "");
                         reader.onloadend = () => {
                             resolve({
                                 imagePreview,
                                 base64: reader.result as string,
-                                title: 'Untitled',
+                                title: titleFromFilenameWithoutExtensions,
                                 description: '',
                                 tags: [],
                                 width: image.width,
