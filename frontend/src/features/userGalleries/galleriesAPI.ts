@@ -186,5 +186,6 @@ export const {
     useDeleteCommentMutation,
     useToggleGalleryLikeMutation,
     useGetGalleriesByUserIdPaginatedQuery,
-    useGetFavoriteGalleriesByUserIdPaginatedQuery
+    useGetFavoriteGalleriesByUserIdPaginatedQuery,
+    useLazyGetGalleryByIdQuery
 } = galleriesApi;
