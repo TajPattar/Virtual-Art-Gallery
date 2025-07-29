@@ -21,7 +21,7 @@ export const TagInput: React.FC<TagInputProps> = ({ tags, inputValue, onInputCha
   }, [tags, inputValue])
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === "Enter" && !event.shiftKey) {
+    if (event.key === "Enter") {
       event.preventDefault()
       if (inputValue.trim() !== "") {
         onAddTag()

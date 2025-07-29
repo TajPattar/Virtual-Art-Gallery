@@ -20,6 +20,7 @@ import { toast } from "react-toastify";
 
 import GalleryEditTour from "./tours/GalleryEditTour";
 import { isUser } from "@/features/userImages/imagesTypes";
+import { FilterOverlay } from "./FilterOverlay";
 
 const { ACTION } = CameraControlsImpl;
 
@@ -60,7 +61,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [keepAspectRatio, setKeepAspectRatio] = useState(false)
   const [activePane, setActivePane] = useState('details'); // Track which pane to show
   const [isDirty, setIsDirty] = useState(false);
-
+  const [openFilter, setOpenFilter] = useState(false)
+  const filterButtonRef = useRef(null)
 
   //https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
   //https://www.geeksforgeeks.org/javascript/javascript-addeventlistener-with-examples/
@@ -102,8 +104,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [lightingIntensity, setLightingIntensity] = useState(gallery.lightingIntensity)
 
   const [updateGallery, { isLoading: isSaving }] = useUpdateGalleryDetailsMutation();
-  const [getPositionsTheme, {isLoading: processingTheme}] = useGetPositionsThemesMutation();
-  const [getPositionsKmeans, {isLoading: processingKmeans}] = useGetPositionsKmeansMutation();
+  const [getPositionsTheme, { isLoading: processingTheme }] = useGetPositionsThemesMutation();
+  const [getPositionsKmeans, { isLoading: processingKmeans }] = useGetPositionsKmeansMutation();
 
   const navigate = useNavigate()
   const from = useLocation().state?.from
@@ -120,7 +122,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     setCurrImgId(image)
     const index = images.findIndex(img => img.imageId._id === image)
     const details = imageRefs.current[index].getImageDetails()
-    setCurrImgDetails({...details})
+    setCurrImgDetails({ ...details })
     cameraControlRef.current._targetEnd = new THREE.Vector3(details.positionX, details.positionY, 0)
   }
 
@@ -349,7 +351,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const fetchImgPositionsKmeans = async (ref) => {
     try {
       const inputImages = prepareMLInput()
-      const response = await getPositionsKmeans({inputImages: inputImages, refImage: ref}).unwrap();
+      const response = await getPositionsKmeans({ inputImages: inputImages, refImage: ref }).unwrap();
       applyMLOutput(response)
     } catch (err) {
       console.error(err.data.message);
@@ -359,7 +361,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const fetchImgPositionsTheme = async () => {
     try {
       const inputImages = prepareMLInput()
-      const response = await getPositionsTheme({inputImages: inputImages}).unwrap();
+      const response = await getPositionsTheme({ inputImages: inputImages }).unwrap();
       applyMLOutput(response)
     } catch (err) {
       console.error(err.data.message);
@@ -403,7 +405,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     imageRefs.current[newIndex].setActive(true)
     setCurrImgId(images[newIndex].imageId._id)
     const details = imageRefs.current[newIndex].getImageDetails()
-    setCurrImgDetails({...details})
+    setCurrImgDetails({ ...details })
     cameraControlRef.current._targetEnd = new THREE.Vector3(details.positionX, details.positionY, 0)
     setVisible(true)
   }
@@ -447,78 +449,83 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         <div className="d-flex px-3" style={{ position: 'absolute', zIndex: 1, maxWidth: '1000px' }}>
           {/*{isRealGallery && <BackButton />}*/}
           {isRealGallery && (
-              <BackButton onClick={() => handleNavigationConfirm(from || `/galleries/${gallery._id}`)} />
+            <BackButton onClick={() => handleNavigationConfirm(from || `/galleries/${gallery._id}`)} />
           )}
           <h1 className="text-light text-truncate">{gallery.name}</h1>
           &nbsp; &nbsp;
           {/*{isRealGallery && <UserLabel userId={gallery.posterId} />}*/}
           {isRealGallery && (
-              <UserLabel userId={gallery.posterId} onClick={() => handleNavigationConfirm(`/users/${gallery.posterId._id}`)} />
+            <UserLabel userId={gallery.posterId} onClick={() => handleNavigationConfirm(`/users/${gallery.posterId._id}`)} />
           )}
         </div>
 
-          <div className="d-flex p-3" style={{ position: 'absolute', zIndex: 1, right: 0 }}>
-            {!isEditing && isOwner && (
-              <>
-                <button
-                  onClick={() => navigate(`edit`)}
-                  className="btn btn-primary"
-                >
-                  Edit Gallery
-                </button>
-                &nbsp; &nbsp;
-                </>
-            )}
-            {isEditing &&
+        <div className="d-flex p-3" style={{ position: 'absolute', zIndex: 1, right: 0 }}>
+          {!isEditing && isOwner && (
             <>
-            <div className="save-and-exit-button">
-              <BasicConfirm
-                title="Save & Exit"
-                body="Save changes made to gallery? You will be sent back to the Gallery Details Page afterwards."
-                disabled={false}
-                handleConfirm={saveGallery}
-                isConfirming={isSaving}
-              />
-            </div>
-            &nbsp; &nbsp;
-            <Button onClick={handleSidePanel}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-gear" viewBox="0 0 16 16">
-                <path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0" />
-                <path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z" />
-              </svg>
-            </Button>
-            &nbsp; &nbsp;
-            <Button onClick={handleOpenAddImage} className="add-images-shortcut-button">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-images" viewBox="0 0 16 16">
-                <path d="M4.502 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"/>
-                <path d="M14.002 13a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2V5A2 2 0 0 1 2 3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-1.998 2M14 2H4a1 1 0 0 0-1 1h9.002a2 2 0 0 1 2 2v7A1 1 0 0 0 15 11V3a1 1 0 0 0-1-1M2.002 4a1 1 0 0 0-1 1v8l2.646-2.354a.5.5 0 0 1 .63-.062l2.66 1.773 3.71-3.71a.5.5 0 0 1 .577-.094l1.777 1.947V5a1 1 0 0 0-1-1z"/>
-              </svg>
-            </Button>
-            &nbsp; &nbsp;
+              <button
+                onClick={() => navigate(`edit`)}
+                className="btn btn-primary"
+              >
+                Edit Gallery
+              </button>
+              &nbsp; &nbsp;
             </>
-            }
-            <Button onClick={takeScreenshot} className="screenshot-button">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-camera" viewBox="0 0 16 16">
-                <path d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4z"/>
-                <path d="M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5m0 1a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M3 6.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"/>
-              </svg>
-            </Button>
-            &nbsp; &nbsp;
-            <Button onClick={goToRandomImage} disabled={images.length === 0} className="randomImage-button">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-image" viewBox="0 0 16 16">
-                <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/>
-                <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1z"/>
-              </svg>
-            </Button>
-          </div>
-
+          )}
+          {isEditing &&
+            <>
+              <div className="save-and-exit-button">
+                <BasicConfirm
+                  title="Save & Exit"
+                  body="Save changes made to gallery? You will be sent back to the Gallery Details Page afterwards."
+                  disabled={false}
+                  handleConfirm={saveGallery}
+                  isConfirming={isSaving}
+                />
+              </div>
+              &nbsp; &nbsp;
+              <Button onClick={handleSidePanel}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-gear" viewBox="0 0 16 16">
+                  <path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0" />
+                  <path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z" />
+                </svg>
+              </Button>
+              &nbsp; &nbsp;
+              <Button onClick={handleOpenAddImage} className="add-images-shortcut-button">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-images" viewBox="0 0 16 16">
+                  <path d="M4.502 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" />
+                  <path d="M14.002 13a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2V5A2 2 0 0 1 2 3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-1.998 2M14 2H4a1 1 0 0 0-1 1h9.002a2 2 0 0 1 2 2v7A1 1 0 0 0 15 11V3a1 1 0 0 0-1-1M2.002 4a1 1 0 0 0-1 1v8l2.646-2.354a.5.5 0 0 1 .63-.062l2.66 1.773 3.71-3.71a.5.5 0 0 1 .577-.094l1.777 1.947V5a1 1 0 0 0-1-1z" />
+                </svg>
+              </Button>
+              &nbsp; &nbsp;
+            </>
+          }
+          <Button onClick={() => setOpenFilter(prev => !prev)} className="filter-button" ref={filterButtonRef}>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-filter" viewBox="0 0 16 16">
+              <path d="M6 10.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5m-2-3a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5m-2-3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5" />
+            </svg>
+          </Button>
+          &nbsp; &nbsp;
+          <Button onClick={takeScreenshot} className="screenshot-button">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-camera" viewBox="0 0 16 16">
+              <path d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4z" />
+              <path d="M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5m0 1a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M3 6.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0" />
+            </svg>
+          </Button>
+          &nbsp; &nbsp;
+          <Button onClick={goToRandomImage} disabled={images.length === 0} className="randomImage-button">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-image" viewBox="0 0 16 16">
+              <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0" />
+              <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1z" />
+            </svg>
+          </Button>
+        </div>
       </div>
       <div className="box" style={{ height: '100vh' }}>
         {/* To make canvas focusable and receive keydown events: https://stackoverflow.com/questions/12886286/addeventlistener-for-keydown-on-canvas */}
-        <Canvas className = "gallery-map-canvas"
+        <Canvas className="gallery-map-canvas"
           orthographic camera={{ zoom: 10, position: [0, 0, 100] }}
           tabIndex='1'
-          onPointerMissed={() => { setCurrImgId(null), setVisible(false) }}
+          onPointerMissed={() => { setCurrImgId(null), setVisible(false), setOpenFilter(false) }}
           onMouseMove={(e) => handleMouseMove(e)}
           onPointerUp={handleResizeEnd}
           onDragEnter={(e) => e.preventDefault()}
@@ -541,30 +548,30 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
             color={color}
           />
           <Center />
-            <ambientLight intensity={lightingIntensity} color={lightingColor} />
-            {renderedImages}
-            <CameraControls
-              makeDefault
-              ref={cameraControlRef}
-              mouseButtons={
-                {
-                  left: ACTION.TRUCK,
-                  middle: ACTION.ZOOM,
-                  right: ACTION.TRUCK,
-                  wheel: ACTION.ZOOM,
-                }}
-              touches={{
-                one: ACTION.TOUCH_TRUCK,
-                two: ACTION.TOUCH_ZOOM_TRUCK,
-                three: ACTION.TOUCH_ZOOM_TRUCK,
+          <ambientLight intensity={lightingIntensity} color={lightingColor} />
+          {renderedImages}
+          <CameraControls
+            makeDefault
+            ref={cameraControlRef}
+            mouseButtons={
+              {
+                left: ACTION.TRUCK,
+                middle: ACTION.ZOOM,
+                right: ACTION.TRUCK,
+                wheel: ACTION.ZOOM,
               }}
-            />
+            touches={{
+              one: ACTION.TOUCH_TRUCK,
+              two: ACTION.TOUCH_ZOOM_TRUCK,
+              three: ACTION.TOUCH_ZOOM_TRUCK,
+            }}
+          />
         </Canvas>
       </div>
       <div>
         <ImageSidePanel imageId={currImgId} currentUser={currentUser} gallery={gallery} handlePanelVisible={handleSidePanel} visible={visible}
           isEditing={isEditing} handleBgColor={changeBgColor} handleRemove={handleRemove} handleBgEffects={toggleStars} handleLighting={handleLighting}
-          handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={userImages}
+          handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage}
           getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} activePane={activePane} processingTheme={processingTheme | processingKmeans}
           handleImageZChange={changeImageZIndex} galleryImageEffects={currImgDetails} inGalleryImages={images} sidePanelScrollRef={sidePanelScrollRef}
           isRealGallery={isRealGallery} handleImageLighting={handleImageLighting}
@@ -608,6 +615,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         visible={visible}
         onOpenSidePanel={handleSidePanel}
       />
+      <FilterOverlay open={openFilter} target={filterButtonRef.current} onClose={() => setOpenFilter(false)} />
     </>
   );
 }

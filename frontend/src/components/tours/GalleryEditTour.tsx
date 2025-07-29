@@ -87,6 +87,12 @@ const steps: Step[] = [
     spotlightClicks: true
   },
   {
+    target: '.filter-button',
+    content: createStepContent('This button opens the filter panel to narrow down which images are visible on your gallery map.'),
+    placement: 'left' as Placement,
+    disableBeacon: true,
+  },
+  {
     target: '.screenshot-button',
     content: createStepContent('This button takes a screenshot of the current view of the gallery map and downloads it as a PNG image.'),
     placement: 'left' as Placement,
