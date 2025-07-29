@@ -6,6 +6,7 @@ import Loading from '@/components/Loading';
 import Error from '@/components/Error';
 import { UserImagesProvider } from '@/context/UserImagesContext';
 import { useGetGalleryByIdQuery } from '../userGalleries/galleriesAPI';
+import { toStaticUrl } from '@/api/urls';
 
 export const PlatformGalleryMapPage = () => {
     const currUser = useAppSelector(selectCurrentUserId)
@@ -31,6 +32,11 @@ export const PlatformGalleryMapPage = () => {
         <>
         <div className='container'>
             <div className='text-center p-4'>
+                <img 
+                    src={toStaticUrl('/virtualartgallerylogo.png')} 
+                    alt="Virtual Art Gallery Logo" 
+                    className="tw:w-16 tw:h-16 tw:mb-3 tw:mx-auto tw:block"
+                />
                 <h1>Virtual Art Gallery</h1>
                 <h3>Welcome to the Virtual Art Gallery!</h3>
                 <p>Here is the Platform Gallery, where users can share their images with the rest of the platform. Click on each image to check them out!</p>

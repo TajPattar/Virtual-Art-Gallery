@@ -6,6 +6,7 @@ import { selectCurrentUser, selectIsAuthenticated, userLoggedOut } from '@/featu
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { NavDropdown } from 'react-bootstrap'
 import { useLogoutMutation } from '@/features/auth/authApi'
+import { toStaticUrl } from '@/api/urls'
 
 export const NavBar = () => {
   const currentUser = useAppSelector(selectCurrentUser)
@@ -37,6 +38,11 @@ export const NavBar = () => {
       <Navbar collapseOnSelect expand="lg" bg="primary" data-bs-theme="dark">
         <Container>
           <Navbar.Brand as={Link} to="/" className="tw:bg-transparent NavBar-Virtual-Art-Gallery-Button">
+            <img 
+              src={toStaticUrl('/virtualartgallerylogo.png')} 
+              alt="Virtual Art Gallery Logo" 
+              className="tw:w-8 tw:h-8 tw:mr-2"
+            />
             Virtual Art Gallery
           </Navbar.Brand>
           <Navbar.Toggle aria-controls="responsive-navbar-nav" />
