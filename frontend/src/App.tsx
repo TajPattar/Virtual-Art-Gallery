@@ -1,4 +1,8 @@
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom'
+import { useDispatch } from 'react-redux';
+import { useLazyVerifyTokenQuery } from '@/features/auth/authApi';
+import { selectIsAuthenticated, setAuthFromToken } from '@/features/auth/authslice';
 import { AllFavouriteImages } from './features/profile/AllFavouriteImages';
 import { AllFavouriteGalleries } from './features/profile/AllFavouriteGalleries';
 import { AllImages } from './features/profile/AllImages';
@@ -22,10 +26,40 @@ import SearchPage from './features/search/SearchPage';
 import Verify from './features/auth/Verify';
 import { ProfilePage } from './features/profile/ProfilePage';
 import { Bounce, ToastContainer } from 'react-toastify';
+import { userLoggedOut } from '@/features/auth/authslice';
+import Loading from './components/Loading';
+import Cookies from 'js-cookie'
+import { SessionObserver } from './components/SessionObserver';
 
 function App() {
+  const dispatch = useDispatch();
+
+  const [verifyToken, { isLoading }] = useLazyVerifyTokenQuery();
+
+  useEffect(() => {
+    // similar to localstorage, but stored in cookies
+    // we do not verify on refresh if user has not logged in before
+    if (!Cookies.get("authExpiry")) return
+
+    verifyToken()
+      .unwrap()
+      .then(data => {
+        if (data?.valid && data.user) {
+          dispatch(setAuthFromToken({ user: data.user }));
+        }
+      })
+      .catch(err => {
+        if (err.status === 401) {
+          dispatch(userLoggedOut());
+        }
+      })
+  }, []);
+
+  if (isLoading) return <Loading />
+
   return (
     <Router>
+      <SessionObserver />
       <NavBar />
       <ToastContainer
         position="top-right"
@@ -55,14 +89,13 @@ function App() {
         <Route path="/images/:imageId" element={<ImageDetailsPage />} />
         <Route path="/galleries/:galleryId" element={<GalleryDetailsPage />} />
         <Route path="/galleries/:galleryId/edit" element={<EditGalleryDetailsPage />} />
-
         <Route path="/galleries/:galleryId/map" element={<UserGalleryMapPage />} />
         <Route path="/galleries/:galleryId/map/edit" element={<EditGalleryMapPage />} />
-        <Route path="*" element={<h3>Oops... Page not found.</h3>} />
         <Route path="/search" element={<SearchPage />} />
+        <Route path="*" element={<h3>Oops... Page not found.</h3>} />
       </Routes>
     </Router>
   )
-};
+}
 
 export default App;
