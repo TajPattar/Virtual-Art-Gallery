@@ -85,10 +85,10 @@ def imageInfo_generate(request):
         except HTTPError as error:
             return JsonResponse({"message": error.reason}, status=404)
         except IndexError:
+            return JsonResponse({"message": "Cannot open and read image. Make sure it is in the correct format (base 64 encoding or uploaded to backend)."}, status=400)
+        except ValueError:
             return JsonResponse({"message": "Tags must be a valid array."}, status=400)
         except KeyError:
             return JsonResponse({"message": "Request body must contain field(s): `img`, `tags`"}, status=400)
-        except UnidentifiedImageError:
-            return JsonResponse({"message": "Cannot open and read image. Make sure it is in the correct format (base 64 encoding)."}, status=400)
         except Exception as e:
             return JsonResponse({"message": f"An unexpected error occurred: {e}"}, status=500)

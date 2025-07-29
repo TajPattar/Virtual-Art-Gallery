@@ -89,7 +89,10 @@ router.get('/', async (req, res, next) => {
 });
 
 // Getting detailed info of one gallery
-router.get('/:galleryId', async (req, res, next) => {
+router.get("/:galleryId", async (req, res, next) => {
+  req.authNotRequired = true;
+  next();
+}, authMiddleware, async (req, res, next) => {
     try {
         const gallery = await Gallery
             .findById(req.params.galleryId)
@@ -101,6 +104,14 @@ router.get('/:galleryId', async (req, res, next) => {
 
         if (!gallery) {
             return next(createHttpError(404, `Gallery with id ${req.params.galleryId} not found.`));
+        }
+        
+        if (gallery.visibility == "Private" && !req.user) {
+        return next(createHttpError(404, `Cannot view private unowned galleries`))
+        }
+    
+        if (gallery.visibility == "Private" && gallery.posterId._id != req.user.userId) {
+        return next(createHttpError(404, `Cannot view private unowned galleries`))
         }
 
         // probably a better way to do this using aggregate
@@ -410,11 +421,14 @@ export const queryGalleries = async (req, res, next) => {
     }
 }
 
-export async function findGalleriesContainingImage(image, visibility = null) {
+export async function findGalleriesContainingImage(image, visibility = null, id = null) {
     const filter = { "images.imageId": image._id };
 
-    if (visibility) {
-        filter.visibility = visibility
+    if (visibility && id) {
+        filter.$or = [
+            { posterId: { $ne: id } },
+            { visibility: visibility}
+        ];
     }
 
     return Gallery.find(filter);

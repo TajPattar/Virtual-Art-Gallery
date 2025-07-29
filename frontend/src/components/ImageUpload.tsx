@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { selectCurrentUserId } from "../features/auth/authslice"
 import { useAppSelector } from '@/app/hooks'
-import { useUploadImageMutation } from '@/features/userImages/imagesApi';
+import { useUploadImageMutation, useLazyGetAllTagsQuery } from '@/features/userImages/imagesApi';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import LoadingButton from './buttons/LoadingButton';
 import VisibilityDropdown from '@/components/buttons/VisibilityDropdown';
+import { BasicConfirm } from './BasicConfirm';
+import { useGenerateImageDataMutation } from '@/features/mapInterface/getPositionsApi';
 
 export const ImageUpload = () => {
 
@@ -15,6 +17,7 @@ export const ImageUpload = () => {
     // image data that will be uploaded to the database
     type ImageInfo = {
         imagePreview: string;
+        base64: string;
         title: string;
         description: string;
         tags: string[];
@@ -24,6 +27,8 @@ export const ImageUpload = () => {
     };
 
     const [uploadImage, { isLoading: isUploading }] = useUploadImageMutation()
+    const [generateImageData, { isLoading: processingImageDataGeneration }] = useGenerateImageDataMutation()
+    const [getAllTags] = useLazyGetAllTagsQuery();
 
     const [editing, setEditing] = useState(false);
     const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
@@ -46,16 +51,22 @@ export const ImageUpload = () => {
                 return new Promise<ImageInfo>((resolve) => {
                     const imagePreview = URL.createObjectURL(file);
                     const image = new Image();
+
                     image.onload = () => {
-                        resolve({
-                            imagePreview,
-                            title: `Untitled`,
-                            description: '',
-                            tags: [],
-                            width: image.width,
-                            height: image.height,
-                            file: file
-                        });
+                        const reader = new FileReader();
+                        reader.onloadend = () => {
+                            resolve({
+                                imagePreview,
+                                base64: reader.result as string,
+                                title: 'Untitled',
+                                description: '',
+                                tags: [],
+                                width: image.width,
+                                height: image.height,
+                                file: file
+                            });
+                        };
+                        reader.readAsDataURL(file);
                     };
                     image.src = imagePreview;
                 });
@@ -68,6 +79,21 @@ export const ImageUpload = () => {
         }
     }
 
+    // generate image data
+    const handleImageDataGeneration = async () => {
+        try {
+            if (selectedImageIndex != null) {
+                const currentImage = imageInfos[selectedImageIndex]
+                const allTags = await getAllTags().unwrap()
+                const response = await generateImageData({ img: currentImage.base64, tags: allTags }).unwrap();
+                setTitle(response.title)
+                setDescription(response.description)
+                setTags([...new Set([...tags, ...response.tags])]);
+            }
+        } catch (err) {
+            console.error('Error:', err);
+        }
+    };
 
     const handleAddTag = (additionalTags: string) => {
         const newTag = additionalTags.trim()
@@ -206,8 +232,15 @@ export const ImageUpload = () => {
                     <div className="modal" style={{ display: 'block' }} onClick={() => setEditing(false)}>
                         <div className="modal-dialog" style={{ maxWidth: `${imageInfos[selectedImageIndex].width}px` }} onClick={(e) => e.stopPropagation()}>
                             <div className="modal-content">
-                                <div className="modal-header">
+                                <div className="modal-header justify-content-between">
                                     <h5 className="modal-title">Edit Image Info</h5>
+                                    <BasicConfirm
+                                        title="Generate Image Data via ML"
+                                        body="Generate new image data using ML? WARNING: This will overwrite all the current image data"
+                                        disabled={false}
+                                        handleConfirm={handleImageDataGeneration}
+                                        isConfirming={processingImageDataGeneration}
+                                    />
                                 </div>
                                 <div className="modal-body">
                                     <div className="mb-1">

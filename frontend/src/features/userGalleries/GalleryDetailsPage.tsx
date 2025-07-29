@@ -15,12 +15,14 @@ import {
     useAddCommentToGalleryMutation,
     useDeleteGalleryMutation,
     useDeleteCommentMutation,
+    useCreateNewGalleryMutation,
 } from './galleriesAPI';
 
 import Error from '@/components/Error';
 import Loading from '@/components/Loading';
 import { TimeWrapper } from '@/components/TimeWrapper';
 import { toast } from 'react-toastify';
+import { BasicConfirm } from '@/components/BasicConfirm';
 
 function GalleryDetailsPage() {
     const navigate = useNavigate();
@@ -42,6 +44,7 @@ function GalleryDetailsPage() {
     const [addComment, { isLoading: isAddingComment }] = useAddCommentToGalleryMutation();
     const [deleteGallery, { isLoading: isDeleting }] = useDeleteGalleryMutation();
     const [deleteComment, { isLoading: isDeletingComment }] = useDeleteCommentMutation();
+    const [createNewGallery, { isLoading: isCreating }] = useCreateNewGalleryMutation();
 
     if (isLoading) return <Loading />
     if (error) return <Error error={error} />
@@ -83,6 +86,19 @@ function GalleryDetailsPage() {
         } catch (err) {
             console.error('Failed to delete the comment: ', err);
             toast("Unable to delete comment. Please try again later.", { type: "error" });
+        }
+    };
+
+    const handleCopyGallery = async () => {
+        if (!currentUserId || !galleryId) return;
+        let newGallery = { ...gallery };
+        newGallery.posterId = currentUserId
+        try {
+            const copiedGallery = await createNewGallery(newGallery).unwrap();
+            navigate(`/galleries/${copiedGallery._id}/map/edit`);
+        } catch (err) {
+            console.error('Failed to copy the gallery: ', err);
+            toast("Unable to copy the gallery. Please try again later.", { type: "error" });
         }
     };
 
@@ -135,13 +151,19 @@ function GalleryDetailsPage() {
                                     </Badge>
                                 </div>
                             }
-                            <h2 className="mb-3">{gallery.name}</h2>
-                            <p className="text-secondary mb-4 tw:whitespace-pre-wrap tw:break-all">
+                            <h2 className="mb-3 tw:break-words" style={{ maxHeight: '3.6em', overflowY: 'auto', lineHeight: '1.8em', }}>
+                                {gallery.name}
+                            </h2>
+                            <p className="text-secondary mb-4 tw:whitespace-pre-wrap tw:break-words"
+                                style={{
+                                    maxHeight: '195px',
+                                    overflowY: 'auto',
+                                }}>
                                 {gallery.description}
                             </p>
 
                             {/* likes */}
-                            <div className="mb-3">
+                            <div className="mb-3 d-flex justify-content-between">
                                 <LikeButton
                                     isAuthenticated={isAuthenticated}
                                     currentUserId={currentUserId}
@@ -152,6 +174,14 @@ function GalleryDetailsPage() {
                                     hasLiked={() => currentUserId ? gallery.userLikes.includes(currentUserId) : false}
                                     isLoading={isTogglingLike}
                                 />
+
+                                {isAuthenticated && isGalleryOwner &&
+                                    <ConfirmDelete
+                                        numDeleting={-1}
+                                        handleDelete={handleDelete}
+                                        isDeleting={isDeleting}
+                                    />
+                                }
                             </div>
 
                             {/* action buttons */}
@@ -162,6 +192,15 @@ function GalleryDetailsPage() {
                                     onClick={() => navigate(`/galleries/${galleryId}/map`, { state: { from } })}>
                                     View Gallery
                                 </button>
+                                {isAuthenticated && (
+                                    <BasicConfirm
+                                        body={"Make a Copy of this Gallery?"}
+                                        title={"Copy Gallery"}
+                                        disabled={false}
+                                        handleConfirm={handleCopyGallery}
+                                        isConfirming={isCreating}
+                                    />
+                                )}
                                 {isAuthenticated && isGalleryOwner &&
                                     <>
                                         <button
@@ -174,11 +213,6 @@ function GalleryDetailsPage() {
                                             onClick={() => navigate(`/galleries/${galleryId}/edit`, { state: { from } })}>
                                             Edit Gallery Details
                                         </button>
-                                        <ConfirmDelete
-                                            numDeleting={-1}
-                                            handleDelete={handleDelete}
-                                            isDeleting={isDeleting}
-                                        />
                                     </>
                                 }
                             </div>

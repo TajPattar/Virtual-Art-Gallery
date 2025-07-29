@@ -7,6 +7,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { NavDropdown } from 'react-bootstrap'
 import { useLazyVerifyTokenQuery } from "@/features/auth/authApi"
 import { useEffect } from 'react'
+import { api } from '@/api/api'
 
 export const NavBar = () => {
   const currentUser = useAppSelector(selectCurrentUser)
@@ -86,6 +87,7 @@ export const NavBar = () => {
                   <NavDropdown.Item
                     onClick={() => {
                       dispatch(userLoggedOut());
+                      dispatch(api.util.resetApiState());
                       navigate('/login')
                     }}
                     eventKey={3}

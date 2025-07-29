@@ -11,6 +11,7 @@ import { toast } from "react-toastify";
 import LoadingButton from "@/components/buttons/LoadingButton";
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { api } from "@/api/api";
 
 const debugModeOn = false;
 const API_BASE_URL = (import.meta as any).env.VITE_API_BASE_URL || "http://localhost:5001";
@@ -56,6 +57,7 @@ function Login(): JSX.Element {
                     user: user,
                     token: token
                 }));
+                dispatch(api.util.resetApiState());
 
                 navigate(`/users/${user._id}/images`);
             } catch (err: any) {
