@@ -1,33 +1,80 @@
 import { BaseQueryFn, createApi, FetchArgs, fetchBaseQuery, FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
-import type { RootState } from '@/app/store';
 import { SERVER_URL } from '@/api/dockerenv';
-import { userLoggedOut } from '@/features/auth/authslice';
+import { sessionExpired } from '@/features/auth/authslice';
+import Cookies from 'js-cookie';
+import { Mutex } from 'async-mutex'
+
+// https://redux-toolkit.js.org/rtk-query/usage/customizing-queries#preventing-multiple-unauthorized-errors
+const mutex = new Mutex()
 
 const baseQuery = fetchBaseQuery({
   baseUrl: SERVER_URL,
-  prepareHeaders: (headers, { getState }) => {
-    const token = (getState() as RootState).auth.token;
-    if (token) {
-      headers.set('authorization', `Bearer ${token}`);
-    }
-    return headers;
-  },
+  credentials: 'include',
 });
 
+// Fixed baseQueryWithAuth to prevent infinite loops
 export const baseQueryWithAuth: BaseQueryFn<
   string | FetchArgs,
   unknown,
   FetchBaseQueryError
 > = async (args, api, extraOptions) => {
-  const result = await baseQuery(args, api, extraOptions);
+  // proactive
+  const accessExpiresAt: string | undefined = Cookies.get("authExpiry")
+  if (accessExpiresAt) {
+    const bufferMs = 60 * 1000
+    const now = Date.now()
+    const expiryTime = parseInt(accessExpiresAt)
+    if (!isNaN(expiryTime) && now >= expiryTime - bufferMs) {
+      if (!mutex.isLocked()) {
+        const release = await mutex.acquire()
+        try {
+          await baseQuery({ url: '/auth/refresh', method: 'POST' }, api, extraOptions)
+        } finally {
+          release()
+        }
+      }
+    }
+  }
 
-  // If response from backend is 401, automatically logout (on frontend)
-  if (result.error && result.error.status === 401) {
-    // Dispatch logout action
-    api.dispatch(userLoggedOut());
+  await mutex.waitForUnlock()
+  let result = await baseQuery(args, api, extraOptions);
 
-    // Navigate to login page with toast message parameter // toast message will appear after you are redirected to the login page, see the Login.tsx file for details.
-    window.location.href = '/login?expired=true';
+  const currentUrl = typeof args === 'string' ? args : args.url;
+  // console.log('API call result:', { endpoint: currentUrl, status: result.error?.status, errorData: result.error?.data });
+
+  // reactive
+  if (result.error?.status === 401) {
+
+    // Don't attempt token refresh for login/register failures
+    if (currentUrl.includes('/auth/login') || currentUrl.includes('/auth/register')) {
+      return result; // Return the original error without attempting refresh
+    }
+
+    if (!mutex.isLocked()) {
+      const release = await mutex.acquire()
+      try {
+        if (currentUrl.includes('/auth/refresh')) {
+          api.dispatch(sessionExpired())
+          return result;
+        }
+
+        const refreshResult = await baseQuery({ url: '/auth/refresh', method: 'POST' }, api, extraOptions);
+
+        if (refreshResult.data) {
+          result = await baseQuery(args, api, extraOptions);
+        } else {
+          api.dispatch(sessionExpired())
+        }
+      } finally {
+        release()
+      }
+    } else {
+      await mutex.waitForUnlock()
+      result = await baseQuery(args, api, extraOptions);
+    }
+  }
+  else if (result.error?.status === 403 && currentUrl.includes('/auth/refresh')) {
+    api.dispatch(sessionExpired());
   }
 
   return result;

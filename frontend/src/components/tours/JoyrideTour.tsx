@@ -2,7 +2,7 @@ import { useAppSelector } from "@/app/hooks";
 import { selectCurrentUserId } from "@/features/auth/authslice";
 import { useGetUserDetailsByIdQuery, useUpdateUserDetailsMutation } from "@/features/users/usersApi";
 import React, { useEffect, useState } from "react";
-import { Spinner } from "react-bootstrap";
+import { Spinner, OverlayTrigger, Tooltip } from "react-bootstrap";
 import Joyride, { CallBackProps, STATUS, Step } from 'react-joyride';
 
 export const createStepContent = (mainContent: string) => (
@@ -188,17 +188,22 @@ export const JoyrideTour: React.FunctionComponent<JoyrideTourProps> = ({
 
   return (
     <>
-      <button
-        onClick={toggleTour}
-        className={`${helpButtonClassName} ${isTourLoading ? 'disabled' : ''}`}
-        style={{
-          ...helpButtonStyle,
-          opacity: isTourLoading ? 0.7 : 1
-        }}
-        title={isTourLoading ? 'Loading tour...' : helpButtonTitle}
+      <OverlayTrigger
+        placement="bottom"
+        overlay={<Tooltip>Start tutorial</Tooltip>}
       >
-        {isTourLoading ? <Spinner size="sm" /> : '?'}
-      </button>
+        <button
+          onClick={toggleTour}
+          className={`${helpButtonClassName} ${isTourLoading ? 'disabled' : ''}`}
+          style={{
+            ...helpButtonStyle,
+            opacity: isTourLoading ? 0.7 : 1
+          }}
+          title={isTourLoading ? 'Loading tour...' : helpButtonTitle}
+        >
+          {isTourLoading ? <Spinner size="sm" /> : '?'}
+        </button>
+      </OverlayTrigger>
 
       <Joyride
         key={tourKey}
