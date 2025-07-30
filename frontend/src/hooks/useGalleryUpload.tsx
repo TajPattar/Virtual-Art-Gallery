@@ -86,8 +86,14 @@ export function useGalleryUpload(selectedImages: Thumbnail[], cancelSelecting: (
             // const unsubscribe = fullGalleryResponsePromise.unsubscribe;
             // const fullGalleryResponse = await fullGalleryResponsePromise;
             // unsubscribe();
-            
-            const fullGalleryResponse = await getGalleryById(existingGallery._id, true).unwrap(); // true means fetch data from backend
+
+            const result = await getGalleryById(existingGallery._id);
+            if (!result.data) {
+                throw new Error("Could not fetch full gallery details");
+            }
+            const fullGalleryResponse = result.data as Gallery;
+                        
+            // const fullGalleryResponse = await getGalleryById(existingGallery._id, true).unwrap(); // true means fetch data from backend
 
             if (!fullGalleryResponse) {
                 throw new Error("Could not fetch full gallery details");
