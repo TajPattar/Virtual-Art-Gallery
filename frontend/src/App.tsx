@@ -30,6 +30,7 @@ import { userLoggedOut } from '@/features/auth/authslice';
 import Loading from './components/Loading';
 import Cookies from 'js-cookie'
 import { SessionObserver } from './components/SessionObserver';
+import { toStaticUrl } from './api/urls';
 
 function App() {
   const dispatch = useDispatch();
@@ -53,6 +54,15 @@ function App() {
           dispatch(userLoggedOut());
         }
       })
+  }, []);
+
+  // Set favicon (in browser tab) dynamically
+  useEffect(() => {
+    const link = (document.querySelector("link[rel*='icon']") as HTMLLinkElement) || document.createElement('link');
+    link.type = 'image/png';
+    link.rel = 'shortcut icon';
+    link.href = toStaticUrl('/virtualartgallerylogo.png');
+    document.getElementsByTagName('head')[0].appendChild(link);
   }, []);
 
   if (isLoading) return <Loading />
