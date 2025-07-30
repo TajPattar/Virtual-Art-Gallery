@@ -133,6 +133,7 @@ export function useGalleryUpload(selectedImages: Thumbnail[], cancelSelecting: (
                     galleryVisibility = "Private";
                 }
                 if (atLeastOneNewGalleryImageIsPrivate) {
+                    toast("Your gallery is now private because you have added one or more private images.", { type: "warn" });
                     galleryVisibility = "Private";
                 }
                 const formData = new FormData();
