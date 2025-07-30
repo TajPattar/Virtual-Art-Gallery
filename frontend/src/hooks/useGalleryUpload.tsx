@@ -75,9 +75,9 @@ export function useGalleryUpload(selectedImages: Thumbnail[], cancelSelecting: (
         });
 
         if (filteredSelectedImages.length === 0) {
-            toast("Images not added because they are already in the gallery. If you wish to add an image to a gallery twice, upload it again to your account.", { type: "error" });
+            toast("All selected images are already in this gallery.", { type: "error" });
         } else if (showDuplicateImageWarning) {
-            toast("Some images not added. You cannot add the same image to a gallery twice, if you want to do this, you will need to first upload the same image your profile again.", { type: "warning" });
+            toast("Some images were skipped because they already exist in this gallery.", { type: "warning" });
         }
         return filteredSelectedImages;
     }
@@ -140,7 +140,7 @@ export function useGalleryUpload(selectedImages: Thumbnail[], cancelSelecting: (
                     galleryVisibility = "Private";
                 }
                 if (atLeastOneNewGalleryImageIsPrivate) {
-                    toast("Your gallery is now private because you have added one or more private images.", { type: "warning" });
+                    toast("Gallery set to private due to adding private images.", { type: "warning" });
                     galleryVisibility = "Private";
                 }
                 const formData = new FormData();
@@ -150,12 +150,6 @@ export function useGalleryUpload(selectedImages: Thumbnail[], cancelSelecting: (
                     galleryId: existingGallery._id,
                     changes: formData
                 }).unwrap();
-                dispatch(
-                    galleriesApi.util.updateQueryData('getGalleryById', existingGallery._id, (draft) => {
-                        draft.visibility = galleryVisibility;
-                    })
-                );
-                  
                 toast("Images added to gallery successfully!", { type: "success" });
                 cancelSelecting();
                 
