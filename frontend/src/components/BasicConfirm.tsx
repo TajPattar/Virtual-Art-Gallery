@@ -103,7 +103,10 @@ export const BasicConfirm = ({ title, body, disabled, handleConfirm, isConfirmin
                                                     </h6>
                                                     {gallery.description && (
                                                         <p className="card-text text-muted small">
-                                                            {gallery.description}
+                                                            {gallery.description.length > 35 
+                                                                ? gallery.description.substring(0, 35) + "..."
+                                                                : gallery.description
+                                                            }
                                                         </p>
                                                     )}
                                                     {selectedGalleryId === gallery._id && (
