@@ -1,10 +1,12 @@
-import { useThree, useLoader, extend } from "@react-three/fiber";
-import { DragControls, useCursor, Line, shaderMaterial } from "@react-three/drei";
-import { useState, useRef, useImperativeHandle, useEffect } from "react";
+import { useThree, useLoader } from "@react-three/fiber";
+import { DragControls, useCursor, Line } from "@react-three/drei";
+import { useState, useRef, useImperativeHandle } from "react";
 import * as THREE from "three"
 
 import { TransformBox } from "@/api/constants";
+import { toStaticUrl } from "@/api/urls";
 
+// ref for drawing a box: https://stackoverflow.com/questions/68061538/difficulty-creating-basic-line-react-three-fiber-and-typescript 
 // cursor styles: https://developer.mozilla.org/en-US/docs/Web/CSS/cursor 
 function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
   const [hovered, setHovered] = useState(false);
@@ -16,7 +18,7 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
   );
 
   function handleDragStart() {
-    defaultControls.enabled = false
+    if (defaultControls) defaultControls.enabled = false
     handleResizeStart()
   }
 
@@ -50,9 +52,10 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
     </mesh>
   )
 }
-// position, size, imageUrl, rotation, hue, saturation, brightness
-// ref for drawing a box: https://stackoverflow.com/questions/68061538/difficulty-creating-basic-line-react-three-fiber-and-typescript 
-export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragStart, isEditing, onModified, ref }) => {
+
+// note: not a good idea to init position with use effect,
+// because then on rerender will reposition image
+export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragStart, opacity, isEditing, isCropping, onModified, ref }) => {
   const [hovered, setHovered] = useState(false);
   const [clicked, setClicked] = useState(false)
   const [mode, setMode] = useState(TransformBox.COUNT)
@@ -63,22 +66,24 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
   const [brightness, setBrightness] = useState(galleryImage.brightness)
   const [saturation, setSaturation] = useState(galleryImage.saturation)
   const [contrast, setContrast] = useState(galleryImage.contrast)
+  const [cropping, setCropping] = useState(galleryImage.cropping)
+  const [shape, setShape] = useState(galleryImage.shape)
 
+  const {w_adjust, h_adjust} = getCropAdjust(galleryImage.cropping)
+  const size = [galleryImage.width * w_adjust, galleryImage.height * h_adjust]
   const position = [galleryImage.positionX, galleryImage.positionY, galleryImage.positionZ]
-  const size = [galleryImage.width, galleryImage.height]
 
   useImperativeHandle(ref, () => ({ handleResize, handleResizeEnd, getImageDetails, 
-  updateImagePosition, setActive, changeHSBC }));
+  updateImagePosition, setActive, changeHSBC, changeCropping, changeShape }));
 
-  // set once and reuse
-  const worldPosition = new THREE.Vector3();
+  const worldPosition = new THREE.Vector3(); // set once and reuse
   const imageRef = useRef()
   const materialRef = useRef()
   const borderRef = useRef()
 
   const cornerRefs = useRef(new Array(TransformBox.COUNT))
   // NOTE: map won't run if it's empty, so just fill it with something
-  const boxPositions = new Array(TransformBox.COUNT).fill(1)
+  const boxPositions = new Array(isCropping ? TransformBox.ROTATE : TransformBox.COUNT).fill(1)
   const corners = boxPositions.map((pos, index) => {
     let style;
     switch (index) {
@@ -140,9 +145,7 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
 
   const img = useLoader(THREE.TextureLoader, imageUrl);
   img.colorSpace = THREE.SRGBColorSpace;
-
-  // note: not a good idea to init position with use effect,
-  // because then on rerender will reposition image
+  const alphaTexture = shape ? useLoader(THREE.TextureLoader, toStaticUrl(`/${shape}_alpha.png`)) : null;
 
   const defaultControls = useThree(
     (state) => state.controls
@@ -156,23 +159,32 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
     setClicked(true)
   }
 
+  function changeShape(shape) {
+    setShape(shape)
+    console.log(shape)
+  }
+
   function getImageDetails() {
     const vertices = imageRef.current.geometry.attributes.position.array
     const width = Math.abs(vertices[0] - vertices[9])
     const height = Math.abs(vertices[0+1] - vertices[9+1])
     imageRef.current.getWorldPosition(worldPosition)
+    // NOTE: need to undo cropping effects on width/height here!
+    const {w_adjust, h_adjust} = getCropAdjust(cropping)
     return {
       imageId: 0,
       positionX: worldPosition.x,
       positionY: worldPosition.y,
       positionZ: worldPosition.z,
-      width: width,
-      height: height,
+      width: width / w_adjust,
+      height: height / h_adjust,
       rotation: imageRef.current.rotation.z,
       hue: hue,
       saturation: saturation,
       brightness: brightness,
-      contrast: contrast
+      contrast: contrast,
+      cropping: cropping,
+      shape: shape
     }
   }
 
@@ -194,6 +206,37 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
     setSaturation(saturation)
     setBrightness(brightness)
     setContrast(contrast)
+  }
+
+  function changeCropping(x, y, z, w) {
+    materialRef.current.userData.uniforms.cropping.value = {x, y, z, w}
+    const vertices = imageRef.current.geometry.attributes.position.array
+    // step 1: get image original size (pre-cropping)
+    const {w_adjust: old_w_adjust, h_adjust: old_h_adjust} = getCropAdjust(cropping)
+    const width = Math.abs(vertices[0] - vertices[9]) / old_w_adjust
+    const height = Math.abs(vertices[0+1] - vertices[9+1]) / old_h_adjust
+    // step 2: change vertices to resize to original
+    vertices[3] = vertices[9] = width / 2 
+    vertices[0+1] = vertices[3+1] = height / 2
+    vertices[6] = vertices[0] = -width / 2
+    vertices[6+1] = vertices[9+1] = -height / 2
+    // step 3: apply new cropping
+    const {w_adjust, h_adjust} = getCropAdjust({x, y, z, w})
+    vertices[3] = vertices[9] -= width - width * w_adjust
+    vertices[0+1] = vertices[3+1] -= height - height * h_adjust
+    // remember to let renderer know we've updated the vertices!
+    imageRef.current.geometry.attributes.position.needsUpdate = true
+    // call resize helper to reposition border box
+    handleResizeEndHelper(vertices, 0, 0)
+    setCropping({x, y, z, w})
+  }
+
+  function getCropAdjust(cropping) {
+    const cropping_w = cropping.z - cropping.x
+    const cropping_h = cropping.w - cropping.y
+    const w_adjust = cropping_w < cropping_h ? cropping_w / cropping_h : 1
+    const h_adjust = cropping_h < cropping_w ? cropping_h / cropping_w : 1
+    return {w_adjust, h_adjust}
   }
 
   function updateImagePosition(x, y, z, rotation) {
@@ -219,41 +262,42 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
     ref.current.translateY(y)
   }
 
+  function handleResizeEndHelper(vertices, xDiff, yDiff) {
+    const width = Math.abs(vertices[0] - vertices[9])
+    const height = Math.abs(vertices[0+1] - vertices[9+1])
+
+    // update highlight border size
+    borderRef.current.scale.set(width/size[0], height/size[1])
+    console.log("resizing")
+    translateXY(imageRef, xDiff, yDiff)
+
+    // recenter vertices, so point of rotation is in center
+    imageRef.current.geometry.center();
+
+    // collision sphere auto-updated already
+
+    // note: don't use the "box3 around object" method! it is inaccurate and screws up raycasting!!
+    // maybe forming a box around -> sets as bounding box, interfere with pre-existing sphere somehow?
+    // using relative positioning is the simplest way to reposition corner boxes...
+    cornerRefs.current.map((corner, index) => {
+      const pos = boxPositions[index](width, height)
+      corner.position.set(pos[0], pos[1], pos[2])
+    })
+  }
+
   function handleResizeEnd(mode) {
     if (mode !== TransformBox.COUNT && mode !== TransformBox.ROTATE) {
       const vertices = imageRef.current.geometry.attributes.position.array
       const xDiff = (vertices[0] - dragStartVertices[0] + (vertices[3] - dragStartVertices[3])) / 2
       const yDiff = (vertices[0+1] - dragStartVertices[0+1] + (vertices[9+1] - dragStartVertices[9+1])) / 2
-
-      if((Math.abs(xDiff) > 0.0001 || Math.abs(yDiff) > 0.0001) || true) {
-        const width = Math.abs(vertices[0] - vertices[9])
-        const height = Math.abs(vertices[0+1] - vertices[9+1])
-
-        // update highlight border size
-        borderRef.current.scale.set(width/size[0], height/size[1])
-        console.log("resizing")
-        translateXY(imageRef, xDiff, yDiff)
-
-        // recenter vertices, so point of rotation is in center
-        imageRef.current.geometry.center();
-        
-        // collision sphere auto-updated already
-
-        // note: don't use the "box3 around object" method! it is inaccurate and screws up raycasting!!
-        // maybe forming a box around -> sets as bounding box, interfere with pre-existing sphere somehow?
-        // using relative positioning is the simplest way to reposition corner boxes...
-        cornerRefs.current.map((corner, index) => {
-          const pos = boxPositions[index](width, height)
-          corner.position.set(pos[0], pos[1], pos[2])
-        })
-      }
+      handleResizeEndHelper(vertices, xDiff, yDiff)
     }
     if (onModified) {
       onModified();
     }
     setDragStartVertices(null)
     setMode(TransformBox.COUNT)
-    defaultControls.enabled = true
+    if (defaultControls) defaultControls.enabled = true
   }
 
   function handleResize(mousePos, keepAspectRatio) {
@@ -322,9 +366,9 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
     imageRef.current.geometry.attributes.position.needsUpdate = true
   }
 
-  const vertices = imageRef.current ? imageRef.current.geometry.attributes.position.array : null
-  const width = vertices ? Math.abs(vertices[0] - vertices[9]) : size[0]
-  const height = vertices ? Math.abs(vertices[0+1] - vertices[9+1]) : size[1]
+  // const vertices = imageRef.current ? imageRef.current.geometry.attributes.position.array : null
+  // const width = vertices ? Math.abs(vertices[0] - vertices[9]) : size[0]
+  // const height = vertices ? Math.abs(vertices[0+1] - vertices[9+1]) : size[1]
 
   // drag controls: to not let it interfere with camera controls, set camera controls to default!
   // also interesting property of stacking images if dragging one on top of another (?)
@@ -345,7 +389,7 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
           rotation={[0, 0, galleryImage.rotation]}
         >
           <planeGeometry args={size} />
-          <meshStandardMaterial ref={materialRef} map={img} toneMapped={false} transparent
+          <meshStandardMaterial ref={materialRef} map={img} toneMapped={false} transparent opacity={opacity ? opacity: 1} alphaMap={alphaTexture}  
             onBeforeCompile={(shader) => {
               // ref: https://github.com/mrdoob/three.js/blob/master/examples/webgl_materials_modified.html
               // ref: https://github.com/mjurczyk/openvdb/blob/0fd970df144030b16d0e0075d8303d47f7031c07/src/openvdb/three/VolumeBasicMaterial.js#L108
@@ -356,9 +400,9 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
               // set these defualt values
               // TODO: figure out how values correspond; right now this crops bottom left corner-square
               // TODO: need to resize after cropping & make sure fit mesh too; maybe investigate how three/drei's image does auto-cover
-              shader.uniforms.cropping = {value: new THREE.Vector4(0.5, 0.5, 0.0, 0.0)};
+              shader.uniforms.cropping = {value: new THREE.Vector4(cropping.x, cropping.y, cropping.z, cropping.w)};
               shader.uniforms.in_hue = {value: hue};
-              shader.uniforms.in_saturation = {value: saturation};    
+              shader.uniforms.in_saturation = {value: saturation};
               shader.uniforms.in_brightness = {value: brightness};
               shader.uniforms.in_contrast = {value: contrast};
               
@@ -411,12 +455,13 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
                 `.replace(
                     `#include <map_fragment>`,
                     `
-                    // ref: https://codesandbox.io/p/sandbox/github/mysterybear/r3f-image-crop?file=%2Fsrc%2Fshaders%2Ffragment.glsl%3A5%2C1-14%2C2
+                    // ref: https://github.com/pmndrs/drei/blob/master/src/core/Image.tsx
+                    // NOTE: "texture" is a reserved word! don't use it!
 
-                    vec4 texture = texture2D(map, vMapUv);
-                    float xMask = step(vMapUv.x, 1.0 - cropping.y) * step(cropping.w, vMapUv.x);
-                    float yMask = step(vMapUv.y, 1.0 - cropping.x) * step(cropping.z, vMapUv.y);
-                    diffuseColor *= applyHSBEffect(texture, vec4(in_hue, in_brightness, in_contrast, in_saturation));
+                    float cropped_w = cropping.z - cropping.x;
+                    float cropped_h = cropping.w - cropping.y;
+                    vec4 mapped_texture = texture2D(map, (vMapUv) * vec2(cropped_w, cropped_h) + vec2(cropping.x, cropping.y));
+                    diffuseColor *= applyHSBEffect(mapped_texture, vec4(in_hue, in_brightness, in_contrast, in_saturation));
                   `
                 );
 

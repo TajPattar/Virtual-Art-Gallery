@@ -20,6 +20,13 @@ const galleryImageSchema = new mongoose.Schema({
   brightness: { type: Number, min: 0, max: 1, default: 0.5 },
   contrast: { type: Number, min: 0, max: 1, default: 0.5 },
   saturation: { type: Number, min: 0, max: 1, default: 0.5 },
+  cropping: {
+    x: { type: Number, min: 0, max: 1, default: 0 },
+    y: { type: Number, min: 0, max: 1, default: 0 },
+    z: { type: Number, min: 0, max: 1, default: 1 },
+    w: { type: Number, min: 0, max: 1, default: 1 },
+  },
+  shape: {type: String, default: "square"} // TODO: limit shape types
 }, { _id: false });
 
 const gallerySchema = new mongoose.Schema({

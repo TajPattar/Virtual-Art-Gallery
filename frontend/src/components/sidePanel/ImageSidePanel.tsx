@@ -42,14 +42,20 @@ interface ImageSidePanelProps {
     activePane?: string
     handleKeepRatio: () => void
     handleImageHSBC: (hue: number, saturation: number, brightness: number, contrast: number) => void
+    defaultKeepAspectRatio: boolean
+    handleCropping: (x: number, y: number, z: number, w: number) => void
+    handleShape: (shape: string) => void
 }
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ imageId, currentUser, gallery, isEditing, visible, handlePanelVisible, handleRemove, handleBgColor,
     handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans, 
-    activePane, sidePanelScrollRef, processingTheme, handleImageZChange, handleImageLighting, galleryImageEffects, inGalleryImages, isRealGallery,
-    handleKeepRatio, handleImageHSBC, galleryEffects }) => {
+    activePane, sidePanelScrollRef, processingTheme, handleImageZChange, galleryImageEffects, inGalleryImages, isRealGallery,
+    handleKeepRatio, handleImageHSBC, galleryEffects, defaultKeepAspectRatio, handleCropping, handleShape }) => {
     const [key, setKey] = useState<string>('Image');
+    
+    // TODO: maybe better to directly pass this into side panel?
+    const currImage = inGalleryImages.find(img => img.imageId._id === imageId)?.imageId
 
     useEffect(() => {
         if (activePane === 'upload') {
@@ -175,6 +181,12 @@ export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ i
                                 isEditing={isEditing}
                                 handleImageZChange={handleImageZChange}
                                 handleImageHSBC={handleImageHSBC}
+                                defaultKeepAspectRatio={defaultKeepAspectRatio}
+                                imageUrl={currImage?.imageUrl}
+                                imageWidth={currImage?.width}
+                                imageHeight={currImage?.height}
+                                handleCropping={handleCropping}
+                                handleShape={handleShape}
                             />
                         </Tab.Pane>
                         <Tab.Pane eventKey="Gallery">

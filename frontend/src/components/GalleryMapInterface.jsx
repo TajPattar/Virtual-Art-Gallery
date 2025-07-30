@@ -280,7 +280,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         hue: 0,
         saturation: 0.5,
         brightness: 0.5, 
-        contrast: 0.5
+        contrast: 0.5,
+        cropping: {x: 0, y: 0, z: 1, w: 1},
+        shape: "square"
       }
       setImages([...newImages, newGalleryImage])
       setIsDirty(true);
@@ -376,14 +378,25 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     imageRefs.current[index].updateImagePosition(null, null, newZ, null)
   }
 
-  function handleImageLighting(color, intensity) {
+  function changeCropping(x, y, z, w) {
+    if (!currImgId) return
     const index = images.findIndex(img => img.imageId._id === currImgId)
-    imageRefs.current[index].changeLighting(color, intensity)
+    imageRefs.current[index].changeCropping(x, y, z, w)
   }
+
+  // function handleImageLighting(color, intensity) {
+  //   const index = images.findIndex(img => img.imageId._id === currImgId)
+  //   imageRefs.current[index].changeLighting(color, intensity)
+  // }
 
   function handleImageHSBC(hue, saturation, brightness, intensity) {
     const index = images.findIndex(img => img.imageId._id === currImgId)
     imageRefs.current[index].changeHSBC(hue, saturation, brightness, intensity)
+  }
+
+  function changeImageShape(shape) {
+    const index = images.findIndex(img => img.imageId._id === currImgId)
+    imageRefs.current[index].changeShape(shape)
   }
 
   // ref: https://stackoverflow.com/questions/3916191/download-data-url-file
@@ -608,8 +621,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={userImages}
           getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} activePane={activePane} processingTheme={processingTheme | processingKmeans}
           handleImageZChange={changeImageZIndex} galleryImageEffects={currImgDetails} inGalleryImages={images} sidePanelScrollRef={sidePanelScrollRef}
-          isRealGallery={isRealGallery} handleImageLighting={handleImageLighting} handleImageHSBC={handleImageHSBC}
-          handleKeepRatio={() => setDefaultKeepAspectRatio(!defaultKeepAspectRatio)} galleryEffects={galleryEffects}
+          isRealGallery={isRealGallery} handleImageHSBC={handleImageHSBC} defaultKeepAspectRatio={defaultKeepAspectRatio} handleShape={changeImageShape}
+          handleKeepRatio={() => setDefaultKeepAspectRatio(!defaultKeepAspectRatio)} galleryEffects={galleryEffects} handleCropping={changeCropping}
         />
         <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
           {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}
