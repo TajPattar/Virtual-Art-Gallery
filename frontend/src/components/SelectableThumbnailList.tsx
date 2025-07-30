@@ -121,12 +121,21 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
 
         return selecting ?
             <div className="d-flex justify-content-between p-3">
-                <OverlayTrigger
-                    placement="top"
-                    overlay={<Tooltip>Select multiple images by clicking each one. Select a range of images by clicking the first image and then holding SHIFT and clicking the last image.</Tooltip>}
-                >
-                    <button className="btn btn-primary tw:pointer-events-auto" onClick={cancelSelecting}>Cancel</button>
-                </OverlayTrigger>
+                {!isGalleryList ? (
+                    <OverlayTrigger
+                        placement="top"
+                        overlay={<Tooltip>Select multiple images by clicking each one. Select a range of images by clicking the first image and then holding SHIFT and clicking the last image.</Tooltip>}
+                    >
+                        <button className="btn btn-primary tw:pointer-events-auto" onClick={cancelSelecting}>Cancel</button>
+                    </OverlayTrigger>
+                ) : (
+                    <OverlayTrigger
+                        placement="top"
+                        overlay={<Tooltip>Select multiple galleries by clicking each one. Select a range of galleries by clicking the first gallery and then holding SHIFT and clicking the last gallery.</Tooltip>}
+                    >
+                        <button className="btn btn-primary tw:pointer-events-auto" onClick={cancelSelecting}>Cancel</button>
+                    </OverlayTrigger>
+                )}
                 {!isGalleryList && (
                     <div className="d-flex justify-content-center gap-3">
 
@@ -229,13 +238,22 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                     :
                     <>
                         <button className="btn btn-primary tw:pointer-events-auto" onClick={() => setSelecting(true)}>Select Galleries</button>
-                        <BasicConfirm
-                            body={"Make a new empty gallery?"}
-                            title={"Create New Gallery"}
-                            disabled={false}
-                            handleConfirm={handleNewGallery}
-                            isConfirming={isCreating}
-                        />
+                        <div className="d-flex gap-3">
+                            <BasicConfirm
+                                body={"Make a new empty gallery?"}
+                                title={"Create New Private Gallery"}
+                                disabled={false}
+                                handleConfirm={handleCreatePrivateGallery}
+                                isConfirming={isCreating}
+                            />
+                            <BasicConfirm
+                                body={"Make a new empty gallery?"}
+                                title={"Create New Public Gallery"}
+                                disabled={false}
+                                handleConfirm={handleCreatePublicGallery}
+                                isConfirming={isCreating}
+                            />
+                        </div>
                     </>
                 }
             </div>
