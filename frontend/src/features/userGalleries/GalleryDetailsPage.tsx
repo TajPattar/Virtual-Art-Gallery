@@ -120,15 +120,7 @@ function GalleryDetailsPage() {
                                 <img
                                     src={gallery.imageUrl}
                                     alt="Gallery Thumbnail"
-                                    className="img-fluid"
-                                    style={{
-                                        maxHeight: '80vh',
-                                        width: 'auto',
-                                        objectFit: 'cover',
-                                        borderRadius: '8px',
-                                        flex: '1 1 auto',
-                                        cursor: 'pointer',
-                                    }}
+                                    className="img-fluid gallery-thumbnail clickable"
                                 />
                             </Link>
                         </div>

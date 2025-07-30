@@ -96,6 +96,31 @@ export const ImageUpload = () => {
         }
     };
 
+    // generate image data for all uploaded images
+    const handleBatchImageDataGeneration = async () => {
+        try {
+            const allTags = await getAllTags().unwrap();
+            const updatedImageInfos = await Promise.all(
+                imageInfos.map(async (imageInfo) => {
+                    const response = await generateImageData({ img: imageInfo.base64, tags: allTags }).unwrap();
+
+                    return {
+                        ...imageInfo,
+                        title: response.title,
+                        description: response.description,
+                        tags: [...new Set([...imageInfo.tags, ...response.tags])]
+                    };
+                })
+            );
+
+            setImageInfos(updatedImageInfos);
+        } catch (err) {
+            console.error('Error', err);
+        }
+    };
+
+
+    // handle adding tags
     const handleAddTag = (additionalTags: string) => {
         const newTag = additionalTags.trim()
         if (newTag && !tags.includes(newTag)) {
@@ -178,7 +203,16 @@ export const ImageUpload = () => {
         <div className="container flex-column min-vh-100 mt-4">
             {/* Image Uploading Container */}
             <h2>Upload Images</h2>
-            <VisibilityDropdown visibility={visibility} setVisibility={setVisibility} />
+            <div className="d-flex justify-content-between align-items-center">
+                <VisibilityDropdown visibility={visibility} setVisibility={setVisibility} />
+                <BasicConfirm
+                    title="Generate New Image Data via ML for All Images"
+                    body="Generate new image data for all listed images using ML? WARNING: This will overwrite all the currently written image data"
+                    disabled={imageInfos.length === 0}
+                    handleConfirm={handleBatchImageDataGeneration}
+                    isConfirming={processingImageDataGeneration}
+                />
+            </div>
             {/* Button to Upload Images */}
             <div className="row">
                 <div className="form-group mb-4 mt-3">
@@ -205,7 +239,8 @@ export const ImageUpload = () => {
                                         )}
                                     </div>
                                     <button className="btn btn-sm btn-danger delete-button"
-                                        onClick={() => handleImageDeletion(index)} >
+                                        onClick={() => handleImageDeletion(index)}
+                                        disabled={processingImageDataGeneration} >
                                         ×
                                     </button>
                                 </div>
@@ -231,22 +266,31 @@ export const ImageUpload = () => {
                 <>
                     <div className="modal-backdrop fade show"></div>
                     <div className="modal" style={{ display: 'block' }} onClick={() => setEditing(false)}>
-                        <div className="modal-dialog" style={{ maxWidth: `${imageInfos[selectedImageIndex].width}px` }} onClick={(e) => e.stopPropagation()}>
+                        <div className="modal-dialog" style={{
+                            minWidth: `500px`,
+                            maxWidth: `${imageInfos[selectedImageIndex].width}px`
+                        }} onClick={(e) => e.stopPropagation()}>
                             <div className="modal-content">
-                                <div className="modal-header justify-content-between">
+                                <div className="modal-header">
                                     <h5 className="modal-title">Edit Image Info</h5>
-                                    <BasicConfirm
-                                        title="Generate Image Data via ML"
-                                        body="Generate new image data using ML? WARNING: This will overwrite all the current image data"
-                                        disabled={false}
-                                        handleConfirm={handleImageDataGeneration}
-                                        isConfirming={processingImageDataGeneration}
-                                    />
                                 </div>
                                 <div className="modal-body">
-                                    <div className="mb-1">
-                                        <img src={imageInfos[selectedImageIndex].imagePreview} alt={`Preview`} className="img-fluid" />
+                                    <div
+                                        className="border border-dark p-3 w-100 h-100 text-center rounded"
+                                        style={{
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            minHeight: '300px',
+                                            minWidth: '300px'
+                                        }}
+                                    >
+                                        <img
+                                            src={imageInfos[selectedImageIndex].imagePreview}
+                                            alt="Preview"
+                                            className="img-fluid"
+                                        />
                                     </div>
+
 
                                     <form onSubmit={handleSaveChanges}>
                                         <div className="form-group row">
@@ -283,13 +327,22 @@ export const ImageUpload = () => {
                                         </div>
                                     </form>
                                 </div>
-                                <div className="modal-footer">
-                                    <button
-                                        className="btn btn-secondary" onClick={() => setEditing(false)}> Close
-                                    </button>
-                                    <button
-                                        className="btn btn-primary" onClick={handleSaveChanges}> Save Changes
-                                    </button>
+                                <div className="modal-footer d-flex justify-content-between align-items-center">
+                                    <BasicConfirm
+                                        title="Generate Image Data via ML"
+                                        body="Generate new image data for this image using ML? WARNING: This will overwrite all the currently written image data"
+                                        disabled={false}
+                                        handleConfirm={handleImageDataGeneration}
+                                        isConfirming={processingImageDataGeneration}
+                                    />
+                                    <div className="d-flex gap-2">
+                                        <button
+                                            className="btn btn-secondary" onClick={() => setEditing(false)}> Close
+                                        </button>
+                                        <button
+                                            className="btn btn-primary" onClick={handleSaveChanges}> Save Changes
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>

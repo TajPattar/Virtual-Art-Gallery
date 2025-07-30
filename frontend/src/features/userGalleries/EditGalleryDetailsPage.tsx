@@ -95,19 +95,12 @@ const EditGalleryDetailsPage: React.FC = () => {
                 <div className="row" style={{ flex: '1 1 auto', marginBottom: '1rem' }}>
                     {/* Left: Thumbnail */}
                     <div className="col-md-8 d-flex align-items-center justify-content-start">
-                        <label htmlFor="thumbnailInput" className="border border-dark p-3 w-100 h-100 text-center rounded border border-dark" style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', display: 'inline-block' }}>
+                        <label htmlFor="thumbnailInput" className="border border-dark p-3 w-100 h-100 text-center rounded border border-dark" style={{ cursor: 'pointer', flexDirection: 'column', display: 'inline-block' }}>
                             {thumbnail &&
                                 <img
                                     src={thumbnail}
                                     alt="Gallery Thumbnail"
-                                    className="img-fluid"
-                                    style={{
-                                        maxHeight: '80vh',
-                                        width: 'auto',
-                                        objectFit: 'cover',
-                                        borderRadius: '8px',
-                                        flex: '1 1 auto'
-                                    }}
+                                    className="img-fluid gallery thumbnail"
                                 />
                             }
                             <p className="text-muted mt-2">Click image to change</p>
@@ -119,8 +112,6 @@ const EditGalleryDetailsPage: React.FC = () => {
                             accept="image/*"
                             onChange={handleImageChange}
                         />
-
-
                     </div>
 
                     {/* Right: Editable Details */}

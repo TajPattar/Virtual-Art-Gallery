@@ -506,3 +506,15 @@ canvas:active {
 .visibility-dropdown {
   padding: 5px;
 }
+
+.gallery-thumbnail {
+    max-height: 80vh;
+    width: auto;
+    object-fit: cover;
+    border-radius: 8px;
+    flex: 1 1 auto;
+}
+
+.gallery-thumbnail.clickable {
+    cursor: pointer;
+}
