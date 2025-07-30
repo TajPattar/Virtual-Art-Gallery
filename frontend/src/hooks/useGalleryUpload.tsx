@@ -77,85 +77,79 @@ export function useGalleryUpload(selectedImages: Thumbnail[], cancelSelecting: (
 
     const handleAddImagesToExistingGallery = async (existingGallery?: Gallery) => {
         if (!isProfileOwner || !existingGallery) return;
-        // const [getGalleryById] = useLazyGetGalleryByIdQuery();     
-        try {
-            // // Fetch the full gallery details with images populated using RTK Query
-            // const fullGalleryResponsePromise = dispatch(
-            //     galleriesApi.endpoints.getGalleryById.initiate(existingGallery._id)
-            // );
-            // const unsubscribe = fullGalleryResponsePromise.unsubscribe;
-            // const fullGalleryResponse = await fullGalleryResponsePromise;
-            // unsubscribe();
-
-            const result = await getGalleryById(existingGallery._id);
-            if (!result.data) {
-                throw new Error("Could not fetch full gallery details");
-            }
-            const fullGalleryResponse = result.data as Gallery;
-                        
-            // const fullGalleryResponse = await getGalleryById(existingGallery._id, true).unwrap(); // true means fetch data from backend
-
-            if (!fullGalleryResponse) {
-                throw new Error("Could not fetch full gallery details");
-            }
                 
-            const fullGallery = fullGalleryResponse as Gallery;
-            const existingImages = fullGallery.images || []; // This gets you GalleryImage[], which is not the same as Image[] (we want GalleryImage[])
-
-            const filteredSelectedImages = checkIfDuplicates(existingImages, selectedImages);
-            // If all images were filtered out (all duplicates), return early
-            if (filteredSelectedImages.length === 0) {
-                return;
-            }
-
-            let offset = 0;
-            let prev = 0;
-
-            if (existingImages.length > 0) { // add new images to the right of the rightmost existing image.
-                const lastImage = existingImages[existingImages.length - 1];
-                offset = lastImage.positionX + lastImage.width / 2;
-                prev = lastImage.width;
-            }
-    
-            const newGalleryImages = filteredSelectedImages.map((img) => { // Use filteredSelectedImages instead of selectedImages
-                const newHeight = img.width / img.height * 10
-                offset += prev / 2 + newHeight / 2;
-                prev = newHeight;
-                return {
-                    imageId: img.id,
-                    rotation: 0,
-                    positionX: offset,
-                    positionY: 0,
-                    width: newHeight,
-                    height: 10
-                };
-            });
-    
-            const allImages = [...existingImages, ...newGalleryImages];
-            // const hasPrivateNewImages = newGalleryImages.some((img) => img.visibility === "Private"); // Property 'visibility' does not exist on type 'GalleryImage | { imageId: string; rotation: number; positionX: number; positionY: number; width: number; height: number; }'. Property 'visibility' does not exist on type 'GalleryImage'.ts(2339)
-            const atLeastOneNewGalleryImageIsPrivate = filteredSelectedImages.some((img) => img.visibility === "Private"); // Use filteredSelectedImages
-            let galleryVisibility = "Public";
-            if (existingGallery.visibility === "Private") {
-                galleryVisibility = "Private";
-            }
-            if (atLeastOneNewGalleryImageIsPrivate) {
-                galleryVisibility = "Private";
-            }
-            const formData = new FormData();
-            formData.append('imaging', JSON.stringify(allImages)); //fix: should be imaging and not image.
-            formData.append('visibility', galleryVisibility);
-            await updateGalleryDetails({
-                galleryId: existingGallery._id,
-                changes: formData
-            }).unwrap();
-
-            dispatch(galleriesApi.util.invalidateTags([
-                { type: 'Gallery', id: existingGallery._id }
-            ]));
-            toast("Images added to gallery successfully!", { type: "success" });
-            cancelSelecting();
+        try {
+            // Fetch the full gallery details with images populated using RTK Query
+            const fullGalleryResponsePromise = dispatch(
+                galleriesApi.endpoints.getGalleryById.initiate(existingGallery._id)
+            );
+            const unsubscribe = fullGalleryResponsePromise.unsubscribe;
+            const fullGalleryResponse = await fullGalleryResponsePromise;
+            unsubscribe();
             
-            navigate(`/galleries/${existingGallery._id}/map/edit`);
+            if (!fullGalleryResponse.data) {
+                throw new Error("Could not fetch full gallery details");
+            }
+
+            if ("data" in fullGalleryResponse && fullGalleryResponse.status === "fulfilled") {
+                
+                const fullGallery = fullGalleryResponse.data as Gallery;
+                const existingImages = fullGallery.images || []; // This gets you GalleryImage[], which is not the same as Image[] (we want GalleryImage[])
+
+                const filteredSelectedImages = checkIfDuplicates(existingImages, selectedImages);
+                // If all images were filtered out (all duplicates), return early
+                if (filteredSelectedImages.length === 0) {
+                    return;
+                }
+
+                let offset = 0;
+                let prev = 0;
+
+                if (existingImages.length > 0) { // add new images to the right of the rightmost existing image.
+                    const lastImage = existingImages[existingImages.length - 1];
+                    offset = lastImage.positionX + lastImage.width / 2;
+                    prev = lastImage.width;
+                }
+        
+                const newGalleryImages = filteredSelectedImages.map((img) => { // Use filteredSelectedImages instead of selectedImages
+                    const newHeight = img.width / img.height * 10
+                    offset += prev / 2 + newHeight / 2;
+                    prev = newHeight;
+                    return {
+                        imageId: img.id,
+                        rotation: 0,
+                        positionX: offset,
+                        positionY: 0,
+                        width: newHeight,
+                        height: 10
+                    };
+                });
+    
+                const allImages = [...existingImages, ...newGalleryImages];
+                // const hasPrivateNewImages = newGalleryImages.some((img) => img.visibility === "Private"); // Property 'visibility' does not exist on type 'GalleryImage | { imageId: string; rotation: number; positionX: number; positionY: number; width: number; height: number; }'. Property 'visibility' does not exist on type 'GalleryImage'.ts(2339)
+                const atLeastOneNewGalleryImageIsPrivate = filteredSelectedImages.some((img) => img.visibility === "Private"); // Use filteredSelectedImages
+                let galleryVisibility = "Public";
+                if (existingGallery.visibility === "Private") {
+                    galleryVisibility = "Private";
+                }
+                if (atLeastOneNewGalleryImageIsPrivate) {
+                    galleryVisibility = "Private";
+                }
+                const formData = new FormData();
+                formData.append('imaging', JSON.stringify(allImages)); //fix: should be imaging and not image.
+                formData.append('visibility', galleryVisibility);
+                await updateGalleryDetails({
+                    galleryId: existingGallery._id,
+                    changes: formData
+                }).unwrap();
+                toast("Images added to gallery successfully!", { type: "success" });
+                cancelSelecting();
+                
+                navigate(`/galleries/${existingGallery._id}/map/edit`);
+            } else {
+                console.error('unable to load full gallery response data - ERROR');
+                toast("Unable to add images to gallery. Please try again later.", { type: "error" });
+            }
         } catch (err) {
             toast("Unable to add images to gallery. Please try again later.", { type: "error" });
         }
