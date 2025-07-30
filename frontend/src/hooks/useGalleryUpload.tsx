@@ -18,12 +18,17 @@ export function useGalleryUpload(selectedImages: Thumbnail[], cancelSelecting: (
 
     const [getGalleryById] = useLazyGetGalleryByIdQuery();  
 
-    const handleNewGallery = async () => {
+    const handleNewGallery = async (visibility: string) => {
 
         if (!isProfileOwner) return;
         let offset = 0;
         let prev = 0;
-        const galleryVisibility = selectedImages.some((img) => img.visibility === "Private") ? "Private" : "Public";
+        const containsAtLeastOnePrivateImage = selectedImages.some((img) => img.visibility === "Private");
+        if (containsAtLeastOnePrivateImage) {
+            visibility = "Private";
+            toast("Your gallery is now private because you have added one or more private images.", { type: "warning" }); // should not happen because SelectableThumbnailList disables the create new public gallery button if a private image has been selected
+        }
+        const galleryVisibility = visibility;
         const galleryImages = selectedImages.map((img) => {
             const newHeight = img.width / img.height * 10
             offset += prev / 2 + newHeight / 2;
@@ -69,7 +74,9 @@ export function useGalleryUpload(selectedImages: Thumbnail[], cancelSelecting: (
             return true; // Keep this image
         });
 
-        if (showDuplicateImageWarning) {
+        if (filteredSelectedImages.length === 0) {
+            toast("Images not added because they are already in the gallery. If you wish to add an image to a gallery twice, upload it again to your account.", { type: "error" });
+        } else if (showDuplicateImageWarning) {
             toast("Some images not added. You cannot add the same image to a gallery twice, if you want to do this, you will need to first upload the same image your profile again.", { type: "warning" });
         }
         return filteredSelectedImages;
@@ -133,7 +140,7 @@ export function useGalleryUpload(selectedImages: Thumbnail[], cancelSelecting: (
                     galleryVisibility = "Private";
                 }
                 if (atLeastOneNewGalleryImageIsPrivate) {
-                    toast("Your gallery is now private because you have added one or more private images.", { type: "warn" });
+                    toast("Your gallery is now private because you have added one or more private images.", { type: "warning" });
                     galleryVisibility = "Private";
                 }
                 const formData = new FormData();
@@ -143,6 +150,12 @@ export function useGalleryUpload(selectedImages: Thumbnail[], cancelSelecting: (
                     galleryId: existingGallery._id,
                     changes: formData
                 }).unwrap();
+                dispatch(
+                    galleriesApi.util.updateQueryData('getGalleryById', existingGallery._id, (draft) => {
+                        draft.visibility = galleryVisibility;
+                    })
+                );
+                  
                 toast("Images added to gallery successfully!", { type: "success" });
                 cancelSelecting();
                 

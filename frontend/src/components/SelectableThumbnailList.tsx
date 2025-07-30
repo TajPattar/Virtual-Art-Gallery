@@ -32,7 +32,9 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
     const dispatch = useAppDispatch();
 
     const [deleteGallery, { isLoading: isDeletingGallery }] = useDeleteGalleryMutation();
-    const [deleteImage, { isLoading: isDeletingImage }] = useDeleteImageByIdMutation()
+    const [deleteImage, { isLoading: isDeletingImage }] = useDeleteImageByIdMutation();
+
+    const userHasSelectedPrivateImages = selectedImages.some(image => image.visibility === 'Private');
 
     // find user here to check user exists
     if (!userId) return "userId not provided"
@@ -106,6 +108,14 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
         navigate("/upload")
     }
 
+    const handleCreatePublicGallery = () => {
+        handleNewGallery('Public');
+    }
+
+    const handleCreatePrivateGallery = () => {
+        handleNewGallery('Private');
+    }
+
     const renderActiveButtons = () => {
         if (!isProfileOwner) return
 
@@ -119,33 +129,83 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                 </OverlayTrigger>
                 {!isGalleryList && (
                     <div className="d-flex justify-content-center gap-3">
-                    <BasicConfirm
-                        body={
-                        "Make a new gallery" +
-                        (selectedImages.length > 0 ? " with " + selectedImages.length + " images" : "") +
-                        "?"
-                        }
-                        title={"Create New Gallery"}
-                        disabled={selectedImages.length === 0}
-                        handleConfirm={handleNewGallery}
-                        isConfirming={isCreating}
-                    />
 
-                    <BasicConfirm
-                        body={
-                        "Add " +
-                        (selectedImages.length > 0
-                            ? selectedImages.length + " images to an existing gallery"
-                            : "") +
-                        "?"
-                        }
-                        title={"Add to Gallery"}
-                        disabled={selectedImages.length === 0}
-                        handleConfirm={handleAddImagesToExistingGallery}
-                        isConfirming={isAddingImagesToGallery}
-                        showGallerySelector={true}
-                        userId={currentUserId}
-                    />
+                        {userHasSelectedPrivateImages ? (
+                        <OverlayTrigger
+                            placement="top"
+                            overlay={
+                            <Tooltip>
+                                You cannot create a public gallery if you have selected private images.
+                            </Tooltip>
+                            }
+                        >
+                            <span className="d-inline-block">
+                            <BasicConfirm
+                                body={
+                                "Make a new public gallery" +
+                                (selectedImages.length > 0 ? " with " + selectedImages.length + " images" : "") +
+                                "?"
+                                }
+                                title={"Create New Public Gallery"}
+                                disabled={selectedImages.length === 0 || userHasSelectedPrivateImages}
+                                handleConfirm={handleCreatePublicGallery}
+                                isConfirming={isCreating}
+                            />
+                            </span>
+                        </OverlayTrigger>
+                        ) : (
+                        <BasicConfirm
+                            body={
+                            "Make a new public gallery" +
+                            (selectedImages.length > 0 ? " with " + selectedImages.length + " images" : "") +
+                            "?"
+                            }
+                            title={"Create New Public Gallery"}
+                            disabled={selectedImages.length === 0 || userHasSelectedPrivateImages}
+                            handleConfirm={handleCreatePublicGallery}
+                            isConfirming={isCreating}
+                        />
+                        )}
+                        
+                        <BasicConfirm
+                            body={
+                            "Make a new private gallery" +
+                            (selectedImages.length > 0 ? " with " + selectedImages.length + " images" : "") +
+                            "?"
+                            }
+                            title={"Create New Private Gallery"}
+                            disabled={selectedImages.length === 0}
+                            handleConfirm={handleCreatePublicGallery}
+                            isConfirming={isCreating}
+                        />
+
+
+                        <OverlayTrigger
+                            placement="top"
+                            overlay={
+                            <Tooltip>
+                                If you add a private image into a public gallery, your gallery will be automatically converted to private.
+                            </Tooltip>
+                            }
+                        >
+                            <span className="d-inline-block">
+                            <BasicConfirm
+                                body={
+                                "Add " +
+                                (selectedImages.length > 0
+                                    ? selectedImages.length + " images to an existing gallery"
+                                    : "") +
+                                "?"
+                                }
+                                title={"Add to Gallery"}
+                                disabled={selectedImages.length === 0}
+                                handleConfirm={handleAddImagesToExistingGallery}
+                                isConfirming={isAddingImagesToGallery}
+                                showGallerySelector={true}
+                                userId={currentUserId}
+                            />
+                            </span>
+                        </OverlayTrigger>
                     </div>
                 )}
                 <ConfirmDelete
