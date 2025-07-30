@@ -1,18 +1,23 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { selectCurrentUserId } from "../features/auth/authslice"
 import { useAppSelector } from '@/app/hooks'
 import { useUploadImageMutation, useLazyGetAllTagsQuery } from '@/features/userImages/imagesApi';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import LoadingButton from './buttons/LoadingButton';
 import VisibilityDropdown from '@/components/buttons/VisibilityDropdown';
 import { BasicConfirm } from './BasicConfirm';
 import { useGenerateImageDataMutation } from '@/features/mapInterface/getPositionsApi';
 
 export const ImageUpload = () => {
-
     const currentUserId = useAppSelector(selectCurrentUserId)
     const navigate = useNavigate()
+
+    useEffect(() => {
+        if (currentUserId === null) {
+            toast("You must be logged in to upload images, please login before uploading.", { type: "error" })
+            navigate('/login');
+        }
+    }, [currentUserId])
 
     // image data that will be uploaded to the database
     type ImageInfo = {
@@ -51,7 +56,6 @@ export const ImageUpload = () => {
                 return new Promise<ImageInfo>((resolve) => {
                     const imagePreview = URL.createObjectURL(file);
                     const image = new Image();
-
                     image.onload = () => {
                         const reader = new FileReader();
                         const titleFromFilenameWithoutExtensions = file.name.replace(/\.[^/.]+$/, "");
@@ -90,9 +94,10 @@ export const ImageUpload = () => {
                 setTitle(response.title)
                 setDescription(response.description)
                 setTags([...new Set([...tags, ...response.tags])]);
+                toast("The image has been successfully updated with newly generated data. Please save the changes.", { type: "success" });
             }
         } catch (err) {
-            console.error('Error:', err);
+            toast("Failed to generate image data. Try again later.", { type: "error" });
         }
     };
 
@@ -103,7 +108,6 @@ export const ImageUpload = () => {
             const updatedImageInfos = await Promise.all(
                 imageInfos.map(async (imageInfo) => {
                     const response = await generateImageData({ img: imageInfo.base64, tags: allTags }).unwrap();
-
                     return {
                         ...imageInfo,
                         title: response.title,
@@ -114,18 +118,20 @@ export const ImageUpload = () => {
             );
 
             setImageInfos(updatedImageInfos);
+            toast("All uploaded images have been successfully updated with newly generated data.", { type: "success" });
         } catch (err) {
-            console.error('Error', err);
+            toast("Failed to generate image data. Try again later.", { type: "error" });
         }
     };
 
 
     // handle adding tags
     const handleAddTag = (additionalTags: string) => {
-        const newTag = additionalTags.trim()
-        if (newTag && !tags.includes(newTag)) {
-            setTags([newTag, ...tags]);
-        }
+        const newTags = additionalTags
+            .split(',')
+            .map(tag => tag.trim())
+            .filter(tag => tag);
+        setTags([...new Set([...tags, ...newTags])]);
         setAdditionalTags("");
     }
 
@@ -150,7 +156,6 @@ export const ImageUpload = () => {
                 formData.append('width', info.width.toString());
                 formData.append('height', info.height.toString());
                 formData.append('visibility', visibility);
-
                 return uploadImage({ userId: currentUserId, changes: formData }).unwrap();
             }
         });
@@ -183,16 +188,9 @@ export const ImageUpload = () => {
     // Handle saving local changes of title, description, and tags
     const handleSaveChanges = () => {
         if (selectedImageIndex !== null) {
-            const additionalTagsArray = additionalTags.split(',')
-                .map(tag => tag.trim());
-
             setImageInfos(prevImageInfos =>
                 prevImageInfos.map((imageInfo, index) =>
-                    index === selectedImageIndex
-                        ? {
-                            ...imageInfo, title, description, tags
-                        }
-                        : imageInfo
+                    index === selectedImageIndex ? { ...imageInfo, title, description, tags } : imageInfo
                 )
             );
         }
@@ -250,14 +248,13 @@ export const ImageUpload = () => {
                 )}
 
                 <div className="mt-1 mb-5 sticky-bottom pb-3">
-                    <LoadingButton
-                        className="btn btn-primary"
-                        onClick={handleImageSaving}
-                        disabled={imageInfos.length === 0}
-                        isLoading={isUploading}
-                    >
-                        Save Uploaded Images
-                    </LoadingButton>
+                    <BasicConfirm
+                        title="Save Uploaded Images"
+                        body="Are you sure you want to upload the images to the database?"
+                        disabled={imageInfos.length === 0 || processingImageDataGeneration}
+                        handleConfirm={handleImageSaving}
+                        isConfirming={isUploading}
+                    />
                 </div>
             </div>
 
@@ -346,7 +343,8 @@ export const ImageUpload = () => {
                                 </div>
                             </div>
                         </div>
-                    </div></>
+                    </div>
+                </>
             )}
         </div>
     );
