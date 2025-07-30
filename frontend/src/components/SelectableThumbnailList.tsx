@@ -101,9 +101,9 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
 
                     <BasicConfirm
                         body={
-                        "Add" +
+                        "Add " +
                         (selectedImages.length > 0
-                            ? selectedImages.length + " images to an existing gallery?"
+                            ? selectedImages.length + " images to an existing gallery"
                             : "") +
                         "?"
                         }

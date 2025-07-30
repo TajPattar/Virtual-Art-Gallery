@@ -95,7 +95,12 @@ export const BasicConfirm = ({ title, body, disabled, handleConfirm, isConfirmin
                                                     style={{ height: '120px', objectFit: 'cover' }}
                                                 />
                                                 <div className="card-body d-flex flex-column">
-                                                    <h6 className="card-title">{gallery.name}</h6>
+                                                    <h6 className="card-title">
+                                                        {gallery.name.length > 35 
+                                                            ? gallery.name.substring(0, 35) + "..."
+                                                            : gallery.name
+                                                        }
+                                                    </h6>
                                                     {gallery.description && (
                                                         <p className="card-text text-muted small">
                                                             {gallery.description}
