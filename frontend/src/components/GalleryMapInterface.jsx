@@ -315,7 +315,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   }
 
   // returns 10 x 10 square thumbnails
-  function getSquareThumbnails(img) {
+  function getSquareThumbnails(images) {
     return images.map(img => {
       let x, y, z, w;
       let newHeight, newWidth;
@@ -378,7 +378,13 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       }
     })
 
-    let newImages = thumbnails ? getSquareThumbnails(images) : images.slice()
+    let updatedImgs = []
+    for (let i = 0; i < images.length; i++) {
+      const img = imageRefs.current[i].getImageDetails()
+      updatedImgs.push(img)
+      updatedImgs[i].imageId = images[i].imageId
+    }
+    let newImages = thumbnails ? getSquareThumbnails(updatedImgs) : updatedImgs.slice()
     toBeRemoved.map(index => {
       newImages.splice(index, 1)
     })
