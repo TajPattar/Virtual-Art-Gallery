@@ -63,7 +63,20 @@ export const BasicConfirm = ({ title, body, disabled, handleConfirm, isConfirmin
     return (
         <>
             <button className="btn btn-primary tw:pointer-events-auto" onClick={() => { setShow(true) }} disabled={disabled}>{title}</button>
-            <Modal show={show} onHide={handleClose} size={showGallerySelector ? "lg" : undefined}>
+                <Modal
+                    show={show}
+                    onHide={handleClose}
+                    size={showGallerySelector ? "lg" : undefined}
+                    // backdrop="static"
+                    // keyboard={true}
+                    // enforceFocus={true}
+                    dialogClassName="modal-80h" // Limit height of BasicConfirm pop-up
+                    style={{ 
+                        maxHeight: '80vh',
+                        marginTop: '5vh',
+                        marginBottom: '10vh'
+                    }}
+                >
                 <Modal.Header closeButton>
                     <Modal.Title>{title}</Modal.Title>
                 </Modal.Header>

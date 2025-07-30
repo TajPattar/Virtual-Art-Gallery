@@ -184,7 +184,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                             }
                             title={"Create New Private Gallery"}
                             disabled={selectedImages.length === 0}
-                            handleConfirm={handleCreatePublicGallery}
+                            handleConfirm={handleCreatePrivateGallery}
                             isConfirming={isCreating}
                         />
 
@@ -192,8 +192,13 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                         <OverlayTrigger
                             placement="top"
                             overlay={
-                            <Tooltip>
-                                If you add a private image into a public gallery, your gallery will be automatically converted to private.
+                            <Tooltip
+                                style={{ 
+                                    '--bs-tooltip-max-width': '60%', // Keep the tooltip to two rows, which stops it from interferring with the BasicConfirm pop-up
+                                    maxWidth: '100%'
+                                } as React.CSSProperties}
+                            >
+                                Adding a private image to a public gallery makes the gallery private
                             </Tooltip>
                             }
                         >
