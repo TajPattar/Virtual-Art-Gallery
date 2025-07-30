@@ -632,6 +632,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
             onClick={scrollToTop}
           /> */}
           {/* We can switch back to previous back to top icon if needed */}
+          {(!isRealGallery || visible) && // visible means side panel is visible
           <OverlayTrigger
                 placement="top"
                 overlay={<Tooltip>Back to top</Tooltip>}
@@ -642,6 +643,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
               </svg>
             </button>
           </OverlayTrigger>
+          }
         </div>
         <div className="justify-end py-3 gallery-map-interface-zoom-in-re-center-zoom-out-buttons" style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10 }}>
           <OverlayTrigger
