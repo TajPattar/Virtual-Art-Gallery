@@ -29,7 +29,6 @@ export const galleriesApi = api.injectEndpoints({
                 images: response.images.map(img => ({ ...img, imageId: { ...img.imageId, imageUrl: toStaticUrl(img.imageId.imageUrl) } }))
             }),
             providesTags: (result, error, id) => [{ type: 'Gallery', id }],
-            forceRefetch: () => true,
         }),
 
         // get all tags from a gallery's images
