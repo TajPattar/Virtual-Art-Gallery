@@ -5,7 +5,7 @@ import LoadingButton from "./buttons/LoadingButton";
 import { useGetGalleriesByUserIdQuery, useGetGalleryByIdQuery } from "@/features/userGalleries/galleriesAPI";
 import { Gallery } from "@/features/userImages/imagesTypes";
 
-export const BasicConfirm = ({ title, body, disabled, handleConfirm, isConfirming, showGallerySelector = false, userId}:
+export const BasicConfirm = ({ title, body, disabled, handleConfirm, isConfirming, showGallerySelector = false, userId, showVisibilitySelector = false}:
     {
         title: string,
         body: string,
@@ -13,11 +13,14 @@ export const BasicConfirm = ({ title, body, disabled, handleConfirm, isConfirmin
         handleConfirm: (gallery?: Gallery) => void | Promise<void>,
         isConfirming?: boolean,
         showGallerySelector?: boolean // optional, originally added for Adding multiple images to a gallery on the Images tab
-        userId?: string; // optional, originally added for Adding multiple images to a gallery on the Images tab
+        userId?: string // optional, originally added for Adding multiple images to a gallery on the Images tab
+        showVisibilitySelector?: boolean;
     }) => {
     const [show, setShow] = useState(false)
     const [err, setErr] = useState("")
     const [selectedGalleryId, setSelectedGalleryId] = useState<string>("");
+    const [visibility, setVisibility] = useState<"Public" | "Private">("Public");
+
 
     const { data: galleries, isLoading: isLoadingGalleries } = useGetGalleriesByUserIdQuery(
         userId!, 
@@ -54,8 +57,7 @@ export const BasicConfirm = ({ title, body, disabled, handleConfirm, isConfirmin
 
         // const galleryObject = useGetGalleryByIdQuery(selectedGallery._id);
 
-        await handleConfirm(selectedGallery); // only contains the fields _id, imageUrl, name, posterId, description, visibility.
-        setShow(false);
+        await handleConfirm({ ...selectedGallery, visibility });
         setSelectedGalleryId("");
         setErr("");
     }
@@ -126,6 +128,22 @@ export const BasicConfirm = ({ title, body, disabled, handleConfirm, isConfirmin
                             )}
                         </>
                     )}
+
+                    {showVisibilitySelector && (
+                        <div className="form-group mt-3">
+                            <label htmlFor="visibilitySelect">Gallery Visibility</label>
+                            <select
+                                id="visibilitySelect"
+                                className="form-control"
+                                value={visibility}
+                                onChange={(e) => setVisibility(e.target.value as "Public" | "Private")}
+                            >
+                                <option value="Public">Public</option>
+                                <option value="Private">Private</option>
+                            </select>
+                        </div>
+                    )}
+
                     
                     {err && <p className="text-center text-danger mt-3">{err}</p>}
                 </Modal.Body>
