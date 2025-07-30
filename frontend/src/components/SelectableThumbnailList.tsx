@@ -1,14 +1,14 @@
 import { type Thumbnail } from "./ImageThumbnail"
 import { useAppSelector } from '@/app/hooks'
 import { useParams, useNavigate } from 'react-router-dom'
-import { useState } from "react"
+import { useState, useRef } from "react"
 import { selectCurrentUserId } from "../features/auth/authslice"
 import { ConfirmDelete } from "@/components/ConfirmDelete"
 import { BasicConfirm } from "@/components/BasicConfirm"
 import { ThumbnailList } from "./ThumbnailList"
 import { useCreateNewGalleryMutation, useDeleteGalleryMutation, useUpdateGalleryDetailsMutation, galleriesApi, useGetGalleryByIdQuery } from "@/features/userGalleries/galleriesAPI"
 import { useDeleteImageByIdMutation } from "@/features/userImages/imagesApi"
-import { Container } from "react-bootstrap"
+import { Container, OverlayTrigger, Tooltip } from "react-bootstrap"
 import { toast } from "react-toastify"
 import { Gallery } from "@/features/userImages/imagesTypes"
 import { useAppDispatch } from '@/app/hooks'
@@ -17,6 +17,7 @@ import { useGalleryUpload } from "@/hooks/useGalleryUpload"
 export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalleryList: boolean, thumbnails: Thumbnail[] }) => {
     const [selecting, setSelecting] = useState(false)
     const [selectedImages, setSelectedImages] = useState<Thumbnail[]>([]);
+    const lastSelectedIndexRef = useRef<number | null>(null);
     const { userId } = useParams()
     const {
         handleNewGallery,
@@ -39,16 +40,42 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
     function cancelSelecting() {
         setSelecting(false)
         setSelectedImages([])
+        lastSelectedIndexRef.current = null;
     }
 
-    const handleSelect = async (img: Thumbnail) => {
-        if (selecting) {
-            const isSelected = selectedImages.find(i => i.id === img.id)
+    const handleSelect = async (img: Thumbnail, event?: React.MouseEvent) => {
+        if (!selecting) return;
+
+        const currentIndex = thumbnails.findIndex(thumbnail => thumbnail.id === img.id);
+        const isShiftPressed = event?.shiftKey;
+        
+        if (isShiftPressed && lastSelectedIndexRef.current !== null) {
+            // Range selection with shift+click
+            const startIndex = Math.min(lastSelectedIndexRef.current, currentIndex);
+            const endIndex = Math.max(lastSelectedIndexRef.current, currentIndex);
+            
+            const rangeItems = thumbnails.slice(startIndex, endIndex + 1);
+            
+            // Add all items in range to selection (avoiding duplicates)
+            setSelectedImages(currentSelected => {
+                const newSelected = [...currentSelected];
+                rangeItems.forEach(item => {
+                    const exists = newSelected.find(selected => selected.id === item.id);
+                    if (!exists) {
+                        newSelected.push(item);
+                    }
+                });
+                return newSelected;
+            });
+        } else {
+            // Single item selection (toggle)
+            const isSelected = selectedImages.find(i => i.id === img.id);
             if (isSelected) {
                 setSelectedImages(currentSelected => currentSelected.filter(i => i.id !== img.id));
             } else {
                 setSelectedImages(currentSelected => [...currentSelected, img]);
             }
+            lastSelectedIndexRef.current = currentIndex;
         }
     }
 
@@ -84,7 +111,12 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
 
         return selecting ?
             <div className="d-flex justify-content-between p-3">
-                <button className="btn btn-primary tw:pointer-events-auto" onClick={cancelSelecting}>Cancel</button>
+                <OverlayTrigger
+                    placement="top"
+                    overlay={<Tooltip>Select multiple images by clicking each one. Select a range of images by clicking the first image and then holding SHIFT and clicking the last image.</Tooltip>}
+                >
+                    <button className="btn btn-primary tw:pointer-events-auto" onClick={cancelSelecting}>Cancel</button>
+                </OverlayTrigger>
                 {!isGalleryList && (
                     <div className="d-flex justify-content-center gap-3">
                     <BasicConfirm
@@ -109,7 +141,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                         }
                         title={"Add to Gallery"}
                         disabled={selectedImages.length === 0}
-                        handleConfirm={handleAddImagesToExistingGallery} // error here
+                        handleConfirm={handleAddImagesToExistingGallery}
                         isConfirming={isAddingImagesToGallery}
                         showGallerySelector={true}
                         userId={currentUserId}
@@ -126,7 +158,12 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
             <div className="d-flex justify-content-between p-3">
                 {!isGalleryList ?
                     <>
-                        <button className="btn btn-primary tw:pointer-events-auto" onClick={() => setSelecting(true)}>Select Images</button>
+                        <OverlayTrigger
+                            placement="top"
+                            overlay={<Tooltip>Select multiple images by clicking each one. Select a range of images by clicking the first image and then holding SHIFT and clicking the last image.</Tooltip>}
+                        >
+                            <button className="btn btn-primary tw:pointer-events-auto" onClick={() => setSelecting(true)}>Select Images</button>
+                        </OverlayTrigger>
                         <button className="btn btn-primary tw:pointer-events-auto" onClick={handleUpload}>Upload Images</button>
                     </>
                     :
@@ -152,7 +189,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                     <p className="text-muted">No items to display.</p>
                 </div>
                 :
-                <ThumbnailList thumbnails={thumbnails} selecting={selecting} handleSelect={handleSelect} isGallery={isGalleryList} />
+                <ThumbnailList  thumbnails={thumbnails} selecting={selecting} handleSelect={handleSelect} isGallery={isGalleryList} selectedImages={selectedImages}/>
             }
             <div className="fixed-bottom bg-transparent tw:pointer-events-none">
                 <Container>

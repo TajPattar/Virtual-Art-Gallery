@@ -20,8 +20,21 @@ export interface Thumbnail {
     height: number
 }
 
-export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, isSimpleMode }:
-    { thumbnail: Thumbnail, selecting: boolean, handleSelect: (img: Thumbnail) => void, isGallery: boolean, isSimpleMode: boolean }) => {
+export const ImageThumbnail = ({ 
+    thumbnail, 
+    selecting, 
+    handleSelect, 
+    isGallery, 
+    isSimpleMode, 
+    isSelected = false 
+}: {
+    thumbnail: Thumbnail, 
+    selecting: boolean, 
+    handleSelect: (img: Thumbnail) => void, 
+    isGallery: boolean, 
+    isSimpleMode: boolean,
+    isSelected?: boolean
+}) => {
     const [selected, setSelected] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
     const navigate = useNavigate();
@@ -35,6 +48,13 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
         }
     }, [selecting]);
 
+    // Sync internal selected state with parent's isSelected prop
+    useEffect(() => {
+        if (selecting) {
+            setSelected(isSelected);
+        }
+    }, [isSelected, selecting]);
+
     const isOwner = currentUserId === thumbnail.posterId;
     const isStarred = isGallery ? false : thumbnail.inPlatformGallery;
 
@@ -42,6 +62,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
         if (isSimpleMode) return
         if (selecting) {
             handleSelect(thumbnail);
+            // Also toggle local state for immediate feedback, parent will sync it back
             setSelected(!selected);
         } else {
             if (isGallery) {
