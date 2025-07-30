@@ -26,10 +26,10 @@ export const CroppingCanvas = ({hideModal, saveCropping, defaultKeepAspectRatio,
     }
 
     function handleResizeEnd() {
-    if (dragging !== TransformBox.COUNT) {
-        cropRef.current.handleResizeEnd(dragging)
-    }
-    setDragging(TransformBox.COUNT)
+        if (dragging !== TransformBox.COUNT) {
+            cropRef.current.handleResizeEnd(dragging)
+        }
+        setDragging(TransformBox.COUNT)
     }
 
     function handleMouseMove(event) {
@@ -120,7 +120,6 @@ export const CroppingCanvas = ({hideModal, saveCropping, defaultKeepAspectRatio,
                 imageUrl={toStaticUrl("/blank.png")}
                 galleryImage={cropGalleryImage}
                 handleClick={() => {}}
-                key={"cropping"}
                 handleDragStart={handleResizeStart}
                 ref={cropRef}
                 isEditing={true}

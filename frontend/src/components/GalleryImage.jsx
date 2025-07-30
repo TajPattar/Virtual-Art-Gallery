@@ -1,6 +1,6 @@
 import { useThree, useLoader } from "@react-three/fiber";
 import { DragControls, useCursor, Line } from "@react-three/drei";
-import { useState, useRef, useImperativeHandle } from "react";
+import { useState, useRef, useImperativeHandle, useEffect } from "react";
 import * as THREE from "three"
 
 import { TransformBox } from "@/api/constants";
@@ -56,7 +56,14 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
 // note: not a good idea to init position with use effect,
 // because then on rerender will reposition image
 export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragStart, opacity, isEditing, isCropping, onModified, ref }) => {
-  const [hovered, setHovered] = useState(false);
+  useEffect(() => {
+    // console.log(galleryImage)
+    setCropping(galleryImage.cropping)
+    // if (materialRef.current.userData.uniforms) 
+      // changeCropping(galleryImage.cropping.x, galleryImage.cropping.y,galleryImage.cropping.z,galleryImage.cropping.w)
+  }, [galleryImage])
+  
+  const [hovered, setHovered] = useState(false | isCropping);
   const [clicked, setClicked] = useState(false)
   const [mode, setMode] = useState(TransformBox.COUNT)
   const [dragStartVertices, setDragStartVertices] = useState(null)
@@ -161,7 +168,6 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
 
   function changeShape(shape) {
     setShape(shape)
-    console.log(shape)
   }
 
   function getImageDetails() {
@@ -268,7 +274,7 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
 
     // update highlight border size
     borderRef.current.scale.set(width/size[0], height/size[1])
-    console.log("resizing")
+    // console.log("resizing")
     translateXY(imageRef, xDiff, yDiff)
 
     // recenter vertices, so point of rotation is in center
@@ -320,8 +326,7 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
     const diffY = rawDiffX * Math.sin(-angle) + rawDiffY * Math.cos(-angle)
 
     // instead of scaling the image, move the corners to the current mouse position
-    // this is how image plane is constructed:
-    // [top left, top right, bottom left, bottom right]
+    // this is how image plane is constructed: [top left, top right, bottom left, bottom right]
     // there should be a better way to manage this...
     // note: offset caused by whether scrolled up or not! should change mousePos -> screenPos? Is that even possible??
     switch (mode) {
@@ -366,10 +371,6 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
     imageRef.current.geometry.attributes.position.needsUpdate = true
   }
 
-  // const vertices = imageRef.current ? imageRef.current.geometry.attributes.position.array : null
-  // const width = vertices ? Math.abs(vertices[0] - vertices[9]) : size[0]
-  // const height = vertices ? Math.abs(vertices[0+1] - vertices[9+1]) : size[1]
-
   // drag controls: to not let it interfere with camera controls, set camera controls to default!
   // also interesting property of stacking images if dragging one on top of another (?)
   return (
@@ -393,13 +394,11 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
             onBeforeCompile={(shader) => {
               // ref: https://github.com/mrdoob/three.js/blob/master/examples/webgl_materials_modified.html
               // ref: https://github.com/mjurczyk/openvdb/blob/0fd970df144030b16d0e0075d8303d47f7031c07/src/openvdb/three/VolumeBasicMaterial.js#L108
-              // ref (original map shader chunk): https://github.com/mrdoob/three.js/blob/dev/src/renderers/shaders/ShaderChunk/map_fragment.glsl.js
               // ref: https://jsfiddle.net/m8xs1you/1/
+              // ref (original map shader chunk): https://github.com/mrdoob/three.js/blob/dev/src/renderers/shaders/ShaderChunk/map_fragment.glsl.js
               // alternative to onBeforeCompile = TSL: https://github.com/mrdoob/three.js/wiki/Three.js-Shading-Language
 
-              // set these defualt values
-              // TODO: figure out how values correspond; right now this crops bottom left corner-square
-              // TODO: need to resize after cropping & make sure fit mesh too; maybe investigate how three/drei's image does auto-cover
+              // cropping: define a box from (x,y) to (z,w) on texcoords [(0,0), (1,1)] 
               shader.uniforms.cropping = {value: new THREE.Vector4(cropping.x, cropping.y, cropping.z, cropping.w)};
               shader.uniforms.in_hue = {value: hue};
               shader.uniforms.in_saturation = {value: saturation};

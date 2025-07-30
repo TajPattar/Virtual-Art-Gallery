@@ -76,6 +76,10 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     };
   }, [isDirty]);
 
+  useEffect(() => {
+    // console.log("use effect")
+    console.log(images)
+  }, [images])
 
   const handleNavigationConfirm = (path) => {
     if (isDirty) {
@@ -310,63 +314,95 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     goToImageHelper(newIndex, currIndex)
   }
 
-  function prepareMLInput() {
+  // returns 10 x 10 square thumbnails
+  function getSquareThumbnails(img) {
+    return images.map(img => {
+      let x, y, z, w;
+      let newHeight, newWidth;
+      if (img.width < img.height) {
+        newWidth = 10
+        newHeight = 10 * img.height / img.width
+        x = 0
+        z = 1
+        y = 0.5 - 5 / newHeight
+        w = 0.5 + 5 / newHeight
+      } else {
+        newWidth = 10 * img.width / img.height
+        newHeight = 10
+        x = 0.5 - 5 / newWidth
+        z = 0.5 + 5 / newWidth
+        y = 0
+        w = 1
+      }
+      return({
+        ... img, 
+        width: newWidth,
+        height: newHeight,
+        cropping: {x, y, z, w}
+      })
+    })
+  }
+
+  function prepareMLInput(thumbnails) {
     let updatedImgs = []
     for (let i = 0; i < images.length; i++) {
-      updatedImgs.push(imageRefs.current[i].getImageDetails())
+      const img = imageRefs.current[i].getImageDetails()
+      updatedImgs.push(img)
       updatedImgs[i].imageId = images[i].imageId
     }
     const inputImages = updatedImgs.map(img => (
       {
         imageId: img.imageId._id,
         imageUrl: img.imageId.imageUrl,
-        width: img.width,
-        height: img.height
+        width: thumbnails ? 10 : img.width,
+        height: thumbnails ? 10 : img.height
       }
     ))
     return inputImages
   }
 
-  function applyMLOutput(output) {
+  function applyMLOutput(output, thumbnails) {
     let toBeRemoved = []
     let outputIndex = 0
 
-    console.log(output)
+    // console.log(output)
+    // console.log(images)
     images.map((image, index) => {
       if (outputIndex >= output.length || !output[outputIndex] || output[outputIndex].imageId !== image.imageId._id) {
         toBeRemoved.push(index)
       } else {
-        console.log("updating")
+        // console.log("updating")
         imageRefs.current[index].updateImagePosition(output[outputIndex].positionX,
           output[outputIndex].positionY, output[outputIndex].positionZ, output[outputIndex].rotation)
         outputIndex++
       }
     })
 
-    let newImages = images.slice()
+    let newImages = thumbnails ? getSquareThumbnails(images) : images.slice()
     toBeRemoved.map(index => {
       newImages.splice(index, 1)
     })
     setImages([...newImages])
     setIsDirty(true)
-    console.log(newImages)
+    // console.log(newImages)
   }
 
   const fetchImgPositionsKmeans = async (ref) => {
     try {
-      const inputImages = prepareMLInput()
+      const inputImages = prepareMLInput(true)
       const response = await getPositionsKmeans({inputImages: inputImages, refImage: ref}).unwrap();
-      applyMLOutput(response)
+      applyMLOutput(response, true)
     } catch (err) {
+      console.log(err)
       console.error(err.data.message);
     }
   }
 
   const fetchImgPositionsTheme = async () => {
     try {
-      const inputImages = prepareMLInput()
+      const inputImages = prepareMLInput(false)
       const response = await getPositionsTheme({inputImages: inputImages}).unwrap();
-      applyMLOutput(response)
+      applyMLOutput(response, false)
     } catch (err) {
       console.error(err.data.message);
     }
@@ -439,6 +475,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const markAsDirty = () => setIsDirty(true);
   const renderedImages = images.map((img, index) => {
     const galleryImage = {...img, imageId: img.imageId._id}
+    // console.log(galleryImage)
     return (
       <GalleryImage
         imageUrl={img.imageId.imageUrl}
@@ -449,7 +486,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         ref={(e) => imageRefs.current.splice(index, 1, e)}
         isEditing={isEditing}
         onModified={markAsDirty}
-        
       />
     )
   })
