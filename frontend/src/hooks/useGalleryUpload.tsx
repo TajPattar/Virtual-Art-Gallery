@@ -87,7 +87,7 @@ export function useGalleryUpload(selectedImages: Thumbnail[], cancelSelecting: (
             // const fullGalleryResponse = await fullGalleryResponsePromise;
             // unsubscribe();
             
-            const fullGalleryResponse = await getGalleryById(existingGallery._id).unwrap();
+            const fullGalleryResponse = await getGalleryById(existingGallery._id, true).unwrap(); // true means fetch data from backend
 
             if (!fullGalleryResponse) {
                 throw new Error("Could not fetch full gallery details");
@@ -142,6 +142,10 @@ export function useGalleryUpload(selectedImages: Thumbnail[], cancelSelecting: (
                 galleryId: existingGallery._id,
                 changes: formData
             }).unwrap();
+
+            dispatch(galleriesApi.util.invalidateTags([
+                { type: 'Gallery', id: existingGallery._id }
+            ]));
             toast("Images added to gallery successfully!", { type: "success" });
             cancelSelecting();
             
