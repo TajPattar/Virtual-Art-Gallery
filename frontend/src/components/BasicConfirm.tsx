@@ -70,11 +70,13 @@ export const BasicConfirm = ({ title, body, disabled, handleConfirm, isConfirmin
                     // backdrop="static"
                     // keyboard={true}
                     // enforceFocus={true}
-                    dialogClassName="modal-80h" // Limit height of BasicConfirm pop-up
+                    // style={{ zIndex: 9999 }}
+                    dialogClassName="modal-90h" // Limit height of BasicConfirm pop-up
                     style={{ 
-                        maxHeight: '80vh',
+                        maxHeight: '90vh',
                         marginTop: '5vh',
-                        marginBottom: '10vh'
+                        marginBottom: '5vh',
+                        zIndex: 9999
                     }}
                 >
                 <Modal.Header closeButton>
