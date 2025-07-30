@@ -175,7 +175,6 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                             disabled={false}
                             handleConfirm={handleNewGallery}
                             isConfirming={isCreating}
-                            showVisibilitySelector={true}
                         />
                     </>
                 }

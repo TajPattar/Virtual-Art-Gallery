@@ -18,22 +18,12 @@ export function useGalleryUpload(selectedImages: Thumbnail[], cancelSelecting: (
 
     const [getGalleryById] = useLazyGetGalleryByIdQuery();  
 
-    const handleNewGallery = async (galleryOverride?: { visibility?: "Public" | "Private" }) => {
+    const handleNewGallery = async () => {
 
         if (!isProfileOwner) return;
         let offset = 0;
         let prev = 0;
-        let galleryVisibility = "Public";
-        if (galleryOverride?.visibility === "Private") {
-            galleryVisibility = "Private";
-        }
-        
-        const atLestOneSelectedImageIsPrivate = selectedImages.some((img) => img.visibility === "Private");
-        if (atLestOneSelectedImageIsPrivate) {
-            toast("Your gallery has been set to private because you have added a private image.", {type: 'warn'});
-            galleryVisibility = "Private";       
-        }
-
+        const galleryVisibility = selectedImages.some((img) => img.visibility === "Private") ? "Private" : "Public";
         const galleryImages = selectedImages.map((img) => {
             const newHeight = img.width / img.height * 10
             offset += prev / 2 + newHeight / 2;
