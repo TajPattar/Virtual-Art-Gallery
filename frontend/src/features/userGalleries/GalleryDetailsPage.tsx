@@ -135,7 +135,7 @@ function GalleryDetailsPage() {
                                     </Badge>
                                 </div>
                             }
-                            <h2 className="mb-3">{gallery.name}</h2>
+                            <h2 className="mb-3 tw:break-words">{gallery.name}</h2>
                             <p className="text-secondary mb-4 tw:whitespace-pre-wrap tw:break-all">
                                 {gallery.description}
                             </p>
