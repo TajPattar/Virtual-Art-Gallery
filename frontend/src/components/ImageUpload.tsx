@@ -42,7 +42,6 @@ export const ImageUpload = () => {
 
     // Handle image previews when user uploads the files
     const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const toastId = toast('This will stay until you dismiss it.', { autoClose: false });
         const files = event.target.files;
         if (files) {
             const fileArray = Array.from(files);
@@ -84,7 +83,6 @@ export const ImageUpload = () => {
     const handleImageDataGeneration = async () => {
         try {
             if (selectedImageIndex != null) {
-                toast('This will stay until you dismiss it.', { autoClose: false });
                 const currentImage = imageInfos[selectedImageIndex]
                 const allTags = await getAllTags().unwrap()
                 const response = await generateImageData({ img: currentImage.base64, tags: allTags }).unwrap();
