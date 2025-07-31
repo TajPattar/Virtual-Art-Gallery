@@ -445,7 +445,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   return (
     <>
       <div className="">
-        <div className="d-flex px-3" style={{ position: 'absolute', zIndex: 1, maxWidth: '1000px' }}>
+        <div className="d-flex px-3" style={{ position: 'absolute', zIndex: 1 }}>
           {/*{isRealGallery && <BackButton />}*/}
           {isRealGallery && (
               <BackButton onClick={() => handleNavigationConfirm(from || `/galleries/${gallery._id}`)} />
@@ -465,7 +465,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
                 }}
               />
           )}
-          <h1 className="text-light text-truncate">{gallery.name}</h1>
+          <h1 className="text-light text-truncate" style={{maxWidth: '1000px'}}>{gallery.name}</h1>
           &nbsp; &nbsp;
           {/*{isRealGallery && <UserLabel userId={gallery.posterId} />}*/}
           {isRealGallery && (

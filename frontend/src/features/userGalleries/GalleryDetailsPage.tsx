@@ -93,6 +93,7 @@ function GalleryDetailsPage() {
         if (!currentUserId || !galleryId) return;
         let newGallery = { ...gallery };
         newGallery.posterId = currentUserId
+        newGallery.name += " (copy)"
         try {
             const copiedGallery = await createNewGallery(newGallery).unwrap();
             navigate(`/galleries/${copiedGallery._id}/map/edit`);
