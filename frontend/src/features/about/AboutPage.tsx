@@ -2,13 +2,14 @@ import React, { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAppSelector } from "@/app/hooks";
 import { selectCurrentUserId } from "../auth/authslice";
+import { toStaticUrl } from '@/api/urls';
 
 const AboutPage = () => {
   const navigate = useNavigate();
   const canvasRef = useRef(null);
-  const currentUserId = useAppSelector(selectCurrentUserId)
+  const currentUserId = useAppSelector(selectCurrentUserId);
 
-  const isAuthenticated = currentUserId !== null
+  const isAuthenticated = currentUserId !== null;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -52,36 +53,42 @@ const AboutPage = () => {
       description:
         "Upload your artwork and let our self developed machine learning generate rich metadata and tags.",
       color: "#a78bfa",
+      image: null,
     },
     {
       title: "Interactive Canvas",
       description:
         "Arrange your collection on an infinite canvas with machine learning suggestions.",
       color: "#f472b6",
+      image: null,
     },
     {
       title: "Gallery Collections",
       description:
         "Create curated galleries and visual stories from your collection.",
       color: "#818cf8",
+      image: null,
     },
     {
       title: "Favorites & Discovery",
       description:
         "Discover new art through our advanced search and star your favorites.",
       color: "#fde047",
+      image: null,
     },
     {
       title: "Community Sharing",
       description:
         "Share your creations with our vibrant community and discover inspiring artwork from artists worldwide. Connect, collaborate, and get inspired.",
       color: "#67e8f9",
+      image: null,
     },
     {
       title: "Privacy",
       description:
         "Private images and galleries until you're ready to share them.",
       color: "#fb923c",
+      image: "private.jpg",
     },
   ];
 
@@ -194,77 +201,92 @@ const AboutPage = () => {
         >
           {features.map((feature, index) => (
             <div
-            key={index}
-            style={{
-              perspective: "1000px",
-              height: "280px", // fixed height to prevent collapse
-              width: "100%",
-            }}
-          >
-            <div
+              key={index}
               style={{
-                transformStyle: "preserve-3d",
-                transition: "transform 0.6s",
+                perspective: "1000px",
+                height: "280px",
                 width: "100%",
-                height: "100%", // fill the parent div height
-                position: "relative",
-                cursor: "pointer",
               }}
-              onMouseEnter={(e) =>
-                (e.currentTarget.style.transform = "rotateY(180deg)")
-              }
-              onMouseLeave={(e) =>
-                (e.currentTarget.style.transform = "rotateY(0deg)")
-              }
             >
-              {/* Front */}
               <div
                 style={{
-                  backgroundColor: "white",
-                  color: "black",
-                  padding: "1.5rem",
-                  borderRadius: "0.5rem",
-                  boxShadow: "0 4px 6px rgba(0,0,0,0.1)",
-                  backfaceVisibility: "hidden",
-                  position: "absolute",
+                  transformStyle: "preserve-3d",
+                  transition: "transform 0.6s",
                   width: "100%",
                   height: "100%",
-                  top: 0,
-                  left: 0,
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "center",
+                  position: "relative",
+                  cursor: "pointer",
                 }}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.transform = "rotateY(180deg)")
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.transform = "rotateY(0deg)")
+                }
               >
-                <h3 style={{ color: feature.color, marginBottom: "0.75rem" }}>
-                  {feature.title}
-                </h3>
-                <p>{feature.description}</p>
-              </div>
-          
-              {/* Back */}
-              <div
-                style={{
-                  backgroundColor: feature.color,
-                  color: "black",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderRadius: "0.5rem",
-                  fontWeight: "bold",
-                  backfaceVisibility: "hidden",
-                  transform: "rotateY(180deg)",
-                  position: "absolute",
-                  width: "100%",
-                  height: "100%",
-                  top: 0,
-                  left: 0,
-                }}
-              >
-                ✨ {feature.title}
+                {/* Front */}
+                <div
+                  style={{
+                    backgroundColor: "white",
+                    color: "black",
+                    padding: "1.5rem",
+                    borderRadius: "0.5rem",
+                    boxShadow: "0 4px 6px rgba(0,0,0,0.1)",
+                    backfaceVisibility: "hidden",
+                    position: "absolute",
+                    width: "100%",
+                    height: "100%",
+                    top: 0,
+                    left: 0,
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "center",
+                  }}
+                >
+                  <h3 style={{ color: feature.color, marginBottom: "0.75rem" }}>
+                    {feature.title}
+                  </h3>
+                  <p>{feature.description}</p>
+                </div>
+
+                {/* Back */}
+                <div
+                    style={{
+                        backgroundColor: feature.color,
+                        color: "black",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        borderRadius: "0.5rem",
+                        fontWeight: "bold",
+                        backfaceVisibility: "hidden",
+                        transform: "rotateY(180deg)",
+                        position: "absolute",
+                        width: "100%",
+                        height: "100%",
+                        top: 0,
+                        left: 0,
+                        overflow: "hidden",
+                        padding: "1rem",
+                    }}
+                    >
+                    {feature.image ? (
+                        <img
+                        src={toStaticUrl(feature.image)}
+                        alt={feature.title}
+                        style={{
+                            maxWidth: "100%",
+                            maxHeight: "100%",
+                            borderRadius: "0.5rem",
+                            objectFit: "cover",
+                        }}
+                        />
+                    ) : (
+                        <span>{feature.title}</span>
+                    )}
+                    </div>
               </div>
             </div>
-          </div>          
           ))}
         </div>
       </div>
