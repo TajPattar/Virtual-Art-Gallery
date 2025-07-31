@@ -4,7 +4,7 @@ import { useState, useRef, useImperativeHandle, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/Addons.js";
 import * as THREE from "three";
-import { Button, OverlayTrigger, Tooltip } from "react-bootstrap";
+import { Button, OverlayTrigger, Tooltip, Badge } from "react-bootstrap";
 
 import { ImageSidePanel } from "./sidePanel/ImageSidePanel";
 import { GalleryImage } from "./GalleryImage";
@@ -20,6 +20,7 @@ import { toast } from "react-toastify";
 
 import GalleryEditTour from "./tours/GalleryEditTour";
 import { isUser } from "@/features/userImages/imagesTypes";
+import { toStaticUrl } from '@/api/urls';
 
 const { ACTION } = CameraControlsImpl;
 
@@ -449,12 +450,35 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           {isRealGallery && (
               <BackButton onClick={() => handleNavigationConfirm(from || `/galleries/${gallery._id}`)} />
           )}
+          {gallery.visibility == "Private" && ( // Referenced: ImageThumbnail.tsx lines 163 - 169
+              <img
+                  src={toStaticUrl("/private.jpg")}
+                  alt="Locked"
+                  // className="position-absolute"
+                  style={{ 
+                    width: '30px', 
+                    height: '30px', 
+                    objectFit: 'contain',
+                    marginRight: '8px',
+                    marginTop: '10px',
+                    filter: 'invert(1)' // make the lock white colour
+                }}
+              />
+          )}
           <h1 className="text-light text-truncate">{gallery.name}</h1>
           &nbsp; &nbsp;
           {/*{isRealGallery && <UserLabel userId={gallery.posterId} />}*/}
           {isRealGallery && (
               <UserLabel userId={gallery.posterId} onClick={() => handleNavigationConfirm(`/users/${gallery.posterId._id}`)} />
           )}
+          {/* { // Referenced: GalleryDetailsPage.tsx lines 130 - 137
+              gallery.visibility === "Private" &&
+              <div className="mt-3 ms-1">
+                  <Badge bg="dark">
+                      Private
+                  </Badge>
+              </div>
+          } */}
         </div>
 
           <div className="d-flex p-3" style={{ position: 'absolute', zIndex: 1, right: 0 }}>
