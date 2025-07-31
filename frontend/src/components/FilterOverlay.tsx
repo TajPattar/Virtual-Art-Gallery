@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import Overlay from 'react-bootstrap/Overlay'
 import CloseButton from 'react-bootstrap/CloseButton'
 import { TagInput } from './TagInput'
@@ -10,14 +10,28 @@ interface FilterOverlayProps {
   onClose: () => void
   onTagChange?: (tags: string[]) => void
   onSearchChange?: (search: string) => void
+  ref?: React.Ref<FilterOverlayHandle>
+}
+
+export interface FilterOverlayHandle {
+  addTag: (tag: string) => void
 }
 
 // https://react-bootstrap.netlify.app/docs/components/overlays/#overlay
-export const FilterOverlay: React.FC<FilterOverlayProps> = ({ target, open, onClose, onTagChange, onSearchChange }) => {
+export const FilterOverlay: React.FC<FilterOverlayProps> = ({ target, open, onClose, onTagChange, onSearchChange, ref }) => {
   // note: input for tags need to press enter, while search does not
   const [tags, setTags] = useState<string[]>([])
   const [tagInputvalue, setTagInputValue] = useState("")
   const [search, setSearch] = useState("")
+
+  useImperativeHandle(ref, () => ({
+    addTag: (tag: string) => {
+      const trimmed = tag.trim()
+      if (trimmed && !tags.includes(trimmed)) {
+        setTags([...tags, trimmed])
+      }
+    }
+  }))
 
   useEffect(() => {
     onTagChange?.(tags)

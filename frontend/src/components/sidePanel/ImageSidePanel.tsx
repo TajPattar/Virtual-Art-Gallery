@@ -38,12 +38,13 @@ interface ImageSidePanelProps {
     inGalleryImages : GalleryImage[]
     isRealGallery: boolean
     activePane?: string
+    onTagClick: (tag: string) => void
 }
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ imageId, currentUser, gallery, isEditing, visible, handlePanelVisible, handleRemove, handleBgColor,
     handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans, 
-    activePane, sidePanelScrollRef, processingTheme, handleImageZChange, handleImageLighting, galleryImageEffects, inGalleryImages, isRealGallery }) => {
+    activePane, sidePanelScrollRef, processingTheme, handleImageZChange, handleImageLighting, galleryImageEffects, inGalleryImages, isRealGallery, onTagClick }) => {
     const [key, setKey] = useState<string>('Image');
 
     useEffect(() => {
@@ -151,6 +152,7 @@ export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ i
                                 isEditing={isEditing}
                                 handleRemove={handleRemove}
                                 handleNextImage={handleNextImage}
+                                onTagClick={onTagClick}
                             />
                         </Tab.Pane>
                         {isRealGallery && <>

@@ -11,7 +11,7 @@ import { FilterOverlay } from "./FilterOverlay";
 
 // NOTE: parent should provide handle function for calling api
 
-function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEditChanges, isUpdating, visibilityDisabled }:
+function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEditChanges, isUpdating, visibilityDisabled, onTagClick }:
   {
     image: Image,
     isAuthenticated: boolean,
@@ -20,6 +20,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
     onSubmitEditChanges: (imageId: string, title: string, description: string, tags: string[], visibility: string) => Promise<void>,
     isUpdating?: boolean,
     visibilityDisabled?: boolean
+    onTagClick?: (tag: string) => void
   }
 ) {
   const [isEditing, setIsEditing] = useState(false)
@@ -125,7 +126,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
               <span className="fs-5">{image.description}</span>
             </Card.Text>
 
-            <TagList tags={image.tags} />
+            <TagList tags={image.tags} onTagClick={onTagClick} />
           </div>
           :
           <>

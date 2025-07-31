@@ -11,8 +11,8 @@ import { useDeleteCommentFromImageMutation, useAddCommentToImageMutation, useGet
 import { isUser } from '@/features/userImages/imagesTypes'
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
-export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove, handleNextImage }:
-    { imageId: string | null, currentUser: string | null, isEditing: boolean, handleRemove: () => void, handleNextImage: (index: number) => void }) => {
+export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove, handleNextImage, onTagClick }:
+    { imageId: string | null, currentUser: string | null, isEditing: boolean, handleRemove: () => void, handleNextImage: (index: number) => void, onTagClick: (tag: string) => void }) => {
 
     const navigate = useNavigate();
     const isAuthenticated = currentUser !== null;
@@ -141,33 +141,34 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
                         }
                     </div>
                     <div className='d-flex justify-content-center'>
-                        <div style={{width: '32vw'}}>
-                        <ImageDetail
-                            image={data}
-                            isAuthenticated={isAuthenticated}
-                            isImageOwner={isOwner}
-                            imageId={imageId}
-                            onSubmitEditChanges={handleEdit}
-                            isUpdating={isUpdating}
-                            visibilityDisabled={true}
-                        />
+                        <div style={{ width: '32vw' }}>
+                            <ImageDetail
+                                image={data}
+                                isAuthenticated={isAuthenticated}
+                                isImageOwner={isOwner}
+                                imageId={imageId}
+                                onSubmitEditChanges={handleEdit}
+                                isUpdating={isUpdating}
+                                visibilityDisabled={true}
+                                onTagClick={onTagClick}
+                            />
                         </div>
                     </div>
                     <div className='d-flex justify-content-center'>
-                        <div style={{width: '32vw'}}>
+                        <div style={{ width: '32vw' }}>
                             {!isEditing &&
-                            <>
-                                <CommentsList
-                                    isAuthenticated={isAuthenticated}
-                                    currentUserId={currentUser}
-                                    comments={image.comments}
-                                    entityId={image._id}
-                                    onAddComment={handleAddComment}
-                                    isAddingComment={isAddingComment}
-                                    onDeleteComment={handleDeleteComment}
-                                    isDeletingComment={isDeletingComment}
-                                />
-                            </>}
+                                <>
+                                    <CommentsList
+                                        isAuthenticated={isAuthenticated}
+                                        currentUserId={currentUser}
+                                        comments={image.comments}
+                                        entityId={image._id}
+                                        onAddComment={handleAddComment}
+                                        isAddingComment={isAddingComment}
+                                        onDeleteComment={handleDeleteComment}
+                                        isDeletingComment={isDeletingComment}
+                                    />
+                                </>}
                         </div>
                     </div>
                 </div>

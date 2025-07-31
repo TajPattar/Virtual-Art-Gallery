@@ -63,6 +63,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [isDirty, setIsDirty] = useState(false);
   const [openFilter, setOpenFilter] = useState(false)
   const filterButtonRef = useRef(null)
+  const filterOverlayRef = useRef(null)
   const [filterTags, setFilterTags] = useState([])
   const [filterSearch, setFilterSearch] = useState("")
 
@@ -115,6 +116,11 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const canvasRef = useRef()
 
   const vector = new THREE.Vector3();
+
+  const handleTagClick = tag => {
+    filterOverlayRef.current?.addTag(tag)
+    setOpenFilter(true)
+  }
 
   // better to handle this per image for dragging, after all
   function handleClick(image) {
@@ -539,7 +545,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
               <path d="M6 10.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5m-2-3a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5m-2-3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5" />
             </svg>
             {/* https://getbootstrap.com/docs/5.0/components/badge/ */}
-            <span class={`position-absolute top-0 start-100 translate-middle p-2 bg-danger border border-light rounded-circle
+            <span className={`position-absolute top-0 start-100 translate-middle p-2 bg-danger border border-light rounded-circle
               ${(filterTags.length > 0 || filterSearch.length > 0) ? 'tw:opacity-100' : 'tw:opacity-0'}
               tw:transition-opacity tw:duration-500 tw:ease-in-out
               `}>
@@ -611,12 +617,32 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         </Canvas>
       </div>
       <div>
-        <ImageSidePanel imageId={currImgId} currentUser={currentUser} gallery={gallery} handlePanelVisible={handleSidePanel} visible={visible}
-          isEditing={isEditing} handleBgColor={changeBgColor} handleRemove={handleRemove} handleBgEffects={toggleStars} handleLighting={handleLighting}
-          handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage}
-          getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} activePane={activePane} processingTheme={processingTheme | processingKmeans}
-          handleImageZChange={changeImageZIndex} galleryImageEffects={currImgDetails} inGalleryImages={images} sidePanelScrollRef={sidePanelScrollRef}
-          isRealGallery={isRealGallery} handleImageLighting={handleImageLighting}
+        <ImageSidePanel
+          imageId={currImgId}
+          currentUser={currentUser}
+          gallery={gallery}
+          handlePanelVisible={handleSidePanel}
+          visible={visible}
+          isEditing={isEditing}
+          handleBgColor={changeBgColor}
+          handleRemove={handleRemove}
+          handleBgEffects={toggleStars}
+          handleLighting={handleLighting}
+          handleBgImg={changeBgImg}
+          handleNumRows={changeNumRows}
+          handleNumCols={changeNumCols}
+          handleNextImage={handleNextImage}
+          getImgPositionsTheme={fetchImgPositionsTheme}
+          getImgPositionsKmeans={fetchImgPositionsKmeans}
+          activePane={activePane}
+          processingTheme={processingTheme | processingKmeans}
+          handleImageZChange={changeImageZIndex}
+          galleryImageEffects={currImgDetails}
+          inGalleryImages={images}
+          sidePanelScrollRef={sidePanelScrollRef}
+          isRealGallery={isRealGallery}
+          handleImageLighting={handleImageLighting}
+          onTagClick={handleTagClick}
         />
         <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
           {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}
@@ -663,6 +689,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         onClose={() => setOpenFilter(false)}
         onTagChange={setFilterTags}
         onSearchChange={setFilterSearch}
+        ref={filterOverlayRef}
       />
     </>
   );
