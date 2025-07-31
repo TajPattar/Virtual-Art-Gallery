@@ -144,14 +144,10 @@ function GalleryDetailsPage() {
                                     </Badge>
                                 </div>
                             }
-                            <h2 className="mb-3 tw:break-words" style={{ maxHeight: '3.6em', overflowY: 'auto', lineHeight: '1.8em', }}>
+                            <h2 className="mb-3 tw:break-words gallery-name">
                                 {gallery.name}
                             </h2>
-                            <p className="text-secondary mb-4 tw:whitespace-pre-wrap tw:break-words"
-                                style={{
-                                    maxHeight: '195px',
-                                    overflowY: 'auto',
-                                }}>
+                            <p className="text-secondary mb-4 tw:whitespace-pre-wrap tw:break-words gallery-description">
                                 {gallery.description}
                             </p>
 

@@ -6,6 +6,7 @@ import { useGetGalleryByIdQuery } from '../userGalleries/galleriesAPI';
 import Loading from '@/components/Loading';
 import Error from '@/components/Error';
 import { UserImagesProvider } from '@/context/UserImagesContext';
+import { isUser } from '../userImages/imagesTypes';
 
 export const EditGalleryMapPage = () => {
     const currUser = useAppSelector(selectCurrentUserId)
@@ -23,7 +24,8 @@ export const EditGalleryMapPage = () => {
     if (error) return <Error error={error} />
     if (!gallery) return <p>Gallery does not exist</p>
     
-    const isGalleryOwner = currUser?.toString() === gallery.posterId.toString();
+    const posterId = isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId;
+    const isGalleryOwner = currUser === posterId;
     if (!isGalleryOwner) return <h3>You do not have permission to edit this gallery.</h3>
 
     return (

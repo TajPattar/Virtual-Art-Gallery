@@ -12,12 +12,7 @@ export const ImageUpload = () => {
     const currentUserId = useAppSelector(selectCurrentUserId)
     const navigate = useNavigate()
 
-    useEffect(() => {
-        if (currentUserId === null) {
-            toast("You must be logged in to upload images, please login before uploading.", { type: "error" })
-            navigate('/login');
-        }
-    }, [currentUserId])
+    if (!currentUserId) return <h3>You must be logged in to upload images</h3>
 
     // image data that will be uploaded to the database
     type ImageInfo = {
@@ -47,6 +42,7 @@ export const ImageUpload = () => {
 
     // Handle image previews when user uploads the files
     const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const toastId = toast('This will stay until you dismiss it.', { autoClose: false });
         const files = event.target.files;
         if (files) {
             const fileArray = Array.from(files);
@@ -88,6 +84,7 @@ export const ImageUpload = () => {
     const handleImageDataGeneration = async () => {
         try {
             if (selectedImageIndex != null) {
+                toast('This will stay until you dismiss it.', { autoClose: false });
                 const currentImage = imageInfos[selectedImageIndex]
                 const allTags = await getAllTags().unwrap()
                 const response = await generateImageData({ img: currentImage.base64, tags: allTags }).unwrap();
