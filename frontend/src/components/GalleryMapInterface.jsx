@@ -732,6 +732,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           isRealGallery={isRealGallery}
           handleImageLighting={handleImageLighting}
           onTagClick={handleTagClick}
+          setImages={setImages}
         />
         <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
           {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}

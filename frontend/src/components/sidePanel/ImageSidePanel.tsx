@@ -32,19 +32,20 @@ interface ImageSidePanelProps {
     getImgPositionsKmeans: (refImg: string) => void
     sidePanelScrollRef?: React.RefObject<HTMLDivElement>
     processingTheme: boolean
-    handleImageZChange: (newZ : number) => void
+    handleImageZChange: (newZ: number) => void
     handleImageLighting: (color: string, intensity: number) => void
     galleryImageEffects: GalleryImage | null
-    inGalleryImages : GalleryImage[]
+    inGalleryImages: GalleryImage[]
     isRealGallery: boolean
     activePane?: string
     onTagClick: (tag: string) => void
+    setImages?: (galleryImages: GalleryImage[]) => void
 }
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ imageId, currentUser, gallery, isEditing, visible, handlePanelVisible, handleRemove, handleBgColor,
-    handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans, 
-    activePane, sidePanelScrollRef, processingTheme, handleImageZChange, handleImageLighting, galleryImageEffects, inGalleryImages, isRealGallery, onTagClick }) => {
+    handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans,
+    activePane, sidePanelScrollRef, processingTheme, handleImageZChange, handleImageLighting, galleryImageEffects, inGalleryImages, isRealGallery, onTagClick, setImages }) => {
     const [key, setKey] = useState<string>('Image');
 
     useEffect(() => {
@@ -131,76 +132,77 @@ export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ i
                         </Col>
                     </div>
                     <Col className='flex-grow'>
-                    <Tab.Content>
-                        <div ref={sidePanelScrollRef} />
-                        <div className='d-flex justify-content-between'>
-                            <h3 className='px-3'>{key}</h3>
-                            <Button
+                        <Tab.Content>
+                            <div ref={sidePanelScrollRef} />
+                            <div className='d-flex justify-content-between'>
+                                <h3 className='px-3'>{key}</h3>
+                                <Button
                                     variant="danger"
                                     onClick={() => handlePanelVisible()}
-                                    style={{position:'absolute', right:0, zIndex:1}}
+                                    style={{ position: 'absolute', right: 0, zIndex: 1 }}
                                     className="tour-close-button"
                                     data-tour="close-button"
                                 >
-                                &times;
-                            </Button>
-                        </div>
-                        <Tab.Pane eventKey="Image">
-                            <ImageDetailsTab 
-                                imageId = {imageId}
-                                currentUser={currentUser}
-                                isEditing={isEditing}
-                                handleRemove={handleRemove}
-                                handleNextImage={handleNextImage}
-                                onTagClick={onTagClick}
-                            />
-                        </Tab.Pane>
-                        {isRealGallery && <>
-                        <Tab.Pane eventKey="Image Effects">
-                            <ImageEffectsPane 
-                                imageId = {imageId}
-                                galleryImageEffects = {galleryImageEffects}
-                                isEditing={isEditing}
-                                handleImageZChange={handleImageZChange}
-                                handleImageLighting={handleImageLighting}
-                            />
-                        </Tab.Pane>
-                        <Tab.Pane eventKey="Gallery">
-                            <GalleryDetailsTab 
-                                isEditing = {isEditing}
-                                gallery = {gallery}
-                                currentUser={currentUser}
-                            />
-                        </Tab.Pane>
-                        <Tab.Pane eventKey="Background">
-                            <BackgroundDetailsTab 
-                                isEditing={isEditing}
-                                handleBgColor = {handleBgColor}
-                                gallery={gallery}
-                                handleBgEffects = {handleBgEffects}
-                                handleBgImg={handleBgImg}
-                                handleNumCols={handleNumCols}
-                                handleNumRows={handleNumRows}
-                                handleLighting={handleLighting}
-                            />
-                        </Tab.Pane>
-                        {isEditing && <>
-                        <Tab.Pane eventKey="Add Images">
-                            <UploadPane 
-                                inGalleryImages={inGalleryImages}
-                                visibility = {gallery.visibility}
-                            />
-                        </Tab.Pane>
-                        <Tab.Pane eventKey="Position Images">
-                            <PositionPane 
-                            getImgPositionsKmeans={getImgPositionsKmeans}
-                            getImgPositionsTheme={getImgPositionsTheme}
-                            processingTheme={processingTheme}
-                            />
-                        </Tab.Pane>
+                                    &times;
+                                </Button>
+                            </div>
+                            <Tab.Pane eventKey="Image">
+                                <ImageDetailsTab
+                                    imageId={imageId}
+                                    currentUser={currentUser}
+                                    isEditing={isEditing}
+                                    handleRemove={handleRemove}
+                                    handleNextImage={handleNextImage}
+                                    onTagClick={onTagClick}
+                                    setImages={setImages}
+                                />
+                            </Tab.Pane>
+                            {isRealGallery && <>
+                                <Tab.Pane eventKey="Image Effects">
+                                    <ImageEffectsPane
+                                        imageId={imageId}
+                                        galleryImageEffects={galleryImageEffects}
+                                        isEditing={isEditing}
+                                        handleImageZChange={handleImageZChange}
+                                        handleImageLighting={handleImageLighting}
+                                    />
+                                </Tab.Pane>
+                                <Tab.Pane eventKey="Gallery">
+                                    <GalleryDetailsTab
+                                        isEditing={isEditing}
+                                        gallery={gallery}
+                                        currentUser={currentUser}
+                                    />
+                                </Tab.Pane>
+                                <Tab.Pane eventKey="Background">
+                                    <BackgroundDetailsTab
+                                        isEditing={isEditing}
+                                        handleBgColor={handleBgColor}
+                                        gallery={gallery}
+                                        handleBgEffects={handleBgEffects}
+                                        handleBgImg={handleBgImg}
+                                        handleNumCols={handleNumCols}
+                                        handleNumRows={handleNumRows}
+                                        handleLighting={handleLighting}
+                                    />
+                                </Tab.Pane>
+                                {isEditing && <>
+                                    <Tab.Pane eventKey="Add Images">
+                                        <UploadPane
+                                            inGalleryImages={inGalleryImages}
+                                            visibility={gallery.visibility}
+                                        />
+                                    </Tab.Pane>
+                                    <Tab.Pane eventKey="Position Images">
+                                        <PositionPane
+                                            getImgPositionsKmeans={getImgPositionsKmeans}
+                                            getImgPositionsTheme={getImgPositionsTheme}
+                                            processingTheme={processingTheme}
+                                        />
+                                    </Tab.Pane>
+                                </>}
                             </>}
-                        </>}
-                    </Tab.Content>
+                        </Tab.Content>
                     </Col>
                 </div>
             </Tab.Container>

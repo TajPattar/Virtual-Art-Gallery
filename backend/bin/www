@@ -28,19 +28,19 @@ db.once('open', async () => {
   console.log("Connected to database")
   await seed()
   // do this on startup
-  // await updatePlatformGallery()
+  await updatePlatformGallery()
 
-  // // ref: https://www.npmjs.com/package/cron
-  // // schedule this task every 10 minutes
-  // const job = new CronJob(
-  //   '0-59/10 * * * *', // cronTime
-  //   async () => {
-  //     await updatePlatformGallery()
-  //   }, // onTick
-  //   null, // onComplete
-  //   true, // start
-  //   'America/Los_Angeles' // timeZone
-  // );
+  // ref: https://www.npmjs.com/package/cron
+  // schedule this task every 10 minutes
+  const job = new CronJob(
+    '0-59/10 * * * *', // cronTime
+    async () => {
+      await updatePlatformGallery()
+    }, // onTick
+    null, // onComplete
+    true, // start
+    'America/Los_Angeles' // timeZone
+  );
 })
 
 /**

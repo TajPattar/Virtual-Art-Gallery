@@ -8,13 +8,21 @@ import CommentsList from '../CommentsList'
 import Loading from '../Loading'
 import Error from '../Error'
 import { useDeleteCommentFromImageMutation, useAddCommentToImageMutation, useGetImageDetailByIdQuery, useToggleImageLikeMutation, useUpdateImageByIdMutation } from '@/features/userImages/imagesApi'
-import { isUser } from '@/features/userImages/imagesTypes'
+import { GalleryImage, isUser } from '@/features/userImages/imagesTypes'
 import { toast } from 'react-toastify'
-import { useEffect, useState } from 'react'
+import { Dispatch, SetStateAction, useEffect, useState } from 'react'
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
-export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove, handleNextImage, onTagClick }:
-    { imageId: string | null, currentUser: string | null, isEditing: boolean, handleRemove: () => void, handleNextImage: (index: number) => void, onTagClick: (tag: string) => void }) => {
+export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove, handleNextImage, onTagClick, setImages }:
+    {
+        imageId: string | null,
+        currentUser: string | null,
+        isEditing: boolean,
+        handleRemove: () => void,
+        handleNextImage: (index: number) => void,
+        onTagClick: (tag: string) => void,
+        setImages?: Dispatch<SetStateAction<GalleryImage[]>>
+    }) => {
 
     const navigate = useNavigate();
     const isAuthenticated = currentUser !== null;
@@ -57,6 +65,16 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
         if (!isAuthenticated || !isOwner || !currentUser) return
         try {
             await updateImage({ imageId, title, description, tags, visibility }).unwrap()
+
+            if (setImages) {
+                setImages(prevGalleryImages =>
+                    prevGalleryImages.map(img =>
+                        img.imageId._id === imageId
+                            ? { ...img, imageId: { ...img.imageId, title, description, tags, visibility } }
+                            : img
+                    )
+                )
+            }
         } catch (err) {
             console.error(err);
             toast("Unable to update image. Please try again later.", { type: "error" });
