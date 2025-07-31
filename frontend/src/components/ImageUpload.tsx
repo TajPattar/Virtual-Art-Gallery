@@ -47,9 +47,10 @@ export const ImageUpload = () => {
                     const imagePreview = URL.createObjectURL(file);
                     const image = new Image();
                     image.onload = () => {
+                        const titleFromFilenameWithoutExtensions = file.name.replace(/\.[^/.]+$/, "");
                         resolve({
                             imagePreview,
-                            title: `Untitled`,
+                            title: titleFromFilenameWithoutExtensions,
                             description: '',
                             tags: [],
                             width: image.width,

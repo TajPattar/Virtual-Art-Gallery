@@ -165,8 +165,6 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
           </>
         }
       </Card.Body>
-
-      <FilterOverlay />
     </Card>
   )
 }

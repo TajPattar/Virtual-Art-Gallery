@@ -5,8 +5,8 @@ import { useAppSelector, useAppDispatch } from '@/app/hooks'
 import { selectCurrentUser, selectIsAuthenticated, userLoggedOut } from '@/features/auth/authslice'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { NavDropdown } from 'react-bootstrap'
-import { useLazyVerifyTokenQuery } from "@/features/auth/authApi"
-import { useEffect } from 'react'
+import { useLogoutMutation } from '@/features/auth/authApi'
+import { toStaticUrl } from '@/api/urls'
 
 export const NavBar = () => {
   const currentUser = useAppSelector(selectCurrentUser)
@@ -15,28 +15,22 @@ export const NavBar = () => {
   const navigate = useNavigate()
   const location = useLocation()
 
-  // Use lazy query for token verification
-  const [verifyToken] = useLazyVerifyTokenQuery()
-
-  // Trigger token verification on every route change when user is authenticated
-  useEffect(() => {
-    if (isAuthenticated) {
-      verifyToken()
-        .unwrap()
-        .then(() => {
-          // Token is valid, continue
-          console.log('Token verified successfully')
-        })
-        .catch((error) => {
-          // Token verification failed - the baseQueryWithAuth will handle logout and navigation
-          console.log('Token verification failed:', error)
-        })
-    }
-  }, [location.pathname, isAuthenticated, verifyToken]) // Removed dispatch and navigate from dependencies
-
   // lazy method to hide nav bar on gallery map pages
-  const page = useLocation().pathname
+  const page = location.pathname
   const isGalleryMap = page.includes("map")
+
+  const [logout, { isLoading: isLoggingOut }] = useLogoutMutation();
+  const handleLogout = async () => {
+    try {
+      await logout().unwrap();
+      dispatch(userLoggedOut());
+      navigate('/login');
+    } catch (error) {
+      console.error('Logout failed:', error);
+      dispatch(userLoggedOut());
+      navigate('/login');
+    }
+  };
 
   return (
     <div className={isGalleryMap? 'hiddenNav-container' : ""}>
@@ -44,6 +38,11 @@ export const NavBar = () => {
       <Navbar collapseOnSelect expand="lg" bg="primary" data-bs-theme="dark">
         <Container>
           <Navbar.Brand as={Link} to="/" className="tw:bg-transparent NavBar-Virtual-Art-Gallery-Button">
+            <img 
+              src={toStaticUrl('/virtualartgallerylogo.png')} 
+              alt="Virtual Art Gallery Logo" 
+              className="tw:w-8 tw:h-8 tw:mr-2"
+            />
             Virtual Art Gallery
           </Navbar.Brand>
           <Navbar.Toggle aria-controls="responsive-navbar-nav" />
@@ -84,10 +83,7 @@ export const NavBar = () => {
                 id="collapsible-nav-dropdown" className="tw:ml-5 NavBar-Profile-Button-Within-Dropdown-Menu">
                   <NavDropdown.Item as={Link} to={`/users/${currentUser._id}/images`} eventKey={1}>Profile</NavDropdown.Item>
                   <NavDropdown.Item
-                    onClick={() => {
-                      dispatch(userLoggedOut());
-                      navigate('/login')
-                    }}
+                    onClick={handleLogout}
                     eventKey={3}
                   >
                     Logout
