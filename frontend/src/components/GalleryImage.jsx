@@ -52,7 +52,7 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
 }
 
 // ref for drawing a box: https://stackoverflow.com/questions/68061538/difficulty-creating-basic-line-react-three-fiber-and-typescript 
-export const GalleryImage = ({ position, size, imageUrl, handleClick, ref, 
+export const GalleryImage = ({ position, size, imageUrl, handleClick, ref, visible,
   handleDragStart, isEditing, rotation, initLightingColor, initLightingIntensity, onModified }) => {
   const [hovered, setHovered] = useState(false);
   const [clicked, setClicked] = useState(false)
@@ -122,8 +122,8 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
   // ref: https://codesandbox.io/p/sandbox/btsbj?file=%2Fsrc%2Fstyles.css%3A10%2C13 
   // Feed hover state into useCursor, which sets document.body.style.cursor to pointer|auto
   // use e.stop propogation so that remain "hovered" when hovering overlapping objects
-  useCursor(hovered && isEditing, 'move', 'auto')
-  useCursor(hovered && !isEditing, 'pointer', 'auto')
+  useCursor(hovered && isEditing && visible, 'move', 'auto')
+  useCursor(hovered && !isEditing && visible, 'pointer', 'auto')
 
   let newPoints = []
   for (let i = 0; i < 4; i++) {
@@ -152,6 +152,7 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
   // note that object.position is always relative
   // store world position in worldPosition
   function handleImageClick() {
+    if (!visible) return
     handleClick()
     setClicked(true)
   }
@@ -322,7 +323,7 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
   // also interesting property of stacking images if dragging one on top of another (?)
   return (
     <>
-      <DragControls autoTransform={mode === TransformBox.COUNT && isEditing && clicked} 
+      <DragControls autoTransform={mode === TransformBox.COUNT && isEditing && clicked && visible} 
       onDragEnd={() => {
         if (isEditing && onModified) {
           onModified();
@@ -335,6 +336,7 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
           onPointerOut={(e) => setHovered(false)}
           ref={imageRef}
           rotation={[0, 0, rotation]}
+          visible={visible}
         >
           <rectAreaLight intensity={lightingIntensity} width={width} height={height}/>
           <planeGeometry args={size} />
@@ -342,7 +344,7 @@ export const GalleryImage = ({ position, size, imageUrl, handleClick, ref,
           <Line
             ref={borderRef}
             points={points}
-            visible={clicked || hovered}                      
+            visible={(clicked || hovered) && visible}                      
             color={"#23aaff"}       // Default
             lineWidth={3}           // In pixels (default)
           />

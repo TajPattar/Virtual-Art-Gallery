@@ -447,7 +447,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     return satisfiesTagFilter && satisfiesSearchFilter
   })
 
-  const renderedImages = filteredImages.map((img, index) => {
+  const renderedImages = images.map((img, index) => {
     return (
       <GalleryImage
         position={[img.positionX, img.positionY, img.positionZ]}
@@ -462,6 +462,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         initLightingColor={img.lightingColor}
         initLightingIntensity={img.lightingIntensity}
         onModified={markAsDirty}
+        visible={filteredImages.findIndex(i => i.imageId._id === img.imageId._id) !== -1}
       />
     )
   })
