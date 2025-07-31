@@ -407,14 +407,15 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     link.click();
   }
 
-  // TODO: prevent getting same image twice in a row
   function goToRandomImage() {
     if (!filteredIndices.length) return
 
     const currIndex = images.findIndex(img => img.imageId._id === currImgId)
-    // not to be confusing -> filteredIndices contains original image indices
-    const randomFilteredIndex = Math.floor(Math.random() * filteredIndices.length)
-    const randomIndex = filteredIndices[randomFilteredIndex]
+
+    const indices = filteredIndices.filter(index => index !== currIndex)
+    if (indices.length === 0) return
+
+    const randomIndex = indices[Math.floor(Math.random() * indices.length)]
     goToImageHelper(randomIndex, currIndex)
   }
 
