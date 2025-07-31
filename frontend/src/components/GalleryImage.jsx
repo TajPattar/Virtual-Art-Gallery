@@ -133,7 +133,7 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
     }
     const position = boxPositions[index](size[0], size[1])
     return (
-      <BoxPoint ref={(e) => cornerRefs.current.splice(index, 1, e)} pos={position} visible={clicked && mode === TransformBox.COUNT}
+      <BoxPoint ref={(e) => cornerRefs.current.splice(index, 1, e)} pos={position} visible={isEditing && clicked && mode === TransformBox.COUNT}
         style={style} handleDrag={handleResize} handleResizeStart={() => handleResizeStart(index)} key={index}/>
     )
   })

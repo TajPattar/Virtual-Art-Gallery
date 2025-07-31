@@ -21,7 +21,7 @@ export const ImageEffectsPane = ({imageId, galleryImageEffects, isEditing, defau
 
     useEffect(() => {
         if (galleryImageEffects) {
-            console.log(galleryImageEffects)
+            // console.log(galleryImageEffects)
             setZIndex(galleryImageEffects.positionZ)
             setHue(galleryImageEffects.hue)
             setBrightness(galleryImageEffects.brightness)

@@ -1,5 +1,5 @@
-import { Canvas, useThree } from "@react-three/fiber";
-import { CameraControls, Center, CameraControlsImpl, Stars } from "@react-three/drei";
+import { Canvas, useThree, useLoader } from "@react-three/fiber";
+import { CameraControls, Center, CameraControlsImpl, Stars, PerformanceMonitor  } from "@react-three/drei";
 import { useState, useRef, useImperativeHandle, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/Addons.js";
@@ -60,6 +60,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [visible, setVisible] = useState(false);
   const [activePane, setActivePane] = useState('details'); // Track which pane to show
   const [isDirty, setIsDirty] = useState(false);
+  const [dpr, setDpr] = useState(1.5)
 
   //https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
   //https://www.geeksforgeeks.org/javascript/javascript-addeventlistener-with-examples/
@@ -116,6 +117,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const canvasRef = useRef()
 
   const vector = new THREE.Vector3();
+  const cameraPositionDest = new THREE.Vector3();
 
   // better to handle this per image for dragging, after all
   function handleClick(image) {
@@ -126,7 +128,12 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     const index = images.findIndex(img => img.imageId._id === image)
     const details = imageRefs.current[index].getImageDetails()
     setCurrImgDetails({...details})
-    cameraControlRef.current._targetEnd = new THREE.Vector3(details.positionX, details.positionY, 0)
+    moveCameraTo(details.positionX, details.positionY, 0)
+  }
+
+  function moveCameraTo(x, y, z) {
+    cameraPositionDest.set(x, y, z)
+    cameraControlRef.current._targetEnd = cameraPositionDest
   }
 
   function handleResizeStart(mode) {
@@ -469,7 +476,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     setCurrImgId(images[newIndex].imageId._id)
     const details = imageRefs.current[newIndex].getImageDetails()
     setCurrImgDetails({...details})
-    cameraControlRef.current._targetEnd = new THREE.Vector3(details.positionX, details.positionY, 0)
+    moveCameraTo(details.positionX, details.positionY, 0)
     setVisible(true)
   }
 
@@ -636,6 +643,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       <div className="box" style={{ height: '100vh' }}>
         {/* To make canvas focusable and receive keydown events: https://stackoverflow.com/questions/12886286/addeventlistener-for-keydown-on-canvas */}
         <Canvas className = "gallery-map-canvas"
+          dpr={dpr}
           orthographic camera={{ zoom: 10, position: [0, 0, 1000] }}
           tabIndex='1'
           onPointerMissed={() => { setCurrImgId(null), setVisible(false) }}
@@ -653,6 +661,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           gl={{ preserveDrawingBuffer: true }}
           ref={canvasRef}
         >
+          <PerformanceMonitor onIncline={() => setDpr(2)} onDecline={() => setDpr(1)} ></PerformanceMonitor>
           {stars && <Stars radius={1} depth={50} count={500} factor={1} saturation={0} fade speed={1} />}
           <SceneController ref={sceneControlRef}
             bgImg={bgImg}
@@ -725,7 +734,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
                 overlay={<Tooltip>Re-center</Tooltip>}
               >
             <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-2" onClick={() => {
-              cameraControlRef.current._targetEnd = new THREE.Vector3(0, 0, 0)
+              cameraPositionDest.set(0,0,0)
+              cameraControlRef.current._targetEnd = cameraPositionDest
               cameraControlRef.current._zoomEnd = 10 // hard coded to be default = 10 for now
             }}>
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-circle" viewBox="0 0 16 16">
