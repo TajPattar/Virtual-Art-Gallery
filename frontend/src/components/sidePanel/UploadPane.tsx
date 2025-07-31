@@ -96,10 +96,12 @@ export const UploadPane = ({ inGalleryImages, visibility }: { inGalleryImages: G
         <div className="col">
             <div className="pb-0 pt-3 text-center h5">
                 <p>Drag and drop images to add them to your gallery!</p>
+                {visibility === "Public" &&
+                    <div className="px-5">
+                        <h6 className="text-muted">Note: private images are not displayed because they cannot be added to public galleries.</h6>
+                    </div>
+                }
             </div>
-            {visibility === "Public" &&
-                <h6 className="text-muted">Please note: private images are not displayed because they cannot be added to public galleries.</h6>
-            }
             <div className="col col-8 mx-auto mt-3 justify-content-center">
                 <InputGroup>
                     <QueryBar placeholder="Search your images" />
