@@ -66,6 +66,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   //https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
   //https://www.geeksforgeeks.org/javascript/javascript-addeventlistener-with-examples/
 
+  // Handle page refresh/close
   useEffect(() => {
     const handleBeforeUnload = (event) => {
       if (isDirty) {
@@ -79,7 +80,26 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     };
   }, [isDirty]);
 
+  // Handle browser back/forward buttons
+  useEffect(() => {
+    const handlePopState = (event) => {
+      if (isDirty) {
+        const shouldLeave = window.confirm("You have unsaved changes that will be lost. Are you sure you want to leave?");
+        if (!shouldLeave) {
+          window.history.pushState(null, '', window.location.pathname);
+        }
+      }
+    };
+    
+    window.addEventListener('popstate', handlePopState);
+    window.history.pushState(null, '', window.location.pathname);
+    
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [isDirty]);
 
+  // Handle in-app navigation
   const handleNavigationConfirm = (path) => {
     if (isDirty) {
       if (window.confirm("You have unsaved changes that will be lost. Are you sure you want to leave?")) {
