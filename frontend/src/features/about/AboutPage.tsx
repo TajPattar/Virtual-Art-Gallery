@@ -1,9 +1,14 @@
 import React, { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAppSelector } from "@/app/hooks";
+import { selectCurrentUserId } from "../auth/authslice";
 
 const AboutPage = () => {
   const navigate = useNavigate();
   const canvasRef = useRef(null);
+  const currentUserId = useAppSelector(selectCurrentUserId)
+
+  const isAuthenticated = currentUserId !== null
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -99,6 +104,7 @@ const AboutPage = () => {
           width: "100%",
           height: "100%",
           zIndex: 0,
+          pointerEvents: "none",
         }}
       />
 
@@ -137,7 +143,13 @@ const AboutPage = () => {
             cursor: "pointer",
             transition: "background 0.3s",
           }}
-          onClick={() => navigate("/register")}
+          onClick={() => {
+            if (isAuthenticated) {
+              navigate(`/users/${currentUserId}/images`);
+            } else {
+              navigate("/register");
+            }
+          }}
           onMouseOver={(e) =>
             (e.currentTarget.style.backgroundColor = "#7e22ce")
           }
