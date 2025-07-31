@@ -59,9 +59,16 @@ const steps: Step[] = [
     spotlightClicks: true
   },
   {
+    target: '.gallery-map-back-to-top-button',
+    content: createStepContent('Click the back to top button to quickly go back to the top of any side panel page.'),
+    placement: 'right' as Placement,
+    disableBeacon: true,
+    spotlightClicks: true
+  },
+  {
     target: '.tour-close-button',
     content: createStepContent('Click the x button anytime to close the side panel and return to your gallery view.'),
-    placement: 'left' as Placement,
+    placement: 'right' as Placement,
     disableBeacon: true,
     spotlightClicks: false
   },

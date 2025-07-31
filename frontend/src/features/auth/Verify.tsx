@@ -12,18 +12,29 @@ const ProtectedRouteTest: React.FC = () => {
     return <p>Checking login status</p>;
   }
 
-  if (isSuccess && data?.valid && data.jwtUserPayload && data.jwtUserPayload.userId && data.jwtUserPayload.user) { // optional add data?.valid if your backend route also returns valid: true
+  if (isSuccess && data?.valid && data.jwtUserPayload && data.jwtUserPayload.userId && data.jwtUserPayload.username && data.user) {
     return (
       <div>
         <p>You are logged in.</p>
-        <p>User ID: {data.jwtUserPayload.userId}</p>
-        <p>Username: {data.jwtUserPayload.user}</p>
-        <p>iat: {data.jwtUserPayload.iat}</p>
-        <p>exp: {data.jwtUserPayload.exp}</p>
+        <p>User ID (from JWT access token): {data.jwtUserPayload.userId}</p>
+        <p>Username (from JWT access token): {data.jwtUserPayload.username}</p>
+        <p>iat (from JWT access token): {data.jwtUserPayload.iat}</p>
+        <p>exp (from JWT access token): {data.jwtUserPayload.exp}</p>
+        <p>User object:</p>
+        <p>Username: {data.user.username}</p>
+        {data.user.bio && <p>Bio: {data.user.bio}</p>}
+        {data.user.image && <p>Image: {data.user.image}</p>}
       </div>
     )
   } else if (isSuccess) {
-    return <p>You are logged in. No user data available</p>;
+    console.log('Debug - Auth data:', data);
+    return (
+      <div>
+        <p>You are logged in. No user data available</p>
+        <p>Debug info:</p>
+        <pre>{JSON.stringify(data, null, 2)}</pre>
+      </div>
+    );
   }
 
   if (isError) {
