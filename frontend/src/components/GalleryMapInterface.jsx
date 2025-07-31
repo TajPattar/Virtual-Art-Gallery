@@ -312,7 +312,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     const currIndex = images.findIndex(img => img.imageId._id === currImgId)
     // clamp ref: https://www.omarileon.me/blog/javascript-clamp
     const newIndex = Math.min(Math.max(currIndex + index, 0), images.length - 1);
-    goToImageHelper(newIndex, currIndex)
+    goToImageHelper(newIndex, filteredImages[currIndex])
   }
 
   function prepareMLInput() {
@@ -405,8 +405,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   // TODO: prevent getting same image twice in a row
   function goToRandomImage() {
     const currIndex = images.findIndex(img => img.imageId._id === currImgId)
-    const newIndex = Math.floor(Math.random() * images.length)
-    goToImageHelper(newIndex, currIndex)
+    const newIndex = Math.floor(Math.random() * filteredImages.length)
+    goToImageHelper(filteredImages[newIndex], currIndex)
   }
 
   function goToImageHelper(newIndex, currIndex) {
@@ -434,7 +434,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
 
   const markAsDirty = () => setIsDirty(true);
 
-  const filteredImages = images.filter(img => {
+  const filteredImages = images.map((img, index) => {
     const satisfiesTagFilter =
       filterTags.length === 0 ||
       filterTags.every(filterTag => img.imageId.tags.includes(filterTag))
@@ -444,7 +444,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       img.imageId.title.toLowerCase().includes(filterSearch.trim().toLowerCase()) ||
       img.imageId.description.toLowerCase().includes(filterSearch.trim().toLowerCase())
 
-    return satisfiesTagFilter && satisfiesSearchFilter
+    if (satisfiesTagFilter && satisfiesSearchFilter) {
+      return index
+    }
   })
 
   const renderedImages = images.map((img, index) => {
@@ -462,7 +464,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         initLightingColor={img.lightingColor}
         initLightingIntensity={img.lightingIntensity}
         onModified={markAsDirty}
-        visible={filteredImages.findIndex(i => i.imageId._id === img.imageId._id) !== -1}
+        visible={filteredImages.findIndex(i => i === index) !== -1}
       />
     )
   })
