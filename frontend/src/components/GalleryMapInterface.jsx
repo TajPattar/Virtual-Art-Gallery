@@ -504,7 +504,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     )
   })
 
-  const isRealGallery = gallery && gallery._id !== "111111111111111111111111";
+  const isRealGallery = gallery && gallery._id !== "111111111111111111111111"; // isRealGallery is all galleries except for the platform wide gallery
   const posterId = (isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId)
   const isOwner = (gallery && currentUser === posterId)
 
@@ -709,16 +709,18 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
             onClick={scrollToTop}
           /> */}
           {/* We can switch back to previous back to top icon if needed */}
-          <OverlayTrigger
-                placement="top"
-                overlay={<Tooltip>Back to top</Tooltip>}
-              >
-            <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full ms-3" onClick={scrollToTop}>
-              <svg className="" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="3 0 18 22">
-                <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="m5 15 7-7 7 7" />
-              </svg>
-            </button>
-          </OverlayTrigger>
+          {(!isRealGallery || visible) && // "visible" means side panel is visible
+            <OverlayTrigger
+                  placement="top"
+                  overlay={<Tooltip>Back to top</Tooltip>}
+                >
+              <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full ms-3 gallery-map-back-to-top-button" onClick={scrollToTop}>
+                <svg className="" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="3 0 18 22">
+                  <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="m5 15 7-7 7 7" />
+                </svg>
+              </button>
+            </OverlayTrigger>
+          }
         </div>
         <div className="justify-end py-3 gallery-map-interface-zoom-in-re-center-zoom-out-buttons" style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10 }}>
           <OverlayTrigger
