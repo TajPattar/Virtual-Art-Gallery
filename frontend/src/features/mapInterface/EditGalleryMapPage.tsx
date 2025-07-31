@@ -22,6 +22,9 @@ export const EditGalleryMapPage = () => {
     if (isLoading) return <Loading />
     if (error) return <Error error={error} />
     if (!gallery) return <p>Gallery does not exist</p>
+    
+    const isGalleryOwner = currUser?.toString() === gallery.posterId.toString();
+    if (!isGalleryOwner) return <h3>You do not have permission to edit this gallery.</h3>
 
     return (
         <>
