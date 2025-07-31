@@ -41,53 +41,205 @@ const AboutPage = () => {
     return () => window.removeEventListener("resize", resizeCanvas);
   }, []);
 
+  const features = [
+    {
+      title: "Smart Image Management",
+      description:
+        "Upload your artwork and let our self developed machine learning generate rich metadata and tags.",
+      color: "#a78bfa",
+    },
+    {
+      title: "Interactive Canvas",
+      description:
+        "Arrange your collection on an infinite canvas with machine learning suggestions.",
+      color: "#f472b6",
+    },
+    {
+      title: "Gallery Collections",
+      description:
+        "Create curated galleries and visual stories from your collection.",
+      color: "#818cf8",
+    },
+    {
+      title: "Favorites & Discovery",
+      description:
+        "Discover new art through our advanced search and star your favorites.",
+      color: "#fde047",
+    },
+    {
+      title: "Community Sharing",
+      description:
+        "Share your creations with our vibrant community and discover inspiring artwork from artists worldwide. Connect, collaborate, and get inspired.",
+      color: "#67e8f9",
+    },
+    {
+      title: "Privacy",
+      description:
+        "Private images and galleries until you're ready to share them.",
+      color: "#fb923c",
+    },
+  ];
+
   return (
-    <div className="relative w-full min-h-screen overflow-hidden bg-black text-white font-poppins">
+    <div
+      className="relative w-full h-full min-h-screen bg-black text-white font-poppins"
+      style={{
+        position: "relative",
+        backgroundColor: "black",
+        color: "white",
+        fontFamily: "'Poppins', sans-serif",
+      }}
+    >
       <canvas
         ref={canvasRef}
-        className="absolute top-0 left-0 w-full h-full z-0"
-      ></canvas>
+        style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          width: "100%",
+          height: "100%",
+          zIndex: 0,
+        }}
+      />
 
-      {/* Hero Section */}
-      <div className="relative z-10 max-w-4xl mx-auto py-20 px-4 text-center">
-        <h1 className="text-5xl md:text-7xl font-bold text-purple-400 mb-6">
+      <div
+        style={{
+          position: "relative",
+          zIndex: 10,
+          textAlign: "center",
+          padding: "5rem 1rem",
+          maxWidth: "800px",
+          margin: "0 auto",
+        }}
+      >
+        <h1
+          style={{
+            fontSize: "3rem",
+            fontWeight: "bold",
+            color: "#c084fc",
+            marginBottom: "1rem",
+          }}
+        >
           Virtual Art Gallery
         </h1>
-        <p className="text-xl md:text-2xl mb-8">
-          Transform your digital art into immersive experiences. Upload, curate, and share.
+        <p style={{ fontSize: "1.25rem", marginBottom: "2rem" }}>
+          Transform your digital art into immersive experiences. Upload, curate,
+          and share.
         </p>
         <button
-          className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-full transition duration-300"
+          style={{
+            backgroundColor: "#9333ea",
+            padding: "0.75rem 2rem",
+            borderRadius: "9999px",
+            fontWeight: "bold",
+            border: "none",
+            color: "white",
+            cursor: "pointer",
+            transition: "background 0.3s",
+          }}
           onClick={() => navigate("/register")}
+          onMouseOver={(e) =>
+            (e.currentTarget.style.backgroundColor = "#7e22ce")
+          }
+          onMouseOut={(e) =>
+            (e.currentTarget.style.backgroundColor = "#9333ea")
+          }
         >
-          <i className="fa fa-paint-brush mr-2"></i> Start Creating
+          🎨 Start Creating
         </button>
       </div>
 
-      {/* About Sections as Cards */}
-      <div className="relative z-10 bg-black bg-opacity-70 py-16 px-4">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {[
-            {
-              title: "Mass Upload",
-              description: "Quickly upload multiple images at once to your personal or public galleries."
-            },
-            {
-              title: "User Profiles",
-              description: "Customize your profile and showcase your unique artistic identity."
-            },
-            {
-              title: "Gallery Sharing",
-              description: "Share your galleries with the community or keep them private—it’s your choice."
-            },
-            {
-              title: "Interactive Tours",
-              description: "New users get a quick interactive tour to help them get started fast."
-            }
-          ].map((item, index) => (
-            <div key={index} className="bg-purple-900 bg-opacity-20 backdrop-blur-md p-6 rounded-xl border border-purple-700 shadow-lg hover:shadow-purple-400 transition-shadow duration-300">
-              <h2 className="text-2xl font-semibold text-purple-300 mb-2">{item.title}</h2>
-              <p>{item.description}</p>
+      <div
+        style={{
+          padding: "4rem 1rem",
+          backgroundColor: "#1a1a1a",
+          textAlign: "center",
+          zIndex: 10,
+          position: "relative",
+        }}
+      >
+        <h2
+          style={{
+            fontSize: "2.5rem",
+            fontWeight: "bold",
+            marginBottom: "0.5rem",
+          }}
+        >
+          Features
+        </h2>
+        <p style={{ fontSize: "1.125rem", marginBottom: "3rem" }}>
+          Future-ready tools for digital artists
+        </p>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
+            gap: "2rem",
+            maxWidth: "1200px",
+            margin: "0 auto",
+          }}
+        >
+          {features.map((feature, index) => (
+            <div
+              key={index}
+              style={{
+                perspective: "1000px",
+              }}
+            >
+              <div
+                style={{
+                  transformStyle: "preserve-3d",
+                  transition: "transform 0.6s",
+                  width: "100%",
+                  height: "100%",
+                  position: "relative",
+                }}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.transform = "rotateY(180deg)")
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.transform = "rotateY(0deg)")
+                }
+              >
+                {/* Front */}
+                <div
+                  style={{
+                    backgroundColor: "white",
+                    color: "black",
+                    padding: "1.5rem",
+                    borderRadius: "0.5rem",
+                    boxShadow: "0 4px 6px rgba(0,0,0,0.1)",
+                    backfaceVisibility: "hidden",
+                    position: "absolute",
+                    width: "100%",
+                    height: "100%",
+                  }}
+                >
+                  <h3 style={{ color: feature.color }}>{feature.title}</h3>
+                  <p>{feature.description}</p>
+                </div>
+
+                {/* Back */}
+                <div
+                  style={{
+                    backgroundColor: feature.color,
+                    color: "black",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: "0.5rem",
+                    fontWeight: "bold",
+                    backfaceVisibility: "hidden",
+                    transform: "rotateY(180deg)",
+                    position: "absolute",
+                    width: "100%",
+                    height: "100%",
+                  }}
+                >
+                  ✨ {feature.title}
+                </div>
+              </div>
             </div>
           ))}
         </div>
