@@ -308,11 +308,16 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       // document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
     }
   }
-  function handleNextImage(index) {
+
+  function handleNextImage(delta) {
+    // filteredIndices will contain all images if there are no filters applied
+    if (!currImgId || !filteredIndices.length) return
+
     const currIndex = images.findIndex(img => img.imageId._id === currImgId)
-    // clamp ref: https://www.omarileon.me/blog/javascript-clamp
-    const newIndex = Math.min(Math.max(currIndex + index, 0), images.length - 1);
-    goToImageHelper(newIndex, filteredImages[currIndex])
+    const filteredIndex = filteredIndices.indexOf(currIndex)
+    const nextIndex = (Math.max(filteredIndex + delta, 0) + filteredIndices.length) % filteredIndices.length
+    const nextFilteredIndex = filteredIndices[nextIndex]
+    goToImageHelper(nextFilteredIndex, currIndex)
   }
 
   function prepareMLInput() {
@@ -404,9 +409,13 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
 
   // TODO: prevent getting same image twice in a row
   function goToRandomImage() {
+    if (!filteredIndices.length) return
+
     const currIndex = images.findIndex(img => img.imageId._id === currImgId)
-    const newIndex = Math.floor(Math.random() * filteredImages.length)
-    goToImageHelper(filteredImages[newIndex], currIndex)
+    // not to be confusing -> filteredIndices contains original image indices
+    const randomFilteredIndex = Math.floor(Math.random() * filteredIndices.length)
+    const randomIndex = filteredIndices[randomFilteredIndex]
+    goToImageHelper(randomIndex, currIndex)
   }
 
   function goToImageHelper(newIndex, currIndex) {
@@ -434,20 +443,21 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
 
   const markAsDirty = () => setIsDirty(true);
 
-  const filteredImages = images.map((img, index) => {
-    const satisfiesTagFilter =
-      filterTags.length === 0 ||
-      filterTags.every(filterTag => img.imageId.tags.includes(filterTag))
+  const filteredIndices = images
+    .map((img, index) => index)
+    .filter(index => {
+      const img = images[index]
+      const satisfiesTagFilter =
+        filterTags.length === 0 ||
+        filterTags.every(filterTag => img.imageId.tags.includes(filterTag))
 
-    const satisfiesSearchFilter =
-      filterSearch.trim() === "" ||
-      img.imageId.title.toLowerCase().includes(filterSearch.trim().toLowerCase()) ||
-      img.imageId.description.toLowerCase().includes(filterSearch.trim().toLowerCase())
+      const satisfiesSearchFilter =
+        filterSearch.trim() === "" ||
+        img.imageId.title.toLowerCase().includes(filterSearch.trim().toLowerCase()) ||
+        img.imageId.description.toLowerCase().includes(filterSearch.trim().toLowerCase())
 
-    if (satisfiesTagFilter && satisfiesSearchFilter) {
-      return index
-    }
-  })
+      return satisfiesTagFilter && satisfiesSearchFilter
+    })
 
   const renderedImages = images.map((img, index) => {
     return (
@@ -464,7 +474,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         initLightingColor={img.lightingColor}
         initLightingIntensity={img.lightingIntensity}
         onModified={markAsDirty}
-        visible={filteredImages.findIndex(i => i === index) !== -1}
+        visible={filteredIndices.includes(index)}
       />
     )
   })
