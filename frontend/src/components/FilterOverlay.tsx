@@ -2,18 +2,30 @@ import { useState, useRef, useEffect } from 'react'
 import Overlay from 'react-bootstrap/Overlay'
 import CloseButton from 'react-bootstrap/CloseButton'
 import { TagInput } from './TagInput'
-import { Button } from 'react-bootstrap'
+import { Button, Form } from 'react-bootstrap'
 
 interface FilterOverlayProps {
   target: HTMLElement | null
   open: boolean
   onClose: () => void
+  onTagChange?: (tags: string[]) => void
+  onSearchChange?: (search: string) => void
 }
 
 // https://react-bootstrap.netlify.app/docs/components/overlays/#overlay
-export const FilterOverlay: React.FC<FilterOverlayProps> = ({ target, open, onClose }) => {
+export const FilterOverlay: React.FC<FilterOverlayProps> = ({ target, open, onClose, onTagChange, onSearchChange }) => {
+  // note: input for tags need to press enter, while search does not
   const [tags, setTags] = useState<string[]>([])
   const [tagInputvalue, setTagInputValue] = useState("")
+  const [search, setSearch] = useState("")
+
+  useEffect(() => {
+    onTagChange?.(tags)
+  }, [tags])
+
+  useEffect(() => {
+    onSearchChange?.(search)
+  }, [search])
 
   const addTag = () => {
     const trimmed = tagInputvalue.trim()
@@ -29,6 +41,16 @@ export const FilterOverlay: React.FC<FilterOverlayProps> = ({ target, open, onCl
 
   const clearTags = () => {
     setTags([])
+    setTagInputValue("")
+  }
+
+  const clearSearch = () => {
+    setSearch("")
+  }
+
+  const clearFilter = () => {
+    clearTags()
+    clearSearch()
   }
 
   return (
@@ -69,11 +91,11 @@ export const FilterOverlay: React.FC<FilterOverlayProps> = ({ target, open, onCl
             </div>
             <CloseButton onClick={onClose} />
           </div>
-          <div className="tw:space-y-1">
+          <div className="tw:space-y-1 tw:mb-2">
             <div className="tw:flex tw:items-center">
               <h6 className="tw:m-0 tw:mr-2">Tags</h6>
               <span>
-                <Button size="sm" className="tw:py-0 tw:px-1" variant="outline-danger" onClick={clearTags}>
+                <Button size="sm" className="tw:py-0 tw:px-1 tw:pb-0.5" variant="outline-danger" onClick={clearTags}>
                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-trash" viewBox="0 0 16 16">
                     <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
                     <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z" />
@@ -88,6 +110,30 @@ export const FilterOverlay: React.FC<FilterOverlayProps> = ({ target, open, onCl
               onAddTag={addTag}
               onRemoveTag={removeTag}
             />
+          </div>
+          <div className="tw:space-y-1 tw:mb-2">
+            <div className="tw:flex tw:items-center">
+              <h6 className="tw:m-0 tw:mr-2">Search</h6>
+              <span>
+                <Button size="sm" className="tw:py-0 tw:px-1 tw:pb-0.5" variant="outline-danger" onClick={clearSearch}>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-trash" viewBox="0 0 16 16">
+                    <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
+                    <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z" />
+                  </svg>
+                </Button>
+              </span>
+            </div>
+            <Form.Control
+              value={search}
+              onChange={(e) => setSearch(e.currentTarget.value)}
+              placeholder={"Type to filter image title/description..."}
+              className="tw:shadow-none tw:border tw:border-gray-300"
+            />
+          </div>
+          <div className="tw:space-y-1 tw:mb-1 tw:mt-4 tw:flex tw:justify-center">
+            <Button variant="outline-secondary" onClick={clearFilter}>
+              Reset Filters
+            </Button>
           </div>
         </div>
       )}

@@ -63,6 +63,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [isDirty, setIsDirty] = useState(false);
   const [openFilter, setOpenFilter] = useState(false)
   const filterButtonRef = useRef(null)
+  const [filterTags, setFilterTags] = useState([])
+  const [filterSearch, setFilterSearch] = useState("")
 
   //https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
   //https://www.geeksforgeeks.org/javascript/javascript-addeventlistener-with-examples/
@@ -417,7 +419,21 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   RectAreaLightUniformsLib.init();
 
   const markAsDirty = () => setIsDirty(true);
-  const renderedImages = images.map((img, index) => {
+
+  const filteredImages = images.filter(img => {
+    const satisfiesTagFilter =
+      filterTags.length === 0 ||
+      filterTags.every(filterTag => img.imageId.tags.includes(filterTag))
+
+    const satisfiesSearchFilter =
+      filterSearch.trim() === "" ||
+      img.imageId.title.toLowerCase().includes(filterSearch.trim().toLowerCase()) ||
+      img.imageId.description.toLowerCase().includes(filterSearch.trim().toLowerCase())
+
+    return satisfiesTagFilter && satisfiesSearchFilter
+  })
+
+  const renderedImages = filteredImages.map((img, index) => {
     return (
       <GalleryImage
         position={[img.positionX, img.positionY, img.positionZ]}
@@ -435,6 +451,25 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       />
     )
   })
+
+  // const renderedImages = images.map((img, index) => {
+  //   return (
+  //     <GalleryImage
+  //       position={[img.positionX, img.positionY, img.positionZ]}
+  //       size={[img.width, img.height]}
+  //       imageUrl={img.imageId.imageUrl}
+  //       handleClick={() => handleClick(img.imageId._id)}
+  //       key={img.imageId._id}
+  //       handleDragStart={handleResizeStart}
+  //       ref={(e) => imageRefs.current.splice(index, 1, e)}
+  //       isEditing={isEditing}
+  //       rotation={img.rotation}
+  //       initLightingColor={img.lightingColor}
+  //       initLightingIntensity={img.lightingIntensity}
+  //       onModified={markAsDirty}
+  //     />
+  //   )
+  // })
 
   const isRealGallery = gallery && gallery._id !== "111111111111111111111111";
   const posterId = (isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId)
@@ -499,10 +534,17 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
               &nbsp; &nbsp;
             </>
           }
-          <Button onClick={() => setOpenFilter(prev => !prev)} className="filter-button" ref={filterButtonRef}>
+          <Button onClick={() => setOpenFilter(prev => !prev)} className="filter-button position-relative" ref={filterButtonRef}>
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-filter" viewBox="0 0 16 16">
               <path d="M6 10.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5m-2-3a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5m-2-3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5" />
             </svg>
+            {/* https://getbootstrap.com/docs/5.0/components/badge/ */}
+            <span class={`position-absolute top-0 start-100 translate-middle p-2 bg-danger border border-light rounded-circle
+              ${(filterTags.length > 0 || filterSearch.length > 0) ? 'tw:opacity-100' : 'tw:opacity-0'}
+              tw:transition-opacity tw:duration-500 tw:ease-in-out
+              `}>
+              <span className="visually-hidden">Filter tag applied</span>
+            </span>
           </Button>
           &nbsp; &nbsp;
           <Button onClick={takeScreenshot} className="screenshot-button">
@@ -615,7 +657,13 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         visible={visible}
         onOpenSidePanel={handleSidePanel}
       />
-      <FilterOverlay open={openFilter} target={filterButtonRef.current} onClose={() => setOpenFilter(false)} />
+      <FilterOverlay
+        open={openFilter}
+        target={filterButtonRef.current}
+        onClose={() => setOpenFilter(false)}
+        onTagChange={setFilterTags}
+        onSearchChange={setFilterSearch}
+      />
     </>
   );
 }
