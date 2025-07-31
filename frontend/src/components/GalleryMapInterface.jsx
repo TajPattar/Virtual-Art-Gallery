@@ -418,6 +418,13 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     setVisible(true)
   }
 
+  function deselectCurrentImage() {
+    const currIndex = images.findIndex(img => img.imageId._id === currImgId)
+    if (currIndex !== -1) imageRefs.current[currIndex].setActive(false)
+    setCurrImgId(null)
+    setCurrImgDetails(null)
+  }
+
   // ref for refs: https://mattclaffey.medium.com/adding-react-refs-to-an-array-of-items-96e9a12ab40c
   const imageRefs = useRef(new Array(images.length))
   const cameraControlRef = useRef()
@@ -687,8 +694,14 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         open={openFilter}
         target={filterButtonRef.current}
         onClose={() => setOpenFilter(false)}
-        onTagChange={setFilterTags}
-        onSearchChange={setFilterSearch}
+        onTagChange={(tags) => {
+          setFilterTags([...tags])
+          deselectCurrentImage()
+        }}
+        onSearchChange={(search) => {
+          setFilterSearch(search)
+          deselectCurrentImage()
+        }}
         ref={filterOverlayRef}
       />
     </>
