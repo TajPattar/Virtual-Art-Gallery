@@ -4,7 +4,7 @@ import { useState, useRef, useImperativeHandle, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/Addons.js";
 import * as THREE from "three";
-import { Button } from "react-bootstrap";
+import { Button, OverlayTrigger, Tooltip, Badge } from "react-bootstrap";
 
 import { ImageSidePanel } from "./sidePanel/ImageSidePanel";
 import { GalleryImage } from "./GalleryImage";
@@ -20,6 +20,7 @@ import { toast } from "react-toastify";
 
 import GalleryEditTour from "./tours/GalleryEditTour";
 import { isUser } from "@/features/userImages/imagesTypes";
+import { toStaticUrl } from '@/api/urls';
 
 const { ACTION } = CameraControlsImpl;
 
@@ -449,12 +450,35 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           {isRealGallery && (
               <BackButton onClick={() => handleNavigationConfirm(from || `/galleries/${gallery._id}`)} />
           )}
+          {gallery.visibility == "Private" && ( // Referenced: ImageThumbnail.tsx lines 163 - 169
+              <img
+                  src={toStaticUrl("/private.jpg")}
+                  alt="Locked"
+                  // className="position-absolute"
+                  style={{ 
+                    width: '30px', 
+                    height: '30px', 
+                    objectFit: 'contain',
+                    marginRight: '8px',
+                    marginTop: '10px',
+                    filter: 'invert(1)' // make the lock white colour
+                }}
+              />
+          )}
           <h1 className="text-light text-truncate">{gallery.name}</h1>
           &nbsp; &nbsp;
           {/*{isRealGallery && <UserLabel userId={gallery.posterId} />}*/}
           {isRealGallery && (
               <UserLabel userId={gallery.posterId} onClick={() => handleNavigationConfirm(`/users/${gallery.posterId._id}`)} />
           )}
+          {/* { // Referenced: GalleryDetailsPage.tsx lines 130 - 137
+              gallery.visibility === "Private" &&
+              <div className="mt-3 ms-1">
+                  <Badge bg="dark">
+                      Private
+                  </Badge>
+              </div>
+          } */}
         </div>
 
           <div className="d-flex p-3" style={{ position: 'absolute', zIndex: 1, right: 0 }}>
@@ -471,6 +495,10 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
             )}
             {isEditing &&
             <>
+            <OverlayTrigger
+                placement="bottom"
+                overlay={<Tooltip>Save changes and go back to gallery page</Tooltip>}
+              >
             <div className="save-and-exit-button">
               <BasicConfirm
                 title="Save & Exit"
@@ -480,36 +508,61 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
                 isConfirming={isSaving}
               />
             </div>
+            </OverlayTrigger>
             &nbsp; &nbsp;
-            <Button onClick={handleSidePanel}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-gear" viewBox="0 0 16 16">
-                <path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0" />
-                <path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z" />
-              </svg>
-            </Button>
+            <OverlayTrigger
+              placement="bottom"
+              overlay={<Tooltip>Edit gallery, add images, edit images, and more</Tooltip>}
+            >
+              <Button onClick={handleSidePanel}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-gear" viewBox="0 0 16 16">
+                  <path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0" />
+                  <path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z" />
+                </svg>
+              </Button>
+            </OverlayTrigger>
             &nbsp; &nbsp;
-            <Button onClick={handleOpenAddImage} className="add-images-shortcut-button">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-images" viewBox="0 0 16 16">
-                <path d="M4.502 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"/>
-                <path d="M14.002 13a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2V5A2 2 0 0 1 2 3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-1.998 2M14 2H4a1 1 0 0 0-1 1h9.002a2 2 0 0 1 2 2v7A1 1 0 0 0 15 11V3a1 1 0 0 0-1-1M2.002 4a1 1 0 0 0-1 1v8l2.646-2.354a.5.5 0 0 1 .63-.062l2.66 1.773 3.71-3.71a.5.5 0 0 1 .577-.094l1.777 1.947V5a1 1 0 0 0-1-1z"/>
-              </svg>
-            </Button>
+            <OverlayTrigger
+              placement="bottom"
+              overlay={<Tooltip>Add images</Tooltip>}
+            >
+              <Button onClick={handleOpenAddImage} className="add-images-shortcut-button">
+                <div className="position-relative">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-image" viewBox="0 0 16 16"> 
+                    <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/>
+                    <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1z"/>
+                  </svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" className="bi bi-plus position-absolute" style={{top: '-7px', right: '-15px'}} viewBox="0 0 16 16">
+                    <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                  </svg>
+                </div>
+              </Button>
+            </OverlayTrigger>
             &nbsp; &nbsp;
             </>
             }
-            <Button onClick={takeScreenshot} className="screenshot-button">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-camera" viewBox="0 0 16 16">
-                <path d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4z"/>
-                <path d="M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5m0 1a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M3 6.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"/>
-              </svg>
-            </Button>
+            <OverlayTrigger
+              placement="bottom"
+              overlay={<Tooltip>Take screenshot</Tooltip>}
+            >
+              <Button onClick={takeScreenshot} className="screenshot-button">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-camera" viewBox="0 0 16 16">
+                  <path d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4z"/>
+                  <path d="M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5m0 1a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M3 6.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"/>
+                </svg>
+              </Button>
+            </OverlayTrigger>
             &nbsp; &nbsp;
-            <Button onClick={goToRandomImage} disabled={images.length === 0} className="randomImage-button">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-image" viewBox="0 0 16 16">
-                <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/>
-                <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1z"/>
-              </svg>
-            </Button>
+            <OverlayTrigger
+              placement="bottom"
+              overlay={<Tooltip>Go to Random Image</Tooltip>}
+            >
+              <Button onClick={goToRandomImage} disabled={images.length === 0} className="randomImage-button">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-binoculars" viewBox="0 0 16 16">
+                  <path d="M3 2.5A1.5 1.5 0 0 1 4.5 1h1A1.5 1.5 0 0 1 7 2.5V5h2V2.5A1.5 1.5 0 0 1 10.5 1h1A1.5 1.5 0 0 1 13 2.5v2.382a.5.5 0 0 0 .276.447l.895.447A1.5 1.5 0 0 1 15 7.118V14.5a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 14.5v-3a.5.5 0 0 1 .146-.354l.854-.853V9.5a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v.793l.854.853A.5.5 0 0 1 7 11.5v3A1.5 1.5 0 0 1 5.5 16h-3A1.5 1.5 0 0 1 1 14.5V7.118a1.5 1.5 0 0 1 .83-1.342l.894-.447A.5.5 0 0 0 3 4.882zM4.5 2a.5.5 0 0 0-.5.5V3h2v-.5a.5.5 0 0 0-.5-.5zM6 4H4v.882a1.5 1.5 0 0 1-.83 1.342l-.894.447A.5.5 0 0 0 2 7.118V13h4v-1.293l-.854-.853A.5.5 0 0 1 5 10.5v-1A1.5 1.5 0 0 1 6.5 8h3A1.5 1.5 0 0 1 11 9.5v1a.5.5 0 0 1-.146.354l-.854.853V13h4V7.118a.5.5 0 0 0-.276-.447l-.895-.447A1.5 1.5 0 0 1 12 4.882V4h-2v1.5a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5zm4-1h2v-.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5z"/>
+                </svg>
+              </Button>
+            </OverlayTrigger>
           </div>
 
       </div>
@@ -579,27 +632,47 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
             onClick={scrollToTop}
           /> */}
           {/* We can switch back to previous back to top icon if needed */}
-          <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full ms-3" onClick={scrollToTop}>
-            <svg className="" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="3 0 18 22">
-              <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="m5 15 7-7 7 7" />
-            </svg>
-          </button>
+          <OverlayTrigger
+                placement="top"
+                overlay={<Tooltip>Back to top</Tooltip>}
+              >
+            <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full ms-3" onClick={scrollToTop}>
+              <svg className="" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="3 0 18 22">
+                <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="m5 15 7-7 7 7" />
+              </svg>
+            </button>
+          </OverlayTrigger>
         </div>
         <div className="justify-end py-3 gallery-map-interface-zoom-in-re-center-zoom-out-buttons" style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10 }}>
-          <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-2" onClick={() => cameraControlRef.current.zoom(-1, true)}>
-            <span className="tw:text-2xl tw:-translate-y-0.5">-</span>
-          </button>
-          <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-2" onClick={() => {
-            cameraControlRef.current._targetEnd = new THREE.Vector3(0, 0, 0)
-            cameraControlRef.current._zoomEnd = 10 // hard coded to be default = 10 for now
-          }}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-circle" viewBox="0 0 16 16">
-              <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
-            </svg>
-          </button>
-          <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-3" onClick={() => { cameraControlRef.current.zoom(1, true) }}>
-            <span className="tw:text-2xl tw:-translate-y-0.5">+</span>
-          </button>
+          <OverlayTrigger
+                placement="top"
+                overlay={<Tooltip>Zoom out</Tooltip>}
+              >
+            <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-2" onClick={() => cameraControlRef.current.zoom(-1, true)}>
+              <span className="tw:text-2xl tw:-translate-y-0.5">-</span>
+            </button>
+          </OverlayTrigger>
+          <OverlayTrigger
+                placement="top"
+                overlay={<Tooltip>Re-center</Tooltip>}
+              >
+            <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-2" onClick={() => {
+              cameraControlRef.current._targetEnd = new THREE.Vector3(0, 0, 0)
+              cameraControlRef.current._zoomEnd = 10 // hard coded to be default = 10 for now
+            }}>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-circle" viewBox="0 0 16 16">
+                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
+              </svg>
+            </button>
+          </OverlayTrigger>
+          <OverlayTrigger
+                placement="top"
+                overlay={<Tooltip>Zoom in</Tooltip>}
+              >
+            <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-3" onClick={() => { cameraControlRef.current.zoom(1, true) }}>
+              <span className="tw:text-2xl tw:-translate-y-0.5">+</span>
+            </button>
+          </OverlayTrigger>
         </div>
       </div>
       <GalleryEditTour
