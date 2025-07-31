@@ -30,7 +30,7 @@ interface ImageSidePanelProps {
     handleNumCols: (rows: number) => void
     handleLighting: (color: string, intensity: number) => void
     getImgPositionsTheme: () => void
-    getImgPositionsKmeans: (refImg: string) => void
+    getImgPositionsKmeans: (refImg: string, thumbnail: boolean) => void
     sidePanelScrollRef?: React.RefObject<HTMLDivElement>
     processingTheme: boolean
     handleImageZChange: (newZ : number) => void

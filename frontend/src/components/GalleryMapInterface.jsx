@@ -401,11 +401,12 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     // console.log(newImages)
   }
 
-  const fetchImgPositionsKmeans = async (ref) => {
+  const fetchImgPositionsKmeans = async (ref, cropThumbnails) => {
+    console.log(cropThumbnails)
     try {
-      const inputImages = prepareMLInput(true)
+      const inputImages = prepareMLInput(cropThumbnails)
       const response = await getPositionsKmeans({inputImages: inputImages, refImage: ref}).unwrap();
-      applyMLOutput(response, true)
+      applyMLOutput(response, cropThumbnails)
     } catch (err) {
       console.log(err)
       console.error(err.data.message);
