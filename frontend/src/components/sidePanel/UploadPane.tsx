@@ -8,7 +8,7 @@ import { QueryBar } from "@/features/search/QueryBar";
 import { useQueryParams } from "@/hooks/useQueryParams";
 import { useEffect, useRef } from "react";
 
-export const UploadPane = ({ inGalleryImages }: { inGalleryImages: GalleryImage[] }) => {
+export const UploadPane = ({ inGalleryImages, visibility }: { inGalleryImages: GalleryImage[], visibility: string }) => {
     const { images, isLoading, error, hasNextPage, isFetching, fetchNextPage } = useUserImagesContext()
     const { query } = useQueryParams()
     const loadMoreDivRef = useRef<HTMLDivElement>(null)
@@ -87,7 +87,20 @@ export const UploadPane = ({ inGalleryImages }: { inGalleryImages: GalleryImage[
             } else if (hasNextPage) {
                 return "Scroll to load more"
             } else {
-                return "End of results."
+                return (
+                    <span>
+                        End of results.<br />
+                        <br />
+                        To add an image twice: exit the gallery, re-upload it, and return to this page.
+                        {visibility === "Public" && (
+                            <>
+                                <br />
+                                <br />
+                                Please note: private images are not displayed because they cannot be added to public galleries.
+                            </>
+                        )}
+                    </span>
+                )
             }
         }
     }
