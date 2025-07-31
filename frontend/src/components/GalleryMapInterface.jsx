@@ -118,6 +118,35 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
 
   const vector = new THREE.Vector3();
 
+  const filteredIndices = images
+    .map((img, index) => index)
+    .filter(index => {
+      const img = images[index]
+      const satisfiesTagFilter =
+        filterTags.length === 0 ||
+        filterTags.every(filterTag => img.imageId.tags.includes(filterTag))
+
+      const satisfiesSearchFilter =
+        filterSearch.trim() === "" ||
+        img.imageId.title.toLowerCase().includes(filterSearch.trim().toLowerCase()) ||
+        img.imageId.description.toLowerCase().includes(filterSearch.trim().toLowerCase())
+
+      return satisfiesTagFilter && satisfiesSearchFilter
+    })
+
+  useEffect(() => {
+    if (!currImgId) return
+
+    const currIndex = images.findIndex(img => img.imageId._id === currImgId)
+
+    if (currIndex >= 0 && !filteredIndices.includes(currIndex)) {
+      imageRefs.current[currIndex]?.setActive(false)
+      setCurrImgId(null)
+      setCurrImgDetails(null)
+      setVisible(false)
+    }
+  }, [filterTags, filterSearch, filteredIndices, currImgId, images])
+
   const handleTagClick = tag => {
     filterOverlayRef.current?.addTag(tag)
     setOpenFilter(true)
@@ -429,13 +458,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     setVisible(true)
   }
 
-  function deselectCurrentImage() {
-    const currIndex = images.findIndex(img => img.imageId._id === currImgId)
-    if (currIndex !== -1) imageRefs.current[currIndex].setActive(false)
-    setCurrImgId(null)
-    setCurrImgDetails(null)
-  }
-
   // ref for refs: https://mattclaffey.medium.com/adding-react-refs-to-an-array-of-items-96e9a12ab40c
   const imageRefs = useRef(new Array(images.length))
   const cameraControlRef = useRef()
@@ -443,22 +465,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   RectAreaLightUniformsLib.init();
 
   const markAsDirty = () => setIsDirty(true);
-
-  const filteredIndices = images
-    .map((img, index) => index)
-    .filter(index => {
-      const img = images[index]
-      const satisfiesTagFilter =
-        filterTags.length === 0 ||
-        filterTags.every(filterTag => img.imageId.tags.includes(filterTag))
-
-      const satisfiesSearchFilter =
-        filterSearch.trim() === "" ||
-        img.imageId.title.toLowerCase().includes(filterSearch.trim().toLowerCase()) ||
-        img.imageId.description.toLowerCase().includes(filterSearch.trim().toLowerCase())
-
-      return satisfiesTagFilter && satisfiesSearchFilter
-    })
 
   const renderedImages = images.map((img, index) => {
     return (
@@ -772,14 +778,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         open={openFilter}
         target={filterButtonRef.current}
         onClose={() => setOpenFilter(false)}
-        onTagChange={(tags) => {
-          setFilterTags([...tags])
-          deselectCurrentImage()
-        }}
-        onSearchChange={(search) => {
-          setFilterSearch(search)
-          deselectCurrentImage()
-        }}
+        onTagChange={setFilterTags}
+        onSearchChange={setFilterSearch}
         ref={filterOverlayRef}
       />
     </>
