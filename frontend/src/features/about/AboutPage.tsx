@@ -182,65 +182,77 @@ const AboutPage = () => {
         >
           {features.map((feature, index) => (
             <div
-              key={index}
+            key={index}
+            style={{
+              perspective: "1000px",
+              height: "280px", // fixed height to prevent collapse
+              width: "100%",
+            }}
+          >
+            <div
               style={{
-                perspective: "1000px",
+                transformStyle: "preserve-3d",
+                transition: "transform 0.6s",
+                width: "100%",
+                height: "100%", // fill the parent div height
+                position: "relative",
+                cursor: "pointer",
               }}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.transform = "rotateY(180deg)")
+              }
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.transform = "rotateY(0deg)")
+              }
             >
+              {/* Front */}
               <div
                 style={{
-                  transformStyle: "preserve-3d",
-                  transition: "transform 0.6s",
+                  backgroundColor: "white",
+                  color: "black",
+                  padding: "1.5rem",
+                  borderRadius: "0.5rem",
+                  boxShadow: "0 4px 6px rgba(0,0,0,0.1)",
+                  backfaceVisibility: "hidden",
+                  position: "absolute",
                   width: "100%",
                   height: "100%",
-                  position: "relative",
+                  top: 0,
+                  left: 0,
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "center",
                 }}
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.transform = "rotateY(180deg)")
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.transform = "rotateY(0deg)")
-                }
               >
-                {/* Front */}
-                <div
-                  style={{
-                    backgroundColor: "white",
-                    color: "black",
-                    padding: "1.5rem",
-                    borderRadius: "0.5rem",
-                    boxShadow: "0 4px 6px rgba(0,0,0,0.1)",
-                    backfaceVisibility: "hidden",
-                    position: "absolute",
-                    width: "100%",
-                    height: "100%",
-                  }}
-                >
-                  <h3 style={{ color: feature.color }}>{feature.title}</h3>
-                  <p>{feature.description}</p>
-                </div>
-
-                {/* Back */}
-                <div
-                  style={{
-                    backgroundColor: feature.color,
-                    color: "black",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    borderRadius: "0.5rem",
-                    fontWeight: "bold",
-                    backfaceVisibility: "hidden",
-                    transform: "rotateY(180deg)",
-                    position: "absolute",
-                    width: "100%",
-                    height: "100%",
-                  }}
-                >
-                  ✨ {feature.title}
-                </div>
+                <h3 style={{ color: feature.color, marginBottom: "0.75rem" }}>
+                  {feature.title}
+                </h3>
+                <p>{feature.description}</p>
+              </div>
+          
+              {/* Back */}
+              <div
+                style={{
+                  backgroundColor: feature.color,
+                  color: "black",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: "0.5rem",
+                  fontWeight: "bold",
+                  backfaceVisibility: "hidden",
+                  transform: "rotateY(180deg)",
+                  position: "absolute",
+                  width: "100%",
+                  height: "100%",
+                  top: 0,
+                  left: 0,
+                }}
+              >
+                ✨ {feature.title}
               </div>
             </div>
+          </div>          
           ))}
         </div>
       </div>
