@@ -2,19 +2,11 @@ import app from '../app.js';
 import chai from 'chai';
 import request from 'supertest';
 import { makeSuite } from './setupTests.js';
+import { toDataUri } from './testUtils.js';
 
 const expect = chai.expect;
 const mlBackendUrl = process.env.TEST_ML_URL
 const staticImageUrl = process.env.STATIC_IMAGES_URL
-
-// ref: https://www.codu.co/articles/converting-an-image-to-a-data-uri-string-in-node-js-dznt83ha 
-function toDataUri(img, format) {
-    // convert binary data to base64 encoded string
-    const base64Image = Buffer.from(img).toString('base64');
-    // complete data URI
-    const uri = `data:image/${format};base64,${base64Image}`;
-    return uri;
-}
 
 makeSuite('Test getImagePositions', function () {
     let inputImages;

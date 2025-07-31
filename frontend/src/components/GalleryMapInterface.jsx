@@ -465,7 +465,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   return (
     <>
       <div className="">
-        <div className="d-flex px-3" style={{ position: 'absolute', zIndex: 1, maxWidth: '1000px' }}>
+        <div className="d-flex px-3" style={{ position: 'absolute', zIndex: 1 }}>
           {/*{isRealGallery && <BackButton />}*/}
           {isRealGallery && (
               <BackButton onClick={() => handleNavigationConfirm(from || `/galleries/${gallery._id}`)} />
@@ -485,7 +485,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
                 }}
               />
           )}
-          <h1 className="text-light text-truncate">{gallery.name}</h1>
+          <h1 className="text-light text-truncate" style={{maxWidth: '1000px'}}>{gallery.name}</h1>
           &nbsp; &nbsp;
           {/*{isRealGallery && <UserLabel userId={gallery.posterId} />}*/}
           {isRealGallery && (
@@ -638,7 +638,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         <ImageSidePanel imageId={currImgId} currentUser={currentUser} gallery={gallery} handlePanelVisible={handleSidePanel} visible={visible}
           isEditing={isEditing} handleBgColor={changeBgColor} handleRemove={handleRemove} handleBgEffects={toggleStars} handleLighting={handleLighting}
           handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={userImages}
-          getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} activePane={activePane} processingTheme={processingTheme | processingKmeans}
+          getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} activePane={activePane} processingTheme={processingTheme || processingKmeans}
           handleImageZChange={changeImageZIndex} galleryImageEffects={currImgDetails} inGalleryImages={images} sidePanelScrollRef={sidePanelScrollRef}
           isRealGallery={isRealGallery} handleImageLighting={handleImageLighting}
         />

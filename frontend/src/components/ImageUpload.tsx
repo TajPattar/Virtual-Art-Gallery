@@ -1,20 +1,23 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { selectCurrentUserId } from "../features/auth/authslice"
 import { useAppSelector } from '@/app/hooks'
-import { useUploadImageMutation } from '@/features/userImages/imagesApi';
+import { useUploadImageMutation, useLazyGetAllTagsQuery } from '@/features/userImages/imagesApi';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import LoadingButton from './buttons/LoadingButton';
 import VisibilityDropdown from '@/components/buttons/VisibilityDropdown';
+import { BasicConfirm } from './BasicConfirm';
+import { useGenerateImageDataMutation } from '@/features/mapInterface/getPositionsApi';
 
 export const ImageUpload = () => {
-
     const currentUserId = useAppSelector(selectCurrentUserId)
     const navigate = useNavigate()
+
+    if (!currentUserId) return <h3>You must be logged in to upload images</h3>
 
     // image data that will be uploaded to the database
     type ImageInfo = {
         imagePreview: string;
+        base64: string;
         title: string;
         description: string;
         tags: string[];
@@ -24,6 +27,8 @@ export const ImageUpload = () => {
     };
 
     const [uploadImage, { isLoading: isUploading }] = useUploadImageMutation()
+    const [generateImageData, { isLoading: processingImageDataGeneration }] = useGenerateImageDataMutation()
+    const [getAllTags] = useLazyGetAllTagsQuery();
 
     const [editing, setEditing] = useState(false);
     const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
@@ -47,16 +52,21 @@ export const ImageUpload = () => {
                     const imagePreview = URL.createObjectURL(file);
                     const image = new Image();
                     image.onload = () => {
+                        const reader = new FileReader();
                         const titleFromFilenameWithoutExtensions = file.name.replace(/\.[^/.]+$/, "");
-                        resolve({
-                            imagePreview,
-                            title: titleFromFilenameWithoutExtensions,
-                            description: '',
-                            tags: [],
-                            width: image.width,
-                            height: image.height,
-                            file: file
-                        });
+                        reader.onloadend = () => {
+                            resolve({
+                                imagePreview,
+                                base64: reader.result as string,
+                                title: titleFromFilenameWithoutExtensions,
+                                description: '',
+                                tags: [],
+                                width: image.width,
+                                height: image.height,
+                                file: file
+                            });
+                        };
+                        reader.readAsDataURL(file);
                     };
                     image.src = imagePreview;
                 });
@@ -69,12 +79,54 @@ export const ImageUpload = () => {
         }
     }
 
-
-    const handleAddTag = (additionalTags: string) => {
-        const newTag = additionalTags.trim()
-        if (newTag && !tags.includes(newTag)) {
-            setTags([newTag, ...tags]);
+    // generate image data
+    const handleImageDataGeneration = async () => {
+        try {
+            if (selectedImageIndex != null) {
+                const currentImage = imageInfos[selectedImageIndex]
+                const allTags = await getAllTags().unwrap()
+                const response = await generateImageData({ img: currentImage.base64, tags: allTags }).unwrap();
+                setTitle(response.title)
+                setDescription(response.description)
+                setTags([...new Set([...tags, ...response.tags])]);
+                toast("The image has been successfully updated with newly generated data. Please save the changes.", { type: "success" });
+            }
+        } catch (err) {
+            toast("Failed to generate image data. Try again later.", { type: "error" });
         }
+    };
+
+    // generate image data for all uploaded images
+    const handleBatchImageDataGeneration = async () => {
+        try {
+            const allTags = await getAllTags().unwrap();
+            const updatedImageInfos = await Promise.all(
+                imageInfos.map(async (imageInfo) => {
+                    const response = await generateImageData({ img: imageInfo.base64, tags: allTags }).unwrap();
+                    return {
+                        ...imageInfo,
+                        title: response.title,
+                        description: response.description,
+                        tags: [...new Set([...imageInfo.tags, ...response.tags])]
+                    };
+                })
+            );
+
+            setImageInfos(updatedImageInfos);
+            toast("All uploaded images have been successfully updated with newly generated data.", { type: "success" });
+        } catch (err) {
+            toast("Failed to generate image data. Try again later.", { type: "error" });
+        }
+    };
+
+
+    // handle adding tags
+    const handleAddTag = (additionalTags: string) => {
+        const newTags = additionalTags
+            .split(',')
+            .map(tag => tag.trim())
+            .filter(tag => tag);
+        setTags([...new Set([...tags, ...newTags])]);
         setAdditionalTags("");
     }
 
@@ -99,7 +151,6 @@ export const ImageUpload = () => {
                 formData.append('width', info.width.toString());
                 formData.append('height', info.height.toString());
                 formData.append('visibility', visibility);
-
                 return uploadImage({ userId: currentUserId, changes: formData }).unwrap();
             }
         });
@@ -132,16 +183,9 @@ export const ImageUpload = () => {
     // Handle saving local changes of title, description, and tags
     const handleSaveChanges = () => {
         if (selectedImageIndex !== null) {
-            const additionalTagsArray = additionalTags.split(',')
-                .map(tag => tag.trim());
-
             setImageInfos(prevImageInfos =>
                 prevImageInfos.map((imageInfo, index) =>
-                    index === selectedImageIndex
-                        ? {
-                            ...imageInfo, title, description, tags
-                        }
-                        : imageInfo
+                    index === selectedImageIndex ? { ...imageInfo, title, description, tags } : imageInfo
                 )
             );
         }
@@ -152,7 +196,16 @@ export const ImageUpload = () => {
         <div className="container flex-column min-vh-100 mt-4">
             {/* Image Uploading Container */}
             <h2>Upload Images</h2>
-            <VisibilityDropdown visibility={visibility} setVisibility={setVisibility} />
+            <div className="d-flex justify-content-between align-items-center">
+                <VisibilityDropdown visibility={visibility} setVisibility={setVisibility} />
+                <BasicConfirm
+                    title="Generate New Image Data via ML for All Images"
+                    body="Generate new image data for all listed images using ML? WARNING: This will overwrite all the currently written image data"
+                    disabled={imageInfos.length === 0}
+                    handleConfirm={handleBatchImageDataGeneration}
+                    isConfirming={processingImageDataGeneration}
+                />
+            </div>
             {/* Button to Upload Images */}
             <div className="row">
                 <div className="form-group mb-4 mt-3">
@@ -179,7 +232,8 @@ export const ImageUpload = () => {
                                         )}
                                     </div>
                                     <button className="btn btn-sm btn-danger delete-button"
-                                        onClick={() => handleImageDeletion(index)} >
+                                        onClick={() => handleImageDeletion(index)}
+                                        disabled={processingImageDataGeneration} >
                                         ×
                                     </button>
                                 </div>
@@ -189,14 +243,13 @@ export const ImageUpload = () => {
                 )}
 
                 <div className="mt-1 mb-5 sticky-bottom pb-3">
-                    <LoadingButton
-                        className="btn btn-primary"
-                        onClick={handleImageSaving}
-                        disabled={imageInfos.length === 0}
-                        isLoading={isUploading}
-                    >
-                        Save Uploaded Images
-                    </LoadingButton>
+                    <BasicConfirm
+                        title="Save Uploaded Images"
+                        body="Are you sure you want to upload the images to the database?"
+                        disabled={imageInfos.length === 0 || processingImageDataGeneration}
+                        handleConfirm={handleImageSaving}
+                        isConfirming={isUploading}
+                    />
                 </div>
             </div>
 
@@ -205,15 +258,31 @@ export const ImageUpload = () => {
                 <>
                     <div className="modal-backdrop fade show"></div>
                     <div className="modal" style={{ display: 'block' }} onClick={() => setEditing(false)}>
-                        <div className="modal-dialog" style={{ maxWidth: `${imageInfos[selectedImageIndex].width}px` }} onClick={(e) => e.stopPropagation()}>
+                        <div className="modal-dialog" style={{
+                            minWidth: `500px`,
+                            maxWidth: `${imageInfos[selectedImageIndex].width}px`
+                        }} onClick={(e) => e.stopPropagation()}>
                             <div className="modal-content">
                                 <div className="modal-header">
                                     <h5 className="modal-title">Edit Image Info</h5>
                                 </div>
                                 <div className="modal-body">
-                                    <div className="mb-1">
-                                        <img src={imageInfos[selectedImageIndex].imagePreview} alt={`Preview`} className="img-fluid" />
+                                    <div
+                                        className="border border-dark p-3 w-100 h-100 text-center rounded"
+                                        style={{
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            minHeight: '300px',
+                                            minWidth: '300px'
+                                        }}
+                                    >
+                                        <img
+                                            src={imageInfos[selectedImageIndex].imagePreview}
+                                            alt="Preview"
+                                            className="img-fluid"
+                                        />
                                     </div>
+
 
                                     <form onSubmit={handleSaveChanges}>
                                         <div className="form-group row">
@@ -250,17 +319,27 @@ export const ImageUpload = () => {
                                         </div>
                                     </form>
                                 </div>
-                                <div className="modal-footer">
-                                    <button
-                                        className="btn btn-secondary" onClick={() => setEditing(false)}> Close
-                                    </button>
-                                    <button
-                                        className="btn btn-primary" onClick={handleSaveChanges}> Save Changes
-                                    </button>
+                                <div className="modal-footer d-flex justify-content-between align-items-center">
+                                    <BasicConfirm
+                                        title="Generate Image Data via ML"
+                                        body="Generate new image data for this image using ML? WARNING: This will overwrite all the currently written image data"
+                                        disabled={false}
+                                        handleConfirm={handleImageDataGeneration}
+                                        isConfirming={processingImageDataGeneration}
+                                    />
+                                    <div className="d-flex gap-2">
+                                        <button
+                                            className="btn btn-secondary" onClick={() => setEditing(false)}> Close
+                                        </button>
+                                        <button
+                                            className="btn btn-primary" onClick={handleSaveChanges}> Save Changes
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div></>
+                    </div>
+                </>
             )}
         </div>
     );
