@@ -188,6 +188,7 @@ export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ i
                         <Tab.Pane eventKey="Add Images">
                             <UploadPane 
                                 inGalleryImages={inGalleryImages}
+                                visibility = {gallery.visibility}
                             />
                         </Tab.Pane>
                         <Tab.Pane eventKey="Position Images">

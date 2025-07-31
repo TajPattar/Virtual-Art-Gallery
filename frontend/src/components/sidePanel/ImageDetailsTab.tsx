@@ -9,6 +9,8 @@ import Loading from '../Loading'
 import Error from '../Error'
 import { useDeleteCommentFromImageMutation, useAddCommentToImageMutation, useGetImageDetailByIdQuery, useToggleImageLikeMutation, useUpdateImageByIdMutation } from '@/features/userImages/imagesApi'
 import { isUser } from '@/features/userImages/imagesTypes'
+import { toast } from 'react-toastify'
+import { useEffect, useState } from 'react'
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove, handleNextImage, onTagClick }:
@@ -21,9 +23,14 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
     const [toggleLike, { isLoading: isTogglingLike }] = useToggleImageLikeMutation()
     const [addComment, { isLoading: isAddingComment }] = useAddCommentToImageMutation()
     const [deleteComment, { isLoading: isDeletingComment }] = useDeleteCommentFromImageMutation();
+    const [isEditingImage, setIsEditingImage] = useState(false)
 
     const { data, error, isLoading } = useGetImageDetailByIdQuery(imageId!, { skip: !imageId })
     const image = data
+
+    useEffect(() => {
+        setIsEditingImage(false);
+    }, [image]);
 
     if (isLoading) return <Loading />
     if (!imageId) {
@@ -80,7 +87,6 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
             toast("Unable to delete comment. Please try again later.", { type: "error" });
         }
     };
-
 
     return (
         <div>
@@ -151,6 +157,8 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
                                 isUpdating={isUpdating}
                                 visibilityDisabled={true}
                                 onTagClick={onTagClick}
+                                isEditing={isEditingImage}
+                                setIsEditing={setIsEditingImage}
                             />
                         </div>
                     </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { Button, Card, Stack, Form, Badge, CloseButton, InputGroup } from "react-bootstrap";
 import UserLabel from "./UserLabel";
 import TagList from "./TagList";
@@ -7,11 +7,10 @@ import LoadingButton from "./buttons/LoadingButton";
 import { TimeWrapper } from "./TimeWrapper";
 
 import VisibilityDropdown from '@/components/buttons/VisibilityDropdown';
-import { FilterOverlay } from "./FilterOverlay";
 
 // NOTE: parent should provide handle function for calling api
 
-function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEditChanges, isUpdating, visibilityDisabled, onTagClick }:
+function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEditChanges, isUpdating, visibilityDisabled, onTagClick, isEditing, setIsEditing }:
   {
     image: Image,
     isAuthenticated: boolean,
@@ -19,11 +18,13 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
     imageId: string,
     onSubmitEditChanges: (imageId: string, title: string, description: string, tags: string[], visibility: string) => Promise<void>,
     isUpdating?: boolean,
-    visibilityDisabled?: boolean
-    onTagClick?: (tag: string) => void
+    visibilityDisabled?: boolean,
+    onTagClick?: (tag: string) => void,
+    isEditing: boolean,
+    setIsEditing: Dispatch<SetStateAction<boolean>>
   }
 ) {
-  const [isEditing, setIsEditing] = useState(false)
+  // const [isEditing, setIsEditing] = useState(false)
   const [title, setTitle] = useState("")
   const [description, setDescription] = useState("")
   const [tags, setTags] = useState<string[]>([])
@@ -84,6 +85,11 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
     }
   }
 
+  const handleEditDetailsClick = () => {
+    resetEditFields();
+    setIsEditing(true);
+  };
+
   return (
     <Card className="mb-3 p-3 pb-0">
       <Card.Body>
@@ -95,7 +101,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
           {isAuthenticated && isImageOwner &&
             <>
               {!isEditing ?
-                <Button variant="primary" onClick={() => setIsEditing(true)}>Edit Details</Button>
+                <Button variant="primary" onClick={handleEditDetailsClick}>Edit Details</Button>
                 :
                 <div>
                   <Stack direction="horizontal">
