@@ -12,6 +12,13 @@ stop_words = {
     'this', 'that', 'as', 'are', 'was', 'were', 'be'
 }
 
+# model to generate title and description
+processor = BlipProcessor.from_pretrained("Salesforce/blip-image-captioning-base", use_fast=True)
+model = BlipForConditionalGeneration.from_pretrained("Salesforce/blip-image-captioning-base")
+
+# create model to generate tags
+model_tags, _, preprocess = open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k')
+
 def generate_info(img, possible_tags, similarity_threshold=0.3):
     # Decode image or link to image
     if ';base64,' in img:
@@ -24,12 +31,9 @@ def generate_info(img, possible_tags, similarity_threshold=0.3):
     if not isinstance(possible_tags, list) or len(possible_tags) < 5:
         raise ValueError()
 
-    # model to generate title and description
-    processor = BlipProcessor.from_pretrained("Salesforce/blip-image-captioning-base", use_fast=True)
-    model = BlipForConditionalGeneration.from_pretrained("Salesforce/blip-image-captioning-base")
 
     # generate title
-    title_inputs = processor(image, return_tensors="pt", text="object")
+    title_inputs = processor(image, return_tensors="pt", text = "an image showing")
 
     # generate description
     desc_inputs = processor(image, return_tensors="pt")
@@ -40,22 +44,20 @@ def generate_info(img, possible_tags, similarity_threshold=0.3):
         
     # process results
     title = processor.decode(title_output[0], skip_special_tokens=True)
-    processed_title = title[len("object"):].replace(" -", "").strip()
-    title = ' '.join([word for word in processed_title.split() if word.lower() not in stop_words ])
+    title = title.replace("an image showing", "").strip()
+    title_key_words = [word for word in title.split() if word.lower() not in stop_words]
 
     description = processor.decode(desc_output[0], skip_special_tokens=True)
-    key_description_words = ' '.join([word for word in description.split() if word.lower() not in stop_words ])
+    description_key_words = [word for word in description.split() if word.lower() not in stop_words]
 
-    # create model to generate tags
-    model, _, preprocess = open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k')
     tokenizer = open_clip.get_tokenizer('ViT-B-32')
     image_input = preprocess(image).unsqueeze(0)
-    considered_tags = list(set(possible_tags + [title] + key_description_words.split()))
+    considered_tags = list(set(possible_tags + title_key_words + description_key_words))
     text_inputs = tokenizer(considered_tags)
 
     with torch.no_grad():
-        image_features = model.encode_image(image_input)
-        text_features = model.encode_text(text_inputs)
+        image_features = model_tags.encode_image(image_input)
+        text_features = model_tags.encode_text(text_inputs)
 
         image_features /= image_features.norm(dim=-1, keepdim=True)
         text_features /= text_features.norm(dim=-1, keepdim=True)
