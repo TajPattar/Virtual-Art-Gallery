@@ -637,7 +637,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
                   placement="top"
                   overlay={<Tooltip>Back to top</Tooltip>}
                 >
-              <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full ms-3" onClick={scrollToTop}>
+              <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full ms-3 gallery-map-back-to-top-button" onClick={scrollToTop}>
                 <svg className="" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="3 0 18 22">
                   <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="m5 15 7-7 7 7" />
                 </svg>
