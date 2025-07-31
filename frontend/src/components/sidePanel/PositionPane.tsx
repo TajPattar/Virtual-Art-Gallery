@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import { DrawingPane } from "./DrawingPane"
 
 export const PositionPane = ({getImgPositionsTheme, getImgPositionsKmeans, processingTheme} : 
-    {getImgPositionsTheme: () => void, getImgPositionsKmeans: (refImage:string) => void, processingTheme: boolean}) => {
+    {getImgPositionsTheme: () => void, getImgPositionsKmeans: (refImage:string, cropThumbnail:boolean) => void, processingTheme: boolean}) => {
     const [showDrawingPane, setShowDrawingPane] = useState(false)
 
     useEffect(() => {
@@ -14,8 +14,8 @@ export const PositionPane = ({getImgPositionsTheme, getImgPositionsKmeans, proce
         }
     }, [processingTheme]);
 
-    function getImagePosUsingRef(refImage:string) {
-        getImgPositionsKmeans(refImage)
+    function getImagePosUsingRef(refImage:string, cropThumbnail:boolean) {
+        getImgPositionsKmeans(refImage, cropThumbnail)
         // setShowDrawingPane(false)
     }
 
