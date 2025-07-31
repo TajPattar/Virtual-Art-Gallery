@@ -87,20 +87,7 @@ export const UploadPane = ({ inGalleryImages, visibility }: { inGalleryImages: G
             } else if (hasNextPage) {
                 return "Scroll to load more"
             } else {
-                return (
-                    <span>
-                        End of results.<br />
-                        <br />
-                        To add an image twice: exit the gallery, re-upload it, and return to this page.
-                        {visibility === "Public" && (
-                            <>
-                                <br />
-                                <br />
-                                Please note: private images are not displayed because they cannot be added to public galleries.
-                            </>
-                        )}
-                    </span>
-                )
+                return "End of results."
             }
         }
     }
@@ -110,6 +97,9 @@ export const UploadPane = ({ inGalleryImages, visibility }: { inGalleryImages: G
             <div className="pb-0 pt-3 text-center h5">
                 <p>Drag and drop images to add them to your gallery!</p>
             </div>
+            {visibility === "Public" &&
+                <h6 className="text-muted">Please note: private images are not displayed because they cannot be added to public galleries.</h6>
+            }
             <div className="col col-8 mx-auto mt-3 justify-content-center">
                 <InputGroup>
                     <QueryBar placeholder="Search your images" />
