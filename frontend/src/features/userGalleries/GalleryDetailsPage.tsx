@@ -5,9 +5,12 @@ import LikeButton from '@/components/buttons/LikeButton';
 import UserLabel from '@/components/UserLabel';
 import { selectCurrentUserId } from '@/features/auth/authslice';
 import { useLocation, useNavigate, useParams, Link } from 'react-router-dom';
-import { Badge, Button, Container, Stack } from 'react-bootstrap';
+import { Badge, Button, Container, Stack, Card } from 'react-bootstrap';
 import { User, isUser } from '../userImages/imagesTypes';
 import { ConfirmDelete } from '@/components/ConfirmDelete';
+import { useToggleImageInPlatformGalleryMutation } from '../userImages/imagesApi';
+import { useMemo } from 'react';
+import { ThumbnailList } from '@/components/ThumbnailList';
 
 import {
     useGetGalleryByIdQuery,
@@ -23,6 +26,8 @@ import Loading from '@/components/Loading';
 import { TimeWrapper } from '@/components/TimeWrapper';
 import { toast } from 'react-toastify';
 import { BasicConfirm } from '@/components/BasicConfirm';
+import {Thumbnail} from "@/components/ImageThumbnail";
+import {toStaticUrl} from "@/api/urls";
 
 function GalleryDetailsPage() {
     const navigate = useNavigate();
@@ -38,6 +43,8 @@ function GalleryDetailsPage() {
         error
     } = useGetGalleryByIdQuery(galleryId!, {
         skip: !galleryId,
+        //https://medium.com/@liadshiran92/rtk-query-best-practices-e0296d1679e6
+        refetchOnMountOrArgChange: true, // needed this for tags to update when clicking into img, changing tags then coming back. performence seems ok
     });
 
     const [toggleLike, { isLoading: isTogglingLike }] = useToggleGalleryLikeMutation();
@@ -45,6 +52,29 @@ function GalleryDetailsPage() {
     const [deleteGallery, { isLoading: isDeleting }] = useDeleteGalleryMutation();
     const [deleteComment, { isLoading: isDeletingComment }] = useDeleteCommentMutation();
     const [createNewGallery, { isLoading: isCreating }] = useCreateNewGalleryMutation();
+    const [toggleImageInPlatformGallery, { isLoading: isTogglingStar }] = useToggleImageInPlatformGalleryMutation();
+
+    const { imageCount, uniqueTags } = useMemo(() => {
+        if (!gallery?.images) return { imageCount: 0, uniqueTags: [] };
+        const allTags = gallery.images.flatMap(img => img.imageId?.tags || []);
+        return {
+            imageCount: gallery.images.length,
+            uniqueTags: [...new Set(allTags)]
+        };
+    }, [gallery?.images]);
+
+    const imageThumbnails: Thumbnail[] = useMemo(() => {
+        if (!gallery?.images) return [];
+        return gallery.images.map(imgWrapper => ({
+            id: imgWrapper.imageId._id,
+            title: imgWrapper.imageId.title,
+            imageUrl: toStaticUrl(imgWrapper.imageId.imageUrl),
+            posterId: isUser(imgWrapper.imageId.posterId) ? imgWrapper.imageId.posterId._id : imgWrapper.imageId.posterId,
+            description: imgWrapper.imageId.description,
+            tags: imgWrapper.imageId.tags,
+            inPlatformGallery: imgWrapper.imageId.inPlatformGallery
+        }));
+    }, [gallery?.images]);
 
     if (isLoading) return <Loading />
     if (error) return <Error error={error} />
@@ -89,6 +119,16 @@ function GalleryDetailsPage() {
         }
     };
 
+    const handleStarClick = async (thumbnail: Thumbnail) => {
+        if (!currentUserId) return;
+        try{
+            await toggleImageInPlatformGallery({ imageId: thumbnail.id }).unwrap();
+        } catch (err) {
+            console.error("Failed to toggle image in platform gallery:", err);
+            toast("Unable to edit platform gallery permission. Please try again later.", { type: "error" });
+        }
+    };
+
     const handleCopyGallery = async () => {
         if (!currentUserId || !galleryId) return;
         let newGallery = { ...gallery };
@@ -130,7 +170,7 @@ function GalleryDetailsPage() {
                     {/* Right - User Info */}
                     <div className='col-md-4 d-flex flex-column justify-content-start'>
                         <div>
-                            <BackButton />
+                        <BackButton />
                         </div>
                         <div className="d-flex flex-column justify-content-start pt-4">
                             <TimeWrapper date={gallery.createdAt} className="mb-3">
@@ -153,7 +193,7 @@ function GalleryDetailsPage() {
 
                             {/* likes */}
                             <div className="mb-3 d-flex justify-content-between">
-                                <LikeButton
+                            <LikeButton
                                     isAuthenticated={isAuthenticated}
                                     currentUserId={currentUserId}
                                     isOwner={isGalleryOwner}
@@ -209,6 +249,53 @@ function GalleryDetailsPage() {
                     </div>
 
                 </div>
+
+                {/* calculated stats (total img + unique tags) and  images. */}
+                <div className="row mb-4">
+                    <div className="col">
+                        <Card>
+                            <Card.Header as="h5">Gallery Stats</Card.Header>
+                            <Card.Body>
+                                <Card.Text>
+                                    <strong>Total Images:</strong> {imageCount}
+                                </Card.Text>
+                                <div>
+                                    <strong>Unique Tags:</strong>  {uniqueTags.length}
+                                    {uniqueTags.length > 0 ? (
+                                        <div className="mt-2 d-flex flex-wrap gap-2">
+                                            {uniqueTags.map(tag => (
+                                                <Link to={`/search?query=${encodeURIComponent(tag)}&category=Tags`} key={tag}>
+                                                    <Badge pill bg="dark">{tag}</Badge>
+                                                </Link>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <span className="text-muted ms-2">None</span>
+                                    )}
+                                </div>
+                            </Card.Body>
+                        </Card>
+                    </div>
+                </div>
+
+                <div className="row mb-5">
+                    <div className="col">
+                        <h3 className="mb-3">Images in this Gallery</h3>
+                        {imageThumbnails.length > 0 ? (
+                            <ThumbnailList
+                                thumbnails={imageThumbnails}
+                                selecting={false}
+                                handleStarClick={handleStarClick}
+                                handleSelect={() => { }}
+                                isGallery={false}
+                                isTogglingStar={isTogglingStar}
+                            />
+                        ) : (
+                            <p className="text-muted">This gallery has no images yet.</p>
+                        )}
+                    </div>
+                </div>
+
 
                 {/* Comments*/}
                 <div className="row">
