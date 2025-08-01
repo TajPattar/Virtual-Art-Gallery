@@ -51,7 +51,7 @@ const AboutPage = () => {
     {
       title: "Smart Image Management",
       description:
-        "Upload your artwork and let our self developed machine learning generate rich metadata and tags.",
+        "Upload your artwork and let our self developed machine learning algorithm generate rich metadata and tags.",
       color: "#a78bfa",
       image: null,
     },
