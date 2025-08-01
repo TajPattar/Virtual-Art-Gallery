@@ -655,9 +655,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
               {isProcessingML && (
                 <div className="me-3 d-flex align-items-center text-light">
                 <div className="spinner-border spinner-border-sm me-2" role="status">
-                  {/* <span>Loading...</span> */}
                 </div>
-                <span>ML running</span>
+                <span>Generating image positions...</span>
               </div>
               )}
               <OverlayTrigger
