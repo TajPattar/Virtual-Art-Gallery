@@ -51,45 +51,45 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
         console.log("page changed. anchor is reset to null")
     }, [thumbnails]);
 
-// Handle Ctrl/Cmd+A to select/deselect all images
-useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-        if ((event.ctrlKey || event.metaKey) && event.key === 'a' && selecting) {
-            event.preventDefault();
-            
-            // Check if all visible thumbnails are already selected
-            const allSelected = thumbnails.every(thumbnail => 
-                selectedImages.some(selected => selected.id === thumbnail.id)
-            );
-            
-            if (allSelected) {
-                // Deselect all visible thumbnails
-                setSelectedImages(currentSelected =>
-                    currentSelected.filter(selected =>
-                        !thumbnails.some(thumbnail => thumbnail.id === selected.id)
-                    )
+    // Handle Ctrl/Cmd+A to select/deselect all images
+    useEffect(() => {
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if ((event.ctrlKey || event.metaKey) && event.key === 'a' && selecting) {
+                event.preventDefault();
+                
+                // Check if all visible thumbnails are already selected; allSelected = allItemsOnCurrentPageAreSelected
+                const allSelected = thumbnails.every(thumbnail => 
+                    selectedImages.some(selected => selected.id === thumbnail.id)
                 );
-            } else {
-                // Select all visible thumbnails (merge with existing selection)
-                setSelectedImages(currentSelected => {
-                    const currentIds = new Set(currentSelected.map(img => img.id));
-                    const newThumbnails = thumbnails.filter(thumbnail => !currentIds.has(thumbnail.id));
-                    return [...currentSelected, ...newThumbnails];
-                });
+                
+                if (allSelected) {
+                    // Deselect all visible thumbnails
+                    setSelectedImages(currentSelected =>
+                        currentSelected.filter(selected =>
+                            !thumbnails.some(thumbnail => thumbnail.id === selected.id)
+                        )
+                    );
+                } else {
+                    // Select all visible thumbnails (merge with existing selection)
+                    setSelectedImages(currentSelected => {
+                        const currentIds = new Set(currentSelected.map(img => img.id));
+                        const newThumbnails = thumbnails.filter(thumbnail => !currentIds.has(thumbnail.id));
+                        return [...currentSelected, ...newThumbnails];
+                    });
+                }
+                
+                lastSelectedIndexRef.current = null;
             }
-            
-            lastSelectedIndexRef.current = null;
+        };
+
+        if (selecting) {
+            document.addEventListener('keydown', handleKeyDown);
         }
-    };
 
-    if (selecting) {
-        document.addEventListener('keydown', handleKeyDown);
-    }
-
-    return () => {
-        document.removeEventListener('keydown', handleKeyDown);
-    };
-}, [selecting, thumbnails, selectedImages]);
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [selecting, thumbnails, selectedImages]);
 
     const handleSelect = async (img: Thumbnail, event?: React.MouseEvent) => {
         if (!selecting) return;
@@ -178,14 +178,14 @@ useEffect(() => {
                 {!isGalleryList ? (
                     <OverlayTrigger
                         placement="top"
-                        overlay={<Tooltip>Select multiple images by clicking each one. Select a range of images by clicking the first image and then holding SHIFT and clicking the last image.</Tooltip>}
+                        overlay={<Tooltip>Select multiple images by clicking each one. Select a range of images by clicking the first image and then holding SHIFT and clicking the last image. Press CTRL/CMD+A to select/deselect all items on page.</Tooltip>}
                     >
                         <button className="btn btn-primary tw:pointer-events-auto" onClick={cancelSelecting}>Cancel</button>
                     </OverlayTrigger>
                 ) : (
                     <OverlayTrigger
                         placement="top"
-                        overlay={<Tooltip>Select multiple galleries by clicking each one. Select a range of galleries by clicking the first gallery and then holding SHIFT and clicking the last gallery.</Tooltip>}
+                        overlay={<Tooltip>Select multiple galleries by clicking each one. Select a range of galleries by clicking the first gallery and then holding SHIFT and clicking the last gallery. Press CTRL/CMD+A to select/deselect all items on page.</Tooltip>}
                     >
                         <button className="btn btn-primary tw:pointer-events-auto" onClick={cancelSelecting}>Cancel</button>
                     </OverlayTrigger>
