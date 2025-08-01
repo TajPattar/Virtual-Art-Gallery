@@ -130,7 +130,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
                 :
                 <div>
                   <Stack direction="horizontal">
-                    <LoadingButton variant="success" onClick={handleSubmitWithWarningCheck} className="mx-3" isLoading={isUpdating}>
+                    <LoadingButton variant="success"  onClick={handleSubmitWithWarningCheck} className="mx-3" isLoading={isUpdating}>
                       Confirm Changes
                     </LoadingButton>
                     <Button variant="secondary" onClick={handleCancelEditChanges}>Cancel</Button>
