@@ -45,6 +45,13 @@ const steps: Step[] = [
     spotlightClicks: true
   },
   {
+    target: '.tour-transform-settings-tab',
+    content: createStepContent('Use this tab to preserve an image\'s aspect ratio while scaling to ensure the image maintains its original proportions instead of needing to hold SHIFT.'),
+    placement: 'right' as Placement,
+    disableBeacon: true,
+    spotlightClicks: true
+  },
+  {
     target: '.tour-add-images-tab',
     content: createStepContent('Use this tab to add new images to your gallery. Drag and drop images onto your gallery'),
     placement: 'right' as Placement,
