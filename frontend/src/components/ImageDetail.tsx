@@ -10,6 +10,7 @@ import VisibilityDropdown from '@/components/buttons/VisibilityDropdown';
 import { useGenerateImageDataMutation } from "@/features/mapInterface/getPositionsApi";
 import { BasicConfirm } from "./BasicConfirm";
 import { useLazyGetAllTagsQuery } from "@/features/userImages/imagesApi";
+import { toast } from "react-toastify";
 
 // NOTE: parent should provide handle function for calling api
 
@@ -90,14 +91,28 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
     }
   }
   const handleImageDataGeneration = async () => {
+    const id = toast.loading("Generating new image data. This may take a few minutes.");
+
     try {
       const allTags = await getAllTags().unwrap()
       const response = await generateImageData({ img: image.imageUrl, tags: allTags }).unwrap();
       setTitle(response.title)
       setDescription(response.description)
       setTags([...new Set([...tags, ...response.tags])]);
+      toast.update(id, {
+        render: "Successfully generated new image data.",
+        type: "success",
+        isLoading: false,
+        autoClose: 5000
+      });
     } catch (err) {
       console.error('Error:', err);
+      toast.update(id, {
+        render: "Unable to generate new image data. Please try again later.",
+        type: "error",
+        isLoading: false,
+        autoClose: 5000
+      });
     }
   }
 
@@ -186,7 +201,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
                   {!visibilityDisabled && (
                     <BasicConfirm
                       title="Generate Image Data via ML"
-                      body="Generate new image data using ML? WARNING: This will overwrite all the current image data"
+                      body="Generate new image data using ML? WARNING: This will overwrite all of the current image data!"
                       disabled={false}
                       handleConfirm={handleImageDataGeneration}
                       isConfirming={processingImageDataGeneration}

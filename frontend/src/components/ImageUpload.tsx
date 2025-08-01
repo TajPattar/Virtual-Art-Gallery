@@ -81,6 +81,8 @@ export const ImageUpload = () => {
 
     // generate image data
     const handleImageDataGeneration = async () => {
+        const id = toast.loading("Generating new image data. This may take a few minutes.");
+
         try {
             if (selectedImageIndex != null) {
                 const currentImage = imageInfos[selectedImageIndex]
@@ -89,15 +91,27 @@ export const ImageUpload = () => {
                 setTitle(response.title)
                 setDescription(response.description)
                 setTags([...new Set([...tags, ...response.tags])]);
-                toast("The image has been successfully updated with newly generated data. Please save the changes.", { type: "success" });
+                toast.update(id, {
+                    render: "Image has been successfully updated with newly generated data. Please save the changes.",
+                    type: "success",
+                    isLoading: false,
+                    autoClose: 5000
+                });
             }
         } catch (err) {
-            toast("Failed to generate image data. Try again later.", { type: "error" });
+            toast.update(id, {
+                render: "Unable to generate new image data. Please try again later.",
+                type: "error",
+                isLoading: false,
+                autoClose: 5000
+            });
         }
     };
 
     // generate image data for all uploaded images
     const handleBatchImageDataGeneration = async () => {
+        const id = toast.loading("Generating new image data. This may take a few minutes.");
+
         try {
             const allTags = await getAllTags().unwrap();
             const updatedImageInfos = await Promise.all(
@@ -113,9 +127,19 @@ export const ImageUpload = () => {
             );
 
             setImageInfos(updatedImageInfos);
-            toast("All uploaded images have been successfully updated with newly generated data.", { type: "success" });
+            toast.update(id, {
+                render: "All uploaded images have been successfully updated with newly generated data.",
+                type: "success",
+                isLoading: false,
+                autoClose: 5000
+            });
         } catch (err) {
-            toast("Failed to generate image data. Try again later.", { type: "error" });
+            toast.update(id, {
+                render: "Unable to generate new image data. Please try again later.",
+                type: "error",
+                isLoading: false,
+                autoClose: 5000
+            });
         }
     };
 
@@ -200,7 +224,7 @@ export const ImageUpload = () => {
                 <VisibilityDropdown visibility={visibility} setVisibility={setVisibility} />
                 <BasicConfirm
                     title="Generate New Image Data via ML for All Images"
-                    body="Generate new image data for all listed images using ML? WARNING: This will overwrite all the currently written image data"
+                    body="Generate new image data for all listed images using ML? WARNING: This will overwrite all of the current image data!"
                     disabled={imageInfos.length === 0}
                     handleConfirm={handleBatchImageDataGeneration}
                     isConfirming={processingImageDataGeneration}
@@ -322,7 +346,7 @@ export const ImageUpload = () => {
                                 <div className="modal-footer d-flex justify-content-between align-items-center">
                                     <BasicConfirm
                                         title="Generate Image Data via ML"
-                                        body="Generate new image data for this image using ML? WARNING: This will overwrite all the currently written image data"
+                                        body="Generate new image data for all listed images using ML? WARNING: This will overwrite all of the current image data!"
                                         disabled={false}
                                         handleConfirm={handleImageDataGeneration}
                                         isConfirming={processingImageDataGeneration}

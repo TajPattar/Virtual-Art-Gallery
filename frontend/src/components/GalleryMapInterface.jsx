@@ -487,7 +487,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   }
 
   const fetchImgPositionsTheme = async () => {
-    const id = toast.loading("Generating new image positions. This may take a few minutes.");
+    const id = toast.loading("Generating new image data. This may take a few minutes.");
 
     try {
       const inputImages = prepareMLInput(false)
