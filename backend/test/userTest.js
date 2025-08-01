@@ -6,7 +6,7 @@ import { User, UserPassword } from '../schemas/user.js';
 
 const expect = chai.expect;
 
-makeSuite('test_users', function () {
+makeSuite('Test Users', function () {
 
   let id;
   const invalidUserId = 'invalid-id';
@@ -14,42 +14,32 @@ makeSuite('test_users', function () {
   const newBio = 'changing bio';
   const newImage = "/mockImage.png"
   let newId;
-  let userPayload;
-  let userPasswordPayload;
-  let testUserJwtToken;
-  let userToken;
+  let agent
+  let testAgent
 
   before(async () => {
-    const response = await request(app).post(`/api/auth/login`).send({ username: "username1", password: "user1password" });
-    const oldUser = JSON.parse(response.text)
-    userToken = oldUser.token;
-    id = oldUser.user._id;
 
-    userPayload = {
-      username: "test_user",
-      image: "/default.jpg",
-      bio: "just testing"
-    }
-    const user = await User.create(userPayload)
-    newId = user._id.toString()
+    agent = request.agent(app)
 
-    userPasswordPayload = {
-      user: user,
-      password: "$2b$10$isjsPPCo/mibTIwn8AQ4QuvRds3fw3xm8Sm57NMhWIMPXOoztcSve"
-    }
-
-    await UserPassword.create(userPasswordPayload)
-
-    // generate jwt:
-    const loginResponse = await request(app)
+    let response = await agent
       .post('/api/auth/login')
-      .send({ username: user.username, password: 'user1password' });
-    expect(loginResponse.status).to.equal(200);
-    testUserJwtToken = loginResponse.body.token;
+      .send({ username: "username1", password: 'user1password' });
+    const user = response.body.user
+    id = user._id
+
+    testAgent = request.agent(app)
+
+    response = await testAgent
+      .post(`/api/auth/register`) // automatically logs in the user
+      .send({ username: "test_user", password: "user1password" });
+    const newUser = response.body.user
+    newId = newUser._id
   });
 
   it("test invalid request location", async function () {
     const res = await request(app).get(`/api/nonexistent/`);
+    console.log(res.body);
+
     expect(res.status).to.equal(404);
   });
 
@@ -94,15 +84,13 @@ makeSuite('test_users', function () {
     });
 
     it("Valid user images with another user hiding private images", async function () {
-      const response = await request(app).get(`/api/users/${id}/images`)
-        .set('Authorization', `Bearer ${testUserJwtToken}`);
+      const response = await testAgent.get(`/api/users/${id}/images`)
       expect(response.status).to.equal(200);
       expect(response.body).to.be.an('array').and.have.lengthOf(5);
     });
 
     it("Valid user images with owner token showing private images", async function () {
-      const response = await request(app).get(`/api/users/${id}/images`)
-        .set('Authorization', `Bearer ${userToken}`);
+      const response = await agent.get(`/api/users/${id}/images`)
       expect(response.status).to.equal(200);
       expect(response.body).to.be.an('array').and.have.lengthOf(6);
     });
@@ -169,8 +157,7 @@ makeSuite('test_users', function () {
     });
 
     it("Valid owner galleries with private galleries", async function () {
-      const response = await request(app).get(`/api/users/${id}/galleries`)
-        .set('Authorization', `Bearer ${userToken}`);
+      const response = await agent.get(`/api/users/${id}/galleries`)
       expect(response.status).to.equal(200);
       expect(response.body).to.be.an('array').and.have.lengthOf(2);
     });
@@ -211,9 +198,8 @@ makeSuite('test_users', function () {
   describe('PATCH /api/:userId', () => {
 
     it('update profile bio test', async () => {
-      const patchResponse = await request(app).patch(`/api/users/${newId}`)
+      const patchResponse = await testAgent.patch(`/api/users/${newId}`)
         .send({ bio: newBio, image: newImage })
-        .set('Authorization', `Bearer ${testUserJwtToken}`);
       expect(patchResponse.status).to.equal(200);
 
       const response = await request(app).get(`/api/users/${newId}`)
@@ -232,11 +218,10 @@ makeSuite('test_users', function () {
     });
 
     it('should update image successfully', async () => {
-      const response = await request(app)
+      const response = await testAgent
         .patch(`/api/users/${newId}`)
         .set('Content-Type', 'multipart/form-data')
         .attach('image', Buffer.from('image'), "image.jpg")
-        .set('Authorization', `Bearer ${testUserJwtToken}`)
         .expect(200);
       expect(response.body).to.deep.include({
         _id: newId,
@@ -254,12 +239,11 @@ makeSuite('test_users', function () {
     it('should update bio and image successfully', async () => {
 
       const newBio = 'Updated bio!';
-      const response = await request(app)
+      const response = await testAgent
         .patch(`/api/users/${newId}`)
         .set('Content-Type', 'multipart/form-data')
         .attach('image', Buffer.from('image'), "image.jpg")
         .field('bio', newBio)
-        .set('Authorization', `Bearer ${testUserJwtToken}`)
         .expect(200);
 
       expect(response.body).to.deep.include({
@@ -277,17 +261,15 @@ makeSuite('test_users', function () {
 
 
     it('invalid id update profile', async () => {
-      const patchResponse = await request(app).patch(`/api/users/${invalidUserId}`)
+      const patchResponse = await testAgent.patch(`/api/users/${invalidUserId}`)
         .send({ bio: newBio, image: newImage })
-        .set('Authorization', `Bearer ${testUserJwtToken}`);
       expect(patchResponse.status).to.equal(404);
       expect(patchResponse.body).to.have.property('message').and.include(`Invalid user id: ${invalidUserId}`);
     });
 
     it('non-existent id update profile', async () => {
-      const patchResponse = await request(app).patch(`/api/users/${nonExistentUserId}`)
+      const patchResponse = await testAgent.patch(`/api/users/${nonExistentUserId}`)
         .send({ bio: newBio, image: newImage })
-        .set('Authorization', `Bearer ${testUserJwtToken}`)
       expect(patchResponse.status).to.equal(404);
       expect(patchResponse.body).to.have.property('message').and.include(`Cannot find user with id: ${nonExistentUserId}`);
     });
@@ -295,22 +277,22 @@ makeSuite('test_users', function () {
     it('should fail to update profile when not logged in', async () => {
       const patchResponse = await request(app).patch(`/api/users/${newId}`)
         .send({ bio: newBio, image: newImage })
-      expect(patchResponse.status).to.equal(403);
+      expect(patchResponse.status).to.equal(401);
       expect(patchResponse.body).to.have.property('message').and.include(`No token provided`);
     });
 
     it('should fail to update profile when using an invalid token', async () => {
       const patchResponse = await request(app).patch(`/api/users/${newId}`)
         .send({ bio: newBio, image: newImage })
-        .set('Authorization', `Bearer ${null}`);
+        .set("Cookie", `accessToken=Bearer ${null}`)
+
       expect(patchResponse.status).to.equal(401);
       expect(patchResponse.body).to.have.property('message').and.include(`Invalid or expired token`);
     });
 
     it('should fail to update profile when updating a different account from the one logged in from', async () => {
-      const patchResponse = await request(app).patch(`/api/users/${id}`)
+      const patchResponse = await testAgent.patch(`/api/users/${id}`)
         .send({ bio: newBio, image: newImage })
-        .set('Authorization', `Bearer ${testUserJwtToken}`);
       expect(patchResponse.status).to.equal(403);
       expect(patchResponse.body).to.have.property('message').and.include(`You need to be the owner of this profile to make changes.`);
     });

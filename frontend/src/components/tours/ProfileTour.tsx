@@ -6,7 +6,14 @@ import { createStepContent, JoyrideTour } from './JoyrideTour';
 const steps: Step[] = [
   {
     target: 'body',
-    content: createStepContent('Welcome to your Virtual Art Gallery! Explore the many features of your profile page through this tour.'),
+    content: createStepContent(
+      <>
+        <p>Welcome to your Virtual Art Gallery!</p>
+        <p>Create, Curate, and Share Stunning Virtual Art Galleries.</p>
+        <p>Upload your images, organize them with AI, and show them off to the world.</p>
+        <p>Explore the many features of your profile page through this tour.</p>
+      </>
+    ),
     placement: 'center',
     disableBeacon: true,
     showSkipButton: false

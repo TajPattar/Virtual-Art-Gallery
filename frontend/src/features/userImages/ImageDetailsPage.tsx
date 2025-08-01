@@ -13,6 +13,7 @@ import Loading from "@/components/Loading";
 import Error from "@/components/Error";
 import { isUser } from "./imagesTypes";
 import { toast } from "react-toastify";
+import { useState } from "react";
 
 /*
 Individual image page
@@ -40,6 +41,7 @@ function ImageDetailsPage() {
   const [deleteImage, { isLoading: isDeleting }] = useDeleteImageByIdMutation()
   const [updateImage, { isLoading: isUpdating }] = useUpdateImageByIdMutation()
   const [deleteComment, { isLoading: isDeletingComment }] = useDeleteCommentFromImageMutation();
+  const [isEditingImage, setIsEditingImage] = useState(false)
 
   if (isLoading) return <Loading />
   if (error) return <Error error={error} />
@@ -149,6 +151,8 @@ function ImageDetailsPage() {
           onSubmitEditChanges={handleEdit}
           isUpdating={isUpdating}
           visibilityDisabled={false}
+          isEditing={isEditingImage}
+          setIsEditing={setIsEditingImage}
         />
 
         <CommentsList

@@ -9,6 +9,8 @@ import Loading from '../Loading'
 import Error from '../Error'
 import { useDeleteCommentFromImageMutation, useAddCommentToImageMutation, useGetImageDetailByIdQuery, useToggleImageLikeMutation, useUpdateImageByIdMutation } from '@/features/userImages/imagesApi'
 import { isUser } from '@/features/userImages/imagesTypes'
+import { toast } from 'react-toastify'
+import { useEffect, useState } from 'react'
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove, handleNextImage }:
@@ -21,9 +23,14 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
     const [toggleLike, { isLoading: isTogglingLike }] = useToggleImageLikeMutation()
     const [addComment, { isLoading: isAddingComment }] = useAddCommentToImageMutation()
     const [deleteComment, { isLoading: isDeletingComment }] = useDeleteCommentFromImageMutation();
+    const [isEditingImage, setIsEditingImage] = useState(false)
 
     const { data, error, isLoading } = useGetImageDetailByIdQuery(imageId!, { skip: !imageId })
     const image = data
+
+    useEffect(() => {
+        setIsEditingImage(false);
+    }, [image]);
 
     if (isLoading) return <Loading />
     if (!imageId) {
@@ -81,7 +88,6 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
         }
     };
 
-
     return (
         <div>
             {image &&
@@ -108,7 +114,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
                     </div>
                     <img src={image.imageUrl} style={{ width: '100%' }} />
                     <div className="d-flex tw:p-1.5 justify-content-between">
-                        {isOwner && isEditing &&
+                        {isEditing &&
                             <>
                                 <BasicConfirm
                                     title="Remove"
@@ -150,6 +156,8 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
                             onSubmitEditChanges={handleEdit}
                             isUpdating={isUpdating}
                             visibilityDisabled={true}
+                            isEditing={isEditingImage}
+                            setIsEditing={setIsEditingImage}
                         />
                         </div>
                     </div>

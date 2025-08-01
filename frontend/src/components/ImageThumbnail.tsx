@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useState, useEffect, RefAttributes } from "react";
-import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
+import { OverlayTrigger } from "react-bootstrap";
 import Tooltip, { TooltipProps } from 'react-bootstrap/Tooltip';
 import { useAppSelector } from '@/app/hooks';
 import { selectCurrentUserId } from '@/features/auth/authslice';
@@ -82,7 +82,7 @@ export const ImageThumbnail = ({
     function handleTagClick(tag: string, event: React.MouseEvent) {
         if (isSimpleMode) return
         event.stopPropagation();
-        navigate(`/search?query=${encodeURIComponent(tag)}&category=Image`);
+        navigate(`/search?query=${encodeURIComponent(tag)}&category=Tags`);
     }
 
     // note: tooltips do not position themselves; need to pass in ref & style as props
@@ -116,10 +116,9 @@ export const ImageThumbnail = ({
             {!selecting && !isGallery && isOwner && !isSimpleMode &&
                 // overlay trigger is what controls tooltip on star hover
                 <OverlayTrigger
-                    placement='right'
+                    placement='top'
                     delay={{ show: 250, hide: 250 }}
                     overlay={renderTooltip}
-                    flip
                 >
                     <div
                         className={`
@@ -129,6 +128,15 @@ export const ImageThumbnail = ({
                         onClick={(e) => {
                             e.stopPropagation();
                             handleStarClick();
+                        }}
+                        style={{
+                            position: 'absolute',
+                            top: 0,
+                            right: 0,
+                            width: '30px', // Matches star icon width in index.css
+                            height: '30px',
+                            zIndex: 3,
+                            cursor: 'pointer'
                         }}
                     ></div>
                 </OverlayTrigger>
@@ -182,12 +190,17 @@ export const ImageThumbnail = ({
                 </div>
             )}
             {thumbnail.visibility == "Private" && (
+                <OverlayTrigger
+                placement="top"
+                overlay={<Tooltip>Private</Tooltip>}
+              >
                 <img
                     src={toStaticUrl("/private.jpg")}
                     alt="Locked"
                     className="position-absolute bottom-0 end-0 p-2"
-                    style={{ width: '40px', height: '40px', objectFit: 'contain' }}
+                    style={{ width: '40px', height: '40px', objectFit: 'contain', filter: 'invert(1)' }}
                 />
+                </OverlayTrigger>
             )}
         </div>
     );

@@ -43,8 +43,17 @@ export interface GalleryImage {
   positionZ: number;
   width: number;
   height: number;
-  lightingColor: string;
-  lightingIntensity: number;
+  hue: number;
+  brightness: number;
+  contrast: number;
+  saturation: number;
+  cropping: {
+    x: number,
+    y: number,
+    z: number,
+    w: number
+  }
+  shape: string
 }
 
 export interface Gallery {

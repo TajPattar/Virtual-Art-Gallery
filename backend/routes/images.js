@@ -111,6 +111,20 @@ export const queryImages = async (req, res, next) => {
 // if you need all images from a specific user, call /api/users/:userId/images
 router.get("/", queryImages)
 
+// grab all tags
+router.get('/tags', async (req, res, next) => {
+    try {
+        const images = await Image.find({}, 'tags');
+
+        const allTags = images.flatMap(image => image.tags || []);
+        const uniqueTags = [...new Set(allTags)];
+
+        res.status(200).json(uniqueTags);
+    } catch (err) {
+        next(createHttpError(500, err.message));
+    }
+});
+
 // image details
 router.get("/:imageId", async (req, res, next) => {
   req.authNotRequired = true;
@@ -134,7 +148,7 @@ router.get("/:imageId", async (req, res, next) => {
     if (image.visibility == "Private" && !req.user) {
       return next(createHttpError(404, `Cannot view private unowned images`))
     }
-
+    
     if (image.visibility == "Private" && image.posterId._id != req.user.userId) {
       return next(createHttpError(404, `Cannot view private unowned images`))
     }
@@ -204,7 +218,7 @@ router.patch("/:imageId", authMiddleware, async (req, res, next) => {
       image.inPlatformGallery = false;
 
       const galleries = visibility === "Private"
-        ? await findGalleriesContainingImage(image, "Public")
+        ? await findGalleriesContainingImage(image, "Public", userId)
         : await findGalleriesContainingImage(image);
 
       for (const gallery of galleries) {
@@ -345,6 +359,8 @@ router.delete("/:imageId/comments/:commentId", authMiddleware, async (req, res, 
     next(createHttpError(500, err.message))
   }
 })
+
+// TODO: add auth middleware to upload
 
 // add images
 router.post('/upload', authMiddleware, upload.single('image'), async (req, res, next) => {

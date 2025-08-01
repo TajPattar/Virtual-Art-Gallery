@@ -383,6 +383,7 @@ hidden {
 /* This prevents the scrollbar from shifting the positions of things by always having it on */
 html {
   overflow-y: scroll;
+  overflow-x: hidden; /* This prevents the horizontal scrollbar from appearing due to https://github.students.cs.ubc.ca/CPSC455-2025S/team03/pull/197#issuecomment-47052 */
 }
 
 
@@ -504,4 +505,29 @@ canvas:active {
 
 .visibility-dropdown {
   padding: 5px;
+}
+
+.gallery-thumbnail {
+    max-height: 80vh;
+    width: auto;
+    object-fit: cover;
+    border-radius: 8px;
+    flex: 1 1 auto;
+}
+
+.gallery-thumbnail.clickable {
+    cursor: pointer;
+}
+
+.gallery-name {
+  max-height: 3.6em;
+  overflow-y: auto;
+  line-height: 1.8em;
+  padding-right: 0.5rem;
+}
+
+.gallery-description {
+  max-height: 195px;
+  overflow-y: auto;
+  padding-right: 0.5rem;
 }
