@@ -4,10 +4,10 @@ export const TransformBox = {
     BOTTOM_RIGHT: 1,
     TOP_RIGHT: 2,
     TOP_LEFT: 3,
-    ROTATE: 4,
-    LEFT: 5,
-    RIGHT: 6,
-    TOP: 7,
-    BOTTOM: 8,
+    LEFT: 4,
+    RIGHT: 5,
+    TOP: 6,
+    BOTTOM: 7,
+    ROTATE: 8,
     COUNT: 9
 }

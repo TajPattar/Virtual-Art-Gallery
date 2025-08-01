@@ -60,8 +60,22 @@ export async function updatePlatformGallery() {
         await waitOn({resources: [process.env.TEST_ML_URL]})
         // get all images in the platform gallery
         const platformImages = await Image.find({"inPlatformGallery": true})
-        // query ml backend for positions
-        const finalImages = await fetchImgPositionsTheme(platformImages) 
+        
+        let finalImages = []
+        if (platformImages.length === 1) {
+          finalImages = [{
+              imageId: platformImages[0],
+              rotation: 0,
+              positionX: 0,
+              positionY: 0,
+              positionZ: 0,
+              width: 10 * platformImages[0].width/platformImages[0].height,
+              height: 10
+          }]
+        } else if (platformImages.length >= 2) {
+          // query ml backend for positions
+          finalImages = await fetchImgPositionsTheme(platformImages) 
+        }
         // get platform gallery
         const platformGallery = await Gallery.findById(process.env.PLATFORM_GALLERY_ID)
         platformGallery.images = finalImages

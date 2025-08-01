@@ -1,5 +1,5 @@
-import { Canvas, useThree } from "@react-three/fiber";
-import { CameraControls, Center, CameraControlsImpl, Stars } from "@react-three/drei";
+import { Canvas, useThree, useLoader } from "@react-three/fiber";
+import { CameraControls, Center, CameraControlsImpl, Stars, PerformanceMonitor  } from "@react-three/drei";
 import { useState, useRef, useImperativeHandle, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/Addons.js";
@@ -58,10 +58,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [currImgDetails, setCurrImgDetails] = useState(null)
   const [dragging, setDragging] = useState(TransformBox.COUNT)
   const [visible, setVisible] = useState(false);
-  const [keepAspectRatio, setKeepAspectRatio] = useState(false)
   const [activePane, setActivePane] = useState('details'); // Track which pane to show
   const [isDirty, setIsDirty] = useState(false);
-
+  const [dpr, setDpr] = useState(1.5)
 
   //https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
   //https://www.geeksforgeeks.org/javascript/javascript-addeventlistener-with-examples/
@@ -117,10 +116,12 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [cols, setCols] = useState(gallery.backgroundImageCols)
   const [bgImg, setBgImg] = useState(gallery.backgroundImage)
   const [bgFile, setBgFile] = useState(null);
-
-  const originalBgImg = gallery.backgroundImage;
   const [lightingColor, setLightingColor] = useState(gallery.lightingColor)
   const [lightingIntensity, setLightingIntensity] = useState(gallery.lightingIntensity)
+
+  const [keepAspectRatio, setKeepAspectRatio] = useState(false)
+  const [defaultKeepAspectRatio, setDefaultKeepAspectRatio] = useState(false)
+  const originalBgImg = gallery.backgroundImage;
 
   const [updateGallery, { isLoading: isSaving }] = useUpdateGalleryDetailsMutation();
   const [getPositionsTheme, {isLoading: processingTheme}] = useGetPositionsThemesMutation();
@@ -132,6 +133,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const canvasRef = useRef()
 
   const vector = new THREE.Vector3();
+  const cameraPositionDest = new THREE.Vector3();
 
   // better to handle this per image for dragging, after all
   function handleClick(image) {
@@ -142,7 +144,12 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     const index = images.findIndex(img => img.imageId._id === image)
     const details = imageRefs.current[index].getImageDetails()
     setCurrImgDetails({...details})
-    cameraControlRef.current._targetEnd = new THREE.Vector3(details.positionX, details.positionY, 0)
+    moveCameraTo(details.positionX, details.positionY, 0)
+  }
+
+  function moveCameraTo(x, y, z) {
+    cameraPositionDest.set(x, y, z)
+    cameraControlRef.current._targetEnd = cameraPositionDest
   }
 
   function handleResizeStart(mode) {
@@ -164,7 +171,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     if (currImgId && dragging !== TransformBox.COUNT) {
       const index = images.findIndex(img => img.imageId._id === currImgId)
       clientToCanvasCoord(event)
-      imageRefs.current[index].handleResize(vector, keepAspectRatio)
+      imageRefs.current[index].handleResize(vector, 
+        defaultKeepAspectRatio ? !keepAspectRatio : keepAspectRatio) // invert controls if default is set alr
       setIsDirty(true);
     }
   }
@@ -199,6 +207,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       newImages.push(imageRefs.current[i].getImageDetails())
       newImages[i].imageId = images[i].imageId._id
     }
+    console.log(newImages)
 
     const formData = new FormData();
     if (bgImg != originalBgImg) {
@@ -296,8 +305,12 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         positionZ: 0,
         width: ratio * 10,
         height: 10,
-        lightingColor: "#ffffff",
-        lightingIntensity: 0
+        hue: 0,
+        saturation: 0.5,
+        brightness: 0.5, 
+        contrast: 0.5,
+        cropping: {x: 0, y: 0, z: 1, w: 1},
+        shape: "square"
       }
       setImages([...newImages, newGalleryImage])
       setIsDirty(true);
@@ -325,63 +338,102 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     goToImageHelper(newIndex, currIndex)
   }
 
-  function prepareMLInput() {
+  // returns 10 x 10 square thumbnails
+  function getSquareThumbnails(images) {
+    return images.map(img => {
+      let x, y, z, w;
+      let newHeight, newWidth;
+      if (img.width < img.height) {
+        newWidth = 10
+        newHeight = 10 * img.height / img.width
+        x = 0
+        z = 1
+        y = 0.5 - 5 / newHeight
+        w = 0.5 + 5 / newHeight
+      } else {
+        newWidth = 10 * img.width / img.height
+        newHeight = 10
+        x = 0.5 - 5 / newWidth
+        z = 0.5 + 5 / newWidth
+        y = 0
+        w = 1
+      }
+      return({
+        ... img, 
+        width: newWidth,
+        height: newHeight,
+        cropping: {x, y, z, w}
+      })
+    })
+  }
+
+  function prepareMLInput(thumbnails) {
     let updatedImgs = []
     for (let i = 0; i < images.length; i++) {
-      updatedImgs.push(imageRefs.current[i].getImageDetails())
+      const img = imageRefs.current[i].getImageDetails()
+      updatedImgs.push(img)
       updatedImgs[i].imageId = images[i].imageId
     }
     const inputImages = updatedImgs.map(img => (
       {
         imageId: img.imageId._id,
         imageUrl: img.imageId.imageUrl,
-        width: img.width,
-        height: img.height
+        width: thumbnails ? 10 : img.width,
+        height: thumbnails ? 10 : img.height
       }
     ))
     return inputImages
   }
 
-  function applyMLOutput(output) {
+  function applyMLOutput(output, thumbnails) {
     let toBeRemoved = []
     let outputIndex = 0
 
-    console.log(output)
+    // console.log(output)
+    // console.log(images)
     images.map((image, index) => {
       if (outputIndex >= output.length || !output[outputIndex] || output[outputIndex].imageId !== image.imageId._id) {
         toBeRemoved.push(index)
       } else {
-        console.log("updating")
+        // console.log("updating")
         imageRefs.current[index].updateImagePosition(output[outputIndex].positionX,
           output[outputIndex].positionY, output[outputIndex].positionZ, output[outputIndex].rotation)
         outputIndex++
       }
     })
 
-    let newImages = images.slice()
+    let updatedImgs = []
+    for (let i = 0; i < images.length; i++) {
+      const img = imageRefs.current[i].getImageDetails()
+      updatedImgs.push(img)
+      updatedImgs[i].imageId = images[i].imageId
+    }
+    let newImages = thumbnails ? getSquareThumbnails(updatedImgs) : updatedImgs.slice()
     toBeRemoved.map(index => {
       newImages.splice(index, 1)
     })
     setImages([...newImages])
     setIsDirty(true)
-    console.log(newImages)
+    // console.log(newImages)
   }
 
-  const fetchImgPositionsKmeans = async (ref) => {
+  const fetchImgPositionsKmeans = async (ref, cropThumbnails) => {
+    console.log(cropThumbnails)
     try {
-      const inputImages = prepareMLInput()
+      const inputImages = prepareMLInput(cropThumbnails)
       const response = await getPositionsKmeans({inputImages: inputImages, refImage: ref}).unwrap();
-      applyMLOutput(response)
+      applyMLOutput(response, cropThumbnails)
     } catch (err) {
+      console.log(err)
       console.error(err.data.message);
     }
   }
 
   const fetchImgPositionsTheme = async () => {
     try {
-      const inputImages = prepareMLInput()
+      const inputImages = prepareMLInput(false)
       const response = await getPositionsTheme({inputImages: inputImages}).unwrap();
-      applyMLOutput(response)
+      applyMLOutput(response, false)
     } catch (err) {
       console.error(err.data.message);
     }
@@ -393,9 +445,25 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     imageRefs.current[index].updateImagePosition(null, null, newZ, null)
   }
 
-  function handleImageLighting(color, intensity) {
+  function changeCropping(x, y, z, w) {
+    if (!currImgId) return
     const index = images.findIndex(img => img.imageId._id === currImgId)
-    imageRefs.current[index].changeLighting(color, intensity)
+    imageRefs.current[index].changeCropping(x, y, z, w)
+  }
+
+  // function handleImageLighting(color, intensity) {
+  //   const index = images.findIndex(img => img.imageId._id === currImgId)
+  //   imageRefs.current[index].changeLighting(color, intensity)
+  // }
+
+  function handleImageHSBC(hue, saturation, brightness, intensity) {
+    const index = images.findIndex(img => img.imageId._id === currImgId)
+    imageRefs.current[index].changeHSBC(hue, saturation, brightness, intensity)
+  }
+
+  function changeImageShape(shape) {
+    const index = images.findIndex(img => img.imageId._id === currImgId)
+    imageRefs.current[index].changeShape(shape)
   }
 
   // ref: https://stackoverflow.com/questions/3916191/download-data-url-file
@@ -408,7 +476,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     const img = canvasRef.current?.toDataURL('image/png')
     const link = document.createElement("a");
     link.href = img;
-    link.download = "download";
+    link.download = "gallery_screenshot";
     link.click();
   }
 
@@ -425,7 +493,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     setCurrImgId(images[newIndex].imageId._id)
     const details = imageRefs.current[newIndex].getImageDetails()
     setCurrImgDetails({...details})
-    cameraControlRef.current._targetEnd = new THREE.Vector3(details.positionX, details.positionY, 0)
+    moveCameraTo(details.positionX, details.positionY, 0)
     setVisible(true)
   }
 
@@ -437,19 +505,17 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
 
   const markAsDirty = () => setIsDirty(true);
   const renderedImages = images.map((img, index) => {
+    const galleryImage = {...img, imageId: img.imageId._id}
+    // console.log(galleryImage)
     return (
       <GalleryImage
-        position={[img.positionX, img.positionY, img.positionZ]}
-        size={[img.width, img.height]}
         imageUrl={img.imageId.imageUrl}
+        galleryImage={galleryImage}
         handleClick={() => handleClick(img.imageId._id)}
         key={img.imageId._id}
         handleDragStart={handleResizeStart}
         ref={(e) => imageRefs.current.splice(index, 1, e)}
         isEditing={isEditing}
-        rotation={img.rotation}
-        initLightingColor={img.lightingColor}
-        initLightingIntensity={img.lightingIntensity}
         onModified={markAsDirty}
       />
     )
@@ -458,6 +524,11 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const isRealGallery = gallery && gallery._id !== "111111111111111111111111"; // isRealGallery is all galleries except for the platform wide gallery
   const posterId = (isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId)
   const isOwner = (gallery && currentUser === posterId)
+
+  const galleryEffects = {... gallery, backgroundEffects: {stars: stars},
+    backgroundColor: color, backgroundImageCols: cols, backgroundImageRows: rows,
+    lightingColor: lightingColor, lightingIntensity: lightingIntensity
+  }
 
   // notes about CameraControls:
   // - dolly doesn't seem to work as well for 2d (unlike orbitcontrols), replaced dolly controls with zoom
@@ -589,7 +660,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       <div className="box" style={{ height: '100vh' }}>
         {/* To make canvas focusable and receive keydown events: https://stackoverflow.com/questions/12886286/addeventlistener-for-keydown-on-canvas */}
         <Canvas className = "gallery-map-canvas"
-          orthographic camera={{ zoom: 10, position: [0, 0, 100] }}
+          dpr={dpr}
+          orthographic camera={{ zoom: 10, position: [0, 0, 1000] }}
           tabIndex='1'
           onPointerMissed={() => { setCurrImgId(null), setVisible(false) }}
           onMouseMove={(e) => handleMouseMove(e)}
@@ -606,6 +678,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           gl={{ preserveDrawingBuffer: true }}
           ref={canvasRef}
         >
+          <PerformanceMonitor onIncline={() => setDpr(2)} onDecline={() => setDpr(1)} ></PerformanceMonitor>
           {stars && <Stars radius={1} depth={50} count={500} factor={1} saturation={0} fade speed={1} />}
           <SceneController ref={sceneControlRef}
             bgImg={bgImg}
@@ -640,7 +713,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={userImages}
           getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} activePane={activePane} processingTheme={processingTheme || processingKmeans}
           handleImageZChange={changeImageZIndex} galleryImageEffects={currImgDetails} inGalleryImages={images} sidePanelScrollRef={sidePanelScrollRef}
-          isRealGallery={isRealGallery} handleImageLighting={handleImageLighting}
+          isRealGallery={isRealGallery} handleImageHSBC={handleImageHSBC} defaultKeepAspectRatio={defaultKeepAspectRatio} handleShape={changeImageShape}
+          handleKeepRatio={() => setDefaultKeepAspectRatio(!defaultKeepAspectRatio)} galleryEffects={galleryEffects} handleCropping={changeCropping}
         />
         <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
           {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}
@@ -679,7 +753,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
                 overlay={<Tooltip>Re-center</Tooltip>}
               >
             <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-2" onClick={() => {
-              cameraControlRef.current._targetEnd = new THREE.Vector3(0, 0, 0)
+              cameraPositionDest.set(0,0,0)
+              cameraControlRef.current._targetEnd = cameraPositionDest
               cameraControlRef.current._zoomEnd = 10 // hard coded to be default = 10 for now
             }}>
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-circle" viewBox="0 0 16 16">
