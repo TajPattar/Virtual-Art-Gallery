@@ -65,6 +65,6 @@ def computePositionsTheme(inputImages):
     # note that TSNE returns negative values, which would be clipped in image canvas
     # but this won't be a problem for our app
     for i in range(x):
-        x, y = math.floor((X_embedded[i][0]) / width * targetWidth / 2), math.floor((X_embedded[i][1]) / height * targetHeight / 2) 
+        x, y = math.floor((X_embedded[i][0]) / width * targetWidth), math.floor((X_embedded[i][1]) / height * targetHeight) 
         outputPositions.append(OutImage(inputImages[i]['imageId'], inputImages[i]['width'], inputImages[i]['height'], x, y, 0))
     return outputPositions
