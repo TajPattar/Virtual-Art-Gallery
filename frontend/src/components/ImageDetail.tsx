@@ -7,6 +7,9 @@ import LoadingButton from "./buttons/LoadingButton";
 import { TimeWrapper } from "./TimeWrapper";
 
 import VisibilityDropdown from '@/components/buttons/VisibilityDropdown';
+import { useGenerateImageDataMutation } from "@/features/mapInterface/getPositionsApi";
+import { BasicConfirm } from "./BasicConfirm";
+import { useLazyGetAllTagsQuery } from "@/features/userImages/imagesApi";
 
 // NOTE: parent should provide handle function for calling api
 
@@ -30,6 +33,8 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
   const [tags, setTags] = useState<string[]>([])
   const [tagField, setTagField] = useState("")
   const [visibility, setVisibility] = useState('Public');
+  const [generateImageData, { isLoading: processingImageDataGeneration }] = useGenerateImageDataMutation()
+  const [getAllTags] = useLazyGetAllTagsQuery();
 
   useEffect(() => {
     resetEditFields()
@@ -82,6 +87,17 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
       setTags(image.tags)
       setTagField("")
       setVisibility(image.visibility)
+    }
+  }
+  const handleImageDataGeneration = async () => {
+    try {
+      const allTags = await getAllTags().unwrap()
+      const response = await generateImageData({ img: image.imageUrl, tags: allTags }).unwrap();
+      setTitle(response.title)
+      setDescription(response.description)
+      setTags([...new Set([...tags, ...response.tags])]);
+    } catch (err) {
+      console.error('Error:', err);
     }
   }
 
@@ -137,34 +153,47 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
           :
           <>
             {(isAuthenticated && isImageOwner) ?
-              <Form className="my-3">
-                <Form.Group className="mb-3">
-                  <Form.Label>Title</Form.Label>
-                  <Form.Control value={title} size="lg" type="text" placeholder="Title" onChange={e => setTitle(e.target.value)} />
-                </Form.Group>
-                <Form.Group className="mb-3">
-                  <Form.Label>Description</Form.Label>
-                  <Form.Control as="textarea" rows={3} value={description} onChange={e => setDescription(e.target.value)} />
-                </Form.Group>
-                <Form.Group className="mb-3">
-                  <Form.Label>Tags</Form.Label>
-                  <InputGroup className="mb-3">
-                    <Form.Control value={tagField} type="text" placeholder="Tags" onChange={e => setTagField(e.target.value)} onKeyDown={handleTagFieldKeyDown} />
-                    <Button variant="outline-secondary" onClick={handleAddTag}>
-                      Add
-                    </Button>
-                  </InputGroup>
-                  <div className="my-2">
-                    {tags.map((tag, index) => (
-                      <Badge key={index} bg="dark m-1">
-                        {tag}
-                        <CloseButton variant="white" onClick={() => handleRemoveTag(tag)} />
-                      </Badge>
-                    ))}
-                  </div>
-                </Form.Group>
-                <VisibilityDropdown visibility={visibility} setVisibility={setVisibility} disabled={visibilityDisabled} />
-              </Form>
+              <>
+                <Form className="my-3">
+                  <Form.Group className="mb-3">
+                    <Form.Label>Title</Form.Label>
+                    <Form.Control value={title} size="lg" type="text" placeholder="Title" onChange={e => setTitle(e.target.value)} />
+                  </Form.Group>
+                  <Form.Group className="mb-3">
+                    <Form.Label>Description</Form.Label>
+                    <Form.Control as="textarea" rows={3} value={description} onChange={e => setDescription(e.target.value)} />
+                  </Form.Group>
+                  <Form.Group className="mb-3">
+                    <Form.Label>Tags</Form.Label>
+                    <InputGroup className="mb-3">
+                      <Form.Control value={tagField} type="text" placeholder="Tags" onChange={e => setTagField(e.target.value)} onKeyDown={handleTagFieldKeyDown} />
+                      <Button variant="outline-secondary" onClick={handleAddTag}>
+                        Add
+                      </Button>
+                    </InputGroup>
+                    <div className="my-2">
+                      {tags.map((tag, index) => (
+                        <Badge key={index} bg="dark m-1">
+                          {tag}
+                          <CloseButton variant="white" onClick={() => handleRemoveTag(tag)} />
+                        </Badge>
+                      ))}
+                    </div>
+                  </Form.Group>
+                </Form>
+                <div className="d-flex align-items-center justify-content-between">
+                  <VisibilityDropdown visibility={visibility} setVisibility={setVisibility} disabled={visibilityDisabled} />
+                  {!visibilityDisabled && (
+                    <BasicConfirm
+                      title="Generate Image Data via ML"
+                      body="Generate new image data using ML? WARNING: This will overwrite all the current image data"
+                      disabled={false}
+                      handleConfirm={handleImageDataGeneration}
+                      isConfirming={processingImageDataGeneration}
+                    />
+                  )}
+                </div>
+              </>
               :
               <h5 className="my-3">You don't have permission to edit this image.</h5>
             }

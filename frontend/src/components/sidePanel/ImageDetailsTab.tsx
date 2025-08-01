@@ -132,7 +132,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
                     </div>
                     <img src={image.imageUrl} style={{ width: '100%' }} />
                     <div className="d-flex tw:p-1.5 justify-content-between">
-                        {isOwner && isEditing &&
+                        {isEditing &&
                             <>
                                 <BasicConfirm
                                     title="Remove"

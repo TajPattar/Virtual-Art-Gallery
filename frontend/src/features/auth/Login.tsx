@@ -10,6 +10,7 @@ import { toast } from "react-toastify";
 import LoadingButton from "@/components/buttons/LoadingButton";
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { api } from "@/api/api";
 
 function Login(): JSX.Element {
     const navigate = useNavigate();
@@ -35,6 +36,7 @@ function Login(): JSX.Element {
                 dispatch(userLoggedIn({
                     user: user
                 }));
+                dispatch(api.util.resetApiState());
 
                 navigate(`/users/${user._id}/images`);
             } catch (err: any) {

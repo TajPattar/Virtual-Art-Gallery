@@ -12,6 +12,7 @@ import { BackgroundDetailsTab } from './BackgroundDetailsTab';
 import { UploadPane } from './UploadPane';
 import { ImageEffectsPane } from './ImageEffects';
 import { PositionPane } from './PositionPane';
+import { TransformPane } from './TransformPane';
 
 interface ImageSidePanelProps {
     imageId: string | null
@@ -29,15 +30,21 @@ interface ImageSidePanelProps {
     handleNumCols: (rows: number) => void
     handleLighting: (color: string, intensity: number) => void
     getImgPositionsTheme: () => void
-    getImgPositionsKmeans: (refImg: string) => void
+    getImgPositionsKmeans: (refImg: string, thumbnail: boolean) => void
     sidePanelScrollRef?: React.RefObject<HTMLDivElement>
     processingTheme: boolean
     handleImageZChange: (newZ: number) => void
     handleImageLighting: (color: string, intensity: number) => void
     galleryImageEffects: GalleryImage | null
+    galleryEffects: Gallery
     inGalleryImages: GalleryImage[]
     isRealGallery: boolean
     activePane?: string
+    handleKeepRatio: () => void
+    handleImageHSBC: (hue: number, saturation: number, brightness: number, contrast: number) => void
+    defaultKeepAspectRatio: boolean
+    handleCropping: (x: number, y: number, z: number, w: number) => void
+    handleShape: (shape: string) => void
     onTagClick: (tag: string) => void
     setImages?: (galleryImages: GalleryImage[]) => void
 }
@@ -45,8 +52,12 @@ interface ImageSidePanelProps {
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ imageId, currentUser, gallery, isEditing, visible, handlePanelVisible, handleRemove, handleBgColor,
     handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans,
-    activePane, sidePanelScrollRef, processingTheme, handleImageZChange, handleImageLighting, galleryImageEffects, inGalleryImages, isRealGallery, onTagClick, setImages }) => {
+    activePane, sidePanelScrollRef, processingTheme, handleImageZChange, galleryImageEffects, inGalleryImages, isRealGallery, onTagClick, setImages,
+    handleKeepRatio, handleImageHSBC, galleryEffects, defaultKeepAspectRatio, handleCropping, handleShape }) => {
     const [key, setKey] = useState<string>('Image');
+    
+    // TODO: maybe better to directly pass this into side panel?
+    const currImage = inGalleryImages.find(img => img.imageId._id === imageId)?.imageId
 
     useEffect(() => {
         if (activePane === 'upload') {
@@ -108,6 +119,15 @@ export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ i
                                             <>
                                                 <Nav.Item>
                                                     <Nav.Link
+                                                        eventKey="Transform Settings"
+                                                        className="tour-transform-settings-tab"
+                                                        data-tour="transform-settings-tab"
+                                                    >
+                                                        Transform Settings
+                                                    </Nav.Link>
+                                                </Nav.Item>
+                                                <Nav.Item>
+                                                    <Nav.Link
                                                         eventKey="Add Images"
                                                         className="tour-add-images-tab"
                                                         data-tour="add-images-tab"
@@ -164,7 +184,13 @@ export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ i
                                         galleryImageEffects={galleryImageEffects}
                                         isEditing={isEditing}
                                         handleImageZChange={handleImageZChange}
-                                        handleImageLighting={handleImageLighting}
+                                        handleImageHSBC={handleImageHSBC}
+                                defaultKeepAspectRatio={defaultKeepAspectRatio}
+                                imageUrl={currImage?.imageUrl}
+                                imageWidth={currImage?.width}
+                                imageHeight={currImage?.height}
+                                handleCropping={handleCropping}
+                                handleShape={handleShape}
                                     />
                                 </Tab.Pane>
                                 <Tab.Pane eventKey="Gallery">
@@ -178,7 +204,7 @@ export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ i
                                     <BackgroundDetailsTab
                                         isEditing={isEditing}
                                         handleBgColor={handleBgColor}
-                                        gallery={gallery}
+                                        galleryEffects={galleryEffects}
                                         handleBgEffects={handleBgEffects}
                                         handleBgImg={handleBgImg}
                                         handleNumCols={handleNumCols}
@@ -187,6 +213,11 @@ export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ i
                                     />
                                 </Tab.Pane>
                                 {isEditing && <>
+                        <Tab.Pane eventKey="Transform Settings">
+                            <TransformPane 
+                                handleKeepRatio={handleKeepRatio}
+                            />
+                        </Tab.Pane>
                                     <Tab.Pane eventKey="Add Images">
                                         <UploadPane
                                             inGalleryImages={inGalleryImages}
