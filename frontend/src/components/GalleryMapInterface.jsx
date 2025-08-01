@@ -20,6 +20,7 @@ import { toast } from "react-toastify";
 
 import GalleryEditTour from "./tours/GalleryEditTour";
 import { isUser } from "@/features/userImages/imagesTypes";
+import { FilterOverlay } from "./FilterOverlay";
 import { toStaticUrl } from '@/api/urls';
 
 const { ACTION } = CameraControlsImpl;
@@ -60,6 +61,11 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [visible, setVisible] = useState(false);
   const [activePane, setActivePane] = useState('details'); // Track which pane to show
   const [isDirty, setIsDirty] = useState(false);
+  const [openFilter, setOpenFilter] = useState(false)
+  const filterButtonRef = useRef(null)
+  const filterOverlayRef = useRef(null)
+  const [filterTags, setFilterTags] = useState([])
+  const [filterSearch, setFilterSearch] = useState("")  
   const [dpr, setDpr] = useState(1.5)
 
   //https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
@@ -124,8 +130,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const originalBgImg = gallery.backgroundImage;
 
   const [updateGallery, { isLoading: isSaving }] = useUpdateGalleryDetailsMutation();
-  const [getPositionsTheme, {isLoading: processingTheme}] = useGetPositionsThemesMutation();
-  const [getPositionsKmeans, {isLoading: processingKmeans}] = useGetPositionsKmeansMutation();
+  const [getPositionsTheme, { isLoading: processingTheme }] = useGetPositionsThemesMutation();
+  const [getPositionsKmeans, { isLoading: processingKmeans }] = useGetPositionsKmeansMutation();
 
   const navigate = useNavigate()
   const from = useLocation().state?.from
@@ -135,6 +141,40 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const vector = new THREE.Vector3();
   const cameraPositionDest = new THREE.Vector3();
 
+  const filteredIndices = images
+    .map((img, index) => index)
+    .filter(index => {
+      const img = images[index]
+      const satisfiesTagFilter =
+        filterTags.length === 0 ||
+        filterTags.every(filterTag => img.imageId.tags.includes(filterTag))
+
+      const satisfiesSearchFilter =
+        filterSearch.trim() === "" ||
+        img.imageId.title.toLowerCase().includes(filterSearch.trim().toLowerCase()) ||
+        img.imageId.description.toLowerCase().includes(filterSearch.trim().toLowerCase())
+
+      return satisfiesTagFilter && satisfiesSearchFilter
+    })
+
+  useEffect(() => {
+    if (!currImgId) return
+
+    const currIndex = images.findIndex(img => img.imageId._id === currImgId)
+
+    if (currIndex >= 0 && !filteredIndices.includes(currIndex)) {
+      imageRefs.current[currIndex]?.setActive(false)
+      setCurrImgId(null)
+      setCurrImgDetails(null)
+      setVisible(false)
+    }
+  }, [filterTags, filterSearch, filteredIndices, currImgId, images])
+
+  const handleTagClick = tag => {
+    filterOverlayRef.current?.addTag(tag)
+    setOpenFilter(true)
+  }
+
   // better to handle this per image for dragging, after all
   function handleClick(image) {
     if (image === currImgId || !image) return
@@ -143,7 +183,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     setCurrImgId(image)
     const index = images.findIndex(img => img.imageId._id === image)
     const details = imageRefs.current[index].getImageDetails()
-    setCurrImgDetails({...details})
+    setCurrImgDetails({ ...details })
     moveCameraTo(details.positionX, details.positionY, 0)
   }
 
@@ -331,11 +371,16 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       // document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
     }
   }
-  function handleNextImage(index) {
+
+  function handleNextImage(delta) {
+    // filteredIndices will contain all images if there are no filters applied
+    if (!currImgId || !filteredIndices.length) return
+
     const currIndex = images.findIndex(img => img.imageId._id === currImgId)
-    // clamp ref: https://www.omarileon.me/blog/javascript-clamp
-    const newIndex = Math.min(Math.max(currIndex + index, 0), images.length - 1);
-    goToImageHelper(newIndex, currIndex)
+    const filteredIndex = filteredIndices.indexOf(currIndex)
+    const nextIndex = (filteredIndex + delta + filteredIndices.length) % filteredIndices.length
+    const nextFilteredIndex = filteredIndices[nextIndex]
+    goToImageHelper(nextFilteredIndex, currIndex)
   }
 
   // returns 10 x 10 square thumbnails
@@ -421,7 +466,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     console.log(cropThumbnails)
     try {
       const inputImages = prepareMLInput(cropThumbnails)
-      const response = await getPositionsKmeans({inputImages: inputImages, refImage: ref}).unwrap();
+      const response = await getPositionsKmeans({ inputImages: inputImages, refImage: ref }).unwrap();
       applyMLOutput(response, cropThumbnails)
     } catch (err) {
       console.log(err)
@@ -432,7 +477,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const fetchImgPositionsTheme = async () => {
     try {
       const inputImages = prepareMLInput(false)
-      const response = await getPositionsTheme({inputImages: inputImages}).unwrap();
+      const response = await getPositionsTheme({ inputImages: inputImages }).unwrap();
       applyMLOutput(response, false)
     } catch (err) {
       console.error(err.data.message);
@@ -480,11 +525,16 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     link.click();
   }
 
-  // TODO: prevent getting same image twice in a row
   function goToRandomImage() {
+    if (!filteredIndices.length) return
+
     const currIndex = images.findIndex(img => img.imageId._id === currImgId)
-    const newIndex = Math.floor(Math.random() * images.length)
-    goToImageHelper(newIndex, currIndex)
+
+    const indices = filteredIndices.filter(index => index !== currIndex)
+    if (indices.length === 0) return
+
+    const randomIndex = indices[Math.floor(Math.random() * indices.length)]
+    goToImageHelper(randomIndex, currIndex)
   }
 
   function goToImageHelper(newIndex, currIndex) {
@@ -492,7 +542,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     imageRefs.current[newIndex].setActive(true)
     setCurrImgId(images[newIndex].imageId._id)
     const details = imageRefs.current[newIndex].getImageDetails()
-    setCurrImgDetails({...details})
+    setCurrImgDetails({ ...details })
     moveCameraTo(details.positionX, details.positionY, 0)
     setVisible(true)
   }
@@ -504,6 +554,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   RectAreaLightUniformsLib.init();
 
   const markAsDirty = () => setIsDirty(true);
+
   const renderedImages = images.map((img, index) => {
     const galleryImage = {...img, imageId: img.imageId._id}
     // console.log(galleryImage)
@@ -517,6 +568,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         ref={(e) => imageRefs.current.splice(index, 1, e)}
         isEditing={isEditing}
         onModified={markAsDirty}
+        visible={filteredIndices.includes(index)}
+        isCropping={false}
       />
     )
   })
@@ -539,28 +592,28 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         <div className="d-flex px-3" style={{ position: 'absolute', zIndex: 1 }}>
           {/*{isRealGallery && <BackButton />}*/}
           {isRealGallery && (
-              <BackButton onClick={() => handleNavigationConfirm(from || `/galleries/${gallery._id}`)} />
+            <BackButton onClick={() => handleNavigationConfirm(from || `/galleries/${gallery._id}`)} />
           )}
           {gallery.visibility == "Private" && ( // Referenced: ImageThumbnail.tsx lines 163 - 169
-              <img
-                  src={toStaticUrl("/private.jpg")}
-                  alt="Locked"
-                  // className="position-absolute"
-                  style={{ 
-                    width: '30px', 
-                    height: '30px', 
-                    objectFit: 'contain',
-                    marginRight: '8px',
-                    marginTop: '10px',
-                    filter: 'invert(1)' // make the lock white colour
-                }}
-              />
+            <img
+              src={toStaticUrl("/private.jpg")}
+              alt="Locked"
+              // className="position-absolute"
+              style={{
+                width: '30px',
+                height: '30px',
+                objectFit: 'contain',
+                marginRight: '8px',
+                marginTop: '10px',
+                filter: 'invert(1)' // make the lock white colour
+              }}
+            />
           )}
           <h1 className="text-light text-truncate" style={{maxWidth: '1000px'}}>{gallery.name}</h1>
           &nbsp; &nbsp;
           {/*{isRealGallery && <UserLabel userId={gallery.posterId} />}*/}
           {isRealGallery && (
-              <UserLabel userId={gallery.posterId} onClick={() => handleNavigationConfirm(`/users/${gallery.posterId._id}`)} />
+            <UserLabel userId={gallery.posterId} onClick={() => handleNavigationConfirm(`/users/${gallery.posterId._id}`)} />
           )}
           {/* { // Referenced: GalleryDetailsPage.tsx lines 130 - 137
               gallery.visibility === "Private" &&
@@ -572,98 +625,118 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           } */}
         </div>
 
-          <div className="d-flex p-3" style={{ position: 'absolute', zIndex: 1, right: 0 }}>
-            {!isEditing && isOwner && (
-              <>
-                <button
-                  onClick={() => navigate(`edit`)}
-                  className="btn btn-primary"
-                >
-                  Edit Gallery
-                </button>
-                &nbsp; &nbsp;
-                </>
-            )}
-            {isEditing &&
+        <div className="d-flex p-3" style={{ position: 'absolute', zIndex: 1, right: 0 }}>
+          {!isEditing && isOwner && (
             <>
-            <OverlayTrigger
+              <button
+                onClick={() => navigate(`edit`)}
+                className="btn btn-primary"
+              >
+                Edit Gallery
+              </button>
+              &nbsp; &nbsp;
+            </>
+          )}
+          {isEditing &&
+            <>
+              <OverlayTrigger
                 placement="bottom"
                 overlay={<Tooltip>Save changes and go back to gallery page</Tooltip>}
               >
-            <div className="save-and-exit-button">
-              <BasicConfirm
-                title="Save & Exit"
-                body="Save changes made to gallery? You will be sent back to the Gallery Details Page afterwards."
-                disabled={false}
-                handleConfirm={saveGallery}
-                isConfirming={isSaving}
-              />
-            </div>
-            </OverlayTrigger>
-            &nbsp; &nbsp;
-            <OverlayTrigger
-              placement="bottom"
-              overlay={<Tooltip>Edit gallery, add images, edit images, and more</Tooltip>}
-            >
-              <Button onClick={handleSidePanel}>
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-gear" viewBox="0 0 16 16">
-                  <path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0" />
-                  <path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z" />
-                </svg>
-              </Button>
-            </OverlayTrigger>
-            &nbsp; &nbsp;
-            <OverlayTrigger
-              placement="bottom"
-              overlay={<Tooltip>Add images</Tooltip>}
-            >
-              <Button onClick={handleOpenAddImage} className="add-images-shortcut-button">
-                <div className="position-relative">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-image" viewBox="0 0 16 16"> 
-                    <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/>
-                    <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1z"/>
-                  </svg>
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" className="bi bi-plus position-absolute" style={{top: '-7px', right: '-15px'}} viewBox="0 0 16 16">
-                    <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
-                  </svg>
+                <div className="save-and-exit-button">
+                  <BasicConfirm
+                    title="Save & Exit"
+                    body="Save changes made to gallery? You will be sent back to the Gallery Details Page afterwards."
+                    disabled={false}
+                    handleConfirm={saveGallery}
+                    isConfirming={isSaving}
+                  />
                 </div>
-              </Button>
-            </OverlayTrigger>
-            &nbsp; &nbsp;
+              </OverlayTrigger>
+              &nbsp; &nbsp;
+              <OverlayTrigger
+                placement="bottom"
+                overlay={<Tooltip>Edit gallery, add images, edit images, and more</Tooltip>}
+              >
+                <Button onClick={handleSidePanel}>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-gear" viewBox="0 0 16 16">
+                    <path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0" />
+                    <path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z" />
+                  </svg>
+                </Button>
+              </OverlayTrigger>
+              &nbsp; &nbsp;
+              <OverlayTrigger
+                placement="bottom"
+                overlay={<Tooltip>Add images</Tooltip>}
+              >
+                <Button onClick={handleOpenAddImage} className="add-images-shortcut-button">
+                  <div className="position-relative">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-image" viewBox="0 0 16 16">
+                      <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0" />
+                      <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1z" />
+                    </svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" className="bi bi-plus position-absolute" style={{ top: '-7px', right: '-15px' }} viewBox="0 0 16 16">
+                      <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z" />
+                    </svg>
+                  </div>
+                </Button>
+              </OverlayTrigger>
+              &nbsp; &nbsp;
             </>
-            }
-            <OverlayTrigger
-              placement="bottom"
-              overlay={<Tooltip>Take screenshot</Tooltip>}
-            >
-              <Button onClick={takeScreenshot} className="screenshot-button">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-camera" viewBox="0 0 16 16">
-                  <path d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4z"/>
-                  <path d="M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5m0 1a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M3 6.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"/>
-                </svg>
-              </Button>
-            </OverlayTrigger>
-            &nbsp; &nbsp;
-            <OverlayTrigger
-              placement="bottom"
-              overlay={<Tooltip>Go to Random Image</Tooltip>}
-            >
-              <Button onClick={goToRandomImage} disabled={images.length === 0} className="randomImage-button">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-binoculars" viewBox="0 0 16 16">
-                  <path d="M3 2.5A1.5 1.5 0 0 1 4.5 1h1A1.5 1.5 0 0 1 7 2.5V5h2V2.5A1.5 1.5 0 0 1 10.5 1h1A1.5 1.5 0 0 1 13 2.5v2.382a.5.5 0 0 0 .276.447l.895.447A1.5 1.5 0 0 1 15 7.118V14.5a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 14.5v-3a.5.5 0 0 1 .146-.354l.854-.853V9.5a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v.793l.854.853A.5.5 0 0 1 7 11.5v3A1.5 1.5 0 0 1 5.5 16h-3A1.5 1.5 0 0 1 1 14.5V7.118a1.5 1.5 0 0 1 .83-1.342l.894-.447A.5.5 0 0 0 3 4.882zM4.5 2a.5.5 0 0 0-.5.5V3h2v-.5a.5.5 0 0 0-.5-.5zM6 4H4v.882a1.5 1.5 0 0 1-.83 1.342l-.894.447A.5.5 0 0 0 2 7.118V13h4v-1.293l-.854-.853A.5.5 0 0 1 5 10.5v-1A1.5 1.5 0 0 1 6.5 8h3A1.5 1.5 0 0 1 11 9.5v1a.5.5 0 0 1-.146.354l-.854.853V13h4V7.118a.5.5 0 0 0-.276-.447l-.895-.447A1.5 1.5 0 0 1 12 4.882V4h-2v1.5a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5zm4-1h2v-.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5z"/>
-                </svg>
-              </Button>
-            </OverlayTrigger>
-          </div>
+          }
 
-      </div>
+          <OverlayTrigger
+            placement="bottom"
+            overlay={<Tooltip>Filter images</Tooltip>}
+          >
+            <Button onClick={() => setOpenFilter(prev => !prev)} className="filter-button position-relative" ref={filterButtonRef}>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-filter" viewBox="0 0 16 16">
+                <path d="M6 10.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5m-2-3a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5m-2-3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5" />
+              </svg>
+              {/* https://getbootstrap.com/docs/5.0/components/badge/ */}
+              <span className={`position-absolute top-0 start-100 translate-middle p-2 bg-danger border border-light rounded-circle
+              ${(filterTags.length > 0 || filterSearch.length > 0) ? 'tw:opacity-100' : 'tw:opacity-0'}
+              tw:transition-opacity tw:duration-500 tw:ease-in-out
+              `}>
+                <span className="visually-hidden">Filter tag applied</span>
+              </span>
+            </Button>
+          </OverlayTrigger>
+          &nbsp; &nbsp;
+
+          <OverlayTrigger
+            placement="bottom"
+            overlay={<Tooltip>Take screenshot</Tooltip>}
+          >
+            <Button onClick={takeScreenshot} className="screenshot-button">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-camera" viewBox="0 0 16 16">
+                <path d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4z" />
+                <path d="M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5m0 1a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M3 6.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0" />
+              </svg>
+            </Button>
+          </OverlayTrigger>
+          &nbsp; &nbsp;
+          <OverlayTrigger
+            placement="bottom"
+            overlay={<Tooltip>Go to Random Image</Tooltip>}
+          >
+            <Button onClick={goToRandomImage} disabled={filteredIndices.length === 0} className="randomImage-button">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-binoculars" viewBox="0 0 16 16">
+                <path d="M3 2.5A1.5 1.5 0 0 1 4.5 1h1A1.5 1.5 0 0 1 7 2.5V5h2V2.5A1.5 1.5 0 0 1 10.5 1h1A1.5 1.5 0 0 1 13 2.5v2.382a.5.5 0 0 0 .276.447l.895.447A1.5 1.5 0 0 1 15 7.118V14.5a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 14.5v-3a.5.5 0 0 1 .146-.354l.854-.853V9.5a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v.793l.854.853A.5.5 0 0 1 7 11.5v3A1.5 1.5 0 0 1 5.5 16h-3A1.5 1.5 0 0 1 1 14.5V7.118a1.5 1.5 0 0 1 .83-1.342l.894-.447A.5.5 0 0 0 3 4.882zM4.5 2a.5.5 0 0 0-.5.5V3h2v-.5a.5.5 0 0 0-.5-.5zM6 4H4v.882a1.5 1.5 0 0 1-.83 1.342l-.894.447A.5.5 0 0 0 2 7.118V13h4v-1.293l-.854-.853A.5.5 0 0 1 5 10.5v-1A1.5 1.5 0 0 1 6.5 8h3A1.5 1.5 0 0 1 11 9.5v1a.5.5 0 0 1-.146.354l-.854.853V13h4V7.118a.5.5 0 0 0-.276-.447l-.895-.447A1.5 1.5 0 0 1 12 4.882V4h-2v1.5a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5zm4-1h2v-.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5z" />
+              </svg>
+            </Button>
+          </OverlayTrigger>
+        </div>
+
+      </div >
       <div className="box" style={{ height: '100vh' }}>
         {/* To make canvas focusable and receive keydown events: https://stackoverflow.com/questions/12886286/addeventlistener-for-keydown-on-canvas */}
-        <Canvas className = "gallery-map-canvas"
+        <Canvas className="gallery-map-canvas"
           dpr={dpr}
           orthographic camera={{ zoom: 10, position: [0, 0, 1000] }}
           tabIndex='1'
-          onPointerMissed={() => { setCurrImgId(null), setVisible(false) }}
+          onPointerMissed={() => { setCurrImgId(null), setVisible(false), setOpenFilter(false) }}
           onMouseMove={(e) => handleMouseMove(e)}
           onPointerUp={handleResizeEnd}
           onDragEnter={(e) => e.preventDefault()}
@@ -687,34 +760,55 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
             color={color}
           />
           <Center />
-            <ambientLight intensity={lightingIntensity} color={lightingColor} />
-            {renderedImages}
-            <CameraControls
-              makeDefault
-              ref={cameraControlRef}
-              mouseButtons={
-                {
-                  left: ACTION.TRUCK,
-                  middle: ACTION.ZOOM,
-                  right: ACTION.TRUCK,
-                  wheel: ACTION.ZOOM,
-                }}
-              touches={{
-                one: ACTION.TOUCH_TRUCK,
-                two: ACTION.TOUCH_ZOOM_TRUCK,
-                three: ACTION.TOUCH_ZOOM_TRUCK,
+          <ambientLight intensity={lightingIntensity} color={lightingColor} />
+          {renderedImages}
+          <CameraControls
+            makeDefault
+            ref={cameraControlRef}
+            mouseButtons={
+              {
+                left: ACTION.TRUCK,
+                middle: ACTION.ZOOM,
+                right: ACTION.TRUCK,
+                wheel: ACTION.ZOOM,
               }}
-            />
+            touches={{
+              one: ACTION.TOUCH_TRUCK,
+              two: ACTION.TOUCH_ZOOM_TRUCK,
+              three: ACTION.TOUCH_ZOOM_TRUCK,
+            }}
+          />
         </Canvas>
       </div>
       <div>
-        <ImageSidePanel imageId={currImgId} currentUser={currentUser} gallery={gallery} handlePanelVisible={handleSidePanel} visible={visible}
-          isEditing={isEditing} handleBgColor={changeBgColor} handleRemove={handleRemove} handleBgEffects={toggleStars} handleLighting={handleLighting}
-          handleBgImg={changeBgImg} handleNumRows={changeNumRows} handleNumCols={changeNumCols} handleNextImage={handleNextImage} userImages={userImages}
-          getImgPositionsTheme={fetchImgPositionsTheme} getImgPositionsKmeans={fetchImgPositionsKmeans} activePane={activePane} processingTheme={processingTheme || processingKmeans}
-          handleImageZChange={changeImageZIndex} galleryImageEffects={currImgDetails} inGalleryImages={images} sidePanelScrollRef={sidePanelScrollRef}
-          isRealGallery={isRealGallery} handleImageHSBC={handleImageHSBC} defaultKeepAspectRatio={defaultKeepAspectRatio} handleShape={changeImageShape}
+        <ImageSidePanel
+          imageId={currImgId}
+          currentUser={currentUser}
+          gallery={gallery}
+          handlePanelVisible={handleSidePanel}
+          visible={visible}
+          isEditing={isEditing}
+          handleBgColor={changeBgColor}
+          handleRemove={handleRemove}
+          handleBgEffects={toggleStars}
+          handleLighting={handleLighting}
+          handleBgImg={changeBgImg}
+          handleNumRows={changeNumRows}
+          handleNumCols={changeNumCols}
+          handleNextImage={handleNextImage}
+          getImgPositionsTheme={fetchImgPositionsTheme}
+          getImgPositionsKmeans={fetchImgPositionsKmeans}
+          activePane={activePane}
+          processingTheme={processingTheme || processingKmeans}
+          handleImageZChange={changeImageZIndex}
+          galleryImageEffects={currImgDetails}
+          inGalleryImages={images}
+          sidePanelScrollRef={sidePanelScrollRef}
+          isRealGallery={isRealGallery}
+          handleImageHSBC={handleImageHSBC} defaultKeepAspectRatio={defaultKeepAspectRatio} handleShape={changeImageShape}
           handleKeepRatio={() => setDefaultKeepAspectRatio(!defaultKeepAspectRatio)} galleryEffects={galleryEffects} handleCropping={changeCropping}
+          onTagClick={handleTagClick}
+          setImages={setImages}
         />
         <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
           {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}
@@ -728,9 +822,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           {/* We can switch back to previous back to top icon if needed */}
           {(!isRealGallery || visible) && // "visible" means side panel is visible
             <OverlayTrigger
-                  placement="top"
-                  overlay={<Tooltip>Back to top</Tooltip>}
-                >
+              placement="top"
+              overlay={<Tooltip>Back to top</Tooltip>}
+            >
               <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full ms-3 gallery-map-back-to-top-button" onClick={scrollToTop}>
                 <svg className="" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="3 0 18 22">
                   <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="m5 15 7-7 7 7" />
@@ -741,17 +835,17 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         </div>
         <div className="justify-end py-3 gallery-map-interface-zoom-in-re-center-zoom-out-buttons" style={{ position: 'fixed', bottom: 0, right: 0, zIndex: 10 }}>
           <OverlayTrigger
-                placement="top"
-                overlay={<Tooltip>Zoom out</Tooltip>}
-              >
+            placement="top"
+            overlay={<Tooltip>Zoom out</Tooltip>}
+          >
             <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-2" onClick={() => cameraControlRef.current.zoom(-1, true)}>
               <span className="tw:text-2xl tw:-translate-y-0.5">-</span>
             </button>
           </OverlayTrigger>
           <OverlayTrigger
-                placement="top"
-                overlay={<Tooltip>Re-center</Tooltip>}
-              >
+            placement="top"
+            overlay={<Tooltip>Re-center</Tooltip>}
+          >
             <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-2" onClick={() => {
               cameraPositionDest.set(0,0,0)
               cameraControlRef.current._targetEnd = cameraPositionDest
@@ -763,9 +857,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
             </button>
           </OverlayTrigger>
           <OverlayTrigger
-                placement="top"
-                overlay={<Tooltip>Zoom in</Tooltip>}
-              >
+            placement="top"
+            overlay={<Tooltip>Zoom in</Tooltip>}
+          >
             <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-3" onClick={() => { cameraControlRef.current.zoom(1, true) }}>
               <span className="tw:text-2xl tw:-translate-y-0.5">+</span>
             </button>
@@ -777,6 +871,14 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         isEditing={isEditing}
         visible={visible}
         onOpenSidePanel={handleSidePanel}
+      />
+      <FilterOverlay
+        open={openFilter}
+        target={filterButtonRef.current}
+        onClose={() => setOpenFilter(false)}
+        onTagChange={setFilterTags}
+        onSearchChange={setFilterSearch}
+        ref={filterOverlayRef}
       />
     </>
   );

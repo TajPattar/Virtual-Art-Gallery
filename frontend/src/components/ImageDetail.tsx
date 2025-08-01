@@ -13,7 +13,7 @@ import { useLazyGetAllTagsQuery } from "@/features/userImages/imagesApi";
 
 // NOTE: parent should provide handle function for calling api
 
-function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEditChanges, isUpdating, visibilityDisabled, isEditing, setIsEditing }:
+function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEditChanges, isUpdating, visibilityDisabled, onTagClick, isEditing, setIsEditing }:
   {
     image: Image,
     isAuthenticated: boolean,
@@ -22,6 +22,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
     onSubmitEditChanges: (imageId: string, title: string, description: string, tags: string[], visibility: string) => Promise<void>,
     isUpdating?: boolean,
     visibilityDisabled?: boolean,
+    onTagClick?: (tag: string) => void,
     isEditing: boolean,
     setIsEditing: Dispatch<SetStateAction<boolean>>
   }
@@ -147,7 +148,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
               <span className="fs-5">{image.description}</span>
             </Card.Text>
 
-            <TagList tags={image.tags} />
+            <TagList tags={image.tags} onTagClick={onTagClick} />
           </div>
           :
           <>
@@ -199,7 +200,6 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
           </>
         }
       </Card.Body>
-
     </Card>
   )
 }
