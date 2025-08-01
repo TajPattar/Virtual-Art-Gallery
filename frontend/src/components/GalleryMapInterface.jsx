@@ -1,7 +1,7 @@
-import { Canvas, useThree, useLoader } from "@react-three/fiber";
-import { CameraControls, Center, CameraControlsImpl, Stars, PerformanceMonitor  } from "@react-three/drei";
+import { Canvas, useThree } from "@react-three/fiber";
+import { CameraControls, Center, CameraControlsImpl, Stars, PerformanceMonitor } from "@react-three/drei";
 import { useState, useRef, useImperativeHandle, useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/Addons.js";
 import * as THREE from "three";
 import { Button, OverlayTrigger, Tooltip, Badge } from "react-bootstrap";
@@ -65,7 +65,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const filterButtonRef = useRef(null)
   const filterOverlayRef = useRef(null)
   const [filterTags, setFilterTags] = useState([])
-  const [filterSearch, setFilterSearch] = useState("")  
+  const [filterSearch, setFilterSearch] = useState("")
   const [dpr, setDpr] = useState(1.5)
 
   //https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
@@ -95,10 +95,10 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         }
       }
     };
-    
+
     window.addEventListener('popstate', handlePopState);
     window.history.pushState(null, '', window.location.pathname);
-    
+
     return () => {
       window.removeEventListener('popstate', handlePopState);
     };
@@ -134,7 +134,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [getPositionsKmeans, { isLoading: processingKmeans }] = useGetPositionsKmeansMutation();
 
   const navigate = useNavigate()
-  const from = useLocation().state?.from
   const sidePanelScrollRef = useRef(null)
   const canvasRef = useRef()
 
@@ -211,7 +210,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     if (currImgId && dragging !== TransformBox.COUNT) {
       const index = images.findIndex(img => img.imageId._id === currImgId)
       clientToCanvasCoord(event)
-      imageRefs.current[index].handleResize(vector, 
+      imageRefs.current[index].handleResize(vector,
         defaultKeepAspectRatio ? !keepAspectRatio : keepAspectRatio) // invert controls if default is set alr
       setIsDirty(true);
     }
@@ -269,7 +268,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     try {
       await updateGallery({ galleryId: gallery._id, changes: formData }).unwrap();
       setIsDirty(false);
-      navigate(`/galleries/${gallery._id}`, { replace: true, state: { from } });
+      navigate(`/galleries/${gallery._id}`);
     } catch (err) {
       console.error("Failed to save gallery changes:", err);
       toast("Unable to save gallery changes. Please try again later.", { type: "error" });
@@ -347,9 +346,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         height: 10,
         hue: 0,
         saturation: 0.5,
-        brightness: 0.5, 
+        brightness: 0.5,
         contrast: 0.5,
-        cropping: {x: 0, y: 0, z: 1, w: 1},
+        cropping: { x: 0, y: 0, z: 1, w: 1 },
         shape: "square"
       }
       setImages([...newImages, newGalleryImage])
@@ -403,11 +402,11 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         y = 0
         w = 1
       }
-      return({
-        ... img, 
+      return ({
+        ...img,
         width: newWidth,
         height: newHeight,
-        cropping: {x, y, z, w}
+        cropping: { x, y, z, w }
       })
     })
   }
@@ -542,7 +541,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const markAsDirty = () => setIsDirty(true);
 
   const renderedImages = images.map((img, index) => {
-    const galleryImage = {...img, imageId: img.imageId._id}
+    const galleryImage = { ...img, imageId: img.imageId._id }
     // console.log(galleryImage)
     return (
       <GalleryImage
@@ -564,7 +563,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const posterId = (isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId)
   const isOwner = (gallery && currentUser === posterId)
 
-  const galleryEffects = {... gallery, backgroundEffects: {stars: stars},
+  const galleryEffects = {
+    ...gallery, backgroundEffects: { stars: stars },
     backgroundColor: color, backgroundImageCols: cols, backgroundImageRows: rows,
     lightingColor: lightingColor, lightingIntensity: lightingIntensity
   }
@@ -576,9 +576,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     <>
       <div className="">
         <div className="d-flex px-3" style={{ position: 'absolute', zIndex: 1 }}>
-          {/*{isRealGallery && <BackButton />}*/}
           {isRealGallery && (
-            <BackButton onClick={() => handleNavigationConfirm(from || `/galleries/${gallery._id}`)} />
+            <BackButton onClick={() => { handleNavigationConfirm(`/galleries/${gallery._id}`) }} />
           )}
           {gallery.visibility == "Private" && ( // Referenced: ImageThumbnail.tsx lines 163 - 169
             <img
@@ -595,7 +594,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
               }}
             />
           )}
-          <h1 className="text-light text-truncate" style={{maxWidth: '1000px'}}>{gallery.name}</h1>
+          <h1 className="text-light text-truncate" style={{ maxWidth: '1000px' }}>{gallery.name}</h1>
           &nbsp; &nbsp;
           {/*{isRealGallery && <UserLabel userId={gallery.posterId} />}*/}
           {isRealGallery && (
@@ -833,7 +832,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
             overlay={<Tooltip>Re-center</Tooltip>}
           >
             <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-2" onClick={() => {
-              cameraPositionDest.set(0,0,0)
+              cameraPositionDest.set(0, 0, 0)
               cameraControlRef.current._targetEnd = cameraPositionDest
               cameraControlRef.current._zoomEnd = 10 // hard coded to be default = 10 for now
             }}>

@@ -80,7 +80,7 @@ export interface Gallery {
   visibility: string;
 }
 
-export const isUser = (user: unknown): user is User => {
+export const isUser = (user: unknown): user is User => { // User to string
   if (typeof user !== "object" || user === null) return false
   if (!("_id" in user) || !("username" in user) || !("image" in user)) return false
   const candidateUser = user as User
