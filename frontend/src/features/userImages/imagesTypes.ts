@@ -1,13 +1,20 @@
 // TODO: update or use utils.ts
 
+export interface UserSettings {
+  hasSeenProfilePageTour?: boolean;
+  hasSeenGalleryEditTour?: boolean;
+}
+
 export interface User {
   _id: string;
   username: string;
   image: string;
-  bio: string
+  bio: string;
+  warnOnPlatformGallery: boolean;
+  settings: UserSettings;
   createdAt: Date;
   updatedAt: Date;
-}
+};
 
 export interface Comment {
   _id: string;

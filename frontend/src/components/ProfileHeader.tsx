@@ -147,7 +147,7 @@ function ProfileHeader() {
               ) : (
                 <div>
                   <textarea value={previewBio} onChange={handleBioChange} className="form-control" rows={8} />
-                  <Card className="mt-3">
+                  <Card className="mt-3 mb-2 p-0">
                     <Card.Header>Settings</Card.Header>
                     <Card.Body>
                       <Form.Check

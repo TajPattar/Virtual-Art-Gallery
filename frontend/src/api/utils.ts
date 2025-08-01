@@ -38,6 +38,7 @@ export interface User {
   username: string;
   image: string;
   bio: string;
+  warnOnPlatformGallery: boolean;
   settings: UserSettings;
   createdAt: Date;
   updatedAt: Date;

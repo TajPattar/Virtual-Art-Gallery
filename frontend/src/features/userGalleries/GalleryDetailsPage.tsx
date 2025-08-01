@@ -26,8 +26,8 @@ import Loading from '@/components/Loading';
 import { TimeWrapper } from '@/components/TimeWrapper';
 import { toast } from 'react-toastify';
 import { BasicConfirm } from '@/components/BasicConfirm';
-import {Thumbnail} from "@/components/ImageThumbnail";
-import {toStaticUrl} from "@/api/urls";
+import { Thumbnail } from "@/components/ImageThumbnail";
+import { toStaticUrl } from "@/api/urls";
 
 function GalleryDetailsPage() {
     const navigate = useNavigate();
@@ -72,7 +72,9 @@ function GalleryDetailsPage() {
             posterId: isUser(imgWrapper.imageId.posterId) ? imgWrapper.imageId.posterId._id : imgWrapper.imageId.posterId,
             description: imgWrapper.imageId.description,
             tags: imgWrapper.imageId.tags,
-            inPlatformGallery: imgWrapper.imageId.inPlatformGallery
+            inPlatformGallery: imgWrapper.imageId.inPlatformGallery,
+            width: 0,
+            height: 0
         }));
     }, [gallery?.images]);
 
@@ -121,7 +123,7 @@ function GalleryDetailsPage() {
 
     const handleStarClick = async (thumbnail: Thumbnail) => {
         if (!currentUserId) return;
-        try{
+        try {
             await toggleImageInPlatformGallery({ imageId: thumbnail.id }).unwrap();
         } catch (err) {
             console.error("Failed to toggle image in platform gallery:", err);
@@ -170,7 +172,7 @@ function GalleryDetailsPage() {
                     {/* Right - User Info */}
                     <div className='col-md-4 d-flex flex-column justify-content-start'>
                         <div>
-                        <BackButton />
+                            <BackButton />
                         </div>
                         <div className="d-flex flex-column justify-content-start pt-4">
                             <TimeWrapper date={gallery.createdAt} className="mb-3">
@@ -193,7 +195,7 @@ function GalleryDetailsPage() {
 
                             {/* likes */}
                             <div className="mb-3 d-flex justify-content-between">
-                            <LikeButton
+                                <LikeButton
                                     isAuthenticated={isAuthenticated}
                                     currentUserId={currentUserId}
                                     isOwner={isGalleryOwner}
@@ -253,7 +255,7 @@ function GalleryDetailsPage() {
                 {/* calculated stats (total img + unique tags) and  images. */}
                 <div className="row mb-4">
                     <div className="col">
-                        <Card>
+                        <Card className="p-0">
                             <Card.Header as="h5">Gallery Stats</Card.Header>
                             <Card.Body>
                                 <Card.Text>
@@ -285,10 +287,8 @@ function GalleryDetailsPage() {
                             <ThumbnailList
                                 thumbnails={imageThumbnails}
                                 selecting={false}
-                                handleStarClick={handleStarClick}
                                 handleSelect={() => { }}
                                 isGallery={false}
-                                isTogglingStar={isTogglingStar}
                             />
                         ) : (
                             <p className="text-muted">This gallery has no images yet.</p>
