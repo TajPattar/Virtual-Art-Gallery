@@ -434,10 +434,10 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   function applyMLOutput(output, thumbnails) {
     // console.log(output)
     // console.log(images)
-    images.map((image, index) => {
-        imageRefs.current[index].updateImagePosition(output[index].positionX,
-          output[index].positionY, output[index].positionZ, output[index].rotation)
-    })
+    // images.map((image, index) => {
+    //     imageRefs.current[index].updateImagePosition(output[index].positionX,
+    //       output[index].positionY, output[index].positionZ, output[index].rotation)
+    // })
 
     // let updatedImgs = []
     // for (let i = 0; i < images.length; i++) {
@@ -445,7 +445,13 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     //   updatedImgs.push(img)
     //   updatedImgs[i].imageId = images[i].imageId
     // }
-    let newImages = thumbnails ? getSquareThumbnails(images) : images.slice()
+    let newImages = thumbnails ? getSquareThumbnails(images) : images.map(img => ({...img}))
+    newImages.map((image, index) => {
+      image.positionX = output[index].positionX
+      image.positionY = output[index].positionY
+      image.positionZ = output[index].positionZ
+      image.rotation = output[index].rotation
+    })
     setImages([...newImages])
     setIsDirty(true)
   }

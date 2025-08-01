@@ -1,6 +1,6 @@
 import { useThree, useLoader } from "@react-three/fiber";
 import { DragControls, useCursor, Line } from "@react-three/drei";
-import { useState, useRef, useImperativeHandle, useEffect } from "react";
+import { useState, useRef, useImperativeHandle, useEffect, Suspense } from "react";
 import * as THREE from "three"
 
 import { TransformBox } from "@/api/constants";
@@ -250,11 +250,11 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
 
   function updateImagePosition(x, y, z, rotation) {
     imageRef.current.getWorldPosition(worldPosition)
-    if (x && y) {
+    if (x !== null && y !== null) {
       translateXY(imageRef, x - worldPosition.x, y - worldPosition.y)
     }
-    if (rotation) imageRef.current.rotation.z = rotation
-    if (z) imageRef.current.translateZ(z - worldPosition.z)
+    if (rotation !== null) imageRef.current.rotation.z = rotation
+    if (z !== null) imageRef.current.translateZ(z - worldPosition.z)
   }
 
   // can't directly disable drag controls
@@ -390,7 +390,10 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
             handleImageClick()
             e.stopPropagation()
           }}
-          onPointerMissed={(e) => e.type === 'click' && (setClicked(false))}
+          onPointerMissed={(e) => {
+            setHovered(false)
+            if (e.type === 'click') setClicked(false)
+          }}
           onPointerOver={(e) => {
             if (isDragging) return
             e.stopPropagation()
@@ -401,6 +404,7 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
           visible={visible}
         >
           <planeGeometry args={size} />
+          <Suspense fallback={<meshStandardMaterial color={"white"} />}>
           <meshStandardMaterial ref={materialRef} map={img} toneMapped={false} transparent opacity={opacity ? opacity: 1} alphaMap={alphaTexture}  
             onBeforeCompile={(shader) => {
               // ref: https://github.com/mrdoob/three.js/blob/master/examples/webgl_materials_modified.html
@@ -478,6 +482,7 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
                 if (materialRef.current) materialRef.current.userData = shader
             }}
           />
+          </Suspense>
           <Line
             ref={borderRef}
             points={points}
