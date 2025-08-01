@@ -67,7 +67,7 @@ const AboutPage = () => {
       description:
         "Create curated galleries and visual stories from your collection.",
       color: "#818cf8",
-      image: "AboutPageStar.png",
+      image: "AboutPageGallery.jpg",
     },
     {
       title: "Favorites & Discovery",
