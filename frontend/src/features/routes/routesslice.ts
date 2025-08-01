@@ -26,8 +26,7 @@ const routesSlice = createSlice({
       const { to, from } = action.payload
       state.map[to] = from
 
-      // TODO: prune map after some size OR ignore the ones we don't care about
-      printMap(state.map)
+      // printMap(state.map)
     },
   },
 })

@@ -10,7 +10,6 @@ const VALID_FROM_KEYS = [
   "/users/:userId/favorite-images",
   "/users/:userId/favorite-galleries",
   "/users/:userId/platform-images",
-  // "/images/:imageId",
   "/search",
   "/"
 ]
@@ -19,7 +18,6 @@ const VALID_FROM_KEYS = [
 // note: edge case if all pages have back button, then we need a more sophisticated system
 const VALID_TO_KEYS = [
   "/galleries/:galleryId",
-  // "/galleries/:galleryId/map",
   "/images/:imageId",
 ]
 
@@ -51,16 +49,17 @@ const RouteObserver = () => {
   const lastLocation = useRef<string>(location.pathname + location.search)
   const lastValid = useRef<string>("/")
   const dispatch = useDispatch()
-
+  
   useEffect(() => {
     const currentWithSearch = location.pathname + location.search
-    const fromKey = lastValid.current
     const toKey = normalizePathWithSearch(location)
-
+    
     if (VALID_FROM_KEYS.includes(normalizePath(lastLocation.current.split("?")[0]))) {
       lastValid.current = lastLocation.current
     }
 
+    const fromKey = lastValid.current
+    
     if (VALID_TO_KEYS.includes(normalizePath(location.pathname))) {
       dispatch(setPreviousRoute({ to: toKey, from: fromKey }))
     }
