@@ -72,7 +72,7 @@ const AboutPage = () => {
     {
       title: "Favorites & Discovery",
       description:
-        "Discover new art through our advanced search and star your favorites.",
+        "Discover new art through our advanced search and keep track of your favorites.",
       color: "#fde047",
       image: null,
     },
@@ -136,7 +136,7 @@ const AboutPage = () => {
           Virtual Art Gallery
         </h1>
         <p style={{ fontSize: "1.25rem", marginBottom: "2rem" }}>
-          Transform your digital art into immersive experiences. Upload, curate,
+          Transform your pictures into immersive experiences. Upload, curate,
           and share.
         </p>
         <button
