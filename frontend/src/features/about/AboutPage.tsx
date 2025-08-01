@@ -53,14 +53,14 @@ const AboutPage = () => {
       description:
         "Upload your artwork and let our self developed machine learning algorithm generate rich metadata and tags.",
       color: "#a78bfa",
-      image: null,
+      image: "AboutPageMachineLearning.png",
     },
     {
       title: "Interactive Canvas",
       description:
         "Arrange your collection on an infinite canvas with machine learning suggestions.",
       color: "#f472b6",
-      image: null,
+      image: "AboutPageMachineLearning.png",
     },
     {
       title: "Gallery Collections",
