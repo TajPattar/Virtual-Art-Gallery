@@ -463,24 +463,46 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   }
 
   const fetchImgPositionsKmeans = async (ref, cropThumbnails) => {
+    const id = toast.loading("Generating new image positions. This may take a few minutes.");
     console.log(cropThumbnails)
     try {
       const inputImages = prepareMLInput(cropThumbnails)
       const response = await getPositionsKmeans({ inputImages: inputImages, refImage: ref }).unwrap();
       applyMLOutput(response, cropThumbnails)
+      toast.update(id, {
+        render: "Successfully generated new image positions.",
+        type: "success",
+        isLoading: false
+      });
     } catch (err) {
-      console.log(err)
       console.error(err.data.message);
+      toast.update(id, {
+        render: "Unable to generate new image positions. Please try again later.",
+        type: "error",
+        isLoading: false
+      });
     }
   }
 
   const fetchImgPositionsTheme = async () => {
+    const id = toast.loading("Generating new image positions. This may take a few minutes.");
+
     try {
       const inputImages = prepareMLInput(false)
       const response = await getPositionsTheme({ inputImages: inputImages }).unwrap();
       applyMLOutput(response, false)
+      toast.update(id, {
+        render: "Successfully generated new image positions.",
+        type: "success",
+        isLoading: false
+      });
     } catch (err) {
       console.error(err.data.message);
+      toast.update(id, {
+        render: "Unable to generate new image positions. Please try again later.",
+        type: "error",
+        isLoading: false
+      });
     }
   }
 
