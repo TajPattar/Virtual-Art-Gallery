@@ -5,7 +5,7 @@ import LikeButton from '@/components/buttons/LikeButton';
 import UserLabel from '@/components/UserLabel';
 import { selectCurrentUserId } from '@/features/auth/authslice';
 import { useLocation, useNavigate, useParams, Link } from 'react-router-dom';
-import { Badge, Button, Container, Stack, Card } from 'react-bootstrap';
+import { Badge, Button, Container, Stack, Card, Accordion } from 'react-bootstrap';
 import { User, isUser } from '../userImages/imagesTypes';
 import { ConfirmDelete } from '@/components/ConfirmDelete';
 import { useToggleImageInPlatformGalleryMutation } from '../userImages/imagesApi';
@@ -145,18 +145,18 @@ function GalleryDetailsPage() {
 
     return (
         <Container>
-            <div className="d-flex flex-column p-4" style={{ boxSizing: 'border-box' }}>
-                <div className="row" style={{ flex: '1 1 auto', marginBottom: '1rem' }}>
+            <div className="d-flex flex-column p-4" style={{boxSizing: 'border-box'}}>
+                <div className="row" style={{flex: '1 1 auto', marginBottom: '1rem'}}>
                     {/* Upper Left - Thumbnail */}
                     <div className="col-md-8 d-flex justify-content-center align-items-start">
                         <div
                             className="border border-dark p-3 w-100 h-100 text-center rounded"
-                            style={{ display: 'flex', flexDirection: 'column' }}
+                            style={{display: 'flex', flexDirection: 'column'}}
                         >
                             <Link
                                 to={`/galleries/${galleryId}/map`}
-                                state={{ from }}
-                                style={{ flex: '1 1 auto' }}
+                                state={{from}}
+                                style={{flex: '1 1 auto'}}
                             >
                                 <img
                                     src={gallery.imageUrl}
@@ -170,11 +170,11 @@ function GalleryDetailsPage() {
                     {/* Right - User Info */}
                     <div className='col-md-4 d-flex flex-column justify-content-start'>
                         <div>
-                        <BackButton />
+                            <BackButton/>
                         </div>
                         <div className="d-flex flex-column justify-content-start pt-4">
                             <TimeWrapper date={gallery.createdAt} className="mb-3">
-                                <UserLabel userId={gallery.posterId as User} />
+                                <UserLabel userId={gallery.posterId as User}/>
                             </TimeWrapper>
                             {
                                 gallery.visibility === "Private" &&
@@ -193,7 +193,7 @@ function GalleryDetailsPage() {
 
                             {/* likes */}
                             <div className="mb-3 d-flex justify-content-between">
-                            <LikeButton
+                                <LikeButton
                                     isAuthenticated={isAuthenticated}
                                     currentUserId={currentUserId}
                                     isOwner={isGalleryOwner}
@@ -218,7 +218,7 @@ function GalleryDetailsPage() {
                             <div className="tw:grid tw:grid-cols-2 tw:gap-2">
                                 <button
                                     className="btn btn-primary tw:pointer-events-auto"
-                                    onClick={() => navigate(`/galleries/${galleryId}/map`, { state: { from } })}>
+                                    onClick={() => navigate(`/galleries/${galleryId}/map`, {state: {from}})}>
                                     View Gallery
                                 </button>
                                 {isAuthenticated && (
@@ -234,12 +234,12 @@ function GalleryDetailsPage() {
                                     <>
                                         <button
                                             className="btn btn-primary tw:pointer-events-auto"
-                                            onClick={() => navigate(`/galleries/${galleryId}/map/edit`, { state: { from } })}>
+                                            onClick={() => navigate(`/galleries/${galleryId}/map/edit`, {state: {from}})}>
                                             Edit Gallery Map
                                         </button>
                                         <button
                                             className="btn btn-primary tw:pointer-events-auto"
-                                            onClick={() => navigate(`/galleries/${galleryId}/edit`, { state: { from } })}>
+                                            onClick={() => navigate(`/galleries/${galleryId}/edit`, {state: {from}})}>
                                             Edit Gallery Details
                                         </button>
                                     </>
@@ -260,7 +260,7 @@ function GalleryDetailsPage() {
                                     <strong>Total Images:</strong> {imageCount}
                                 </Card.Text>
                                 <div>
-                                    <strong>Unique Tags:</strong>  {uniqueTags.length}
+                                    <strong>Unique Tags:</strong> {uniqueTags.length}
                                     {uniqueTags.length > 0 ? (
                                         <div className="mt-2 d-flex flex-wrap gap-2">
                                             {uniqueTags.map(tag => (
@@ -278,7 +278,7 @@ function GalleryDetailsPage() {
                     </div>
                 </div>
 
-                <div className="row mb-5">
+                {/*<div className="row mb-5">
                     <div className="col">
                         <h3 className="mb-3">Images in this Gallery</h3>
                         {imageThumbnails.length > 0 ? (
@@ -294,7 +294,29 @@ function GalleryDetailsPage() {
                             <p className="text-muted">This gallery has no images yet.</p>
                         )}
                     </div>
-                </div>
+                </div>*/}
+
+                <Accordion defaultActiveKey="1" className="mb-5">
+                    <Accordion.Item eventKey="0">
+                        <Accordion.Header>
+                            <h3 className="mb-0">View Images in this Gallery</h3>
+                        </Accordion.Header>
+                        <Accordion.Body>
+                            {imageThumbnails.length > 0 ? (
+                                <ThumbnailList
+                                    thumbnails={imageThumbnails}
+                                    selecting={false}
+                                    handleStarClick={handleStarClick}
+                                    handleSelect={() => {}}
+                                    isGallery={false}
+                                    isTogglingStar={isTogglingStar}
+                                />
+                            ) : (
+                                <p className="text-muted">This gallery has no images yet.</p>
+                            )}
+                        </Accordion.Body>
+                    </Accordion.Item>
+                </Accordion>
 
 
                 {/* Comments*/}
