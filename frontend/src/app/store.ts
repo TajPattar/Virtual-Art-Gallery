@@ -3,6 +3,7 @@ import authReducer from '@/features/auth/authslice'
 import imageReducer from '@/features/userImages/imagesslice'
 import userReducer from '@/features/users/usersslice'
 import galleriesReducer from '@/features/userGalleries/galleriesSlice'
+import routesReducer from '@/features/routes/routesslice'
 import { api } from '@/api/api'
 import { GetPositionsAPI } from '@/features/mapInterface/getPositionsApi'
 
@@ -13,6 +14,7 @@ export const store = configureStore({
     images: imageReducer,
     users: userReducer,
     galleries: galleriesReducer,
+    routes: routesReducer,
     [api.reducerPath]: api.reducer,
     [GetPositionsAPI.reducerPath]: GetPositionsAPI.reducer
   },

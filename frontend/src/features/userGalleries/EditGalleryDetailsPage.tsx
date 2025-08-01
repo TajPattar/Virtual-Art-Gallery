@@ -77,7 +77,7 @@ const EditGalleryDetailsPage: React.FC = () => {
     };
 
     const goBack = () => {
-        navigate(`/galleries/${galleryId}`, { replace: true, state: { from } });
+        navigate(`/galleries/${galleryId}`);
     }
 
 
