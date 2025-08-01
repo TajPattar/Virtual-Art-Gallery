@@ -72,7 +72,8 @@ function App() {
       <SessionObserver />
       <NavBar />
       <ToastContainer
-        position="top-right"
+        position="top-center"
+        // style={{ top: "70px" }}
         autoClose={5000}
         hideProgressBar={false}
         closeOnClick={false}
