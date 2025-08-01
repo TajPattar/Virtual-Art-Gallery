@@ -88,8 +88,8 @@ export const galleriesApi = api.injectEndpoints({
                     imageUrl: toStaticUrl(img.imageUrl)
                 }))
             }),
-            providesTags: (result) => [
-                { type: "Gallery", id: "gallery-favorites" },
+            providesTags: (result, error, arg) => [
+                { type: "Gallery", id: `gallery-favorites-${arg.userId}` },
                 ...(result?.docs.map((gallery) => ({ type: "Gallery" as const, id: gallery._id })) || [])
             ]
         }),
@@ -104,7 +104,10 @@ export const galleriesApi = api.injectEndpoints({
                 ...response,
                 imageUrl: toStaticUrl(response.imageUrl)
             }),
-            invalidatesTags: [{ type: 'Gallery', id: 'gallery-list' }],
+            invalidatesTags: [
+                { type: 'Gallery', id: 'gallery-list' },
+                { type: "Gallery", id: "SEARCH_LIST_GALLERY" }
+            ],
         }),
 
         updateGalleryDetails: builder.mutation<Gallery, { galleryId: string; changes: FormData }>({
@@ -113,7 +116,10 @@ export const galleriesApi = api.injectEndpoints({
                 method: 'PATCH',
                 body: changes,
             }),
-            invalidatesTags: (result, error, arg) => [{ type: 'Gallery', id: arg.galleryId }],
+            invalidatesTags: (result, error, arg) => [
+                { type: 'Gallery', id: arg.galleryId },
+                { type: "Gallery", id: "SEARCH_LIST_GALLERY" }
+            ],
         }),
 
         deleteGallery: builder.mutation<void, { galleryId: string; userId: string }>({
@@ -122,8 +128,9 @@ export const galleriesApi = api.injectEndpoints({
                 method: 'DELETE',
             }),
             invalidatesTags: (result, error, arg) => [
-                { type: 'Gallery', id: arg.galleryId }, 
-                { type: 'Gallery', id: `gallery-list` }
+                { type: 'Gallery', id: arg.galleryId },
+                { type: 'Gallery', id: `gallery-list` },
+                { type: "Gallery", id: "SEARCH_LIST_GALLERY" }
             ],
         }),
 
@@ -152,8 +159,9 @@ export const galleriesApi = api.injectEndpoints({
                 // body: { userId },
             }),
             invalidatesTags: (result, error, arg) => [
-                { type: 'Gallery', id: arg.galleryId }, 
-                { type: 'Gallery', id: `gallery-favorites-${arg.userId}` }
+                { type: 'Gallery', id: arg.galleryId },
+                { type: 'Gallery', id: `gallery-favorites-${arg.userId}` },
+                { type: "Gallery", id: "SEARCH_LIST_GALLERY" }
             ],
         }),
     }),
