@@ -431,39 +431,25 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   }
 
   function applyMLOutput(output, thumbnails) {
-    let toBeRemoved = []
-    let outputIndex = 0
-
     // console.log(output)
     // console.log(images)
     images.map((image, index) => {
-      if (outputIndex >= output.length || !output[outputIndex] || output[outputIndex].imageId !== image.imageId._id) {
-        toBeRemoved.push(index)
-      } else {
-        // console.log("updating")
-        imageRefs.current[index].updateImagePosition(output[outputIndex].positionX,
-          output[outputIndex].positionY, output[outputIndex].positionZ, output[outputIndex].rotation)
-        outputIndex++
-      }
+        imageRefs.current[index].updateImagePosition(output[index].positionX,
+          output[index].positionY, output[index].positionZ, output[index].rotation)
     })
 
-    let updatedImgs = []
-    for (let i = 0; i < images.length; i++) {
-      const img = imageRefs.current[i].getImageDetails()
-      updatedImgs.push(img)
-      updatedImgs[i].imageId = images[i].imageId
-    }
-    let newImages = thumbnails ? getSquareThumbnails(updatedImgs) : updatedImgs.slice()
-    toBeRemoved.map(index => {
-      newImages.splice(index, 1)
-    })
+    // let updatedImgs = []
+    // for (let i = 0; i < images.length; i++) {
+    //   const img = imageRefs.current[i].getImageDetails()
+    //   updatedImgs.push(img)
+    //   updatedImgs[i].imageId = images[i].imageId
+    // }
+    let newImages = thumbnails ? getSquareThumbnails(images) : images.slice()
     setImages([...newImages])
     setIsDirty(true)
-    // console.log(newImages)
   }
 
   const fetchImgPositionsKmeans = async (ref, cropThumbnails) => {
-    console.log(cropThumbnails)
     try {
       const inputImages = prepareMLInput(cropThumbnails)
       const response = await getPositionsKmeans({ inputImages: inputImages, refImage: ref }).unwrap();
@@ -521,7 +507,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     const img = canvasRef.current?.toDataURL('image/png')
     const link = document.createElement("a");
     link.href = img;
-    link.download = "gallery_screenshot";
+    link.download = "gallery_" + gallery.name + "_screenshot";
     link.click();
   }
 

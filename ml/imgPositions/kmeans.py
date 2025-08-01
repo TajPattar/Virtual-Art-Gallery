@@ -31,6 +31,7 @@ def computePositionsKmeans(refImageUrl, inputImages):
     im_file = BytesIO(im_bytes)  # convert image to file-like object
     refImage = Image.open(im_file)   # img is now PIL Image object
     refImage = refImage.convert('RGB')
+    # refImage.save("out.png")
 
     # figure out diff number of colours 
     baseColors, pixel_count = extcolors.extract_from_image(refImage)
@@ -41,11 +42,17 @@ def computePositionsKmeans(refImageUrl, inputImages):
     # if baseColors == None:
     #     raise ImagePositionsError("Too many colors in ref image. Make sure the number of distinct colours is less than 256.")
     # totalPixels = refImage.width * refImage.height
-    numWhitePixels = sum(c[1] for c in baseColors if c[0] == (255, 255, 255))
+
+    white = (0, 0, 0)
+    for c in baseColors:
+        if sum(c[0]) > sum(white):
+            white = c[0]
+
+    numWhitePixels = sum(c[1] for c in baseColors if c[0] == white)
     if numWhitePixels == pixel_count:
         raise ImagePositionsError("Must have at least 1 colour in ref image (other than white).")
 
-    # note: count & rgb is flipped in extcolors (why)
+    # note: count & rgb is flipped in extcolors
     numUniqueColors = sum(1 for c in baseColors if c[1] / (pixel_count - numWhitePixels) > 0.05 ) # very naive algorithm: discard color if less than 5% presence
     print(numUniqueColors)
 
@@ -56,6 +63,11 @@ def computePositionsKmeans(refImageUrl, inputImages):
     colors = refImage.getcolors()
     palette = refImage.palette.colors
     numGroups = len(colors) - 1
+
+    white = (0, 0, 0)
+    for c in palette:
+        if sum(c) > sum(white):
+            white = c
 
     # --- 2: perform k-means -> group small photos into k groups
     # read in input images
@@ -93,11 +105,11 @@ def computePositionsKmeans(refImageUrl, inputImages):
 
     # ref for sorting: https://www.geeksforgeeks.org/python/sort-in-python/
     kmeans_groups_ranked = sorted(kmeans_groups_ranked, key=len)
-    colors_ranked = sorted([c for c in colors if palette[(255, 255, 255)] != c[1]], key=lambda x: x[0])
+    colors_ranked = sorted([c for c in colors if palette[white] != c[1]], key=lambda x: x[0])
 
     # reorder kmeans based on group size -> color
     new_kmeans_groups = []
-    for c in [c for c in colors if palette[(255, 255, 255)] != c[1]]:
+    for c in [c for c in colors if palette[white] != c[1]]:
         new_kmeans_groups.append(kmeans_groups_ranked[colors_ranked.index(c)])
 
     kmeans_groups_ranked = new_kmeans_groups
@@ -106,12 +118,13 @@ def computePositionsKmeans(refImageUrl, inputImages):
     # results in some images not being used
     reduceFactors = []
     for i in range(len(kmeans_groups_ranked)):
-        reduceFactors.append(math.sqrt(len(kmeans_groups_ranked[i]) / [c for c in colors if palette[(255, 255, 255)] != c[1]][i][0]))
+        reduceFactors.append(math.sqrt(len(kmeans_groups_ranked[i]) / [c for c in colors if palette[white] != c[1]][i][0]))
 
     reduceFactor = min(reduceFactors)
     targetWidth = math.ceil(refImage.width * reduceFactor)
     targetHeight = math.ceil(refImage.height * reduceFactor)
     refImage = refImage.resize([targetWidth, targetHeight], Image.Resampling.LANCZOS)
+    # refImage.save("out.png")
 
     groupCounters = []
     for i in range(len(colors) -1):
@@ -121,21 +134,47 @@ def computePositionsKmeans(refImageUrl, inputImages):
     # important note: since we applied quantization and it's an RGB image, the resulting image is now P formatted!
     # i.e. the array will be numbers corresponding to colours in palette
     ref_img_arr = np.asarray(refImage)
-    outputPositions = []
+    outputPositions = [None] * len(inputImages)
+    discardedSquares = []
 
     for i in range(refImage.height):
         for j in range(refImage.width):
             square = ref_img_arr[i][j]
-            if square != palette[(255, 255, 255)]: # if square is white, ignore. Otherwise, we place an image over it
+            if square != palette[white]: # if square is white, ignore. Otherwise, we place an image over it
                 # adjust square index, since we removed white
-                if square > palette[(255, 255, 255)]:
+                if square > palette[white]:
                     square = square - 1
                 if groupCounters[square] >= len(kmeans_groups_ranked[square]):
-                    print("Ran out of colour: " + str(square))
+                    # print("Ran out of colour: " + str(square))
+                    discardedSquares.append((i, j))
                     continue
-                currentImage = inputImages[kmeans_groups_ranked[square][groupCounters[square]]]
-                x, y = j * currentImage['height'], i * currentImage['width'] # remember organized by rows -> cols, so need to flip here
-                outputPositions.append(OutImage(currentImage['imageId'], currentImage['width'], currentImage['height'], x, y, 0))
+                currImageIndex = kmeans_groups_ranked[square][groupCounters[square]]
+                positionImageHelper(currImageIndex, inputImages, outputPositions, i, j)
                 groupCounters[square] += 1
 
+    # try to just place the remaining images
+    remainingImages = []
+    for i in range(len(kmeans_groups_ranked)):
+        remainingImages += kmeans_groups_ranked[i][groupCounters[i]:]
+    print(remainingImages)
+    print(discardedSquares)
+    discardCount = 0
+    if len(remainingImages) >= len(discardedSquares):
+        for (i, j) in discardedSquares:
+            currImageIndex = remainingImages[discardCount]
+            positionImageHelper(currImageIndex, inputImages, outputPositions, i, j)
+            discardCount += 1
+        starting_i = -1
+        starting_j = 1
+        for i in range(len(remainingImages) - discardCount):
+            currImageIndex = remainingImages[discardCount]
+            positionImageHelper(currImageIndex, inputImages, outputPositions, starting_i, starting_j)
+            discardCount += 1
+            starting_j += 1
+    # print(len(outputPositions))
     return outputPositions
+
+def positionImageHelper(currImageIndex, inputImages, outputPositions, i, j):
+    currentImage = inputImages[currImageIndex]
+    x, y = j * currentImage['height'], -1 * i * currentImage['width'] # remember organized by rows -> cols, so need to flip here
+    outputPositions[currImageIndex] = OutImage(currentImage['imageId'], currentImage['width'], currentImage['height'], x, y, 0)
