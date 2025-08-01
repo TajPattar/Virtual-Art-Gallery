@@ -592,7 +592,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   // - but there's a much more direct way of controlling zoom than orbitcontrols, which is nice
   return (
     <>
-      <div className="mt-2">
+      <div className={`${isGalleryMap ? "mt-3" : ""}`}>
         <div className="d-flex px-3" style={{ position: 'absolute', zIndex: 1 }}>
           {isRealGallery && (
             <BackButton onClick={() => { handleNavigationConfirm(`/galleries/${gallery._id}`) }} />

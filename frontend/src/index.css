@@ -478,7 +478,7 @@ canvas:active {
   top: 0;
   left: 0;
   width: 100%;
-  transform: translateY(-54px);
+  transform: translateY(-51px);
   transition: transform .25s ease-out;
   z-index: 2;
 }
