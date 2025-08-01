@@ -1,7 +1,7 @@
 import { Canvas, useThree } from "@react-three/fiber";
 import { CameraControls, Center, CameraControlsImpl, Stars, PerformanceMonitor } from "@react-three/drei";
 import { useState, useRef, useImperativeHandle, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/Addons.js";
 import * as THREE from "three";
 import { Button, OverlayTrigger, Tooltip, Badge } from "react-bootstrap";
@@ -67,6 +67,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [filterTags, setFilterTags] = useState([])
   const [filterSearch, setFilterSearch] = useState("")
   const [dpr, setDpr] = useState(1.5)
+  const location = useLocation()
 
   //https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
   //https://www.geeksforgeeks.org/javascript/javascript-addeventlistener-with-examples/
@@ -139,6 +140,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
 
   const vector = new THREE.Vector3();
   const cameraPositionDest = new THREE.Vector3();
+
+  const page = location.pathname
+  const isGalleryMap = page.includes("map")
 
   const filteredIndices = images
     .map((img, index) => index)
@@ -588,14 +592,14 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   // - but there's a much more direct way of controlling zoom than orbitcontrols, which is nice
   return (
     <>
-      <div className="">
+      <div className={`${isGalleryMap ? "mt-3" : ""}`}>
         <div className="d-flex px-3" style={{ position: 'absolute', zIndex: 1 }}>
           {isRealGallery && (
             <BackButton onClick={() => { handleNavigationConfirm(`/galleries/${gallery._id}`) }} />
           )}
           {gallery.visibility == "Private" && ( // Referenced: ImageThumbnail.tsx lines 163 - 169
             <img
-              src={toStaticUrl("/private.jpg")}
+              src={toStaticUrl("/private.png")}
               alt="Locked"
               // className="position-absolute"
               style={{
@@ -729,7 +733,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         </div>
 
       </div >
-      <div className="box" style={{ height: '100vh' }}>
+      <div className={`${isGalleryMap ? "gallery-map-canvas-container" : ""}`} style={{ height: "100vh" }}>
         {/* To make canvas focusable and receive keydown events: https://stackoverflow.com/questions/12886286/addeventlistener-for-keydown-on-canvas */}
         <Canvas className="gallery-map-canvas"
           dpr={dpr}

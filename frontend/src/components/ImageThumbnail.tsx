@@ -226,7 +226,7 @@ export const ImageThumbnail = ({
                 overlay={<Tooltip>Private</Tooltip>}
               >
                 <img
-                    src={toStaticUrl("/private.jpg")}
+                    src={toStaticUrl("/private.png")}
                     alt="Locked"
                     className="position-absolute bottom-0 end-0 p-2"
                     style={{ width: '40px', height: '40px', objectFit: 'contain', filter: 'invert(1)' }}
@@ -239,7 +239,7 @@ export const ImageThumbnail = ({
             <Modal.Title>Share to Platform Gallery</Modal.Title>
         </Modal.Header>
         <Modal.Body>
-            <p>Are you sure you want to add this image to the public Platform Gallery? The image will be visible to all visiters and be set as public.</p>
+            <p>Are you sure you want to add this image to the public Platform Gallery? The image will be visible to all visitors and be set as public.</p>
             {thumbnail.visibility === 'Private' && (
                 <p className="text-danger fw-bold">
                     Warning: This image is currently private. Adding it to the Platform Gallery will make it public.
