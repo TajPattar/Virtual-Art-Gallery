@@ -18,6 +18,7 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart, size = 0.5}) {
   );
 
   function handleDragStart() {
+    if (!visible) return
     if (defaultControls) defaultControls.enabled = false
     handleResizeStart()
   }
@@ -55,7 +56,8 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart, size = 0.5}) {
 
 // note: not a good idea to init position with use effect,
 // because then on rerender will reposition image
-export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragStart, opacity, isEditing, visible, isCropping, onModified, ref }) => {
+export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragStart, opacity, isEditing, 
+  visible, isCropping, onModified, isDragging, quality=1.0, ref }) => {
   useEffect(() => {
     // console.log(galleryImage)
     setCropping(galleryImage.cropping)
@@ -383,9 +385,16 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
         }
       }}>
         <mesh position={position}
-          onClick={handleImageClick}
+          onClick={(e) => {
+            if (isDragging) return
+            handleImageClick()
+            e.stopPropagation()
+          }}
           onPointerMissed={(e) => e.type === 'click' && (setClicked(false))}
-          onPointerOver={(e) => (e.stopPropagation(), setHovered(true))}
+          onPointerOver={(e) => {
+            if (isDragging) return
+            e.stopPropagation()
+            setHovered(true)}}
           onPointerOut={(e) => setHovered(false)}
           ref={imageRef}
           rotation={[0, 0, galleryImage.rotation]}

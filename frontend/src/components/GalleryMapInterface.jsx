@@ -1,10 +1,10 @@
 import { Canvas, useThree } from "@react-three/fiber";
-import { CameraControls, Center, CameraControlsImpl, Stars, PerformanceMonitor } from "@react-three/drei";
-import { useState, useRef, useImperativeHandle, useEffect } from "react";
+import { CameraControls, CameraControlsImpl, Stars, PerformanceMonitor } from "@react-three/drei";
+import { useState, useRef, useImperativeHandle, useEffect, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/Addons.js";
 import * as THREE from "three";
-import { Button, OverlayTrigger, Tooltip, Badge } from "react-bootstrap";
+import { Button, OverlayTrigger, Tooltip } from "react-bootstrap";
 
 import { ImageSidePanel } from "./sidePanel/ImageSidePanel";
 import { GalleryImage } from "./GalleryImage";
@@ -167,7 +167,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       setCurrImgDetails(null)
       setVisible(false)
     }
-  }, [filterTags, filterSearch, filteredIndices, currImgId, images])
+  }, [filteredIndices])
 
   const handleTagClick = tag => {
     filterOverlayRef.current?.addTag(tag)
@@ -177,6 +177,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   // better to handle this per image for dragging, after all
   function handleClick(image) {
     if (image === currImgId || !image) return
+    const currIndex = images.findIndex(img => img.imageId._id === currImgId)
+    imageRefs.current[currIndex]?.setActive(false)
     setVisible(true)
     setActivePane('details')
     setCurrImgId(image)
@@ -556,6 +558,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         onModified={markAsDirty}
         visible={filteredIndices.includes(index)}
         isCropping={false}
+        quality={0.1}
+        isDragging={dragging !== TransformBox.COUNT && img.imageId._id !== currImgId}
       />
     )
   })
@@ -745,7 +749,6 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
             cols={cols}
             color={color}
           />
-          <Center />
           <ambientLight intensity={lightingIntensity} color={lightingColor} />
           {renderedImages}
           <CameraControls
