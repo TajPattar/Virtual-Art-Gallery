@@ -52,11 +52,9 @@ export const NavBar = () => {
             <Nav className="me-auto">
             </Nav>
             <Nav>
-              {!isAuthenticated ? (
-                  <>
-                  <Nav.Link as={Link} to={`/about`} eventKey={6} className="tw:ml-5 NavBar-My-Galleries-Button-Within-Dropdown-Menu">About</Nav.Link>
-                  </>
-              ) : null }
+                <>
+                  <Nav.Link as={Link} to={`/platformwidegallery`} eventKey={5} className="tw:ml-5 NavBar-My-Galleries-Button-Within-Dropdown-Menu">Platform-Wide Gallery</Nav.Link>
+                </>
               {isAuthenticated && currentUser ? (
                 <>
                 <Nav.Link as={Link} to={`/users/${currentUser._id}/galleries`} eventKey={6} className="tw:ml-5 NavBar-My-Galleries-Button-Within-Dropdown-Menu">My Galleries</Nav.Link>
