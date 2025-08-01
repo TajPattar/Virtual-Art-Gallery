@@ -92,6 +92,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
     }
   }
   const handleImageDataGeneration = async () => {
+    if (isProcessingML) return;
     setIsProcessingML(true);
     toast("Generating new image data. This may take a few minutes.");
 

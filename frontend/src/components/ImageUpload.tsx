@@ -82,6 +82,7 @@ export const ImageUpload = () => {
 
     // generate image data
     const handleImageDataGeneration = async () => {
+        if (isProcessingML) return;
         setIsProcessingML(true);
         toast("Generating new image data. This may take a few minutes.");
         try {
@@ -92,17 +93,18 @@ export const ImageUpload = () => {
                 setTitle(response.title)
                 setDescription(response.description)
                 setTags([...new Set([...tags, ...response.tags])]);
-                setIsProcessingML(false);
                 toast("The image has been successfully updated with newly generated data. Please save the changes.", { type: "success" });
             }
         } catch (err) {
-            setIsProcessingML(false);
             toast("Unable to generate new image data. Please try again later.", { type: "error" });
+        } finally {
+            setIsProcessingML(false);
         }
     };
 
     // generate image data for all uploaded images
     const handleBatchImageDataGeneration = async () => {
+        if (isProcessingML) return;
         setIsProcessingML(true);
         toast("Generating new image data. This may take a few minutes.");
 
@@ -121,11 +123,11 @@ export const ImageUpload = () => {
             );
 
             setImageInfos(updatedImageInfos);
-            setIsProcessingML(false);
             toast("All uploaded images have been successfully updated with newly generated data.", { type: "success" });
         } catch (err) {
-            setIsProcessingML(false);
             toast("Unable to generate new image data. Please try again later.", { type: "error" });
+        } finally {
+            setIsProcessingML(false);
         }
     };
 
