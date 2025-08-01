@@ -465,6 +465,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       const response = await getPositionsTheme({ inputImages: inputImages }).unwrap();
       applyMLOutput(response, false)
     } catch (err) {
+      console.error(err);
       console.error(err.data.message);
     }
   }

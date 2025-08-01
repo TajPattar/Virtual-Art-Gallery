@@ -38,8 +38,8 @@ def imagePositions_theme(request):
             return JsonResponse({"message":error.reason}, status=404)
         except KeyError:
             return JsonResponse({"message": "Request body must contain field(s): `inputImages.`"}, status=400)
-        except Exception as e:
-            return JsonResponse({"message": f"An unexpected error occurred: {e}"}, status=500)
+        # except Exception as e:
+        #     return JsonResponse({"message": f"An unexpected error occurred: {e}"}, status=500)
 
 
 # expected input: refImage: img Url, images: [{img id, img url, img width, img height}]
