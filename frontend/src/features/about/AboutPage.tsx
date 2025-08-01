@@ -126,22 +126,21 @@ const AboutPage = () => {
         }}
       >
         <h1
-          style={{
-            fontSize: "3rem",
-            fontWeight: "bold",
-            color: "#c084fc",
-            marginBottom: "1rem",
-          }}
+            style={{
+                fontSize: "3rem",
+                fontWeight: "bold",
+                marginBottom: "1rem",
+            }}
         >
-          Virtual Art Gallery
+        Virtual Art Gallery
         </h1>
         <p style={{ fontSize: "1.25rem", marginBottom: "2rem" }}>
           Transform your pictures into immersive experiences. Upload, curate,
           and share.
         </p>
         <button
-          style={{
-            backgroundColor: "#9333ea",
+        style={{
+            backgroundColor: "#2563eb", // blue-600
             padding: "0.75rem 2rem",
             borderRadius: "9999px",
             fontWeight: "bold",
@@ -149,22 +148,22 @@ const AboutPage = () => {
             color: "white",
             cursor: "pointer",
             transition: "background 0.3s",
-          }}
-          onClick={() => {
+        }}
+        onClick={() => {
             if (isAuthenticated) {
-              navigate(`/users/${currentUserId}/images`);
+            navigate(`/users/${currentUserId}/images`);
             } else {
-              navigate("/register");
+            navigate("/register");
             }
-          }}
-          onMouseOver={(e) =>
-            (e.currentTarget.style.backgroundColor = "#7e22ce")
-          }
-          onMouseOut={(e) =>
-            (e.currentTarget.style.backgroundColor = "#9333ea")
-          }
+        }}
+        onMouseOver={(e) =>
+            (e.currentTarget.style.backgroundColor = "#1d4ed8") // blue-700
+        }
+        onMouseOut={(e) =>
+            (e.currentTarget.style.backgroundColor = "#2563eb") // reset to original
+        }
         >
-          🎨 Start Creating
+            Start Creating
         </button>
       </div>
 
