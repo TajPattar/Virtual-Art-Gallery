@@ -218,7 +218,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
             <Modal.Title>Share to Platform Gallery</Modal.Title>
         </Modal.Header>
         <Modal.Body>
-            <p>Are you sure you want to add this image to the public Platform Gallery? The image will be visible to all visiters and be set as public.</p>
+            <p>Are you sure you want to add this image to the public Platform Gallery? The image will be visible to all visitors and be set as public.</p>
             {thumbnail.visibility === 'Private' && (
                 <p className="text-danger fw-bold">
                     Warning: This image is currently private. Adding it to the Platform Gallery will make it public.
