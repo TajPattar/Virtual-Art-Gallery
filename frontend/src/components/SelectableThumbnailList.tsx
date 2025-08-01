@@ -52,30 +52,22 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
         const isShiftPressed = event?.shiftKey;
         const isSelected = selectedImages.some(i => i.id === img.id);
     
-        if (isShiftPressed && lastSelectedIndexRef.current !== null && !isSelected) {
+        if (isShiftPressed && lastSelectedIndexRef.current !== null && !isSelected) { // If shift is pressed, the most recent click was selecting an image, and you are clicking an image that is not currntly seleted
             // Range selection with shift (only when clicking an unselected item)
             const startIndex = Math.min(lastSelectedIndexRef.current, currentIndex);
             const endIndex = Math.max(lastSelectedIndexRef.current, currentIndex);
             const rangeItems = thumbnails.slice(startIndex, endIndex + 1);
     
             setSelectedImages(currentSelected => {
-                // Create a new array from current selection
                 let newSelected = [...currentSelected];
                 
-                // For range selection, we want to add all items in the range
-                // Remove any items in the range first, then add them all back
-                // This ensures consistent behavior regardless of current selection state
+                // remove all items in range and then add them back in. Ensures that behaviour is consistent regardless of whether items in between were or were not selected.
                 const rangeIds = new Set(rangeItems.map(item => item.id));
                 newSelected = newSelected.filter(item => !rangeIds.has(item.id));
-                
-                // Add all items in the range
                 newSelected.push(...rangeItems);
                 
                 return newSelected;
             });
-    
-            // Don't update lastSelectedIndexRef here - keep it at the original anchor point
-            // This allows for extended range selections
         } else {
             // Single item selection/deselection (includes shift+click on selected items)
             if (isSelected) {
