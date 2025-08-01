@@ -11,7 +11,7 @@ export function useQueryParams() {
       prev.set("page", "1")
       return prev
     },
-      { replace: true } // users dont need to press back twice
+      { replace: false } // users dont need to press back twice
     )
   }
 

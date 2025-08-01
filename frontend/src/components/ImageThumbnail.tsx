@@ -45,7 +45,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
             setSelected(!selected);
         } else {
             if (isGallery) {
-                navigate(`/galleries/${thumbnail.id}`, { state: { from: location.pathname } });
+                navigate(`/galleries/${thumbnail.id}`);
             } else {
                 navigate(`/images/${thumbnail.id}`);
             }
