@@ -56,39 +56,50 @@ const AboutPage = () => {
 
   return (
     <div
-      className="relative w-full h-full min-h-screen"
-      style={{
+        className="relative w-full h-full min-h-screen"
+        style={{
         backgroundColor: "white",
         color: "#1e3a8a",
         fontFamily: "'Poppins', sans-serif",
-      }}
-    >
-      <div
-        style={{
-          position: "relative",
-          zIndex: 10,
-          textAlign: "center",
-          padding: "5rem 1rem",
-          maxWidth: "800px",
-          margin: "0 auto",
         }}
-      >
+    >
+        {/* Hero section with background image */}
+        <div
+            style={{
+                position: "relative",
+                zIndex: 10,
+                textAlign: "center",
+                padding: "5rem 1rem",
+                width: "100%",
+                backgroundImage: `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url(${toStaticUrl("AboutPageVirtualArtGallery.png")})`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+                backgroundRepeat: "no-repeat",
+                color: "white",
+            }}
+        >
         <h1
-          style={{
+            style={{
             fontSize: "3rem",
             fontWeight: "bold",
             marginBottom: "1rem",
-            color: "#1e3a8a",
-          }}
+            textShadow: "0 2px 4px rgba(0,0,0,0.5)",
+            }}
         >
-          Virtual Art Gallery
+            Virtual Art Gallery
         </h1>
-        <p style={{ fontSize: "1.25rem", marginBottom: "2rem", color: "#1e40af" }}>
-          Transform your pictures into immersive experiences. Upload, curate,
-          and share.
+        <p
+            style={{
+            fontSize: "1.25rem",
+            marginBottom: "2rem",
+            textShadow: "0 1px 3px rgba(0,0,0,0.5)",
+            }}
+        >
+            Transform your pictures into immersive experiences. Upload, curate,
+            and share.
         </p>
         <button
-          style={{
+            style={{
             backgroundColor: "#2563eb",
             padding: "0.75rem 2rem",
             borderRadius: "9999px",
@@ -97,26 +108,26 @@ const AboutPage = () => {
             color: "white",
             cursor: "pointer",
             transition: "background 0.3s",
-          }}
-          onClick={() => {
+            }}
+            onClick={() => {
             if (isAuthenticated) {
-              navigate(`/users/${currentUserId}/images`);
+                navigate(`/users/${currentUserId}/images`);
             } else {
-              navigate("/register");
+                navigate("/register");
             }
-          }}
-          onMouseOver={(e) =>
+            }}
+            onMouseOver={(e) =>
             (e.currentTarget.style.backgroundColor = "#1d4ed8")
-          }
-          onMouseOut={(e) =>
+            }
+            onMouseOut={(e) =>
             (e.currentTarget.style.backgroundColor = "#2563eb")
-          }
+            }
         >
-          Start Creating
+            Start Creating
         </button>
-      </div>
+    </div>
 
-      <div
+    <div
         style={{
           padding: "4rem 1rem",
           backgroundColor: "#f0f9ff",
