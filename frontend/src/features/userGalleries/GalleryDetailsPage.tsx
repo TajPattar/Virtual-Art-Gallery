@@ -220,7 +220,7 @@ function GalleryDetailsPage() {
                             <div className="tw:grid tw:grid-cols-2 tw:gap-2">
                                 <button
                                     className="btn btn-primary tw:pointer-events-auto"
-                                    onClick={() => navigate(`/galleries/${galleryId}/map`, { state: { from } })}>
+                                    onClick={() => navigate(`/galleries/${galleryId}/map`)}>
                                     View Gallery
                                 </button>
                                 {isAuthenticated && (
@@ -236,12 +236,12 @@ function GalleryDetailsPage() {
                                     <>
                                         <button
                                             className="btn btn-primary tw:pointer-events-auto"
-                                            onClick={() => navigate(`/galleries/${galleryId}/map/edit`, { state: { from } })}>
+                                            onClick={() => navigate(`/galleries/${galleryId}/map/edit`)}>
                                             Edit Gallery Map
                                         </button>
                                         <button
                                             className="btn btn-primary tw:pointer-events-auto"
-                                            onClick={() => navigate(`/galleries/${galleryId}/edit`, { state: { from } })}>
+                                            onClick={() => navigate(`/galleries/${galleryId}/edit`)}>
                                             Edit Gallery Details
                                         </button>
                                     </>
@@ -320,18 +320,18 @@ function GalleryDetailsPage() {
 
                     <div className="col d-flex justify-content-between p-3">
                         <button className="btn btn-primary w-25 tw:pointer-events-auto"
-                            onClick={() => navigate(`/galleries/${galleryId}/map`, { state: { from } })}>Enter Gallery
+                            onClick={() => navigate(`/galleries/${galleryId}/map`)}>Enter Gallery
                         </button>
                         {isAuthenticated && isGalleryOwner &&
                             <>
                                 <button
                                     className="btn btn-primary w-25 tw:pointer-events-auto"
-                                    onClick={() => navigate(`/galleries/${galleryId}/map/edit`, { state: { from } })}>
+                                    onClick={() => navigate(`/galleries/${galleryId}/map/edit`)}>
                                     Edit Gallery Map
                                 </button>
                                 <button
                                     className="btn btn-primary w-25 tw:pointer-events-auto"
-                                    onClick={() => navigate(`/galleries/${galleryId}/edit`, { state: { from } })}>
+                                    onClick={() => navigate(`/galleries/${galleryId}/edit`)}>
                                     Edit Gallery Details
                                 </button>
                             </>
