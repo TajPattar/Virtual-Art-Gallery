@@ -26,8 +26,8 @@ import Loading from '@/components/Loading';
 import { TimeWrapper } from '@/components/TimeWrapper';
 import { toast } from 'react-toastify';
 import { BasicConfirm } from '@/components/BasicConfirm';
-import {Thumbnail} from "@/components/ImageThumbnail";
-import {toStaticUrl} from "@/api/urls";
+import { Thumbnail } from "@/components/ImageThumbnail";
+import { toStaticUrl } from "@/api/urls";
 
 function GalleryDetailsPage() {
     const navigate = useNavigate();
@@ -72,7 +72,9 @@ function GalleryDetailsPage() {
             posterId: isUser(imgWrapper.imageId.posterId) ? imgWrapper.imageId.posterId._id : imgWrapper.imageId.posterId,
             description: imgWrapper.imageId.description,
             tags: imgWrapper.imageId.tags,
-            inPlatformGallery: imgWrapper.imageId.inPlatformGallery
+            inPlatformGallery: imgWrapper.imageId.inPlatformGallery,
+            width: 0,
+            height: 0
         }));
     }, [gallery?.images]);
 
@@ -121,7 +123,7 @@ function GalleryDetailsPage() {
 
     const handleStarClick = async (thumbnail: Thumbnail) => {
         if (!currentUserId) return;
-        try{
+        try {
             await toggleImageInPlatformGallery({ imageId: thumbnail.id }).unwrap();
         } catch (err) {
             console.error("Failed to toggle image in platform gallery:", err);
@@ -145,18 +147,18 @@ function GalleryDetailsPage() {
 
     return (
         <Container>
-            <div className="d-flex flex-column p-4" style={{boxSizing: 'border-box'}}>
-                <div className="row" style={{flex: '1 1 auto', marginBottom: '1rem'}}>
+            <div className="d-flex flex-column p-4" style={{ boxSizing: 'border-box' }}>
+                <div className="row" style={{ flex: '1 1 auto', marginBottom: '1rem' }}>
                     {/* Upper Left - Thumbnail */}
                     <div className="col-md-8 d-flex justify-content-center align-items-start">
                         <div
                             className="border border-dark p-3 w-100 h-100 text-center rounded"
-                            style={{display: 'flex', flexDirection: 'column'}}
+                            style={{ display: 'flex', flexDirection: 'column' }}
                         >
                             <Link
                                 to={`/galleries/${galleryId}/map`}
-                                state={{from}}
-                                style={{flex: '1 1 auto'}}
+                                state={{ from }}
+                                style={{ flex: '1 1 auto' }}
                             >
                                 <img
                                     src={gallery.imageUrl}
@@ -170,11 +172,11 @@ function GalleryDetailsPage() {
                     {/* Right - User Info */}
                     <div className='col-md-4 d-flex flex-column justify-content-start'>
                         <div>
-                            <BackButton/>
+                            <BackButton />
                         </div>
                         <div className="d-flex flex-column justify-content-start pt-4">
                             <TimeWrapper date={gallery.createdAt} className="mb-3">
-                                <UserLabel userId={gallery.posterId as User}/>
+                                <UserLabel userId={gallery.posterId as User} />
                             </TimeWrapper>
                             {
                                 gallery.visibility === "Private" &&
@@ -218,7 +220,7 @@ function GalleryDetailsPage() {
                             <div className="tw:grid tw:grid-cols-2 tw:gap-2">
                                 <button
                                     className="btn btn-primary tw:pointer-events-auto"
-                                    onClick={() => navigate(`/galleries/${galleryId}/map`, {state: {from}})}>
+                                    onClick={() => navigate(`/galleries/${galleryId}/map`)}>
                                     View Gallery
                                 </button>
                                 {isAuthenticated && (
@@ -234,12 +236,12 @@ function GalleryDetailsPage() {
                                     <>
                                         <button
                                             className="btn btn-primary tw:pointer-events-auto"
-                                            onClick={() => navigate(`/galleries/${galleryId}/map/edit`, {state: {from}})}>
+                                            onClick={() => navigate(`/galleries/${galleryId}/map/edit`)}>
                                             Edit Gallery Map
                                         </button>
                                         <button
                                             className="btn btn-primary tw:pointer-events-auto"
-                                            onClick={() => navigate(`/galleries/${galleryId}/edit`, {state: {from}})}>
+                                            onClick={() => navigate(`/galleries/${galleryId}/edit`)}>
                                             Edit Gallery Details
                                         </button>
                                     </>
@@ -253,14 +255,14 @@ function GalleryDetailsPage() {
                 {/* calculated stats (total img + unique tags) and  images. */}
                 <div className="row mb-4">
                     <div className="col">
-                        <Card>
+                        <Card className="p-0">
                             <Card.Header as="h5">Gallery Stats</Card.Header>
                             <Card.Body>
                                 <Card.Text>
                                     <strong>Total Images:</strong> {imageCount}
                                 </Card.Text>
                                 <div>
-                                    <strong>Unique Tags:</strong> {uniqueTags.length}
+                                    <strong>Unique Tags:</strong>  {uniqueTags.length}
                                     {uniqueTags.length > 0 ? (
                                         <div className="mt-2 d-flex flex-wrap gap-2">
                                             {uniqueTags.map(tag => (
@@ -285,10 +287,8 @@ function GalleryDetailsPage() {
                             <ThumbnailList
                                 thumbnails={imageThumbnails}
                                 selecting={false}
-                                handleStarClick={handleStarClick}
                                 handleSelect={() => { }}
                                 isGallery={false}
-                                isTogglingStar={isTogglingStar}
                             />
                         ) : (
                             <p className="text-muted">This gallery has no images yet.</p>
@@ -319,6 +319,7 @@ function GalleryDetailsPage() {
                 </Accordion>
 
 
+
                 {/* Comments*/}
                 <div className="row">
                     <div className="col">
@@ -342,18 +343,18 @@ function GalleryDetailsPage() {
 
                     <div className="col d-flex justify-content-between p-3">
                         <button className="btn btn-primary w-25 tw:pointer-events-auto"
-                            onClick={() => navigate(`/galleries/${galleryId}/map`, { state: { from } })}>Enter Gallery
+                            onClick={() => navigate(`/galleries/${galleryId}/map`)}>Enter Gallery
                         </button>
                         {isAuthenticated && isGalleryOwner &&
                             <>
                                 <button
                                     className="btn btn-primary w-25 tw:pointer-events-auto"
-                                    onClick={() => navigate(`/galleries/${galleryId}/map/edit`, { state: { from } })}>
+                                    onClick={() => navigate(`/galleries/${galleryId}/map/edit`)}>
                                     Edit Gallery Map
                                 </button>
                                 <button
                                     className="btn btn-primary w-25 tw:pointer-events-auto"
-                                    onClick={() => navigate(`/galleries/${galleryId}/edit`, { state: { from } })}>
+                                    onClick={() => navigate(`/galleries/${galleryId}/edit`)}>
                                     Edit Gallery Details
                                 </button>
                             </>
