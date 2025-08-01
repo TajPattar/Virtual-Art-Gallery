@@ -17,7 +17,7 @@ const VisibilityDropdown: React.FC<VisibilityDropdownProps> = ({ visibility, set
   const renderVisibilityDropDownTooltip = (props: TooltipProps & RefAttributes<HTMLDivElement>) => (
     <Tooltip id="tooltip" {...props}>
       {disabled && <>You can't change the visibility if the gallery still contains private images or you are currently editing in the gallery.</>}
-      {!disabled && <>Select whether this gallery is public or private.</>}
+      {!disabled && <>Select whether this item is public or private.</>}
     </Tooltip>
   );
 

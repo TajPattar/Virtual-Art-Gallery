@@ -91,22 +91,16 @@ const EditGalleryDetailsPage: React.FC = () => {
 
     return (
         <Container>
-            <div className="d-flex flex-column vh-100 w-100 p-4" style={{ boxSizing: 'border-box' }}>
+            <div className="d-flex flex-column p-4" style={{ boxSizing: 'border-box' }}>
                 <div className="row" style={{ flex: '1 1 auto', marginBottom: '1rem' }}>
                     {/* Left: Thumbnail */}
-                    <div className="col-md-8 d-flex flex-column align-items-center justify-content-start">
-                        <label htmlFor="thumbnailInput" className="w-100 h-100 text-center border border-dark p-3 rounded" style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column' }}>
+                    <div className="col-md-8 d-flex align-items-center justify-content-start">
+                        <label htmlFor="thumbnailInput" className="border border-dark p-3 w-100 h-100 text-center rounded border border-dark" style={{ cursor: 'pointer', flexDirection: 'column', display: 'inline-block' }}>
                             {thumbnail &&
                                 <img
                                     src={thumbnail}
                                     alt="Gallery Thumbnail"
-                                    className="img-fluid"
-                                    style={{
-                                        maxHeight: '80vh',
-                                        objectFit: 'cover',
-                                        borderRadius: '8px',
-                                        flex: '1 1 auto'
-                                    }}
+                                    className="img-fluid gallery thumbnail"
                                 />
                             }
                             <p className="text-muted mt-2">Click image to change</p>
@@ -118,8 +112,6 @@ const EditGalleryDetailsPage: React.FC = () => {
                             accept="image/*"
                             onChange={handleImageChange}
                         />
-
-
                     </div>
 
                     {/* Right: Editable Details */}
@@ -130,9 +122,9 @@ const EditGalleryDetailsPage: React.FC = () => {
 
                         <div className="mb-3">
                             <label className="form-label">Title</label>
-                            <input
-                                type="text"
+                            <textarea
                                 className="form-control"
+                                rows={2}
                                 name="title"
                                 value={title}
                                 onChange={(e) => setTitle(e.target.value)}
@@ -143,7 +135,7 @@ const EditGalleryDetailsPage: React.FC = () => {
                             <label className="form-label">Description</label>
                             <textarea
                                 className="form-control"
-                                rows={5}
+                                rows={10}
                                 name="description"
                                 value={description}
                                 onChange={(e) => setDescription(e.target.value)}

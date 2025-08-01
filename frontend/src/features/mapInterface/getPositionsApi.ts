@@ -27,9 +27,16 @@ export const GetPositionsAPI = createApi({
         body: body
       })
     }),
+    generateImageData: build.mutation<{title: string; description: string; tags: string[]}, { img: string, tags: string[]}>({
+      query: (body) => ({
+        url: `/imgInfoGenerator/`,
+        method: "POST",
+        body: body
+      })
+    }),
   }),
 })
 
 export const {
-    useGetPositionsKmeansMutation, useGetPositionsThemesMutation
+    useGetPositionsKmeansMutation, useGetPositionsThemesMutation, useGenerateImageDataMutation
 } = GetPositionsAPI

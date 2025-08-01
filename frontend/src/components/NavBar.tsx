@@ -6,6 +6,7 @@ import { selectCurrentUser, selectIsAuthenticated, userLoggedOut } from '@/featu
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { NavDropdown } from 'react-bootstrap'
 import { useLogoutMutation } from '@/features/auth/authApi'
+import { api } from '@/api/api'
 import { toStaticUrl } from '@/api/urls'
 
 export const NavBar = () => {
@@ -24,6 +25,7 @@ export const NavBar = () => {
     try {
       await logout().unwrap();
       dispatch(userLoggedOut());
+      dispatch(api.util.resetApiState());
       navigate('/login');
     } catch (error) {
       console.error('Logout failed:', error);
