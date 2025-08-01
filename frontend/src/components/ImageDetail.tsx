@@ -1,5 +1,5 @@
 import { Dispatch, SetStateAction, useEffect, useState } from "react";
-import { Button, Card, Stack, Form, Badge, CloseButton, InputGroup } from "react-bootstrap";
+import { Button, Card, Stack, Form, Badge, CloseButton, InputGroup, Modal } from "react-bootstrap";
 import UserLabel from "./UserLabel";
 import TagList from "./TagList";
 import { User, type Image } from "@/features/userImages/imagesTypes";
@@ -13,7 +13,7 @@ import { useLazyGetAllTagsQuery } from "@/features/userImages/imagesApi";
 
 // NOTE: parent should provide handle function for calling api
 
-function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEditChanges, isUpdating, visibilityDisabled, isEditing, setIsEditing }:
+function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEditChanges, isUpdating, visibilityDisabled, onTagClick, isEditing, setIsEditing }:
   {
     image: Image,
     isAuthenticated: boolean,
@@ -22,6 +22,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
     onSubmitEditChanges: (imageId: string, title: string, description: string, tags: string[], visibility: string) => Promise<void>,
     isUpdating?: boolean,
     visibilityDisabled?: boolean,
+    onTagClick?: (tag: string) => void,
     isEditing: boolean,
     setIsEditing: Dispatch<SetStateAction<boolean>>
   }
@@ -32,12 +33,20 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
   const [tags, setTags] = useState<string[]>([])
   const [tagField, setTagField] = useState("")
   const [visibility, setVisibility] = useState('Public');
+  const [showVisibilityWarning, setShowVisibilityWarning] = useState(false);
   const [generateImageData, { isLoading: processingImageDataGeneration }] = useGenerateImageDataMutation()
   const [getAllTags] = useLazyGetAllTagsQuery();
 
   useEffect(() => {
     resetEditFields()
   }, [])
+    const handleSubmitWithWarningCheck = () => {
+        if (image.visibility === 'Public' && visibility === 'Private') {
+            setShowVisibilityWarning(true);
+        } else {
+            handleSubmitEditChanges();
+        }
+    };
 
   const handleSubmitEditChanges = async () => {
     // since description and title are required in schema, do not submit empty strings
@@ -53,6 +62,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
     await onSubmitEditChanges(imageId, title, description, tags, visibility)
 
     setIsEditing(false)
+     setShowVisibilityWarning(false);
   }
 
   const handleTagFieldKeyDown = (event: any) => {
@@ -106,7 +116,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
   };
 
   return (
-    <Card className="mb-3 p-3 pb-0">
+      <><Card className="mb-3 p-3 pb-0">
       <Card.Body>
         <div className="d-flex justify-content-between">
           <TimeWrapper date={image.createdAt}>
@@ -120,7 +130,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
                 :
                 <div>
                   <Stack direction="horizontal">
-                    <LoadingButton variant="success" onClick={handleSubmitEditChanges} className="mx-3" isLoading={isUpdating}>
+                    <LoadingButton variant="success"  onClick={handleSubmitWithWarningCheck} className="mx-3" isLoading={isUpdating}>
                       Confirm Changes
                     </LoadingButton>
                     <Button variant="secondary" onClick={handleCancelEditChanges}>Cancel</Button>
@@ -147,7 +157,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
               <span className="fs-5">{image.description}</span>
             </Card.Text>
 
-            <TagList tags={image.tags} />
+            <TagList tags={image.tags} onTagClick={onTagClick} />
           </div>
           :
           <>
@@ -200,8 +210,22 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
         }
       </Card.Body>
 
-    </Card>
-  )
+    </Card><Modal show={showVisibilityWarning} onHide={() => setShowVisibilityWarning(false)} centered>
+        <Modal.Header closeButton>
+            <Modal.Title>Confirm Visibility Change</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+            <p className="fw-bold text-danger">Warning: Changing this image's visibility to "Private" will remove it
+                from
+                all public galleries, including the Platform Gallery.</p>
+            <p>Are you sure you want to proceed?</p>
+        </Modal.Body>
+        <Modal.Footer>
+            <Button variant="secondary" onClick={() => setShowVisibilityWarning(false)}>Cancel</Button>
+            <Button variant="primary" onClick={handleSubmitEditChanges}>Confirm and Save</Button>
+        </Modal.Footer>
+    </Modal></>
+)
 }
 
 export default ImageDetail

@@ -147,4 +147,30 @@ router.patch("/:userId", authMiddleware, upload.single('image'), async (req, res
   }
 })
 
+router.patch("/:userId/preferences", authMiddleware, async (req, res, next) => {
+  try {
+    const user = await validateUser(req.params.userId);
+
+    if (req.user.userId !== user._id.toString()) {
+      return next(createHttpError(403, "Forbidden: You can only update your own preferences."));
+    }
+
+    const { warnOnPlatformGallery } = req.body;
+    if (typeof warnOnPlatformGallery !== 'boolean') {
+      return next(createHttpError(400, "Invalid value for warnOnPlatformGallery. Must be a boolean."));
+    }
+
+    user.warnOnPlatformGallery = warnOnPlatformGallery;
+    await user.save();
+
+    res.status(200).json({
+      _id: user._id,
+      warnOnPlatformGallery: user.warnOnPlatformGallery
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+
 export default router;
