@@ -1,7 +1,7 @@
 import { type Thumbnail } from "./ImageThumbnail"
 import { useAppSelector } from '@/app/hooks'
 import { useParams, useNavigate } from 'react-router-dom'
-import { useState, useRef } from "react"
+import { useState, useRef, useEffect } from "react"
 import { selectCurrentUserId } from "../features/auth/authslice"
 import { ConfirmDelete } from "@/components/ConfirmDelete"
 import { BasicConfirm } from "@/components/BasicConfirm"
@@ -44,6 +44,12 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
         setSelectedImages([])
         lastSelectedIndexRef.current = null;
     }
+
+    // Reset anchor (for mass selecting images using SHIFT key) when thumbnails change (page change)
+    useEffect(() => {
+        lastSelectedIndexRef.current = null;
+        console.log("page changed. anchor is reset to null")
+    }, [thumbnails]);
 
     const handleSelect = async (img: Thumbnail, event?: React.MouseEvent) => {
         if (!selecting) return;
