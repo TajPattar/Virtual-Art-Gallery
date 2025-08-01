@@ -77,7 +77,7 @@ function App() {
         position="top-right"
         autoClose={5000}
         hideProgressBar={false}
-        closeOnClick={false}
+        closeOnClick={true}
         pauseOnHover={false}
         draggable={false}
         transition={Bounce}
