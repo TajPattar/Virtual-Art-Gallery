@@ -83,8 +83,9 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                 rotation: 0,
                 positionX: offset,
                 positionY: 0,
+                positionZ: 0,
                 width: newHeight,
-                height: 10
+                height: 10,
             };
         });
 

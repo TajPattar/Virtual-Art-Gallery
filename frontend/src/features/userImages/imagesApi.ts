@@ -17,6 +17,10 @@ export const ImagesApi = api.injectEndpoints({
       invalidatesTags: (result, error, arg) => [{ type: 'Image', id: "LIST" }],
     }),
 
+    getAllTags: build.query<string[], void>({
+      query: () => '/images/tags',
+    }),
+
     getImageDetailById: build.query<Image, string>({
       query: (id) => `/images/${id}`,
       transformResponse: (response: Image): Image => ({
@@ -249,6 +253,7 @@ export const ImagesApi = api.injectEndpoints({
 
 export const {
   useUploadImageMutation,
+  useLazyGetAllTagsQuery,
   useGetImageDetailByIdQuery,
   useGetImagesByUserIdQuery,
   useGetFavoriteImagesByUserIdQuery,

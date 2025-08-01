@@ -11,13 +11,14 @@ interface position {
 // ref for drawing canvas: https://github.com/mrdoob/three.js/blob/master/examples/webgl_materials_texture_canvas.html 
 // additional ref for brush sizes (notice how we need to use context.begin to separate strokes): https://codepen.io/javascriptacademy-stash/pen/porpeoJ 
 export const DrawingPane = ({hideDrawingPane, saveDrawingImage, processingRequest} : 
-    {hideDrawingPane: () => void, saveDrawingImage: (refImage:string) => void, processingRequest: boolean}) => {
+    {hideDrawingPane: () => void, saveDrawingImage: (refImage:string, cropThumbnail:boolean) => void, processingRequest: boolean}) => {
     const [painting, setPainting] = useState(false)
     const [drawingStartPos, setDrawingStartPos] = useState<position>({x: 0, y:0})
     const [color, setColor] = useState('#000000')
     const [usingEraser, setUsingEraser] = useState(false)
     const [size, setSize] = useState(10)
     const [uploadedDrawing, setUploadedDrawing] = useState("")
+    const [cropThumbnail, setCropThumbnail] = useState(true)
 
     const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -86,7 +87,7 @@ export const DrawingPane = ({hideDrawingPane, saveDrawingImage, processingReques
         const img = canvasRef.current?.toDataURL('image/png')
         // console.log(img)
         if(img) {
-            saveDrawingImage(img)
+            saveDrawingImage(img, cropThumbnail)
         }
     }
 
@@ -132,6 +133,10 @@ export const DrawingPane = ({hideDrawingPane, saveDrawingImage, processingReques
                 <Form.Group className="py-3">
                     <Form.Label>Upload Image</Form.Label>
                     <Form.Control type="file" accept="image/*" onChange={uploadDrawing} />
+                </Form.Group>
+                <Form.Group className="p-3">
+                    <Form.Label>Crop images into thumbnails</Form.Label>
+                    <Form.Check type="checkbox" id="crop" label="crop" checked={cropThumbnail} onChange={() => setCropThumbnail(!cropThumbnail)}/>
                 </Form.Group>
             </div>
             <div className="bg-light">

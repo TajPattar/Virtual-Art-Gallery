@@ -91,7 +91,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
     function handleTagClick(tag: string, event: React.MouseEvent) {
         if (isSimpleMode) return
         event.stopPropagation();
-        navigate(`/search?query=${encodeURIComponent(tag)}&category=Image`);
+        navigate(`/search?query=${encodeURIComponent(tag)}&category=Tags`);
     }
 
     // note: tooltips do not position themselves; need to pass in ref & style as props

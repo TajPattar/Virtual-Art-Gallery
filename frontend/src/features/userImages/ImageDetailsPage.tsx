@@ -2,7 +2,7 @@ import { useNavigate, useParams } from "react-router-dom"
 import { selectCurrentUserId } from "../auth/authslice";
 import { selectCurrentUser } from "../auth/authslice";
 import { useAppSelector } from "../../app/hooks";
-import { Badge, Container, Row, Modal, Form, Button } from "react-bootstrap";
+import { Badge, Container, Row, Modal, Form, Button  } from "react-bootstrap";
 import CommentsList from "../../components/CommentsList";
 import ImageDetail from "../../components/ImageDetail";
 import { ConfirmDelete } from "../../components/ConfirmDelete";
@@ -31,7 +31,7 @@ Individual image page
 function ImageDetailsPage() {
   const { imageId } = useParams()
   const currentUserId = useAppSelector(selectCurrentUserId)
-  const currentUser = useAppSelector(selectCurrentUser);
+    const currentUser = useAppSelector(selectCurrentUser);
 
   const navigate = useNavigate()
 
@@ -44,19 +44,19 @@ function ImageDetailsPage() {
   const [deleteImage, { isLoading: isDeleting }] = useDeleteImageByIdMutation()
   const [updateImage, { isLoading: isUpdating }] = useUpdateImageByIdMutation()
   const [deleteComment, { isLoading: isDeletingComment }] = useDeleteCommentFromImageMutation();
-  const [updateUserPreferences] = useUpdateUserPreferencesMutation();
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [dontWarnAgain, setDontWarnAgain] = useState(false);
+    const [isEditingImage, setIsEditingImage] = useState(false)
+    const [updateUserPreferences] = useUpdateUserPreferencesMutation();
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [dontWarnAgain, setDontWarnAgain] = useState(false);
 
   if (isLoading) return <Loading />
   if (error) return <Error error={error} />
   if (!data) return "NULL DATA"
 
   //const isAuthenticated = currentUserId !== null
-  //const isImageOwner = currentUserId === (isUser(data.posterId) ? data.posterId._id : data.posterId)
-
-  const isAuthenticated = currentUser !== null;
-  const isImageOwner = currentUser?._id === (isUser(data.posterId) ? data.posterId._id : data.posterId);
+ // const isImageOwner = currentUserId === (isUser(data.posterId) ? data.posterId._id : data.posterId)
+    const isAuthenticated = currentUser !== null;
+    const isImageOwner = currentUser?._id === (isUser(data.posterId) ? data.posterId._id : data.posterId);
 
   const handleDelete = async () => {
     if (!isAuthenticated || !isImageOwner) return
@@ -87,28 +87,29 @@ function ImageDetailsPage() {
     toggleLike({ imageId })
   }
 
- /* const handleStar = () => {
-    if (!isAuthenticated || !isImageOwner || !currentUserId) return
-    toggleInPlatformGallery({ imageId })
-  }*/
+    /* const handleStar = () => {
+       if (!isAuthenticated || !isImageOwner || !currentUserId) return
+       toggleInPlatformGallery({ imageId })
+     }*/
 
-  const handleStar = () => {
-    if (!isAuthenticated || !isImageOwner || !currentUser) return;
+    const handleStar = () => {
+        if (!isAuthenticated || !isImageOwner || !currentUser) return;
 
-    if (data.visibility === 'Private' || (currentUser.warnOnPlatformGallery && !data.inPlatformGallery)) {
-      setShowConfirmModal(true);
-    } else {
-      toggleInPlatformGallery({ imageId });
-    }
-  };
+        if (data.visibility === 'Private' || (currentUser.warnOnPlatformGallery && !data.inPlatformGallery)) {
+            setShowConfirmModal(true);
+        } else {
+            toggleInPlatformGallery({ imageId });
+        }
+    };
 
-  const handleConfirm = async () => {
-    toggleInPlatformGallery({ imageId });
-    if (dontWarnAgain && currentUser?._id) {
-      await updateUserPreferences({ userId: currentUser._id, warnOnPlatformGallery: false });
-    }
-    setShowConfirmModal(false);
-  };
+    const handleConfirm = async () => {
+        toggleInPlatformGallery({ imageId });
+        if (dontWarnAgain && currentUser?._id) {
+            await updateUserPreferences({ userId: currentUser._id, warnOnPlatformGallery: false });
+        }
+        setShowConfirmModal(false);
+    };
+
 
   const handleEdit = async (imageId: string, title: string, description: string, tags: string[], visibility: string) => {
     if (!isAuthenticated || !isImageOwner || !currentUserId) return
@@ -177,6 +178,8 @@ function ImageDetailsPage() {
           onSubmitEditChanges={handleEdit}
           isUpdating={isUpdating}
           visibilityDisabled={false}
+          isEditing={isEditingImage}
+          setIsEditing={setIsEditingImage}
         />
 
         <CommentsList
@@ -191,33 +194,33 @@ function ImageDetailsPage() {
         />
 
       </Row>
-      <Modal show={showConfirmModal} onHide={() => setShowConfirmModal(false)} centered>
-        <Modal.Header closeButton>
-          <Modal.Title>Share to Platform Gallery</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <p>Are you sure you want to add this image to the public Platform Gallery?</p>
-          {data.visibility === 'Private' && (
-              <p className="text-danger fw-bold">
-                Warning: This image is currently private. Adding it to the Platform Gallery will make it public.
-              </p>
-          )}
-          <Form.Check
-              type="checkbox"
-              id="dont-warn-again-checkbox"
-              label="Do not warn me in the future"
-              checked={dontWarnAgain}
-              onChange={(e) => setDontWarnAgain(e.target.checked)}
-          />
-          <small className="text-muted">
-            You can change this setting later on your profile page.
-          </small>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShowConfirmModal(false)}>Cancel</Button>
-          <Button variant="primary" onClick={handleConfirm}>Confirm</Button>
-        </Modal.Footer>
-      </Modal>
+        <Modal show={showConfirmModal} onHide={() => setShowConfirmModal(false)} centered>
+            <Modal.Header closeButton>
+                <Modal.Title>Share to Platform Gallery</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+                <p>Are you sure you want to add this image to the public Platform Gallery?</p>
+                {data.visibility === 'Private' && (
+                    <p className="text-danger fw-bold">
+                        Warning: This image is currently private. Adding it to the Platform Gallery will make it public.
+                    </p>
+                )}
+                <Form.Check
+                    type="checkbox"
+                    id="dont-warn-again-checkbox"
+                    label="Do not warn me in the future"
+                    checked={dontWarnAgain}
+                    onChange={(e) => setDontWarnAgain(e.target.checked)}
+                />
+                <small className="text-muted">
+                    You can change this setting later on your profile page.
+                </small>
+            </Modal.Body>
+            <Modal.Footer>
+                <Button variant="secondary" onClick={() => setShowConfirmModal(false)}>Cancel</Button>
+                <Button variant="primary" onClick={handleConfirm}>Confirm</Button>
+            </Modal.Footer>
+        </Modal>
     </Container>
   )
 }
