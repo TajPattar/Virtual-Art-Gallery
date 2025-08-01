@@ -8,7 +8,7 @@ import { toStaticUrl } from "@/api/urls";
 
 // ref for drawing a box: https://stackoverflow.com/questions/68061538/difficulty-creating-basic-line-react-three-fiber-and-typescript 
 // cursor styles: https://developer.mozilla.org/en-US/docs/Web/CSS/cursor 
-function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
+function BoxPoint({pos, visible, style, ref, handleResizeStart, size = 0.5}) {
   const [hovered, setHovered] = useState(false);
 
   const linePoints = [[0, 0, 0], [0, -5, 0]]
@@ -40,14 +40,14 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
     >
       {style==='crosshair' && 
       <>
-        <circleGeometry args={[0.5, 30]} />
+        <circleGeometry args={[size, 30]} />
         <Line
           points={linePoints}                  
           color={"#23aaff"}
           lineWidth={2}
         />
       </>}
-      {style!=='crosshair' && <planeGeometry size={[0.25,0.25]} />}
+      {style!=='crosshair' && <planeGeometry size={[size / 2, size / 2]} />}
       <meshBasicMaterial color={"#23aaff"} />
     </mesh>
   )
@@ -55,7 +55,7 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
 
 // note: not a good idea to init position with use effect,
 // because then on rerender will reposition image
-export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragStart, opacity, isEditing, isCropping, onModified, ref }) => {
+export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragStart, opacity, isEditing, visible, isCropping, onModified, ref }) => {
   useEffect(() => {
     // console.log(galleryImage)
     setCropping(galleryImage.cropping)
@@ -133,16 +133,16 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
     }
     const position = boxPositions[index](size[0], size[1])
     return (
-      <BoxPoint ref={(e) => cornerRefs.current.splice(index, 1, e)} pos={position} visible={isEditing && clicked && mode === TransformBox.COUNT}
-        style={style} handleDrag={handleResize} handleResizeStart={() => handleResizeStart(index)} key={index}/>
+      <BoxPoint ref={(e) => cornerRefs.current.splice(index, 1, e)} pos={position} visible={(isEditing && clicked && mode === TransformBox.COUNT) || isCropping}
+        style={style} handleDrag={handleResize} handleResizeStart={() => handleResizeStart(index)} key={index} size={isCropping ? 0.1 : 0.5}/>
     )
   })
 
   // ref: https://codesandbox.io/p/sandbox/btsbj?file=%2Fsrc%2Fstyles.css%3A10%2C13 
   // Feed hover state into useCursor, which sets document.body.style.cursor to pointer|auto
   // use e.stop propogation so that remain "hovered" when hovering overlapping objects
-  useCursor(hovered && isEditing, 'move', 'auto')
-  useCursor(hovered && !isEditing, 'pointer', 'auto')
+  useCursor(hovered && isEditing && visible, 'move', 'auto')
+  useCursor(hovered && !isEditing && visible, 'pointer', 'auto')
 
   let newPoints = []
   for (let i = 0; i < 4; i++) {
@@ -162,6 +162,7 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
   // note that object.position is always relative
   // store world position in worldPosition
   function handleImageClick() {
+    if (!visible) return
     handleClick()
     setClicked(true)
   }
@@ -375,7 +376,7 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
   // also interesting property of stacking images if dragging one on top of another (?)
   return (
     <>
-      <DragControls autoTransform={mode === TransformBox.COUNT && isEditing && clicked} 
+      <DragControls autoTransform={mode === TransformBox.COUNT && isEditing && clicked && visible} 
       onDragEnd={() => {
         if (isEditing && onModified) {
           onModified();
@@ -388,6 +389,7 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
           onPointerOut={(e) => setHovered(false)}
           ref={imageRef}
           rotation={[0, 0, galleryImage.rotation]}
+          visible={visible}
         >
           <planeGeometry args={size} />
           <meshStandardMaterial ref={materialRef} map={img} toneMapped={false} transparent opacity={opacity ? opacity: 1} alphaMap={alphaTexture}  
@@ -470,7 +472,7 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
           <Line
             ref={borderRef}
             points={points}
-            visible={clicked || hovered}                      
+            visible={(clicked || hovered) && visible || isCropping}                      
             color={"#23aaff"}       // Default
             lineWidth={3}           // In pixels (default)
           />

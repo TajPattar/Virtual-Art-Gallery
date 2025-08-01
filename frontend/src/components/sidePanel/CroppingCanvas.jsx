@@ -126,6 +126,7 @@ export const CroppingCanvas = ({hideModal, saveCropping, defaultKeepAspectRatio,
                 onModified={() => {}}
                 opacity={0.5}
                 isCropping={true}
+                visible={true}
             />
         </Canvas>
     </Modal.Body>
