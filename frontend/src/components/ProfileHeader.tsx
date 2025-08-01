@@ -81,7 +81,6 @@ function ProfileHeader() {
     if (!userId) return;
     try {
       await updateUserPreferences({ userId, warnOnPlatformGallery: e.target.checked }).unwrap();
-      toast.success("Preference updated!");
     } catch (err) {
       toast.error("Failed to update preference.");
     }
