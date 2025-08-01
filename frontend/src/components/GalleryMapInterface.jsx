@@ -67,7 +67,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [filterTags, setFilterTags] = useState([])
   const [filterSearch, setFilterSearch] = useState("")  
   const [dpr, setDpr] = useState(1.5)
-  const [isProcesingML, setIsProcesingML] = useState(false);
+  const [isProcessingML, setIsProcessingML] = useState(false);
 
   //https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
   //https://www.geeksforgeeks.org/javascript/javascript-addeventlistener-with-examples/
@@ -464,56 +464,36 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   }
 
   const fetchImgPositionsKmeans = async (ref, cropThumbnails) => {
-    const id = toast.loading("Generating new image positions. This may take a few minutes.");
+    toast("Generating new image positions. This may take a few minutes.");
     console.log(cropThumbnails)
-    setIsProcesingML(true);
+    setIsProcessingML(true);
     try {
       const inputImages = prepareMLInput(cropThumbnails)
       const response = await getPositionsKmeans({ inputImages: inputImages, refImage: ref }).unwrap();
       applyMLOutput(response, cropThumbnails)
-      setIsProcesingML(false);
-      toast.update(id, {
-        render: "Successfully generated new image positions.",
-        type: "success",
-        isLoading: false,
-        autoClose: 5000
-      });
+      setIsProcessingML(false);
+      toast("The gallery has been successfully updated with newly generated image positions", { type: "success" });
     } catch (err) {
       console.error(err.data.message);
-      setIsProcesingML(false);
-      toast.update(id, {
-        render: "Unable to generate new image positions. Please try again later.",
-        type: "error",
-        isLoading: false,
-        autoClose: 5000
-      });
+      setIsProcessingML(false);
+      toast("Unable to generate new image positions. Please try again later.", { type: "error" });
     }
   }
 
   const fetchImgPositionsTheme = async () => {
-    const id = toast.loading("Generating new image data. This may take a few minutes.");
-    setIsProcesingML(true);
+    toast("Generating new image positions. This may take a few minutes.");
+    setIsProcessingML(true);
 
     try {
       const inputImages = prepareMLInput(false)
       const response = await getPositionsTheme({ inputImages: inputImages }).unwrap();
       applyMLOutput(response, false)
-      setIsProcesingML(false);
-      toast.update(id, {
-        render: "Successfully generated new image positions.",
-        type: "success",
-        isLoading: false,
-        autoClose: 5000
-      });
+      setIsProcessingML(false);
+      toast("The gallery has been successfully updated with newly generated image positions", { type: "success" });
     } catch (err) {
       console.error(err.data.message);
-      setIsProcesingML(false);
-      toast.update(id, {
-        render: "Unable to generate new image positions. Please try again later.",
-        type: "error",
-        isLoading: false,
-        autoClose: 5000
-      });
+      setIsProcessingML(false);
+      toast("Unable to generate new image positions. Please try again later.", { type: "error" });
     }
   }
 
@@ -672,7 +652,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           )}
           {isEditing &&
             <>
-              {isProcesingML && (
+              {isProcessingML && (
                 <div className="me-3 d-flex align-items-center text-light">
                 <div className="spinner-border spinner-border-sm me-2" role="status">
                   {/* <span>Loading...</span> */}

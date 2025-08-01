@@ -39,6 +39,7 @@ export const ImageUpload = () => {
     const [tags, setTags] = useState<string[]>([])
     const [additionalTags, setAdditionalTags] = useState('');
     const [visibility, setVisibility] = useState('Public');
+    const [isProcessingML, setIsProcessingML] = useState(false);
 
     // Handle image previews when user uploads the files
     const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -81,8 +82,8 @@ export const ImageUpload = () => {
 
     // generate image data
     const handleImageDataGeneration = async () => {
-        const id = toast.loading("Generating new image data. This may take a few minutes.");
-
+        setIsProcessingML(true);
+        toast("Generating new image data. This may take a few minutes.");
         try {
             if (selectedImageIndex != null) {
                 const currentImage = imageInfos[selectedImageIndex]
@@ -91,26 +92,19 @@ export const ImageUpload = () => {
                 setTitle(response.title)
                 setDescription(response.description)
                 setTags([...new Set([...tags, ...response.tags])]);
-                toast.update(id, {
-                    render: "Image has been successfully updated with newly generated data. Please save the changes.",
-                    type: "success",
-                    isLoading: false,
-                    autoClose: 5000
-                });
+                setIsProcessingML(false);
+                toast("The image has been successfully updated with newly generated data. Please save the changes.", { type: "success" });
             }
         } catch (err) {
-            toast.update(id, {
-                render: "Unable to generate new image data. Please try again later.",
-                type: "error",
-                isLoading: false,
-                autoClose: 5000
-            });
+            setIsProcessingML(false);
+            toast("Unable to generate new image data. Please try again later.", { type: "error" });
         }
     };
 
     // generate image data for all uploaded images
     const handleBatchImageDataGeneration = async () => {
-        const id = toast.loading("Generating new image data. This may take a few minutes.");
+        setIsProcessingML(true);
+        toast("Generating new image data. This may take a few minutes.");
 
         try {
             const allTags = await getAllTags().unwrap();
@@ -127,19 +121,11 @@ export const ImageUpload = () => {
             );
 
             setImageInfos(updatedImageInfos);
-            toast.update(id, {
-                render: "All uploaded images have been successfully updated with newly generated data.",
-                type: "success",
-                isLoading: false,
-                autoClose: 5000
-            });
+            setIsProcessingML(false);
+            toast("All uploaded images have been successfully updated with newly generated data.", { type: "success" });
         } catch (err) {
-            toast.update(id, {
-                render: "Unable to generate new image data. Please try again later.",
-                type: "error",
-                isLoading: false,
-                autoClose: 5000
-            });
+            setIsProcessingML(false);
+            toast("Unable to generate new image data. Please try again later.", { type: "error" });
         }
     };
 
@@ -220,15 +206,25 @@ export const ImageUpload = () => {
         <div className="container flex-column min-vh-100 mt-4">
             {/* Image Uploading Container */}
             <h2>Upload Images</h2>
+
             <div className="d-flex justify-content-between align-items-center">
                 <VisibilityDropdown visibility={visibility} setVisibility={setVisibility} />
-                <BasicConfirm
-                    title="Generate New Image Data via ML for All Images"
-                    body="Generate new image data for all listed images using ML? WARNING: This will overwrite all of the current image data!"
-                    disabled={imageInfos.length === 0}
-                    handleConfirm={handleBatchImageDataGeneration}
-                    isConfirming={processingImageDataGeneration}
-                />
+                <div className="d-flex align-items-center ms-auto">
+                    {isProcessingML && (
+                        <div className="me-3 d-flex align-items-center">
+                            <div className="spinner-border spinner-border-sm me-2" role="status">
+                            </div>
+                            <span>Generating image data...</span>
+                        </div>
+                    )}
+                    <BasicConfirm
+                        title="Generate new image data via ML for all images"
+                        body="Generate new image data for all listed images using ML? WARNING: This will overwrite all of the current image data!"
+                        disabled={imageInfos.length === 0}
+                        handleConfirm={handleBatchImageDataGeneration}
+                        isConfirming={processingImageDataGeneration}
+                    />
+                </div>
             </div>
             {/* Button to Upload Images */}
             <div className="row">

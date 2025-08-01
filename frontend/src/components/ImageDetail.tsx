@@ -36,6 +36,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
   const [visibility, setVisibility] = useState('Public');
   const [generateImageData, { isLoading: processingImageDataGeneration }] = useGenerateImageDataMutation()
   const [getAllTags] = useLazyGetAllTagsQuery();
+  const [isProcessingML, setIsProcessingML] = useState(false);
 
   useEffect(() => {
     resetEditFields()
@@ -91,7 +92,8 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
     }
   }
   const handleImageDataGeneration = async () => {
-    const id = toast.loading("Generating new image data. This may take a few minutes.");
+    setIsProcessingML(true);
+    toast("Generating new image data. This may take a few minutes.");
 
     try {
       const allTags = await getAllTags().unwrap()
@@ -99,20 +101,12 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
       setTitle(response.title)
       setDescription(response.description)
       setTags([...new Set([...tags, ...response.tags])]);
-      toast.update(id, {
-        render: "Successfully generated new image data.",
-        type: "success",
-        isLoading: false,
-        autoClose: 5000
-      });
+      setIsProcessingML(false);
+      toast("The image has been successfully updated with newly generated data. Please save the changes.", { type: "success" });
     } catch (err) {
       console.error('Error:', err);
-      toast.update(id, {
-        render: "Unable to generate new image data. Please try again later.",
-        type: "error",
-        isLoading: false,
-        autoClose: 5000
-      });
+      setIsProcessingML(false);
+      toast("Unable to generate new image data. Please try again later.", { type: "error" });
     }
   }
 
@@ -199,13 +193,22 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
                 <div className="d-flex align-items-center justify-content-between">
                   <VisibilityDropdown visibility={visibility} setVisibility={setVisibility} disabled={visibilityDisabled} />
                   {!visibilityDisabled && (
-                    <BasicConfirm
-                      title="Generate Image Data via ML"
-                      body="Generate new image data using ML? WARNING: This will overwrite all of the current image data!"
-                      disabled={false}
-                      handleConfirm={handleImageDataGeneration}
-                      isConfirming={processingImageDataGeneration}
-                    />
+                    <div className="d-flex align-items-center ms-auto">
+                      {isProcessingML && (
+                          <div className="me-3 d-flex align-items-center">
+                              <div className="spinner-border spinner-border-sm me-2" role="status">
+                              </div>
+                              <span>Generating image data...</span>
+                          </div>
+                      )}
+                      <BasicConfirm
+                        title="Generate Image Data via ML"
+                        body="Generate new image data using ML? WARNING: This will overwrite all of the current image data!"
+                        disabled={false}
+                        handleConfirm={handleImageDataGeneration}
+                        isConfirming={processingImageDataGeneration}
+                      />
+                    </div>
                   )}
                 </div>
               </>

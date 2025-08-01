@@ -91,5 +91,5 @@ body {
 }
 
 .Toastify__toast-container--top-right {
-  top: 70px; /* Adjust based on your navbar height */
+  top: 80px;
 }
