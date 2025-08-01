@@ -383,7 +383,8 @@ hidden {
 /* This prevents the scrollbar from shifting the positions of things by always having it on */
 html {
   overflow-y: scroll;
-  overflow-x: hidden; /* This prevents the horizontal scrollbar from appearing due to https://github.students.cs.ubc.ca/CPSC455-2025S/team03/pull/197#issuecomment-47052 */
+  overflow-x: hidden;
+  /* This prevents the horizontal scrollbar from appearing due to https://github.students.cs.ubc.ca/CPSC455-2025S/team03/pull/197#issuecomment-47052 */
 }
 
 
@@ -472,24 +473,27 @@ canvas:active {
   border-radius: 50%;
 }
 
-/* ref: https://stackoverflow.com/questions/50146726/make-a-navbar-hidden-until-mouse-hover */
-.hiddenNav-container {
-  margin-top: 1.8vh
-}
-
-.hiddenNav {
-  transform: translateY(-100%);
-  position: absolute;
+.gallery-map-header-container {
+  position: fixed;
+  top: 0;
+  left: 0;
   width: 100%;
-  z-index: 10;
+  transform: translateY(-54px);
+  transition: transform .25s ease-out;
+  z-index: 2;
 }
 
-.hiddenNav-container:hover {
-  margin-top: 0
-}
-
-.hiddenNav-container:hover .hiddenNav {
+.gallery-map-header-container:hover {
   transform: translateY(0);
+}
+
+.gallery-map-canvas-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 110vh !important;
+  z-index: 0;
 }
 
 .pagination .page-link:focus,
@@ -508,15 +512,15 @@ canvas:active {
 }
 
 .gallery-thumbnail {
-    max-height: 80vh;
-    width: auto;
-    object-fit: cover;
-    border-radius: 8px;
-    flex: 1 1 auto;
+  max-height: 80vh;
+  width: auto;
+  object-fit: cover;
+  border-radius: 8px;
+  flex: 1 1 auto;
 }
 
 .gallery-thumbnail.clickable {
-    cursor: pointer;
+  cursor: pointer;
 }
 
 .gallery-name {
