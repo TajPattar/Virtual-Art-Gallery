@@ -206,100 +206,53 @@ const AboutPage = () => {
             margin: "0 auto",
           }}
         >
-          {features.map((feature, index) => (
-            <div
-              key={index}
-              style={{
-                perspective: "1000px",
-                height: "280px",
-                width: "100%",
-              }}
-            >
-              <div
-                style={{
-                  transformStyle: "preserve-3d",
-                  transition: "transform 0.6s",
-                  width: "100%",
-                  height: "100%",
-                  position: "relative",
-                  cursor: "pointer",
-                }}
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.transform = "rotateY(180deg)")
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.transform = "rotateY(0deg)")
-                }
-              >
-                {/* Front */}
+            {features.map((feature, index) => (
                 <div
-                  style={{
+                    key={index}
+                    style={{
                     backgroundColor: "white",
                     color: "#1e3a8a",
                     padding: "1.5rem",
                     borderRadius: "0.5rem",
                     boxShadow: "0 4px 6px rgba(0,0,0,0.1)",
-                    backfaceVisibility: "hidden",
-                    position: "absolute",
-                    width: "100%",
-                    height: "100%",
-                    top: 0,
-                    left: 0,
                     display: "flex",
                     flexDirection: "column",
-                    justifyContent: "center",
-                  }}
-                >
-                  <h3
-                    style={{
-                      color: feature.color,
-                      marginBottom: "0.75rem",
-                    }}
-                  >
-                    {feature.title}
-                  </h3>
-                  <p style={{ color: "#374151" }}>{feature.description}</p>
-                </div>
-
-                {/* Back */}
-                <div
-                  style={{
-                    backgroundColor: feature.color,
-                    color: "white",
-                    display: "flex",
                     alignItems: "center",
-                    justifyContent: "center",
-                    borderRadius: "0.5rem",
-                    fontWeight: "bold",
-                    backfaceVisibility: "hidden",
-                    transform: "rotateY(180deg)",
-                    position: "absolute",
-                    width: "100%",
-                    height: "100%",
-                    top: 0,
-                    left: 0,
-                    overflow: "hidden",
-                    padding: "1rem",
-                  }}
+                    textAlign: "center",
+                    }}
                 >
-                  {feature.image ? (
+                    <h3
+                    style={{
+                        color: feature.color,
+                        fontWeight: "bold",
+                        fontSize: "1.25rem",
+                        marginBottom: "0.5rem",
+                    }}
+                    >
+                    {feature.title}
+                    </h3>
+                    <p
+                    style={{
+                        color: "#6b7280", // Tailwind's gray-500 for muted text
+                        fontSize: "0.95rem",
+                        marginBottom: "1rem",
+                    }}
+                    >
+                    {feature.description}
+                    </p>
+                    {feature.image && (
                     <img
-                      src={toStaticUrl(feature.image)}
-                      alt={feature.title}
-                      style={{
+                        src={toStaticUrl(feature.image)}
+                        alt={feature.title}
+                        style={{
                         maxWidth: "100%",
-                        maxHeight: "100%",
                         borderRadius: "0.5rem",
                         objectFit: "cover",
-                      }}
+                        }}
                     />
-                  ) : (
-                    <span>{feature.title}</span>
-                  )}
+                    )}
                 </div>
-              </div>
-            </div>
-          ))}
+                ))}
         </div>
       </div>
     </div>
