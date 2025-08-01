@@ -7,6 +7,7 @@ import Error from '@/components/Error';
 import { UserImagesProvider } from '@/context/UserImagesContext';
 import { useGetGalleryByIdQuery } from '../userGalleries/galleriesAPI';
 import { toStaticUrl } from '@/api/urls';
+import { Link } from 'react-router-dom';
 
 export const PlatformGalleryMapPage = () => {
     const currUser = useAppSelector(selectCurrentUserId)
@@ -39,7 +40,7 @@ export const PlatformGalleryMapPage = () => {
                 />
                 <h1>Virtual Art Gallery</h1>
                 <h3>Welcome to the Virtual Art Gallery!</h3>
-                <h4>For more details, visit our <a href="/about" style={{ color: "#9333ea" }}>about page</a></h4>
+                <h4>For more details, visit our <Link to="/about">About Page</Link></h4>
                 <p>Here is the Platform Gallery, where users can share their images with the rest of the platform. Click on each image to check them out!</p>
                 <button onClick={scrollToCanvas} className="btn btn-outline-secondary">
                     <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" className="bi bi-arrow-down" viewBox="0 1 16 16">
