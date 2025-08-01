@@ -31,10 +31,11 @@ def computePositionsKmeans(refImageUrl, inputImages):
     im_file = BytesIO(im_bytes)  # convert image to file-like object
     refImage = Image.open(im_file)   # img is now PIL Image object
     refImage = refImage.convert('RGB')
-    # refImage.save("out.png")
+    # refImage.save("out_unsized.png")
 
     # figure out diff number of colours 
-    baseColors, pixel_count = extcolors.extract_from_image(refImage)
+    baseColors, pixel_count = extcolors.extract_from_image(refImage, tolerance=50)
+    # print(baseColors)
     # baseColors = refImage.getcolors()
 
     # note: if there are too many colors (> 256), getcolors() returns none
@@ -52,12 +53,15 @@ def computePositionsKmeans(refImageUrl, inputImages):
     if numWhitePixels == pixel_count:
         raise ImagePositionsError("Must have at least 1 colour in ref image (other than white).")
 
-    # note: count & rgb is flipped in extcolors
-    numUniqueColors = sum(1 for c in baseColors if c[1] / (pixel_count - numWhitePixels) > 0.05 ) # very naive algorithm: discard color if less than 5% presence
-    print(numUniqueColors)
+    # note: count & rgb is flipped in extcolors vs in PIL
+    numUniqueColors = [c[0] for c in baseColors if c[1] / (pixel_count - numWhitePixels) > 0.05] # very naive algorithm: discard color if less than 5% presence
+    print(len(numUniqueColors))
+    palette = Image.new('P', (16, 16))
+    palette.putpalette([v for c in numUniqueColors for v in c])
 
     # preprocess image
-    refImage = refImage.quantize(numUniqueColors, dither=Image.Dither.NONE)
+    refImage = refImage.quantize(palette=palette, dither=Image.Dither.NONE)
+    # refImage.save("out_unsized.png")
 
     # grab colour freq and the simplified palette
     colors = refImage.getcolors()
@@ -116,14 +120,13 @@ def computePositionsKmeans(refImageUrl, inputImages):
 
     # very naive approximation to fill as many pixels as possible (though sometimes still runs out)
     # results in some images not being used
-    reduceFactors = []
-    for i in range(len(kmeans_groups_ranked)):
-        reduceFactors.append(math.sqrt(len(kmeans_groups_ranked[i]) / [c for c in colors if palette[white] != c[1]][i][0]))
+    # reduceFactors = []
+    # for i in range(len(kmeans_groups_ranked)):
+    #     reduceFactors.append(math.sqrt(len(kmeans_groups_ranked[i]) / [c for c in colors if palette[white] != c[1]][i][0]))
 
-    reduceFactor = min(reduceFactors)
-    targetWidth = math.ceil(refImage.width * reduceFactor)
-    targetHeight = math.ceil(refImage.height * reduceFactor)
-    refImage = refImage.resize([targetWidth, targetHeight], Image.Resampling.LANCZOS)
+    # reduceFactor = min(reduceFactors)
+    reduceFactor = math.sqrt(len(inputImages) / (pixel_count - numWhitePixels))
+    refImage = resizeImage(reduceFactor, refImage)
     # refImage.save("out.png")
 
     groupCounters = []
@@ -156,21 +159,24 @@ def computePositionsKmeans(refImageUrl, inputImages):
     remainingImages = []
     for i in range(len(kmeans_groups_ranked)):
         remainingImages += kmeans_groups_ranked[i][groupCounters[i]:]
-    print(remainingImages)
-    print(discardedSquares)
+    print(len(remainingImages))
+    print(len(discardedSquares))
     discardCount = 0
-    if len(remainingImages) >= len(discardedSquares):
-        for (i, j) in discardedSquares:
-            currImageIndex = remainingImages[discardCount]
-            positionImageHelper(currImageIndex, inputImages, outputPositions, i, j)
-            discardCount += 1
-        starting_i = -1
-        starting_j = 1
-        for i in range(len(remainingImages) - discardCount):
-            currImageIndex = remainingImages[discardCount]
-            positionImageHelper(currImageIndex, inputImages, outputPositions, starting_i, starting_j)
-            discardCount += 1
-            starting_j += 1
+    for (i, j) in discardedSquares:
+        if discardCount == len(remainingImages):
+            break
+        currImageIndex = remainingImages[discardCount]
+        positionImageHelper(currImageIndex, inputImages, outputPositions, i, j)
+        discardCount += 1
+    starting_i = -1
+    starting_j = 1
+    for i in range(len(remainingImages) - discardCount):
+        if discardCount == len(remainingImages):
+            break
+        currImageIndex = remainingImages[discardCount]
+        positionImageHelper(currImageIndex, inputImages, outputPositions, starting_i, starting_j)
+        discardCount += 1
+        starting_j += 1
     # print(len(outputPositions))
     return outputPositions
 
@@ -178,3 +184,8 @@ def positionImageHelper(currImageIndex, inputImages, outputPositions, i, j):
     currentImage = inputImages[currImageIndex]
     x, y = j * currentImage['height'], -1 * i * currentImage['width'] # remember organized by rows -> cols, so need to flip here
     outputPositions[currImageIndex] = OutImage(currentImage['imageId'], currentImage['width'], currentImage['height'], x, y, 0)
+
+def resizeImage(reduceFactor, refImage):
+    targetWidth = math.ceil(refImage.width * reduceFactor)
+    targetHeight = math.ceil(refImage.height * reduceFactor)
+    return refImage.resize([targetWidth, targetHeight], Image.Resampling.LANCZOS)
