@@ -464,6 +464,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   }
 
   const fetchImgPositionsKmeans = async (ref, cropThumbnails) => {
+    if (isProcessingML) return; // do not allow multiple simultaneous requests to use ML.
     toast("Generating new image positions. This may take a few minutes.");
     console.log(cropThumbnails)
     setIsProcessingML(true);
@@ -471,16 +472,17 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       const inputImages = prepareMLInput(cropThumbnails)
       const response = await getPositionsKmeans({ inputImages: inputImages, refImage: ref }).unwrap();
       applyMLOutput(response, cropThumbnails)
-      setIsProcessingML(false);
       toast("The gallery has been successfully updated with newly generated image positions", { type: "success" });
     } catch (err) {
       console.error(err.data.message);
-      setIsProcessingML(false);
       toast("Unable to generate new image positions. Please try again later.", { type: "error" });
+    } finally {
+      setIsProcessingML(false);
     }
   }
 
   const fetchImgPositionsTheme = async () => {
+    if (isProcessingML) return; // do not allow multiple simultaneous requests to use ML.
     toast("Generating new image positions. This may take a few minutes.");
     setIsProcessingML(true);
 
@@ -488,12 +490,12 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       const inputImages = prepareMLInput(false)
       const response = await getPositionsTheme({ inputImages: inputImages }).unwrap();
       applyMLOutput(response, false)
-      setIsProcessingML(false);
       toast("The gallery has been successfully updated with newly generated image positions", { type: "success" });
     } catch (err) {
       console.error(err.data.message);
-      setIsProcessingML(false);
       toast("Unable to generate new image positions. Please try again later.", { type: "error" });
+    } finally {
+      setIsProcessingML(false);
     }
   }
 
