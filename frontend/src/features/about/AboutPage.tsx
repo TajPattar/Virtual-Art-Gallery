@@ -77,7 +77,7 @@ const AboutPage = () => {
                 textAlign: "center",
                 padding: "5rem 1rem",
                 width: "100%",
-                minHeight: "90vh",
+                minHeight: "70vh",
                 backgroundImage: `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url(${toStaticUrl("AboutPageVirtualArtGallery.png")})`,
                 backgroundSize: "cover",
                 backgroundPosition: "center",
