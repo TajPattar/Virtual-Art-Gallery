@@ -100,7 +100,7 @@ const EditGalleryDetailsPage: React.FC = () => {
                                 <img
                                     src={thumbnail}
                                     alt="Gallery Thumbnail"
-                                    className="img-fluid gallery thumbnail"
+                                    className="img-fluid gallery-thumbnail"
                                 />
                             }
                             <p className="text-muted mt-2">Click image to change</p>
