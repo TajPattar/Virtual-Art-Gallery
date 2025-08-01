@@ -8,7 +8,7 @@ import { toStaticUrl } from "@/api/urls";
 
 // ref for drawing a box: https://stackoverflow.com/questions/68061538/difficulty-creating-basic-line-react-three-fiber-and-typescript 
 // cursor styles: https://developer.mozilla.org/en-US/docs/Web/CSS/cursor 
-function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
+function BoxPoint({pos, visible, style, ref, handleResizeStart, size = 0.5}) {
   const [hovered, setHovered] = useState(false);
 
   const linePoints = [[0, 0, 0], [0, -5, 0]]
@@ -40,14 +40,14 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart}) {
     >
       {style==='crosshair' && 
       <>
-        <circleGeometry args={[0.5, 30]} />
+        <circleGeometry args={[size, 30]} />
         <Line
           points={linePoints}                  
           color={"#23aaff"}
           lineWidth={2}
         />
       </>}
-      {style!=='crosshair' && <planeGeometry size={[0.25,0.25]} />}
+      {style!=='crosshair' && <planeGeometry size={[size / 2, size / 2]} />}
       <meshBasicMaterial color={"#23aaff"} />
     </mesh>
   )
@@ -133,8 +133,8 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
     }
     const position = boxPositions[index](size[0], size[1])
     return (
-      <BoxPoint ref={(e) => cornerRefs.current.splice(index, 1, e)} pos={position} visible={isEditing && clicked && mode === TransformBox.COUNT}
-        style={style} handleDrag={handleResize} handleResizeStart={() => handleResizeStart(index)} key={index}/>
+      <BoxPoint ref={(e) => cornerRefs.current.splice(index, 1, e)} pos={position} visible={(isEditing && clicked && mode === TransformBox.COUNT) || isCropping}
+        style={style} handleDrag={handleResize} handleResizeStart={() => handleResizeStart(index)} key={index} size={isCropping ? 0.1 : 0.5}/>
     )
   })
 
@@ -472,7 +472,7 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
           <Line
             ref={borderRef}
             points={points}
-            visible={(clicked || hovered) && visible}                      
+            visible={(clicked || hovered) && visible || isCropping}                      
             color={"#23aaff"}       // Default
             lineWidth={3}           // In pixels (default)
           />

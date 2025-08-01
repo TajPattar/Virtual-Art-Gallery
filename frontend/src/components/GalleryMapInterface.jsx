@@ -569,6 +569,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         isEditing={isEditing}
         onModified={markAsDirty}
         visible={filteredIndices.includes(index)}
+        isCropping={false}
       />
     )
   })
