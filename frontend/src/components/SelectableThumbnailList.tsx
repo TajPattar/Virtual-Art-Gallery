@@ -47,39 +47,55 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
 
     const handleSelect = async (img: Thumbnail, event?: React.MouseEvent) => {
         if (!selecting) return;
-
+    
         const currentIndex = thumbnails.findIndex(thumbnail => thumbnail.id === img.id);
         const isShiftPressed = event?.shiftKey;
-        
-        if (isShiftPressed && lastSelectedIndexRef.current !== null) {
-            // Range selection with shift+click
+        const isSelected = selectedImages.some(i => i.id === img.id);
+    
+        if (isShiftPressed && lastSelectedIndexRef.current !== null && !isSelected) {
+            // Range selection with shift (only when clicking an unselected item)
             const startIndex = Math.min(lastSelectedIndexRef.current, currentIndex);
             const endIndex = Math.max(lastSelectedIndexRef.current, currentIndex);
-            
             const rangeItems = thumbnails.slice(startIndex, endIndex + 1);
-            
-            // Add all items in range to selection (avoiding duplicates)
+    
             setSelectedImages(currentSelected => {
-                const newSelected = [...currentSelected];
-                rangeItems.forEach(item => {
-                    const exists = newSelected.find(selected => selected.id === item.id);
-                    if (!exists) {
-                        newSelected.push(item);
-                    }
-                });
+                // Create a new array from current selection
+                let newSelected = [...currentSelected];
+                
+                // For range selection, we want to add all items in the range
+                // Remove any items in the range first, then add them all back
+                // This ensures consistent behavior regardless of current selection state
+                const rangeIds = new Set(rangeItems.map(item => item.id));
+                newSelected = newSelected.filter(item => !rangeIds.has(item.id));
+                
+                // Add all items in the range
+                newSelected.push(...rangeItems);
+                
                 return newSelected;
             });
+    
+            // Don't update lastSelectedIndexRef here - keep it at the original anchor point
+            // This allows for extended range selections
         } else {
-            // Single item selection (toggle)
-            const isSelected = selectedImages.find(i => i.id === img.id);
+            // Single item selection/deselection (includes shift+click on selected items)
             if (isSelected) {
-                setSelectedImages(currentSelected => currentSelected.filter(i => i.id !== img.id));
+                // Deselect the item
+                setSelectedImages(currentSelected =>
+                    currentSelected.filter(i => i.id !== img.id)
+                );
+                // Reset anchor point when deselecting (regardless of shift state)
+                lastSelectedIndexRef.current = null;
             } else {
+                // Select the item
                 setSelectedImages(currentSelected => [...currentSelected, img]);
+                // Set anchor point for potential range selection
+                lastSelectedIndexRef.current = currentIndex;
             }
-            lastSelectedIndexRef.current = currentIndex;
         }
-    }
+    
+        console.log("lastSelectedIndexRef", lastSelectedIndexRef.current);
+    };
+    
 
     async function handleDelete() {
         if (!isProfileOwner) return
