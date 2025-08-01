@@ -226,7 +226,7 @@ export const ImageThumbnail = ({
                 overlay={<Tooltip>Private</Tooltip>}
               >
                 <img
-                    src={toStaticUrl("/private.jpg")}
+                    src={toStaticUrl("/private.png")}
                     alt="Locked"
                     className="position-absolute bottom-0 end-0 p-2"
                     style={{ width: '40px', height: '40px', objectFit: 'contain', filter: 'invert(1)' }}

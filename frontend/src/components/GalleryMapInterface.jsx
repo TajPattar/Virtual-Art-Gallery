@@ -599,7 +599,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           )}
           {gallery.visibility == "Private" && ( // Referenced: ImageThumbnail.tsx lines 163 - 169
             <img
-              src={toStaticUrl("/private.jpg")}
+              src={toStaticUrl("/private.png")}
               alt="Locked"
               // className="position-absolute"
               style={{
