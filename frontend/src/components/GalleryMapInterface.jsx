@@ -472,14 +472,16 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       toast.update(id, {
         render: "Successfully generated new image positions.",
         type: "success",
-        isLoading: false
+        isLoading: false,
+        autoClose: 5000
       });
     } catch (err) {
       console.error(err.data.message);
       toast.update(id, {
         render: "Unable to generate new image positions. Please try again later.",
         type: "error",
-        isLoading: false
+        isLoading: false,
+        autoClose: 5000
       });
     }
   }
@@ -494,14 +496,16 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       toast.update(id, {
         render: "Successfully generated new image positions.",
         type: "success",
-        isLoading: false
+        isLoading: false,
+        autoClose: 5000
       });
     } catch (err) {
       console.error(err.data.message);
       toast.update(id, {
         render: "Unable to generate new image positions. Please try again later.",
         type: "error",
-        isLoading: false
+        isLoading: false,
+        autoClose: 5000
       });
     }
   }
