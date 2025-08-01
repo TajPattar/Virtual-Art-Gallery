@@ -60,35 +60,35 @@ const AboutPage = () => {
       description:
         "Arrange your collection on an infinite canvas with machine learning suggestions.",
       color: "#f472b6",
-      image: "AboutPageMachineLearning.png",
+      image: "AboutPageFlower.png",
     },
     {
       title: "Gallery Collections",
       description:
         "Create curated galleries and visual stories from your collection.",
       color: "#818cf8",
-      image: null,
+      image: "AboutPageStar.png",
     },
     {
       title: "Favorites & Discovery",
       description:
         "Discover new art through our advanced search and keep track of your favorites.",
       color: "#fde047",
-      image: null,
+      image: "AboutPageSearch.png",
     },
     {
       title: "Community Sharing",
       description:
         "Share your creations with our vibrant community and discover inspiring artwork from artists worldwide. Connect, collaborate, and get inspired.",
       color: "#67e8f9",
-      image: null,
+      image: "AboutPageCommunity.png",
     },
     {
       title: "Privacy",
       description:
         "Private images and galleries until you're ready to share them.",
       color: "#fb923c",
-      image: "private.jpg",
+      image: "AboutPageLock.png",
     },
   ];
 
