@@ -5,6 +5,7 @@ import base64
 from io import BytesIO
 from transformers import BlipProcessor, BlipForConditionalGeneration
 import urllib.request
+import string
 from ml.utils import urlToDockerVersion
 stop_words = {
     'a', 'an', 'the', 'and', 'or', 'but', 'if', 'while', 'with',
@@ -39,13 +40,14 @@ def generate_info(img, possible_tags, similarity_threshold=0.24):
     desc_inputs = processor(image, return_tensors="pt")
 
     with torch.no_grad():
-        title_output = model.generate(**title_inputs, max_new_tokens=5)
+        title_output = model.generate(**title_inputs)
         desc_output = model.generate(**desc_inputs)
         
     # process results
     title = processor.decode(title_output[0], skip_special_tokens=True)
     title = title.replace("an image showing", "").strip()
     title_key_words = [word for word in title.split() if word.lower() not in stop_words]
+    title = title.replace(" ' ", "'")
 
     description = processor.decode(desc_output[0], skip_special_tokens=True)
     description_key_words = [word for word in description.split() if word.lower() not in stop_words]
@@ -77,7 +79,7 @@ def generate_info(img, possible_tags, similarity_threshold=0.24):
         tags = [tag for tag, _ in matching_tags]
 
     return {
-        "title": title.title(),
+        "title": string.capwords(title),
         "description": description,
         "tags": tags
     }
