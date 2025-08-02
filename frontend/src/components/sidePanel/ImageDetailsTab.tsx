@@ -11,6 +11,7 @@ import { useDeleteCommentFromImageMutation, useAddCommentToImageMutation, useGet
 import { GalleryImage, isUser } from '@/features/userImages/imagesTypes'
 import { toast } from 'react-toastify'
 import { Dispatch, SetStateAction, useEffect, useState } from 'react'
+import ImageModal from '../ImageModal'
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove, handleNextImage, onTagClick, setImages }:
@@ -32,6 +33,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
     const [addComment, { isLoading: isAddingComment }] = useAddCommentToImageMutation()
     const [deleteComment, { isLoading: isDeletingComment }] = useDeleteCommentFromImageMutation();
     const [isEditingImage, setIsEditingImage] = useState(false)
+    const [imageFullscreenModal, setImageFullscreenModal] = useState(false)
 
     const { data, error, isLoading } = useGetImageDetailByIdQuery(imageId!, { skip: !imageId })
     const image = data
@@ -130,7 +132,25 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
                             </Button>
                         </div>
                     </div>
-                    <img src={image.imageUrl} style={{ width: '100%' }} />
+
+                    {/* <img src={image.imageUrl} style={{ width: '100%' }} /> */}
+                    <div
+                        className="d-flex justify-content-center tw:relative tw:hover:bg-gray-50 tw:rounded tw:p-3 tw:group tw:hover:cursor-pointer tw:m-1"
+                        onClick={() => setImageFullscreenModal(true)}
+                    >
+                        <img
+                            src={data.imageUrl}
+                            className="tw:block tw:max-h-[70vh] tw:max-w-full tw:cursor-pointer"
+                        />
+                        <div className="tw:absolute tw:top-0 tw:right-0 tw:group-hover:opacity-100 tw:opacity-0 tw:transition-opacity tw:text-center tw:m-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" className="bi bi-zoom-in" viewBox="0 0 16 16">
+                                <path fillRule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11M13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0" />
+                                <path d="M10.344 11.742q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1 6.5 6.5 0 0 1-1.398 1.4z" />
+                                <path fillRule="evenodd" d="M6.5 3a.5.5 0 0 1 .5.5V6h2.5a.5.5 0 0 1 0 1H7v2.5a.5.5 0 0 1-1 0V7H3.5a.5.5 0 0 1 0-1H6V3.5a.5.5 0 0 1 .5-.5" />
+                            </svg>
+                        </div>
+                    </div>
+
                     <div className="d-flex tw:p-1.5 justify-content-between">
                         {isEditing &&
                             <>
@@ -197,6 +217,8 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
                                 </>}
                         </div>
                     </div>
+
+                    <ImageModal src={image.imageUrl} show={imageFullscreenModal} onClose={() => setImageFullscreenModal(false)} />
                 </div>
             }
         </div>
