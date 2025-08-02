@@ -16,7 +16,7 @@ const ParticlesBackground: React.FC<React.HTMLAttributes<HTMLDivElement>> = (pro
   }, []);
 
   const getNumberParticles = () => {
-    console.log(window.innerWidth);
+    // console.log(window.innerWidth);
     let number
     if (window.innerWidth < 768) {
       number = 50
