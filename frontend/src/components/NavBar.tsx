@@ -35,14 +35,13 @@ export const NavBar = () => {
   };
 
   return (
-    <div className={isGalleryMap? 'hiddenNav-container' : ""}>
-      <div className={isGalleryMap? 'hiddenNav' : ""}>
+    <div className={isGalleryMap ? "gallery-map-header-container" : ""} >
       <Navbar collapseOnSelect expand="lg" bg="primary" data-bs-theme="dark">
         <Container>
           <Navbar.Brand as={Link} to="/" className="tw:bg-transparent NavBar-Virtual-Art-Gallery-Button">
-            <img 
-              src={toStaticUrl('/virtualartgallerylogo.png')} 
-              alt="Virtual Art Gallery Logo" 
+            <img
+              src={toStaticUrl('/virtualartgallerylogo.png')}
+              alt="Virtual Art Gallery Logo"
               className="tw:w-8 tw:h-8 tw:mr-2"
             />
             Virtual Art Gallery
@@ -54,10 +53,10 @@ export const NavBar = () => {
             <Nav>
               {isAuthenticated && currentUser ? (
                 <>
-                <Nav.Link as={Link} to={`/users/${currentUser._id}/galleries`} eventKey={6} className="tw:ml-5 NavBar-My-Galleries-Button-Within-Dropdown-Menu">My Galleries</Nav.Link>
-                <Nav.Link as={Link} to={`/upload`} eventKey={7} className="tw:ml-5 NavBar-Upload-Images-Button-Within-Dropdown-Menu">Upload Images</Nav.Link>
+                  <Nav.Link as={Link} to={`/users/${currentUser._id}/galleries`} eventKey={6} className="tw:ml-5 NavBar-My-Galleries-Button-Within-Dropdown-Menu">My Galleries</Nav.Link>
+                  <Nav.Link as={Link} to={`/upload`} eventKey={7} className="tw:ml-5 NavBar-Upload-Images-Button-Within-Dropdown-Menu">Upload Images</Nav.Link>
                 </>
-              ) : null }
+              ) : null}
               <Nav.Link as={Link} to="/search" eventKey={5} className="tw:ml-5 NavBar-Search-Button-Within-Dropdown-Menu">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -82,7 +81,7 @@ export const NavBar = () => {
                     {/* {` ${currentUser.username}`} */}
                   </>
                 }
-                id="collapsible-nav-dropdown" className="tw:ml-5 NavBar-Profile-Button-Within-Dropdown-Menu">
+                  id="collapsible-nav-dropdown" className="tw:ml-5 NavBar-Profile-Button-Within-Dropdown-Menu">
                   <NavDropdown.Item as={Link} to={`/users/${currentUser._id}/images`} eventKey={1}>Profile</NavDropdown.Item>
                   <NavDropdown.Item
                     onClick={handleLogout}
@@ -105,7 +104,6 @@ export const NavBar = () => {
           </Navbar.Collapse>
         </Container>
       </Navbar>
-      </div>
     </div>
   )
 }

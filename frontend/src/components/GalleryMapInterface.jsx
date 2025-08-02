@@ -1,7 +1,7 @@
 import { Canvas, useThree } from "@react-three/fiber";
-import { CameraControls, CameraControlsImpl, Stars, PerformanceMonitor } from "@react-three/drei";
-import { useState, useRef, useImperativeHandle, useEffect, Suspense } from "react";
-import { useNavigate } from "react-router-dom";
+import { CameraControls, Center, CameraControlsImpl, Stars, PerformanceMonitor } from "@react-three/drei";
+import { useState, useRef, useImperativeHandle, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/Addons.js";
 import * as THREE from "three";
 import { Button, OverlayTrigger, Tooltip } from "react-bootstrap";
@@ -16,7 +16,7 @@ import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galler
 import { BasicConfirm } from "./BasicConfirm";
 import { useUserImagesContext } from "@/context/UserImagesContext";
 import { useGetPositionsKmeansMutation, useGetPositionsThemesMutation } from "@/features/mapInterface/getPositionsApi";
-import { toast } from "react-toastify";
+import { toast, ToastContainer } from "react-toastify";
 
 import GalleryEditTour from "./tours/GalleryEditTour";
 import { isUser } from "@/features/userImages/imagesTypes";
@@ -67,6 +67,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [filterTags, setFilterTags] = useState([])
   const [filterSearch, setFilterSearch] = useState("")
   const [dpr, setDpr] = useState(1.5)
+  const [isProcessingML, setIsProcessingML] = useState(false);
+  const location = useLocation()
 
   //https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
   //https://www.geeksforgeeks.org/javascript/javascript-addeventlistener-with-examples/
@@ -139,6 +141,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
 
   const vector = new THREE.Vector3();
   const cameraPositionDest = new THREE.Vector3();
+
+  const page = location.pathname
+  const isGalleryMap = page.includes("map")
 
   const filteredIndices = images
     .map((img, index) => index)
@@ -457,24 +462,39 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   }
 
   const fetchImgPositionsKmeans = async (ref, cropThumbnails) => {
+    if (isProcessingML) return; // do not allow multiple simultaneous requests to use ML.
+    toast("Generating new image positions. This may take a few minutes.");
+    console.log(cropThumbnails)
+    setIsProcessingML(true);
     try {
       const inputImages = prepareMLInput(cropThumbnails)
       const response = await getPositionsKmeans({ inputImages: inputImages, refImage: ref }).unwrap();
       applyMLOutput(response, cropThumbnails)
+      toast("The gallery has been successfully updated with newly generated image positions", { type: "success" });
     } catch (err) {
-      console.log(err)
       console.error(err.data.message);
+      toast("Unable to generate new image positions. Please try again later.", { type: "error" });
+    } finally {
+      setIsProcessingML(false);
     }
   }
 
   const fetchImgPositionsTheme = async () => {
+    if (isProcessingML) return; // do not allow multiple simultaneous requests to use ML.
+    toast("Generating new image positions. This may take a few minutes.");
+    setIsProcessingML(true);
+
     try {
       const inputImages = prepareMLInput(false)
       const response = await getPositionsTheme({ inputImages: inputImages }).unwrap();
       applyMLOutput(response, false)
+      toast("The gallery has been successfully updated with newly generated image positions", { type: "success" });
     } catch (err) {
       console.error(err);
       console.error(err.data.message);
+      toast("Unable to generate new image positions. Please try again later.", { type: "error" });
+    } finally {
+      setIsProcessingML(false);
     }
   }
 
@@ -585,14 +605,17 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   // - but there's a much more direct way of controlling zoom than orbitcontrols, which is nice
   return (
     <>
-      <div className="">
+      <div className={`${isGalleryMap ? "mt-3" : ""}`}>
+        <ToastContainer
+          style={{ top: '80px' }}
+        />
         <div className="d-flex px-3" style={{ position: 'absolute', zIndex: 1 }}>
           {isRealGallery && (
             <BackButton onClick={() => { handleNavigationConfirm(`/galleries/${gallery._id}`) }} />
           )}
           {gallery.visibility == "Private" && ( // Referenced: ImageThumbnail.tsx lines 163 - 169
             <img
-              src={toStaticUrl("/private.jpg")}
+              src={toStaticUrl("/private.png")}
               alt="Locked"
               // className="position-absolute"
               style={{
@@ -635,6 +658,13 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           )}
           {isEditing &&
             <>
+              {isProcessingML && (
+                <div className="me-3 d-flex align-items-center text-light">
+                <div className="spinner-border spinner-border-sm me-2" role="status">
+                </div>
+                <span>Generating image positions...</span>
+              </div>
+              )}
               <OverlayTrigger
                 placement="bottom"
                 overlay={<Tooltip>Save changes and go back to gallery page</Tooltip>}
@@ -726,7 +756,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         </div>
 
       </div >
-      <div className="box" style={{ height: '100vh' }}>
+      <div className={`${isGalleryMap ? "gallery-map-canvas-container" : ""}`} style={{ height: "100vh" }}>
         {/* To make canvas focusable and receive keydown events: https://stackoverflow.com/questions/12886286/addeventlistener-for-keydown-on-canvas */}
         <Canvas className="gallery-map-canvas"
           dpr={dpr}
