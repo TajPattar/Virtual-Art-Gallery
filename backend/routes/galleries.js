@@ -42,6 +42,7 @@ router.post('/', authMiddleware, async (req, res, next) => {
         }
 
         const newGallery = new Gallery({
+            ...req.body,
             name,
             description,
             imageUrl,

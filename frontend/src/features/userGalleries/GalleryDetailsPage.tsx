@@ -133,7 +133,7 @@ function GalleryDetailsPage() {
 
     const handleCopyGallery = async () => {
         if (!currentUserId || !galleryId) return;
-        let newGallery = { ...gallery };
+        let { _id, ...newGallery } = gallery;
         newGallery.posterId = currentUserId
         newGallery.name += " (copy)"
         try {
