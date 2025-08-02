@@ -229,6 +229,7 @@ export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ i
                                             getImgPositionsKmeans={getImgPositionsKmeans}
                                             getImgPositionsTheme={getImgPositionsTheme}
                                             processingTheme={processingTheme}
+                                            numberOfImages={inGalleryImages.length}
                                         />
                                     </Tab.Pane>
                                 </>}

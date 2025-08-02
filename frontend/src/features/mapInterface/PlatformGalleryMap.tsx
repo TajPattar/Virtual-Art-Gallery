@@ -7,6 +7,7 @@ import Error from '@/components/Error';
 import { UserImagesProvider } from '@/context/UserImagesContext';
 import { useGetGalleryByIdQuery } from '../userGalleries/galleriesAPI';
 import { toStaticUrl } from '@/api/urls';
+import { Link } from 'react-router-dom';
 
 export const PlatformGalleryMapPage = () => {
     const currUser = useAppSelector(selectCurrentUserId)

@@ -171,7 +171,7 @@ export const DrawingPane = ({hideDrawingPane, saveDrawingImage, processingReques
         </Modal.Body>
         <Modal.Footer>
             <Button variant="secondary" onClick={hideDrawingPane}>
-                Cancel
+                Close
             </Button>
             <LoadingButton
                 variant="primary"

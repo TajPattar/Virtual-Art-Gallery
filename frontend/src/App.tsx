@@ -31,6 +31,7 @@ import Loading from './components/Loading';
 import Cookies from 'js-cookie'
 import { SessionObserver } from './components/SessionObserver';
 import { toStaticUrl } from './api/urls';
+import AboutPage from '@/features/about/AboutPage'
 import RouteObserver from './features/routes/RouteObserver';
 
 function App() {
@@ -84,7 +85,7 @@ function App() {
         theme="light"
       />
       <Routes>
-        <Route path="/" element={<PlatformGalleryMapPage />} />
+        <Route path="/" element={<AboutPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/verify" element={<Verify />} />
@@ -104,6 +105,7 @@ function App() {
         <Route path="/galleries/:galleryId/map" element={<UserGalleryMapPage />} />
         <Route path="/galleries/:galleryId/map/edit" element={<EditGalleryMapPage />} />
         <Route path="/search" element={<SearchPage />} />
+        <Route path="/platformwidegallery" element={<PlatformGalleryMapPage />} />
         <Route path="*" element={<h3>Oops... Page not found.</h3>} />
       </Routes>
     </Router>
