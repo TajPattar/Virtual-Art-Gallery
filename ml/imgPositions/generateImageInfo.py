@@ -19,7 +19,7 @@ model = BlipForConditionalGeneration.from_pretrained("Salesforce/blip-image-capt
 # create model to generate tags
 model_tags, _, preprocess = open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k')
 
-def generate_info(img, possible_tags, similarity_threshold=0.23):
+def generate_info(img, possible_tags, similarity_threshold=0.24):
     # Decode image or link to image
     if ';base64,' in img:
         im_bytes = base64.b64decode(img.split(';base64,')[1] + '==', validate=False)
