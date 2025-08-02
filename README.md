@@ -33,27 +33,24 @@ Gallery features
 - computing image positions with machine learning to the gallery.
 ![image](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/12969/23b2e019-4cea-42ff-822e-987dbb41c04f)
 
-- modifying images (image cropping (manually and/or with shapes), scaling, translation, rotation, filtering, depth ordering, and changing metadata (title/description/tags/privacy options))
+- Users can modify images in the gallery with a variety of methods (image cropping (manually and/or with shapes), scaling, translation, rotation, filtering, and depth ordering)
 ![image](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/12969/8b05cf0d-af4c-43b4-81c0-79c439c59e84)
 
-- Uploading images, modifying image data manually or via machine learning
-![image](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/12969/7e385831-a6aa-4b3c-8ebb-62e351e4cceb)
+- Users can filter images by tag and search term, including within a gallery.
+![image](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/12969/6424e4b2-faf0-4d33-a599-bc783eb02dda)
+![image](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/12969/58c117c7-b051-41bc-9e83-736469c03695)
 
+- Users can upload images, and modify image metadata metadata (title/description/tags/privacy options) manually or via machine learning 
+![image](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/12969/7e385831-a6aa-4b3c-8ebb-62e351e4cceb)
 
 - Users can browse through any user’s owned public images/galleries and their likes
 ![image](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/12969/c449f3cb-cda2-4e01-b215-333d44773801)
-
 
 - Users can go through any image/gallery and like or comment on the image/gallery
 ![image](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/12969/bcaf61e6-563b-4319-9f9e-83ff3107ad45)
 
 - Users can also search for images, galleries, tags, and users (both global search, search within a user’s profile, and searching in the gallery edit page), add sort by new, old, number of likes.
-Global Search: 
-Search within gallery edit page:
-Search within user’s profile page:
-
-
-- Users can filter images by tag and search term, including within a gallery.
+![image](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/12969/29426db0-61eb-453b-a18e-e3bd404df60b)
 
 
 
@@ -103,7 +100,6 @@ Search within user’s profile page:
 - Pagination options for querying images, galleries and users
 - Filter images by tags and keywords, including within galleries.
 - Search for images, galleries, tags, and users (both global and within user’s profile), sort by new, old, number of likes.
-Nothing was dropped.
 
 ### M5 Highlights
 - dropped the lazy loading for gallery map interface for improved performance, as it doesn’t add any new use cases for our application
