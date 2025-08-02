@@ -25,6 +25,12 @@ const steps: Step[] = [
     disableBeacon: true,
   },
   {
+    target: '.NavBar-Platform-Wide-Gallery-Button-Within-Dropdown-Menu',
+    content: createStepContent("Check out shared images from everyone. Our machine learning algorithm updates the layout every 10 minutes to keep things fresh."),
+    placement: 'bottom',
+    disableBeacon: true,
+  },
+  {
     target: '.NavBar-My-Galleries-Button-Within-Dropdown-Menu',
     content: createStepContent('You can also quickly access your image galleries here.'),
     placement: 'bottom',
