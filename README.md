@@ -29,11 +29,15 @@ docker compose up --build
 ### Demo:
 #### Key features:
 
-- Users can automatically compute image positions with machine learning to neatly display a collection of images in a gallery.
+- Users can automatically compute image positions with machine learning to neatly display a collection of images in a gallery. The first positioning method positions images by similarity, and the second one uses a user-uploaded or drawn reference image to group gallery images into clusters and fill each different region of the reference image with each cluster.
+![example3_spaced](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/27040/edbc1181-dccd-4bc4-994a-6cfba9d87e3c)
 ![image](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/12969/23b2e019-4cea-42ff-822e-987dbb41c04f)
 
 - Users can modify images in the gallery with a variety of methods (image cropping (manually and/or with shapes), scaling, translation, rotation, filtering, and depth ordering)
 ![image](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/12969/8b05cf0d-af4c-43b4-81c0-79c439c59e84)
+
+- Users can edit gallery background colour, image, lighting and effects
+![Screenshot 2025-08-02 002116](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/27040/a658e3ea-5909-4dcf-bd4b-d29cbe0808c4)
 
 - Users can filter images by tag and search term, including within a gallery.
 ![image](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/12969/6424e4b2-faf0-4d33-a599-bc783eb02dda)
@@ -94,7 +98,7 @@ docker compose up --build
 - Implement an engagement-based algorithm for mapping images in galleries. This requires keeping track of stats like number of favourites, clicks, and so on. (This feature is already widely implemented across various image sharing platforms, and we instead wish to focus on features that make our app unique.)
 - Users can report images/galleries they find offensive. (This feature is also very common in many platforms, and not a very novel idea to add)
 - import images from other image sharing websites (may lead to legal trouble, hard to maintain across multiple websites, and doesn’t add any interesting use cases for our application)
-- Lazy loading for gallery map interface for improved performance (doesn’t add any new use cases for our application)
+- Lazy loading for gallery map interface for improved performance. (We wanted to focus on adding new features that could help improve the usability of our app and deemed it less important to build a custom object management system for our gallery map interface on top of the existing on-demand loading in react/three-fiber.
 ### Non-trivial elements:
 - Custom image-positioning algorithms that use machine learning (by image similarity, image-mapped clustering).
 - Machine Learning model created and customized to automatically generate title/description/tags for images.
@@ -104,27 +108,27 @@ docker compose up --build
 - Search for images, galleries, tags, and users (both global and within user’s profile), sort by new, old, number of likes.
 
 ### M5 Highlights
-- dropped the lazy loading for gallery map interface for improved performance, as it doesn’t add any new use cases for our application
-- completed planned stretch goals from M4. This includes:
+Completed planned stretch goals from M4. This includes:
   - filtering images/galleries by image tags
   - collaborative galleries via allowing users to copy other users’s galleries and adding their own images
   - generating image title/description/tags automatically via a local machine learning model
+Additional features we added in M5:
 - added about page to further explain the features of our application
 - allow ability to crop images (with shape (square, circle, star) options)
 - Users can now see gallery stats (tags, number of images) along with images included within gallery on the gallery details page
 - Added additional warnings and a way to not show the warning again in the edit profile page and on the warning confirmation.
-  - Added a warning if a star is clicked that tells the user that the image will be set to public and viewable by all visitors on the platform gallery page
-  - Added a warning if an image is set to private it will remove it from all public galleries
+  - Added a warning that tells the user that the image will be set to public and viewable by all visitors on the platform gallery page when they click on the “share to platform gallery” button
+  - Added a warning to let the user know that if an image is set to private it will be removed from all public galleries
 - add ability to mass select images by holding shift + click or select/deselect all images via ctrl/cmd + A
 - add ability to create a private gallery during the initialization of a gallery
 - users can now batch add images into a gallery on the user images page
 - revamped lighting effects for individual images allowing users to change hue, saturation, brightness, and contrast
-- add ability for users to inspect images closer by clicking the images (zoom in, zoom out)
-- add toast messages and spinning wheels when Machine learning algorithm is running.
-- Bug fixes for back button, name of image when uploading images, and bugs in gallery.
-- Add tooltips for many buttons to further explain features for users unfamiliar with application
-
-
+- add ability for users to inspect images closer by clicking images in the image details page/pane (supports zooming in, zooming out, and panning)
+- add toast messages and spinners to show that the machine learning algorithm is running
+- Add tooltips for many buttons
+- Small additions and bug fixes to improve the usability of our app, such as to the back button, adding the filename of images when uploading images, and improved image transformation controls in the gallery
+Dropped features: 
+- Lazy loading for improved performance in the gallery map interface: as noted above, we wanted to focus on making our app more usable by introducing other features.
 
 
 ## Milestone 4 - Beta release
