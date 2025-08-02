@@ -1,6 +1,6 @@
 import { useThree, useLoader } from "@react-three/fiber";
 import { DragControls, useCursor, Line } from "@react-three/drei";
-import { useState, useRef, useImperativeHandle, useEffect } from "react";
+import { useState, useRef, useImperativeHandle, useEffect, Suspense } from "react";
 import * as THREE from "three"
 
 import { TransformBox } from "@/api/constants";
@@ -18,6 +18,7 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart, size = 0.5}) {
   );
 
   function handleDragStart() {
+    if (!visible) return
     if (defaultControls) defaultControls.enabled = false
     handleResizeStart()
   }
@@ -55,7 +56,8 @@ function BoxPoint({pos, visible, style, ref, handleResizeStart, size = 0.5}) {
 
 // note: not a good idea to init position with use effect,
 // because then on rerender will reposition image
-export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragStart, opacity, isEditing, visible, isCropping, onModified, ref }) => {
+export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragStart, opacity, isEditing, 
+  visible, isCropping, onModified, isDragging, quality=1.0, ref }) => {
   useEffect(() => {
     // console.log(galleryImage)
     setCropping(galleryImage.cropping)
@@ -67,6 +69,7 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
   const [clicked, setClicked] = useState(false)
   const [mode, setMode] = useState(TransformBox.COUNT)
   const [dragStartVertices, setDragStartVertices] = useState(null)
+  const [ratio, setRatio] = useState(1)
 
   // image effects
   const [hue, setHue] = useState(galleryImage.hue)
@@ -248,11 +251,11 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
 
   function updateImagePosition(x, y, z, rotation) {
     imageRef.current.getWorldPosition(worldPosition)
-    if (x && y) {
+    if (x !== null && y !== null) {
       translateXY(imageRef, x - worldPosition.x, y - worldPosition.y)
     }
-    if (rotation) imageRef.current.rotation.z = rotation
-    if (z) imageRef.current.translateZ(z - worldPosition.z)
+    if (rotation !== null) imageRef.current.rotation.z = rotation
+    if (z !== null) imageRef.current.translateZ(z - worldPosition.z)
   }
 
   // can't directly disable drag controls
@@ -260,8 +263,12 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
   function handleResizeStart(mode) {
     handleDragStart(mode)
     setMode(mode)
+    const vertices = imageRef.current.geometry.attributes.position.array
+    const width = Math.abs(vertices[0] - vertices[9])
+    const height = Math.abs(vertices[0+1] - vertices[9+1])
+    setRatio(height / width)
     // make sure to make a copy!!
-    setDragStartVertices(imageRef.current.geometry.attributes.position.array.slice())
+    setDragStartVertices(vertices.slice())
   }
 
   function translateXY(ref, x, y) {
@@ -311,9 +318,6 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
     if(mode === TransformBox.COUNT) return
 
     const vertices = imageRef.current.geometry.attributes.position.array
-    const width = Math.abs(vertices[0] - vertices[9])
-    const height = Math.abs(vertices[0+1] - vertices[9+1])
-    const ratio = height / width
     const angle = imageRef.current.rotation.z
     // calculate difference between corner position and mouse position
     imageRef.current.getWorldPosition(worldPosition)
@@ -383,15 +387,26 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
         }
       }}>
         <mesh position={position}
-          onClick={handleImageClick}
-          onPointerMissed={(e) => e.type === 'click' && (setClicked(false))}
-          onPointerOver={(e) => (e.stopPropagation(), setHovered(true))}
+          onClick={(e) => {
+            if (isDragging) return
+            handleImageClick()
+            e.stopPropagation()
+          }}
+          onPointerMissed={(e) => {
+            setHovered(false)
+            if (e.type === 'click') setClicked(false)
+          }}
+          onPointerOver={(e) => {
+            if (isDragging) return
+            e.stopPropagation()
+            setHovered(true)}}
           onPointerOut={(e) => setHovered(false)}
           ref={imageRef}
           rotation={[0, 0, galleryImage.rotation]}
           visible={visible}
         >
           <planeGeometry args={size} />
+          <Suspense fallback={<meshStandardMaterial color={"white"} />}>
           <meshStandardMaterial ref={materialRef} map={img} toneMapped={false} transparent opacity={opacity ? opacity: 1} alphaMap={alphaTexture}  
             onBeforeCompile={(shader) => {
               // ref: https://github.com/mrdoob/three.js/blob/master/examples/webgl_materials_modified.html
@@ -469,6 +484,7 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
                 if (materialRef.current) materialRef.current.userData = shader
             }}
           />
+          </Suspense>
           <Line
             ref={borderRef}
             points={points}
