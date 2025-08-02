@@ -778,7 +778,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           ref={canvasRef}
         >
           <PerformanceMonitor onIncline={() => setDpr(2)} onDecline={() => setDpr(1)} ></PerformanceMonitor>
-          {stars && <Stars radius={1} depth={50} count={500} factor={1} saturation={0} fade speed={1} />}
+          {stars && <Stars radius={400} depth={50} count={5000} factor={10} saturation={0} fade speed={1} />}
           <SceneController ref={sceneControlRef}
             bgImg={bgImg}
             rows={rows}
