@@ -27,10 +27,9 @@ docker compose up --build
 ```
 ## Milestone 5 - Final Release
 ### Demo:
-Key features:
+#### Key features:
 
-Gallery features 
-- computing image positions with machine learning to the gallery.
+- Users can automatically compute image positions with machine learning to neatly display a collection of images in a gallery.
 ![image](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/12969/23b2e019-4cea-42ff-822e-987dbb41c04f)
 
 - Users can modify images in the gallery with a variety of methods (image cropping (manually and/or with shapes), scaling, translation, rotation, filtering, and depth ordering)
@@ -42,6 +41,9 @@ Gallery features
 
 - Users can upload images, and modify image metadata (title/description/tags/privacy options) manually or via machine learning 
 ![image](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/12969/7e385831-a6aa-4b3c-8ebb-62e351e4cceb)
+
+- Users can share their images through the platform-wide gallery, which serves as a shared space for all users who wish to submit their images.
+![platformgallery](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/12969/0510b720-5cd6-493b-a41f-c2b17bc5fb8d)
 
 - Users can browse through any user’s owned public images/galleries and their likes
 ![image](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/12969/c449f3cb-cda2-4e01-b215-333d44773801)
