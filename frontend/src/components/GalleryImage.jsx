@@ -69,6 +69,7 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
   const [clicked, setClicked] = useState(false)
   const [mode, setMode] = useState(TransformBox.COUNT)
   const [dragStartVertices, setDragStartVertices] = useState(null)
+  const [ratio, setRatio] = useState(1)
 
   // image effects
   const [hue, setHue] = useState(galleryImage.hue)
@@ -262,8 +263,12 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
   function handleResizeStart(mode) {
     handleDragStart(mode)
     setMode(mode)
+    const vertices = imageRef.current.geometry.attributes.position.array
+    const width = Math.abs(vertices[0] - vertices[9])
+    const height = Math.abs(vertices[0+1] - vertices[9+1])
+    setRatio(height / width)
     // make sure to make a copy!!
-    setDragStartVertices(imageRef.current.geometry.attributes.position.array.slice())
+    setDragStartVertices(vertices.slice())
   }
 
   function translateXY(ref, x, y) {
@@ -313,9 +318,6 @@ export const GalleryImage = ({ galleryImage, imageUrl, handleClick, handleDragSt
     if(mode === TransformBox.COUNT) return
 
     const vertices = imageRef.current.geometry.attributes.position.array
-    const width = Math.abs(vertices[0] - vertices[9])
-    const height = Math.abs(vertices[0+1] - vertices[9+1])
-    const ratio = height / width
     const angle = imageRef.current.rotation.z
     // calculate difference between corner position and mouse position
     imageRef.current.getWorldPosition(worldPosition)
