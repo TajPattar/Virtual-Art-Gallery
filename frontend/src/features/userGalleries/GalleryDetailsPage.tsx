@@ -299,7 +299,7 @@ function GalleryDetailsPage() {
                 <Accordion defaultActiveKey="1" className="mb-5">
                     <Accordion.Item eventKey="0">
                         <Accordion.Header>
-                            <h3 className="mb-0">View Images in this Gallery</h3>
+                            <h5 className="mb-0">View Images in this Gallery</h5>
                         </Accordion.Header>
                         <Accordion.Body>
                             {imageThumbnails.length > 0 ? (

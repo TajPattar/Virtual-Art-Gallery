@@ -35,8 +35,8 @@ export const NavBar = () => {
   };
 
   return (
-    <div className={isGalleryMap ? "gallery-map-header-container" : ""} >
-      <Navbar collapseOnSelect expand="lg" bg="primary" data-bs-theme="dark">
+    <div className={`${isGalleryMap ? "gallery-map-header-container" : ""}`} >
+      <Navbar collapseOnSelect expand="lg" bg="primary" data-bs-theme="dark" className="tw:z-100">
         <Container>
           <Navbar.Brand as={Link} to="/" className="tw:bg-transparent NavBar-Virtual-Art-Gallery-Button">
             <img
