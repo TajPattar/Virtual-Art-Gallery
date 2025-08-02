@@ -16,7 +16,7 @@ import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galler
 import { BasicConfirm } from "./BasicConfirm";
 import { useUserImagesContext } from "@/context/UserImagesContext";
 import { useGetPositionsKmeansMutation, useGetPositionsThemesMutation } from "@/features/mapInterface/getPositionsApi";
-import { toast } from "react-toastify";
+import { toast, ToastContainer } from "react-toastify";
 
 import GalleryEditTour from "./tours/GalleryEditTour";
 import { isUser } from "@/features/userImages/imagesTypes";
