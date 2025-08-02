@@ -30,6 +30,7 @@ docker compose up --build
 #### Key features:
 
 - Users can automatically compute image positions with machine learning to neatly display a collection of images in a gallery. The first positioning method positions images by similarity, and the second one uses a user-uploaded or drawn reference image to group gallery images into clusters and fill each different region of the reference image with each cluster.
+
 ![example3_spaced](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/27040/edbc1181-dccd-4bc4-994a-6cfba9d87e3c)
 ![image](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/12969/23b2e019-4cea-42ff-822e-987dbb41c04f)
 
