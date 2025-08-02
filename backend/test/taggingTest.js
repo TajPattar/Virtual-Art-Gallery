@@ -28,7 +28,7 @@ makeSuite('Test generateImageInfo', function () {
             expect(response.status).to.equal(200);
             expect(response.body).to.have.property('title').and.include(`The Shape Of A Star`);
             expect(response.body).to.have.property('description').and.include(`a black star with a white background`);
-            expect(response.body.tags).to.satisfy(tags => [ 'star', 'green', 'black', 'blue', 'dog' ].some(tag => tags.includes(tag)));
+            expect(response.body.tags).to.satisfy(tags => [ 'star', 'green', 'black'].some(tag => tags.includes(tag)));
         });
         
         it("Valid generation screenshot", async function () {
@@ -36,7 +36,7 @@ makeSuite('Test generateImageInfo', function () {
             expect(response.status).to.equal(200);
             expect(response.body).to.have.property('title').and.include(`The Words In Different Languages`);
             expect(response.body).to.have.property('description').and.include(`a white background with red and black text`);
-            expect(response.body.tags).to.satisfy(tags => [ 'text', 'white', 'black', 'languages', 'words' ].some(tag => tags.includes(tag)));
+            expect(response.body.tags).to.satisfy(tags => [ 'text', 'white', 'languages', 'words' ].some(tag => tags.includes(tag)));
         });
         
         it("missing tags and image input", async function () {
