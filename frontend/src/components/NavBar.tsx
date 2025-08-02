@@ -53,7 +53,7 @@ export const NavBar = () => {
             </Nav>
             <Nav>
                 <>
-                  <Nav.Link as={Link} to={`/platformwidegallery`} eventKey={5} className="tw:ml-5 NavBar-My-Galleries-Button-Within-Dropdown-Menu">Platform-Wide Gallery</Nav.Link>
+                  <Nav.Link as={Link} to={`/platformwidegallery`} eventKey={5} className="tw:ml-5 NavBar-Platform-Wide-Gallery-Button-Within-Dropdown-Menu">Platform-Wide Gallery</Nav.Link>
                 </>
               {isAuthenticated && currentUser ? (
                 <>
