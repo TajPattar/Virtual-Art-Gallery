@@ -102,7 +102,7 @@ const AboutPage = () => {
           }}
         />
 
-        <div className="tw:z-2">
+        <div className="tw:z-2 tw:select-none">
           <h1
             style={{
               fontSize: "3rem",
