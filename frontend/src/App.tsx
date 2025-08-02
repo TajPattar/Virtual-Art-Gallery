@@ -31,7 +31,7 @@ import Loading from './components/Loading';
 import Cookies from 'js-cookie'
 import { SessionObserver } from './components/SessionObserver';
 import { toStaticUrl } from './api/urls';
-import AboutPage from '@/features/about/AboutPage'
+import AboutPage from '@/features/home/HomePage'
 import RouteObserver from './features/routes/RouteObserver';
 
 function App() {
