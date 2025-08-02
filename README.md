@@ -40,7 +40,7 @@ Gallery features
 ![image](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/12969/6424e4b2-faf0-4d33-a599-bc783eb02dda)
 ![image](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/12969/58c117c7-b051-41bc-9e83-736469c03695)
 
-- Users can upload images, and modify image metadata metadata (title/description/tags/privacy options) manually or via machine learning 
+- Users can upload images, and modify image metadata (title/description/tags/privacy options) manually or via machine learning 
 ![image](https://github.students.cs.ubc.ca/CPSC455-2025S/team03/assets/12969/7e385831-a6aa-4b3c-8ebb-62e351e4cceb)
 
 - Users can browse through any user’s owned public images/galleries and their likes
