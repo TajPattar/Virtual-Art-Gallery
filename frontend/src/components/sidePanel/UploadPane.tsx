@@ -9,7 +9,7 @@ import { useQueryParams } from "@/hooks/useQueryParams";
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 
-export const UploadPane = ({ inGalleryImages, visibility }: { inGalleryImages: GalleryImage[], visibility: string }) => {
+export const UploadPane = ({ inGalleryImages, visibility, handleClickedUpload }: { inGalleryImages: GalleryImage[], visibility: string, handleClickedUpload: () => void }) => {
     const { images, isLoading, error, hasNextPage, isFetching, fetchNextPage } = useUserImagesContext()
     const { query } = useQueryParams()
     const loadMoreDivRef = useRef<HTMLDivElement>(null)
@@ -70,7 +70,19 @@ export const UploadPane = ({ inGalleryImages, visibility }: { inGalleryImages: G
                 message = (
                     <>
                         You don't have any more images to add!<br />
-                        Why not go{' '}<Link to="/upload">upload</Link> some?
+                        Why not go{' '}
+                        <button
+                            onClick={handleClickedUpload}
+                            style={{
+                                all: 'unset',
+                                cursor: 'pointer',
+                                color: '#0d6efd',
+                                textDecoration: 'underline',
+                            }}
+                            >
+                            upload
+                        </button>{' '}
+                        some?
                     </>
                 )
             }
