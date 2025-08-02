@@ -288,7 +288,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                     <>
                         <OverlayTrigger
                             placement="top"
-                            overlay={<Tooltip>Select multiple images by clicking each one. Select a range of images by clicking the first image and then holding SHIFT and clicking the last image.</Tooltip>}
+                            overlay={<Tooltip>Select multiple images by clicking each one. Select a range of images by clicking the first image and then holding SHIFT and clicking the last image. Press CTRL/CMD+A to select/deselect all items on page.</Tooltip>}
                         >
                             <button className="btn btn-primary tw:pointer-events-auto" onClick={() => setSelecting(true)}>Select Images</button>
                         </OverlayTrigger>
@@ -296,7 +296,12 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
                     </>
                     :
                     <>
-                        <button className="btn btn-primary tw:pointer-events-auto" onClick={() => setSelecting(true)}>Select Galleries</button>
+                        <OverlayTrigger
+                            placement="top"
+                            overlay={<Tooltip>Select multiple galleries by clicking each one. Select a range of galleries by clicking the first gallery and then holding SHIFT and clicking the last gallery. Press CTRL/CMD+A to select/deselect all items on page.</Tooltip>}
+                        >
+                            <button className="btn btn-primary tw:pointer-events-auto" onClick={() => setSelecting(true)}>Select Galleries</button>
+                        </OverlayTrigger>
                         <div className="d-flex gap-3">
                             <BasicConfirm
                                 body={"Make a new empty gallery?"}

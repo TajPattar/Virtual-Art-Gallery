@@ -84,7 +84,7 @@ export const ImageDetailsTab = ({ imageId, currentUser, isEditing, handleRemove,
     }
 
     const handleLike = () => {
-        if (!isAuthenticated || !currentUser || isOwner) return
+        if (!isAuthenticated || !currentUser) return
         toggleLike({ imageId })
     }
 
