@@ -241,7 +241,7 @@ export const ImageUpload = () => {
                             {imageInfos.map((info, index) => (
                                 <div key={index} className="col-xs-12 col-sm-6 col-md-4 col-lg-3 mb-4 position-relative">
                                     <div className="card thumbnailDiv p-0">
-                                        <h5 className="card-title">{info.title}</h5>
+                                        <h5 className="card-title text-truncate">{info.title}</h5>
                                         <img src={info.imagePreview}
                                             className="card-img"
                                             alt={`Preview ${index}`}

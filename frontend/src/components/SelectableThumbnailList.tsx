@@ -48,7 +48,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
     // Reset anchor (for mass selecting images using SHIFT key) when thumbnails change (page change)
     useEffect(() => {
         lastSelectedIndexRef.current = null;
-        console.log("page changed. anchor is reset to null")
+        // console.log("page changed. anchor is reset to null")
     }, [thumbnails]);
 
     // Handle Ctrl/Cmd+A to select/deselect all images
@@ -131,7 +131,7 @@ export const SelectableThumbnailList = ({ isGalleryList, thumbnails }: { isGalle
             }
         }
     
-        console.log("lastSelectedIndexRef", lastSelectedIndexRef.current);
+        // console.log("lastSelectedIndexRef", lastSelectedIndexRef.current);
     };
     
 

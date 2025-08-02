@@ -4,7 +4,7 @@ import { useState, useRef, useImperativeHandle, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/Addons.js";
 import * as THREE from "three";
-import { Button, OverlayTrigger, Tooltip, Badge } from "react-bootstrap";
+import { Button, OverlayTrigger, Tooltip } from "react-bootstrap";
 
 import { ImageSidePanel } from "./sidePanel/ImageSidePanel";
 import { GalleryImage } from "./GalleryImage";
@@ -172,7 +172,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       setCurrImgDetails(null)
       setVisible(false)
     }
-  }, [filterTags, filterSearch, filteredIndices, currImgId, images])
+  }, [filteredIndices])
 
   const handleTagClick = tag => {
     filterOverlayRef.current?.addTag(tag)
@@ -182,6 +182,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   // better to handle this per image for dragging, after all
   function handleClick(image) {
     if (image === currImgId || !image) return
+    const currIndex = images.findIndex(img => img.imageId._id === currImgId)
+    imageRefs.current[currIndex]?.setActive(false)
     setVisible(true)
     setActivePane('details')
     setCurrImgId(image)
@@ -251,7 +253,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       newImages.push(imageRefs.current[i].getImageDetails())
       newImages[i].imageId = images[i].imageId._id
     }
-    console.log(newImages)
+    // console.log(newImages)
 
     const formData = new FormData();
     if (bgImg != originalBgImg) {
@@ -337,7 +339,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     // make sure we don't already have this image
     if (newImageIndex !== -1) {
       const newImage = userImages[newImageIndex]
-      console.log("adding new image: " + imageId)
+      // console.log("adding new image: " + imageId)
       clientToCanvasCoord(event)
       let newImages = images.slice()
       const ratio = newImage.width / newImage.height
@@ -359,7 +361,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       setImages([...newImages, newGalleryImage])
       setIsDirty(true);
     } else {
-      console.log("already have image " + imageId + " in the gallery.")
+      // console.log("already have image " + imageId + " in the gallery.")
     }
   }
 
@@ -437,10 +439,10 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   function applyMLOutput(output, thumbnails) {
     // console.log(output)
     // console.log(images)
-    images.map((image, index) => {
-        imageRefs.current[index].updateImagePosition(output[index].positionX,
-          output[index].positionY, output[index].positionZ, output[index].rotation)
-    })
+    // images.map((image, index) => {
+    //     imageRefs.current[index].updateImagePosition(output[index].positionX,
+    //       output[index].positionY, output[index].positionZ, output[index].rotation)
+    // })
 
     // let updatedImgs = []
     // for (let i = 0; i < images.length; i++) {
@@ -448,7 +450,13 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     //   updatedImgs.push(img)
     //   updatedImgs[i].imageId = images[i].imageId
     // }
-    let newImages = thumbnails ? getSquareThumbnails(images) : images.slice()
+    let newImages = thumbnails ? getSquareThumbnails(images) : images.map(img => ({...img}))
+    newImages.map((image, index) => {
+      image.positionX = output[index].positionX
+      image.positionY = output[index].positionY
+      image.positionZ = output[index].positionZ
+      image.rotation = output[index].rotation
+    })
     setImages([...newImages])
     setIsDirty(true)
   }
@@ -456,7 +464,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const fetchImgPositionsKmeans = async (ref, cropThumbnails) => {
     if (isProcessingML) return; // do not allow multiple simultaneous requests to use ML.
     toast("Generating new image positions. This may take a few minutes.");
-    console.log(cropThumbnails)
+    // console.log(cropThumbnails)
     setIsProcessingML(true);
     try {
       const inputImages = prepareMLInput(cropThumbnails)
@@ -576,6 +584,8 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         onModified={markAsDirty}
         visible={filteredIndices.includes(index)}
         isCropping={false}
+        quality={0.1}
+        isDragging={dragging !== TransformBox.COUNT && img.imageId._id !== currImgId}
       />
     )
   })
@@ -768,14 +778,13 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           ref={canvasRef}
         >
           <PerformanceMonitor onIncline={() => setDpr(2)} onDecline={() => setDpr(1)} ></PerformanceMonitor>
-          {stars && <Stars radius={1} depth={50} count={500} factor={1} saturation={0} fade speed={1} />}
+          {stars && <Stars radius={400} depth={50} count={5000} factor={10} saturation={0} fade speed={1} />}
           <SceneController ref={sceneControlRef}
             bgImg={bgImg}
             rows={rows}
             cols={cols}
             color={color}
           />
-          <Center />
           <ambientLight intensity={lightingIntensity} color={lightingColor} />
           {renderedImages}
           <CameraControls
@@ -825,6 +834,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           handleKeepRatio={() => setDefaultKeepAspectRatio(!defaultKeepAspectRatio)} galleryEffects={galleryEffects} handleCropping={changeCropping}
           onTagClick={handleTagClick}
           setImages={setImages}
+          handleNavigationConfirm={handleNavigationConfirm}
         />
         <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
           {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}
