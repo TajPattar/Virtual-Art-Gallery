@@ -68,6 +68,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [filterSearch, setFilterSearch] = useState("")  
   const [dpr, setDpr] = useState(1.5)
 
+  const generateNewImagePositionsByKmeans = useRef(null);
+  const generateNewImagePositionsByTheme = useRef(null);
+
   //https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
   //https://www.geeksforgeeks.org/javascript/javascript-addeventlistener-with-examples/
 
@@ -103,6 +106,23 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       window.removeEventListener('popstate', handlePopState);
     };
   }, [isDirty]);
+
+  // If user navigates away from page while machine learning algorithm is running to generate new image metadata, close the loading toast and show a warning toast
+    useEffect(() => {
+        return () => {
+            if (generateNewImagePositionsByKmeans.current) {
+                toast.dismiss(generateNewImagePositionsByKmeans.current);
+            }
+            if (generateNewImagePositionsByTheme.current) {
+                toast.dismiss(generateNewImagePositionsByTheme.current);
+            }
+            
+            // Show single cancellation message
+            if (generateNewImagePositionsByKmeans.current || generateNewImagePositionsByTheme.current) {
+                toast("Generation cancelled as you exited the page", { type: "warning" });
+            }
+        };
+    }, []);
 
   // Handle in-app navigation
   const handleNavigationConfirm = (path) => {
@@ -464,6 +484,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
 
   const fetchImgPositionsKmeans = async (ref, cropThumbnails) => {
     const id = toast.loading("Generating new image positions. This may take a few minutes.");
+    generateNewImagePositionsByKmeans.current = id;
     console.log(cropThumbnails)
     try {
       const inputImages = prepareMLInput(cropThumbnails)
@@ -475,6 +496,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         isLoading: false,
         autoClose: 5000
       });
+      generateNewImagePositionsByKmeans.current = null;
     } catch (err) {
       console.error(err.data.message);
       toast.update(id, {
@@ -483,11 +505,13 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         isLoading: false,
         autoClose: 5000
       });
+      generateNewImagePositionsByKmeans.current = null;
     }
   }
 
   const fetchImgPositionsTheme = async () => {
-    const id = toast.loading("Generating new image data. This may take a few minutes.");
+    const id = toast.loading("Generating new image positions. This may take a few minutes.");
+    generateNewImagePositionsByTheme.current = id;
 
     try {
       const inputImages = prepareMLInput(false)
@@ -499,6 +523,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         isLoading: false,
         autoClose: 5000
       });
+      generateNewImagePositionsByTheme.current = null;
     } catch (err) {
       console.error(err.data.message);
       toast.update(id, {
@@ -507,6 +532,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
         isLoading: false,
         autoClose: 5000
       });
+      generateNewImagePositionsByTheme.current = null;
     }
   }
 

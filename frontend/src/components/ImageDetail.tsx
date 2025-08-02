@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction, useEffect, useState } from "react";
+import { Dispatch, SetStateAction, useEffect, useState, useRef } from "react";
 import { Button, Card, Stack, Form, Badge, CloseButton, InputGroup } from "react-bootstrap";
 import UserLabel from "./UserLabel";
 import TagList from "./TagList";
@@ -37,9 +37,21 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
   const [generateImageData, { isLoading: processingImageDataGeneration }] = useGenerateImageDataMutation()
   const [getAllTags] = useLazyGetAllTagsQuery();
 
+  const generateMetadataUsingMLForSingleImageToastRef = useRef<string | number | null>(null);
+
   useEffect(() => {
     resetEditFields()
   }, [])
+
+  // If user navigates away from page while machine learning algorithm is running to generate new image metadata, close the loading toast and show a warning toast
+  useEffect(() => {
+    return () => {
+      if (generateMetadataUsingMLForSingleImageToastRef.current) {
+        toast.dismiss(generateMetadataUsingMLForSingleImageToastRef.current);
+        toast("Generation cancelled as you exited the page", { type: "warning" });
+      }
+    };
+  }, []);
 
   const handleSubmitEditChanges = async () => {
     // since description and title are required in schema, do not submit empty strings
@@ -92,6 +104,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
   }
   const handleImageDataGeneration = async () => {
     const id = toast.loading("Generating new image data. This may take a few minutes.");
+    generateMetadataUsingMLForSingleImageToastRef.current = id;
 
     try {
       const allTags = await getAllTags().unwrap()
@@ -105,6 +118,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
         isLoading: false,
         autoClose: 5000
       });
+      generateMetadataUsingMLForSingleImageToastRef.current = null;
     } catch (err) {
       console.error('Error:', err);
       toast.update(id, {
@@ -113,6 +127,7 @@ function ImageDetail({ image, isAuthenticated, isImageOwner, imageId, onSubmitEd
         isLoading: false,
         autoClose: 5000
       });
+      generateMetadataUsingMLForSingleImageToastRef.current = null;
     }
   }
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { selectCurrentUserId } from "../features/auth/authslice"
 import { useAppSelector } from '@/app/hooks'
 import { useUploadImageMutation, useLazyGetAllTagsQuery } from '@/features/userImages/imagesApi';
@@ -39,6 +39,26 @@ export const ImageUpload = () => {
     const [tags, setTags] = useState<string[]>([])
     const [additionalTags, setAdditionalTags] = useState('');
     const [visibility, setVisibility] = useState('Public');
+
+    const generateMetadataUsingMLForSingleImageToastRef = useRef<string | number | null>(null);
+    const generateMetadataUsingMLForBatchImagesToastRef = useRef<string | number | null>(null);
+
+    // If user navigates away from page while machine learning algorithm is running to generate new image metadata, close the loading toast and show a warning toast
+    useEffect(() => {
+        return () => {
+            if (generateMetadataUsingMLForSingleImageToastRef.current) {
+                toast.dismiss(generateMetadataUsingMLForSingleImageToastRef.current);
+            }
+            if (generateMetadataUsingMLForBatchImagesToastRef.current) {
+                toast.dismiss(generateMetadataUsingMLForBatchImagesToastRef.current);
+            }
+            
+            // Show single cancellation message
+            if (generateMetadataUsingMLForSingleImageToastRef.current || generateMetadataUsingMLForBatchImagesToastRef.current) {
+                toast("Generation cancelled as you exited the page", { type: "warning" });
+            }
+        };
+    }, []);
 
     // Handle image previews when user uploads the files
     const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -82,7 +102,7 @@ export const ImageUpload = () => {
     // generate image data
     const handleImageDataGeneration = async () => {
         const id = toast.loading("Generating new image data. This may take a few minutes.");
-
+        generateMetadataUsingMLForSingleImageToastRef.current = id;
         try {
             if (selectedImageIndex != null) {
                 const currentImage = imageInfos[selectedImageIndex]
@@ -98,6 +118,7 @@ export const ImageUpload = () => {
                     autoClose: 5000
                 });
             }
+            generateMetadataUsingMLForSingleImageToastRef.current = null;
         } catch (err) {
             toast.update(id, {
                 render: "Unable to generate new image data. Please try again later.",
@@ -105,12 +126,14 @@ export const ImageUpload = () => {
                 isLoading: false,
                 autoClose: 5000
             });
+            generateMetadataUsingMLForSingleImageToastRef.current = null;
         }
     };
 
     // generate image data for all uploaded images
     const handleBatchImageDataGeneration = async () => {
-        const id = toast.loading("Generating new image data. This may take a few minutes.");
+        const id = toast.loading("Generating new image data for all images. This may take a few minutes.");
+        generateMetadataUsingMLForBatchImagesToastRef.current = id;
 
         try {
             const allTags = await getAllTags().unwrap();
@@ -133,6 +156,7 @@ export const ImageUpload = () => {
                 isLoading: false,
                 autoClose: 5000
             });
+            generateMetadataUsingMLForBatchImagesToastRef.current = null;
         } catch (err) {
             toast.update(id, {
                 render: "Unable to generate new image data. Please try again later.",
@@ -140,6 +164,7 @@ export const ImageUpload = () => {
                 isLoading: false,
                 autoClose: 5000
             });
+            generateMetadataUsingMLForBatchImagesToastRef.current = null;
         }
     };
 
