@@ -31,6 +31,7 @@ import Loading from './components/Loading';
 import Cookies from 'js-cookie'
 import { SessionObserver } from './components/SessionObserver';
 import { toStaticUrl } from './api/urls';
+import RouteObserver from './features/routes/RouteObserver';
 
 function App() {
   const dispatch = useDispatch();
@@ -70,12 +71,13 @@ function App() {
   return (
     <Router>
       <SessionObserver />
+      <RouteObserver />
       <NavBar />
       <ToastContainer
         position="top-right"
         autoClose={5000}
         hideProgressBar={false}
-        closeOnClick={false}
+        closeOnClick={true}
         pauseOnHover={false}
         draggable={false}
         transition={Bounce}

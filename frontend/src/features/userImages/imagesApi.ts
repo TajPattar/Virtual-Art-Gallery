@@ -14,7 +14,10 @@ export const ImagesApi = api.injectEndpoints({
         method: "POST",
         body: changes
       }),
-      invalidatesTags: (result, error, arg) => [{ type: 'Image', id: "LIST" }],
+      invalidatesTags: (result, error, arg) => [
+        { type: 'Image', id: "LIST" },
+        { type: "Image", id: "SEARCH_LIST_IMAGE" }
+      ],
     }),
 
     getAllTags: build.query<string[], void>({
@@ -172,7 +175,8 @@ export const ImagesApi = api.injectEndpoints({
       invalidatesTags: (result, error, { imageId }) => [
         { type: "Image", id: "LIST" },
         { type: "Image", id: "platform-gallery-list" },
-        { type: "Image", id: "liked-images" }
+        { type: "Image", id: "liked-images" },
+        { type: "Image", id: "SEARCH_LIST_IMAGE" }
       ],
       async onQueryStarted({ imageId }, { dispatch, queryFulfilled }) {
         try {
@@ -196,7 +200,10 @@ export const ImagesApi = api.injectEndpoints({
         method: "PATCH",
         body: { title, description, tags, visibility }
       }),
-      invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }],
+      invalidatesTags: (result, error, { imageId }) => [
+        { type: "Image", id: imageId },
+        { type: "Image", id: "SEARCH_LIST_IMAGE" }
+      ],
       async onQueryStarted({ imageId }, { dispatch, queryFulfilled }) {
         try {
           const { data: result } = await queryFulfilled;
@@ -219,7 +226,11 @@ export const ImagesApi = api.injectEndpoints({
         method: "PATCH",
         body: { toggleLike: true }
       }),
-      invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }, { type: "Image", id: "liked-images" }],
+      invalidatesTags: (result, error, { imageId }) => [
+        { type: "Image", id: imageId },
+        { type: "Image", id: "liked-images" },
+        { type: "Image", id: "SEARCH_LIST_IMAGE" }
+      ],
     }),
 
     toggleImageInPlatformGallery: build.mutation<Image, { imageId: string }>({
@@ -228,7 +239,7 @@ export const ImagesApi = api.injectEndpoints({
         method: "PATCH",
         body: { togglePlatformGallery: true }
       }),
-      invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }, { type: "Image", id: "platform-gallery-list" }],
+      invalidatesTags: (result, error, { imageId }) => [{ type: "Image", id: imageId }, { type: "Image", id: "platform-gallery-list" }, { type: "Gallery", id: "LIST" }],
     }),
 
     addCommentToImage: build.mutation<Comment, { imageId: string, comment: string }>({

@@ -39,8 +39,6 @@ export const PlatformGalleryMapPage = () => {
                 />
                 <h1>Virtual Art Gallery</h1>
                 <h3>Welcome to the Virtual Art Gallery!</h3>
-                <h6>Create, Curate, and Share Stunning Virtual Art Galleries.</h6>
-                <h6>Upload your images, organize them with AI, and show them off to the world.</h6>
                 <p>Here is the Platform Gallery, where users can share their images with the rest of the platform. Click on each image to check them out!</p>
                 <button onClick={scrollToCanvas} className="btn btn-outline-secondary">
                     <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" className="bi bi-arrow-down" viewBox="0 1 16 16">

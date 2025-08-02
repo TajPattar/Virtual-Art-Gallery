@@ -4,8 +4,11 @@ import { OverlayTrigger } from "react-bootstrap";
 import Tooltip, { TooltipProps } from 'react-bootstrap/Tooltip';
 import { useAppSelector } from '@/app/hooks';
 import { selectCurrentUserId } from '@/features/auth/authslice';
+import { selectCurrentUser } from '@/features/auth/authslice';
 import { useToggleImageInPlatformGalleryMutation } from '@/features/userImages/imagesApi';
 import { toStaticUrl } from '@/api/urls';
+import { useUpdateUserPreferencesMutation } from '@/features/users/usersApi';
+import { Modal, Button, Form} from 'react-bootstrap';
 
 export interface Thumbnail {
     posterId: string
@@ -20,14 +23,33 @@ export interface Thumbnail {
     height: number
 }
 
-export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, isSimpleMode }:
-    { thumbnail: Thumbnail, selecting: boolean, handleSelect: (img: Thumbnail) => void, isGallery: boolean, isSimpleMode: boolean }) => {
+export const ImageThumbnail = ({ 
+    thumbnail, 
+    selecting, 
+    handleSelect, 
+    isGallery, 
+    isSimpleMode, 
+    isSelected = false 
+}: {
+    thumbnail: Thumbnail, 
+    selecting: boolean, 
+    handleSelect: (img: Thumbnail) => void, 
+    isGallery: boolean, 
+    isSimpleMode: boolean,
+    isSelected?: boolean
+}) => {
     const [selected, setSelected] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
     const navigate = useNavigate();
     const currentUserId = useAppSelector(selectCurrentUserId);
     const location = useLocation();
     const [toggleInPlatformGallery, { isLoading: isTogglingPlatformGallery }] = useToggleImageInPlatformGalleryMutation()
+    const [showWarning, setShowWarning] = useState(false);
+    const currentUser = useAppSelector(selectCurrentUser);
+    const [updateUserPreferences] = useUpdateUserPreferencesMutation();
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [dontWarnAgain, setDontWarnAgain] = useState(false);
+
 
     useEffect(() => {
         if (!selecting) {
@@ -35,28 +57,57 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
         }
     }, [selecting]);
 
-    const isOwner = currentUserId === thumbnail.posterId;
+    // Sync internal selected state with parent's isSelected prop
+    useEffect(() => {
+        if (selecting) {
+            setSelected(isSelected);
+        }
+    }, [isSelected, selecting]);
+
+    //const isOwner = currentUserId === thumbnail.posterId || currentUser?.userId === thumbnail.posterId;
+    const isOwner = currentUser?._id === thumbnail.posterId;
     const isStarred = isGallery ? false : thumbnail.inPlatformGallery;
 
     function handleImageClick() {
         if (isSimpleMode) return
         if (selecting) {
             handleSelect(thumbnail);
+            // Also toggle local state for immediate feedback, parent will sync it back
             setSelected(!selected);
         } else {
             if (isGallery) {
-                navigate(`/galleries/${thumbnail.id}`, { state: { from: location.pathname } });
+                navigate(`/galleries/${thumbnail.id}`);
             } else {
                 navigate(`/images/${thumbnail.id}`);
             }
         }
     }
 
-    // This needs to be updated once image api is done
-    function handleStarClick() {
-        if (!isOwner || !currentUserId) return
-        toggleInPlatformGallery({ imageId: thumbnail.id })
-    }
+    const handleStarClick = () => {
+        if (!isOwner || !currentUser) return;
+
+
+        if (isStarred) {
+            toggleInPlatformGallery({ imageId: thumbnail.id });
+            return;
+        }
+
+
+        if (currentUser.warnOnPlatformGallery) {
+            setShowConfirmModal(true);
+        } else {
+
+            toggleInPlatformGallery({ imageId: thumbnail.id });
+        }
+    };
+
+    const handleConfirm = async () => {
+        toggleInPlatformGallery({ imageId: thumbnail.id });
+        if (dontWarnAgain && currentUser?._id) {
+            await updateUserPreferences({ userId: currentUser._id, warnOnPlatformGallery: false });
+        }
+        setShowConfirmModal(false);
+    };
 
     function handleTagClick(tag: string, event: React.MouseEvent) {
         if (isSimpleMode) return
@@ -81,6 +132,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
     const displayTags = thumbnail.tags?.slice(0, 5) || []; // 5 tags for now we can change later if needed
 
     return (
+<>
         <div
             className="card thumbnailDiv p-0 position-relative my-2"
             onMouseEnter={() => setIsHovered(true)}
@@ -174,7 +226,7 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
                 overlay={<Tooltip>Private</Tooltip>}
               >
                 <img
-                    src={toStaticUrl("/private.jpg")}
+                    src={toStaticUrl("/private.png")}
                     alt="Locked"
                     className="position-absolute bottom-0 end-0 p-2"
                     style={{ width: '40px', height: '40px', objectFit: 'contain', filter: 'invert(1)' }}
@@ -182,5 +234,33 @@ export const ImageThumbnail = ({ thumbnail, selecting, handleSelect, isGallery, 
                 </OverlayTrigger>
             )}
         </div>
+    <Modal show={showConfirmModal} onHide={() => setShowConfirmModal(false)} centered>
+        <Modal.Header closeButton>
+            <Modal.Title>Share to Platform Gallery</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+            <p>Are you sure you want to add this image to the public Platform Gallery? The image will be visible to all visitors and be set as public.</p>
+            {thumbnail.visibility === 'Private' && (
+                <p className="text-danger fw-bold">
+                    Warning: This image is currently private. Adding it to the Platform Gallery will make it public.
+                </p>
+            )}
+            <Form.Check
+                type="checkbox"
+                id="dont-warn-again-checkbox"
+                label="Do not warn me in the future"
+                checked={dontWarnAgain}
+                onChange={(e) => setDontWarnAgain(e.target.checked)}
+            />
+            <small className="text-muted">
+                You can change this setting later on your edit profile page.
+            </small>
+        </Modal.Body>
+        <Modal.Footer>
+            <Button variant="secondary" onClick={() => setShowConfirmModal(false)}>Cancel</Button>
+            <Button variant="primary" onClick={handleConfirm}>Confirm</Button>
+        </Modal.Footer>
+    </Modal>
+</>
     );
 };

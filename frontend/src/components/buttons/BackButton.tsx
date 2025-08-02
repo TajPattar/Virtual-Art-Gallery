@@ -1,23 +1,19 @@
+import { normalizePathWithSearch } from "@/features/routes/RouteObserver";
+import { selectRouteMap } from "@/features/routes/routesslice";
 import { Button } from "react-bootstrap";
+import { useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 
 function BackButton({ onClick }: { onClick?: () => void }) {
   const navigate = useNavigate()
   const location = useLocation()
+  const routeMap = useSelector(selectRouteMap)
+
+  const key = normalizePathWithSearch(location)
+  const from = routeMap[key] ?? "/"
 
   const handleBack = () => {
-    const hasPreviousPage = window.history.state?.idx
-    // console.log("hasPreviousPage: ", hasPreviousPage);
-
-    if (!hasPreviousPage) return navigate("/")
-
-    if (location.state?.from) {
-      // console.log("location.state.from: ", location.state.from);
-      navigate(location.state.from)
-    } else {
-      // console.log("location.state.from: null");
-      navigate(-1);
-    }
+    navigate(from)
   }
 
   const clickHandler = onClick ? onClick : handleBack;

@@ -1,13 +1,20 @@
 // TODO: update or use utils.ts
 
+export interface UserSettings {
+  hasSeenProfilePageTour?: boolean;
+  hasSeenGalleryEditTour?: boolean;
+}
+
 export interface User {
   _id: string;
   username: string;
   image: string;
-  bio: string
+  bio: string;
+  warnOnPlatformGallery: boolean;
+  settings: UserSettings;
   createdAt: Date;
   updatedAt: Date;
-}
+};
 
 export interface Comment {
   _id: string;
@@ -80,7 +87,7 @@ export interface Gallery {
   visibility: string;
 }
 
-export const isUser = (user: unknown): user is User => {
+export const isUser = (user: unknown): user is User => { // User to string
   if (typeof user !== "object" || user === null) return false
   if (!("_id" in user) || !("username" in user) || !("image" in user)) return false
   const candidateUser = user as User

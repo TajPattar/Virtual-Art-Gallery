@@ -28,7 +28,7 @@ export const galleriesApi = api.injectEndpoints({
                 backgroundImage: toStaticUrl(response.backgroundImage),
                 images: response.images.map(img => ({ ...img, imageId: { ...img.imageId, imageUrl: toStaticUrl(img.imageId.imageUrl) } }))
             }),
-            providesTags: (result, error, id) => [{ type: 'Gallery', id }],
+            providesTags: (result, error, id) => [{ type: 'Gallery', id }, { type: 'Gallery', id: 'LIST' }],
         }),
 
         // get all tags from a gallery's images
@@ -88,8 +88,8 @@ export const galleriesApi = api.injectEndpoints({
                     imageUrl: toStaticUrl(img.imageUrl)
                 }))
             }),
-            providesTags: (result) => [
-                { type: "Gallery", id: "gallery-favorites" },
+            providesTags: (result, error, arg) => [
+                { type: "Gallery", id: `gallery-favorites-${arg.userId}` },
                 ...(result?.docs.map((gallery) => ({ type: "Gallery" as const, id: gallery._id })) || [])
             ]
         }),
@@ -104,10 +104,28 @@ export const galleriesApi = api.injectEndpoints({
                 ...response,
                 imageUrl: toStaticUrl(response.imageUrl)
             }),
-            invalidatesTags: [{ type: 'Gallery', id: 'gallery-list' }],
+            invalidatesTags: [
+                { type: 'Gallery', id: 'gallery-list' },
+                { type: "Gallery", id: "SEARCH_LIST_GALLERY" }
+            ],
         }),
 
+        // Based on the EditGalleryDetailsPage, which uses this mutation, if you provide data for a field (for example: description, comments), then it replaces everything that is currently in the database with the data you provide.
+        // For example, if there are already 5 comments and you use this mutation and provide one comment, then the original 5 comments will be deleted.
+        // However, if you do not provide any comments, but you provide a description, then the comments will not be removed (only the description will be replaced, everything else will remain the same)
         updateGalleryDetails: builder.mutation<Gallery, { galleryId: string; changes: FormData }>({
+            query: ({ galleryId, changes }) => ({
+                url: `galleries/${galleryId}`,
+                method: 'PATCH',
+                body: changes,
+            }),
+            invalidatesTags: (result, error, arg) => [
+                { type: 'Gallery', id: arg.galleryId },
+                { type: "Gallery", id: "SEARCH_LIST_GALLERY" }
+            ],
+        }),
+
+        addImagesToGallery: builder.mutation<Gallery, { galleryId: string; changes: FormData }>({
             query: ({ galleryId, changes }) => ({
                 url: `galleries/${galleryId}`,
                 method: 'PATCH',
@@ -122,8 +140,9 @@ export const galleriesApi = api.injectEndpoints({
                 method: 'DELETE',
             }),
             invalidatesTags: (result, error, arg) => [
-                { type: 'Gallery', id: arg.galleryId }, 
-                { type: 'Gallery', id: `gallery-list` }
+                { type: 'Gallery', id: arg.galleryId },
+                { type: 'Gallery', id: `gallery-list` },
+                { type: "Gallery", id: "SEARCH_LIST_GALLERY" }
             ],
         }),
 
@@ -152,8 +171,9 @@ export const galleriesApi = api.injectEndpoints({
                 // body: { userId },
             }),
             invalidatesTags: (result, error, arg) => [
-                { type: 'Gallery', id: arg.galleryId }, 
-                { type: 'Gallery', id: `gallery-favorites-${arg.userId}` }
+                { type: 'Gallery', id: arg.galleryId },
+                { type: 'Gallery', id: `gallery-favorites-${arg.userId}` },
+                { type: "Gallery", id: "SEARCH_LIST_GALLERY" }
             ],
         }),
     }),
@@ -174,5 +194,6 @@ export const {
     useDeleteCommentMutation,
     useToggleGalleryLikeMutation,
     useGetGalleriesByUserIdPaginatedQuery,
-    useGetFavoriteGalleriesByUserIdPaginatedQuery
+    useGetFavoriteGalleriesByUserIdPaginatedQuery,
+    useLazyGetGalleryByIdQuery
 } = galleriesApi;
