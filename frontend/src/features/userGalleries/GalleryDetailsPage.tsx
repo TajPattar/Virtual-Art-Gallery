@@ -5,7 +5,7 @@ import LikeButton from '@/components/buttons/LikeButton';
 import UserLabel from '@/components/UserLabel';
 import { selectCurrentUserId } from '@/features/auth/authslice';
 import { useLocation, useNavigate, useParams, Link } from 'react-router-dom';
-import { Badge, Button, Container, Stack, Card } from 'react-bootstrap';
+import { Badge, Button, Container, Stack, Card, Accordion } from 'react-bootstrap';
 import { User, isUser } from '../userImages/imagesTypes';
 import { ConfirmDelete } from '@/components/ConfirmDelete';
 import { useToggleImageInPlatformGalleryMutation } from '../userImages/imagesApi';
@@ -280,7 +280,7 @@ function GalleryDetailsPage() {
                     </div>
                 </div>
 
-                <div className="row mb-5">
+                {/*<div className="row mb-5">
                     <div className="col">
                         <h3 className="mb-3">Images in this Gallery</h3>
                         {imageThumbnails.length > 0 ? (
@@ -294,7 +294,30 @@ function GalleryDetailsPage() {
                             <p className="text-muted">This gallery has no images yet.</p>
                         )}
                     </div>
-                </div>
+                </div>*/}
+
+                <Accordion defaultActiveKey="1" className="mb-5">
+                    <Accordion.Item eventKey="0">
+                        <Accordion.Header>
+                            <h3 className="mb-0">View Images in this Gallery</h3>
+                        </Accordion.Header>
+                        <Accordion.Body>
+                            {imageThumbnails.length > 0 ? (
+                                <ThumbnailList
+                                    thumbnails={imageThumbnails}
+                                    selecting={false}
+                                    handleStarClick={handleStarClick}
+                                    handleSelect={() => {}}
+                                    isGallery={false}
+                                    isTogglingStar={isTogglingStar}
+                                />
+                            ) : (
+                                <p className="text-muted">This gallery has no images yet.</p>
+                            )}
+                        </Accordion.Body>
+                    </Accordion.Item>
+                </Accordion>
+
 
 
                 {/* Comments*/}
