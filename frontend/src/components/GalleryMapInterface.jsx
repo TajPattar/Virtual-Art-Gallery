@@ -253,7 +253,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       newImages.push(imageRefs.current[i].getImageDetails())
       newImages[i].imageId = images[i].imageId._id
     }
-    console.log(newImages)
+    // console.log(newImages)
 
     const formData = new FormData();
     if (bgImg != originalBgImg) {
@@ -339,7 +339,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     // make sure we don't already have this image
     if (newImageIndex !== -1) {
       const newImage = userImages[newImageIndex]
-      console.log("adding new image: " + imageId)
+      // console.log("adding new image: " + imageId)
       clientToCanvasCoord(event)
       let newImages = images.slice()
       const ratio = newImage.width / newImage.height
@@ -361,7 +361,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
       setImages([...newImages, newGalleryImage])
       setIsDirty(true);
     } else {
-      console.log("already have image " + imageId + " in the gallery.")
+      // console.log("already have image " + imageId + " in the gallery.")
     }
   }
 
@@ -464,7 +464,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const fetchImgPositionsKmeans = async (ref, cropThumbnails) => {
     if (isProcessingML) return; // do not allow multiple simultaneous requests to use ML.
     toast("Generating new image positions. This may take a few minutes.");
-    console.log(cropThumbnails)
+    // console.log(cropThumbnails)
     setIsProcessingML(true);
     try {
       const inputImages = prepareMLInput(cropThumbnails)
