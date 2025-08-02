@@ -88,7 +88,7 @@ function App() {
         <Route path="/" element={<AboutPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/verify" element={<Verify />} />
+        {/* <Route path="/verify" element={<Verify />} /> */}
         <Route path="/users/:userId" element={<ProfilePage />} >
           <Route index element={<AllImages />} />
           <Route path="images" element={<AllImages />} />
