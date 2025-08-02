@@ -80,6 +80,7 @@ function App() {
         draggable={false}
         transition={Bounce}
         theme="light"
+        style={{ marginTop: '55px' }}
       />
       <Routes>
         <Route path="/" element={<PlatformGalleryMapPage />} />
