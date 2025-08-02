@@ -101,7 +101,7 @@ docker compose up --build
 - import images from other image sharing websites (may lead to legal trouble, hard to maintain across multiple websites, and doesn’t add any interesting use cases for our application)
 - Lazy loading for gallery map interface for improved performance. (We wanted to focus on adding new features that could help improve the usability of our app and deemed it less important to build a custom object management system for our gallery map interface on top of the existing on-demand loading in react/three-fiber.
 ### Non-trivial elements:
-- Custom image-positioning algorithms that use machine learning (by image similarity, image-mapped clustering).
+- Custom image-positioning algorithms that use machine learning (by image similarity, image-mapped clustering). In order to seamlessly integrate machine learning into our gallery map, we built our own machine learning algorithm that is accessed via our Django backend using REST API. 
 - Machine Learning model created and customized to automatically generate title/description/tags for images.
 - Gallery map customization and custom image-transforming implemented with Three.js that allows for image cropping (manually or with shapes), scaling, translation, rotation, filtering, and depth ordering.
 - Pagination options for querying images, galleries and users
