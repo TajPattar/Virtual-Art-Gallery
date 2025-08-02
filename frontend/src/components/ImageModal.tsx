@@ -1,3 +1,4 @@
+import { useLockBodyScroll } from "@/hooks/useLockBodyScroll"
 import React, { useState, useRef, useEffect } from "react"
 import { Button, Image, Modal, OverlayTrigger, Tooltip } from "react-bootstrap"
 
@@ -19,6 +20,7 @@ const ImageModal = ({ src, show, onClose }: ImageModalProps) => {
   const imgRef = useRef<HTMLImageElement>(null)
   const posRef = useRef({ x: 0, y: 0 })
   const dragRef = useRef({ x: 0, y: 0, down: false })
+  useLockBodyScroll(show)
 
   const reset = () => {
     setZoom(DEFAULT_ZOOM)
@@ -88,14 +90,14 @@ const ImageModal = ({ src, show, onClose }: ImageModalProps) => {
         overlay={<Tooltip>Exit</Tooltip>}
       >
         {/* btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-2 */}
-        <Button onClick={onClose} className="position-absolute top-0 end-0 tw:z-999 tw:rounded-full tw:mr-8 tw:mt-4 tw:h-10 tw:w-10 tw:inline-flex tw:items-center tw:justify-center tw:cursor-pointer tw:border-[#212529]" variant="light">
+        <Button onClick={onClose} className="position-absolute top-0 end-0 tw:z-999 tw:rounded-full tw:mr-7 tw:mt-4 tw:h-10 tw:w-10 tw:inline-flex tw:items-center tw:justify-center tw:cursor-pointer tw:border-[#212529]" variant="light">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-x-lg" viewBox="0 0 16 16">
             <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z" />
           </svg>
         </Button>
       </OverlayTrigger>
 
-      <div className="position-absolute bottom-0 end-0 tw:space-x-3 tw:mr-8 tw:mb-4 tw:z-999">
+      <div className="position-absolute bottom-0 end-0 tw:space-x-3 tw:mr-7 tw:mb-4 tw:z-999">
         <OverlayTrigger
           placement="top"
           overlay={<Tooltip>Zoom Out</Tooltip>}
