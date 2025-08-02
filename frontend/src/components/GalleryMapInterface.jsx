@@ -1,5 +1,5 @@
 import { Canvas, useThree } from "@react-three/fiber";
-import { CameraControls, Center, CameraControlsImpl, Stars, PerformanceMonitor } from "@react-three/drei";
+import { CameraControls, CameraControlsImpl, Stars, PerformanceMonitor } from "@react-three/drei";
 import { useState, useRef, useImperativeHandle, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/Addons.js";
@@ -8,6 +8,7 @@ import { Button, OverlayTrigger, Tooltip } from "react-bootstrap";
 
 import { ImageSidePanel } from "./sidePanel/ImageSidePanel";
 import { GalleryImage } from "./GalleryImage";
+import { GalleryText } from "./GalleryText";
 import UserLabel from "./UserLabel";
 import BackButton from "./buttons/BackButton";
 import { TransformBox } from "@/api/constants";
@@ -191,6 +192,10 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     const details = imageRefs.current[index].getImageDetails()
     setCurrImgDetails({ ...details })
     moveCameraTo(details.positionX, details.positionY, 0)
+  }
+
+  function handleClickText(text) {
+    console.log(text)
   }
 
   function moveCameraTo(x, y, z) {
@@ -590,6 +595,22 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     )
   })
 
+  const text = ["hello"]
+  const renderedText = text.map((text, index) => {
+    return(
+      <GalleryText
+        key={index}
+        text={text}
+        color={"white"}
+        position={[100,10, 1]}
+        size={5}
+        isEditing={isEditing}
+        visible={true}
+        onClick={() => handleClickText(index)}
+      />
+    )
+  })
+
   const isRealGallery = gallery && gallery._id !== "111111111111111111111111"; // isRealGallery is all galleries except for the platform wide gallery
   const posterId = (isUser(gallery.posterId) ? gallery.posterId._id : gallery.posterId)
   const isOwner = (gallery && currentUser === posterId)
@@ -778,7 +799,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           ref={canvasRef}
         >
           <PerformanceMonitor onIncline={() => setDpr(2)} onDecline={() => setDpr(1)} ></PerformanceMonitor>
-          {stars && <Stars radius={1} depth={50} count={500} factor={1} saturation={0} fade speed={1} />}
+          {stars && <Stars radius={400} depth={50} count={5000} factor={10} saturation={0} fade speed={1} />}
           <SceneController ref={sceneControlRef}
             bgImg={bgImg}
             rows={rows}
@@ -787,8 +808,10 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           />
           <ambientLight intensity={lightingIntensity} color={lightingColor} />
           {renderedImages}
+          {renderedText}
           <CameraControls
             makeDefault
+            minZoom={1}
             ref={cameraControlRef}
             mouseButtons={
               {
@@ -873,6 +896,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           >
             <button className="btn btn-primary tw:inline-flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full me-2" onClick={() => {
               cameraPositionDest.set(0, 0, 0)
+              console.log(cameraControlRef.current._zoom)
               cameraControlRef.current._targetEnd = cameraPositionDest
               cameraControlRef.current._zoomEnd = 10 // hard coded to be default = 10 for now
             }}>

@@ -152,7 +152,7 @@ def computePositionsKmeans(refImageUrl, inputImages):
                     discardedSquares.append((i, j))
                     continue
                 currImageIndex = kmeans_groups_ranked[square][groupCounters[square]]
-                positionImageHelper(currImageIndex, inputImages, outputPositions, i, j)
+                positionImageHelper(currImageIndex, inputImages, outputPositions, refImage, i, j)
                 groupCounters[square] += 1
 
     # try to just place the remaining images
@@ -166,7 +166,7 @@ def computePositionsKmeans(refImageUrl, inputImages):
         if discardCount == len(remainingImages):
             break
         currImageIndex = remainingImages[discardCount]
-        positionImageHelper(currImageIndex, inputImages, outputPositions, i, j)
+        positionImageHelper(currImageIndex, inputImages, outputPositions, refImage, i, j)
         discardCount += 1
     starting_i = -1
     starting_j = 1
@@ -174,15 +174,15 @@ def computePositionsKmeans(refImageUrl, inputImages):
         if discardCount == len(remainingImages):
             break
         currImageIndex = remainingImages[discardCount]
-        positionImageHelper(currImageIndex, inputImages, outputPositions, starting_i, starting_j)
+        positionImageHelper(currImageIndex, inputImages, outputPositions, refImage, starting_i, starting_j)
         discardCount += 1
         starting_j += 1
     # print(len(outputPositions))
     return outputPositions
 
-def positionImageHelper(currImageIndex, inputImages, outputPositions, i, j):
+def positionImageHelper(currImageIndex, inputImages, outputPositions, refImage, i, j):
     currentImage = inputImages[currImageIndex]
-    x, y = j * currentImage['height'], -1 * i * currentImage['width'] # remember organized by rows -> cols, so need to flip here
+    x, y = (j + refImage.height / 2) * currentImage['height'], -1 * (i - refImage.width / 2) * currentImage['width'] # remember organized by rows -> cols, so need to flip here
     outputPositions[currImageIndex] = OutImage(currentImage['imageId'], currentImage['width'], currentImage['height'], x, y, 0)
 
 def resizeImage(reduceFactor, refImage):
