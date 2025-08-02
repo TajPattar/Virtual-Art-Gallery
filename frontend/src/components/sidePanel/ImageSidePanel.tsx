@@ -47,13 +47,14 @@ interface ImageSidePanelProps {
     handleShape: (shape: string) => void
     onTagClick: (tag: string) => void
     setImages?: (galleryImages: GalleryImage[]) => void
+    handleNavigationConfirm: (path: string) => void;
 }
 
 // side panel ref: https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_sidenav
 export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ imageId, currentUser, gallery, isEditing, visible, handlePanelVisible, handleRemove, handleBgColor,
     handleBgEffects, handleBgImg, handleNumRows, handleNumCols, handleNextImage, handleLighting, getImgPositionsTheme, getImgPositionsKmeans,
     activePane, sidePanelScrollRef, processingTheme, handleImageZChange, galleryImageEffects, inGalleryImages, isRealGallery, onTagClick, setImages,
-    handleKeepRatio, handleImageHSBC, galleryEffects, defaultKeepAspectRatio, handleCropping, handleShape }) => {
+    handleKeepRatio, handleImageHSBC, galleryEffects, defaultKeepAspectRatio, handleCropping, handleShape, handleNavigationConfirm }) => {
     const [key, setKey] = useState<string>('Image');
     
     // TODO: maybe better to directly pass this into side panel?
@@ -222,6 +223,7 @@ export const ImageSidePanel: React.FunctionComponent<ImageSidePanelProps> = ({ i
                                         <UploadPane
                                             inGalleryImages={inGalleryImages}
                                             visibility={gallery.visibility}
+                                            handleClickedUpload={() => handleNavigationConfirm("/upload")}
                                         />
                                     </Tab.Pane>
                                     <Tab.Pane eventKey="Position Images">

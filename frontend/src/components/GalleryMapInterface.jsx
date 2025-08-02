@@ -834,6 +834,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           handleKeepRatio={() => setDefaultKeepAspectRatio(!defaultKeepAspectRatio)} galleryEffects={galleryEffects} handleCropping={changeCropping}
           onTagClick={handleTagClick}
           setImages={setImages}
+          handleNavigationConfirm={handleNavigationConfirm}
         />
         <div className="justify-end py-3" style={{ position: 'fixed', bottom: 0, left: 10, zIndex: 10 }}>
           {/* Reference: https://wpengine.com/resources/sticky-back-to-top-button-tutorial/ */}
