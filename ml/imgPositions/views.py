@@ -38,6 +38,8 @@ def imagePositions_theme(request):
             return JsonResponse({"message":error.reason}, status=404)
         except KeyError:
             return JsonResponse({"message": "Request body must contain field(s): `inputImages.`"}, status=400)
+        except Exception as e:
+            return JsonResponse({"message": f"An unexpected error occurred: {e}"}, status=500)
 
 
 # expected input: refImage: img Url, images: [{img id, img url, img width, img height}]
@@ -69,6 +71,8 @@ def imagePositions_kmeans(request):
             return JsonResponse({"message": "Make sure the number of input images is greater than or equal to the number of distinct colours in the ref image."}, status=400)
         except ImagePositionsError as error:
             return JsonResponse({"message": error.message}, status=400)
+        except Exception as e:
+            return JsonResponse({"message": f"An unexpected error occurred: {e}"}, status=500)
 
 # expected input: inputImage: img Url, tags: [string]
 # expected output: title: string, description: string, tags: [string]

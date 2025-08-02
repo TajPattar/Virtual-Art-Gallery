@@ -16,7 +16,7 @@ import { useUpdateGalleryDetailsMutation } from "@/features/userGalleries/galler
 import { BasicConfirm } from "./BasicConfirm";
 import { useUserImagesContext } from "@/context/UserImagesContext";
 import { useGetPositionsKmeansMutation, useGetPositionsThemesMutation } from "@/features/mapInterface/getPositionsApi";
-import { toast } from "react-toastify";
+import { toast, ToastContainer } from "react-toastify";
 
 import GalleryEditTour from "./tours/GalleryEditTour";
 import { isUser } from "@/features/userImages/imagesTypes";
@@ -67,6 +67,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   const [filterTags, setFilterTags] = useState([])
   const [filterSearch, setFilterSearch] = useState("")
   const [dpr, setDpr] = useState(1.5)
+  const [isProcessingML, setIsProcessingML] = useState(false);
   const location = useLocation()
 
   //https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
@@ -434,56 +435,58 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   }
 
   function applyMLOutput(output, thumbnails) {
-    let toBeRemoved = []
-    let outputIndex = 0
-
     // console.log(output)
     // console.log(images)
     images.map((image, index) => {
-      if (outputIndex >= output.length || !output[outputIndex] || output[outputIndex].imageId !== image.imageId._id) {
-        toBeRemoved.push(index)
-      } else {
-        // console.log("updating")
-        imageRefs.current[index].updateImagePosition(output[outputIndex].positionX,
-          output[outputIndex].positionY, output[outputIndex].positionZ, output[outputIndex].rotation)
-        outputIndex++
-      }
+        imageRefs.current[index].updateImagePosition(output[index].positionX,
+          output[index].positionY, output[index].positionZ, output[index].rotation)
     })
 
-    let updatedImgs = []
-    for (let i = 0; i < images.length; i++) {
-      const img = imageRefs.current[i].getImageDetails()
-      updatedImgs.push(img)
-      updatedImgs[i].imageId = images[i].imageId
-    }
-    let newImages = thumbnails ? getSquareThumbnails(updatedImgs) : updatedImgs.slice()
-    toBeRemoved.map(index => {
-      newImages.splice(index, 1)
-    })
+    // let updatedImgs = []
+    // for (let i = 0; i < images.length; i++) {
+    //   const img = imageRefs.current[i].getImageDetails()
+    //   updatedImgs.push(img)
+    //   updatedImgs[i].imageId = images[i].imageId
+    // }
+    let newImages = thumbnails ? getSquareThumbnails(images) : images.slice()
     setImages([...newImages])
     setIsDirty(true)
-    // console.log(newImages)
   }
 
   const fetchImgPositionsKmeans = async (ref, cropThumbnails) => {
+    if (isProcessingML) return; // do not allow multiple simultaneous requests to use ML.
+    toast("Generating new image positions. This may take a few minutes.");
     console.log(cropThumbnails)
+    setIsProcessingML(true);
     try {
       const inputImages = prepareMLInput(cropThumbnails)
       const response = await getPositionsKmeans({ inputImages: inputImages, refImage: ref }).unwrap();
       applyMLOutput(response, cropThumbnails)
+      toast("The gallery has been successfully updated with newly generated image positions", { type: "success" });
     } catch (err) {
-      console.log(err)
       console.error(err.data.message);
+      toast("Unable to generate new image positions. Please try again later.", { type: "error" });
+    } finally {
+      setIsProcessingML(false);
     }
   }
 
   const fetchImgPositionsTheme = async () => {
+    if (isProcessingML) return; // do not allow multiple simultaneous requests to use ML.
+    toast("Generating new image positions. This may take a few minutes.");
+    setIsProcessingML(true);
+
     try {
       const inputImages = prepareMLInput(false)
       const response = await getPositionsTheme({ inputImages: inputImages }).unwrap();
       applyMLOutput(response, false)
+      toast("The gallery has been successfully updated with newly generated image positions", { type: "success" });
     } catch (err) {
+      console.error(err);
       console.error(err.data.message);
+      toast("Unable to generate new image positions. Please try again later.", { type: "error" });
+    } finally {
+      setIsProcessingML(false);
     }
   }
 
@@ -524,7 +527,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
     const img = canvasRef.current?.toDataURL('image/png')
     const link = document.createElement("a");
     link.href = img;
-    link.download = "gallery_screenshot";
+    link.download = "gallery_" + gallery.name + "_screenshot";
     link.click();
   }
 
@@ -593,6 +596,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   return (
     <>
       <div className={`${isGalleryMap ? "mt-3" : ""}`}>
+        <ToastContainer
+          style={{ top: '80px' }}
+        />
         <div className="d-flex px-3" style={{ position: 'absolute', zIndex: 1 }}>
           {isRealGallery && (
             <BackButton onClick={() => { handleNavigationConfirm(`/galleries/${gallery._id}`) }} />
@@ -642,6 +648,13 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
           )}
           {isEditing &&
             <>
+              {isProcessingML && (
+                <div className="me-3 d-flex align-items-center text-light">
+                <div className="spinner-border spinner-border-sm me-2" role="status">
+                </div>
+                <span>Generating image positions...</span>
+              </div>
+              )}
               <OverlayTrigger
                 placement="bottom"
                 overlay={<Tooltip>Save changes and go back to gallery page</Tooltip>}

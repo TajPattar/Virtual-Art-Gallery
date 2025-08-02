@@ -84,7 +84,13 @@ export const DrawingPane = ({hideDrawingPane, saveDrawingImage, processingReques
     // TODO: need to send this to the backend for processing
     // ref for saving image: https://stackoverflow.com/questions/923885/capture-html-canvas-as-gif-jpg-png-pdf 
     function handleSaveImage() {
-        const img = canvasRef.current?.toDataURL('image/png')
+        let quality = 1.0
+        canvasRef.current?.toBlob(function(blob){
+            if (!blob) return
+            quality = Math.min(16479 / blob.size, 1.0)
+        },'image/png');
+        const img = canvasRef.current?.toDataURL('image/png', quality)
+
         // console.log(img)
         if(img) {
             saveDrawingImage(img, cropThumbnail)
@@ -165,7 +171,7 @@ export const DrawingPane = ({hideDrawingPane, saveDrawingImage, processingReques
         </Modal.Body>
         <Modal.Footer>
             <Button variant="secondary" onClick={hideDrawingPane}>
-                Cancel
+                Close
             </Button>
             <LoadingButton
                 variant="primary"
