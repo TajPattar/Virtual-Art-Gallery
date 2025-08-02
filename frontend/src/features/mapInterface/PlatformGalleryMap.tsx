@@ -31,7 +31,7 @@ export const PlatformGalleryMapPage = () => {
 
     return (
         <>
-        {/* <div className='container'>
+        <div className='container'>
             <div className='text-center p-4'>
                 <img 
                     src={toStaticUrl('/virtualartgallerylogo.png')} 
@@ -47,7 +47,7 @@ export const PlatformGalleryMapPage = () => {
                     </svg>
                 </button>
             </div>
-        </div> */}
+        </div>
         <div ref={canvasRef}>
             <UserImagesProvider>
                 <GalleryMapInterface currentUser={currUser} isEditing={false} gallery={gallery} />

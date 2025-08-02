@@ -819,7 +819,7 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
             onClick={scrollToTop}
           /> */}
           {/* We can switch back to previous back to top icon if needed */}
-          {(visible) && // "visible" means side panel is visible
+          {(!isRealGallery || visible) && // "visible" means side panel is visible
             <OverlayTrigger
               placement="top"
               overlay={<Tooltip>Back to top</Tooltip>}
