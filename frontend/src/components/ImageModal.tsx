@@ -11,10 +11,12 @@ interface ImageModalProps {
 const DEFAULT_ZOOM = 1
 const MIN_ZOOM = 0.5
 const MAX_ZOOM = 5
+const ZOOM_STEP = 0.1
 
 // https://react-bootstrap.netlify.app/docs/components/modal/
 // https://www.geeksforgeeks.org/reactjs/using-the-useref-hook-to-change-an-elements-style-in-react/
 // https://www.upbeatcode.com/react/how-to-implement-zoom-image-in-react/
+// https://www.dhiwise.com/post/ultimate-guide-to-efficiently-managing-react-onwheel-events
 const ImageModal = ({ src, show, onClose }: ImageModalProps) => {
   const [zoom, setZoom] = useState(DEFAULT_ZOOM)
   const imgRef = useRef<HTMLImageElement>(null)
@@ -74,6 +76,32 @@ const ImageModal = ({ src, show, onClose }: ImageModalProps) => {
     }
   }
 
+  const onWheel = (e: React.WheelEvent) => {
+    // console.log("e.deltaY:", e.deltaY);
+    const deltaSign = Math.sign(e.deltaY)
+    const scale = 1- deltaSign * ZOOM_STEP
+    const newZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom * scale))
+    // console.log("newZoom: ", newZoom)
+    if (newZoom === zoom) return
+
+    // https://jkettmann.com/jr-to-sr-refactoring-react-pan-and-zoom-image-component
+    if (imgRef.current) {
+      const rect = imgRef.current.getBoundingClientRect()
+      const offsetX = e.clientX - rect.left
+      const offsetY = e.clientY - rect.top
+      const relX = (offsetX - posRef.current.x) / zoom
+      const relY = (offsetY - posRef.current.y) / zoom
+      const newPosX = e.clientX - rect.left - relX * newZoom
+      const newPosY = e.clientY - rect.top - relY * newZoom
+      posRef.current = { x: newPosX, y: newPosY }
+    }
+
+    setZoom(newZoom)
+    if (imgRef.current) {
+      imgRef.current.style.transform = `translate(${posRef.current.x}px, ${posRef.current.y}px) scale(${newZoom})`
+    }
+  }
+
   return (
     <Modal
       show={show}
@@ -122,10 +150,11 @@ const ImageModal = ({ src, show, onClose }: ImageModalProps) => {
       </div>
 
       <Modal.Body
-        className="d-flex justify-content-center align-items-center p-0 tw:cursor-grab tw:h-screen"
+        className="d-flex justify-content-center align-items-center p-0 tw:cursor-grab tw:h-screen tw:overflow-hidden"
         onMouseMove={onMouseMove}
         onMouseUp={onMouseUp}
         onMouseDown={onMouseDown}
+        onWheel={onWheel}
       >
         <Image
           ref={imgRef}
