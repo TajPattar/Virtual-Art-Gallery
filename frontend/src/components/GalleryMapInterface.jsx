@@ -596,6 +596,9 @@ export const GalleryMapInterface = ({ currentUser, isEditing, gallery }) => {
   return (
     <>
       <div className={`${isGalleryMap ? "mt-3" : ""}`}>
+        <ToastContainer
+          style={{ top: '80px' }}
+        />
         <div className="d-flex px-3" style={{ position: 'absolute', zIndex: 1 }}>
           {isRealGallery && (
             <BackButton onClick={() => { handleNavigationConfirm(`/galleries/${gallery._id}`) }} />

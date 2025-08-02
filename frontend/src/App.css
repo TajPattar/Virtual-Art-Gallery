@@ -89,7 +89,3 @@ body {
 .body-text {
   text-align:left;
 }
-
-.Toastify__toast-container--top-right {
-  top: 80px;
-}
