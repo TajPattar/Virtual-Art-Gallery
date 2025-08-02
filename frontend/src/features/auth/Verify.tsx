@@ -27,7 +27,7 @@ const ProtectedRouteTest: React.FC = () => {
       </div>
     )
   } else if (isSuccess) {
-    console.log('Debug - Auth data:', data);
+    // console.log('Debug - Auth data:', data);
     return (
       <div>
         <p>You are logged in. No user data available</p>
